@@ -788,6 +788,23 @@
 
 /* ── Без подвійного тапу для масштабу ── */
 html, body { touch-action: manipulation; }
+
+/* ── перший екран: стрічка відбитків від 1884 року до сьогодні, по черзі, як вони йдуть у часі ── */
+.cover--strip{display:block;min-height:0;padding-bottom:clamp(2.2rem,4vw,3.4rem);background:radial-gradient(120% 90% at 20% 0%,#231b12 0%,#0f0d0a 60%)}
+.cover--strip .cover-inner{padding-bottom:2.6rem}
+.pa-strip{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.pa-strip-track{display:flex;width:max-content;padding:.8rem 0 .2rem;animation:paRoll 140s linear infinite}
+.pa-strip:hover .pa-strip-track,.pa-strip:focus-within .pa-strip-track{animation-play-state:paused}
+@keyframes paRoll{to{transform:translateX(-50%)}}
+.pa-print{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;margin-right:1.5rem;padding:0;border:0;background:none;color:inherit;cursor:zoom-in;font:inherit}
+.pa-print-img{display:block;height:clamp(150px,18vw,232px);padding:7px 7px 8px;background:#efe6cf;box-shadow:0 20px 34px -18px rgba(0,0,0,.8);transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.pa-print:nth-child(3n+1) .pa-print-img{transform:rotate(-1.1deg)}.pa-print:nth-child(3n+2) .pa-print-img{transform:rotate(.7deg)}
+.pa-print-img img{display:block;height:100%;width:auto;min-width:110px;max-width:none;object-fit:cover;background:#d9ccb0;filter:sepia(.16) contrast(1.04)}
+.pa-print:hover .pa-print-img,.pa-print:focus-visible .pa-print-img{transform:translateY(-5px) rotate(0)}
+.pa-print:focus-visible{outline:none}.pa-print:focus-visible .pa-print-y{color:#f5f0e8;text-decoration:underline;text-underline-offset:3px}
+.pa-print-y{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.12rem;line-height:1;color:rgba(245,240,232,.72);font-variant-numeric:lining-nums}
+@media (max-width:760px){.cover--strip .cover-inner{padding-bottom:1.8rem}.pa-print-img{height:132px;padding:5px 5px 6px}.pa-print{margin-right:1rem}}
+@media (prefers-reduced-motion:reduce){.pa-strip-track{animation:none}.pa-strip{overflow-x:auto}}
 </style>
 <link rel="stylesheet" href="ds.css?v=3">
 </head>
@@ -869,9 +886,7 @@ html, body { touch-action: manipulation; }
 
 <main id="main">
 
-<section class="cover" aria-labelledby="paTitle">
-    <img class="cover-img" src="https://i.imgur.com/caTP3ND.jpeg" alt="" fetchpriority="high" decoding="async" style="--cover-pos:center 45%">
-    <div class="cover-shade"></div>
+<section class="cover cover--strip" aria-labelledby="paTitle">
     <div class="cover-inner">
         <p class="cover-kicker">Фотоархів · 1884 — сьогодні</p>
         <h1 class="cover-title" id="paTitle">Дубровиця на&nbsp;світлинах</h1>
@@ -881,7 +896,22 @@ html, body { touch-action: manipulation; }
             <div><dt>рубрик</dt><dd>7</dd></div>
             <div><dt>найдавніший знімок</dt><dd>1884</dd></div>
         </dl>
-        <button type="button" class="cover-credit" data-feat="hero"><b>На фото</b>Ринкова площа в суботу: єврейські крамниці зачинені. 1930-ті роки</button>
+    </div>
+    <div class="pa-strip" aria-label="Світлини з колекції, від 1884 року до 2002-го">
+        <div class="pa-strip-track" id="paStrip">
+            <button type="button" class="pa-print" data-i="0"><span class="pa-print-img"><img src="https://i.imgur.com/rVnHRb1l.jpeg" alt="Єврейська пара біля мосту через Горинь, 1884 рік" decoding="async"></span><span class="pa-print-y">1884</span></button>
+            <button type="button" class="pa-print" data-i="1"><span class="pa-print-img"><img src="https://i.imgur.com/67HOTtfl.jpeg" alt="Група людей перед костелом" decoding="async"></span><span class="pa-print-y">1915</span></button>
+            <button type="button" class="pa-print" data-i="2"><span class="pa-print-img"><img src="https://i.imgur.com/cG8LhUvl.jpeg" alt="Станція Домбровиця. 1918" decoding="async"></span><span class="pa-print-y">1918</span></button>
+            <button type="button" class="pa-print" data-i="3"><span class="pa-print-img"><img src="https://i.imgur.com/yamDJ5Hl.jpeg" alt="Хор Дубровицької церкви. 1923" decoding="async"></span><span class="pa-print-y">1923</span></button>
+            <button type="button" class="pa-print" data-i="4"><span class="pa-print-img"><img src="https://i.imgur.com/h6fG9oKl.jpeg" alt="Футбольна команда «Шомрія», 1925 рік" decoding="async"></span><span class="pa-print-y">1925</span></button>
+            <button type="button" class="pa-print" data-i="5"><span class="pa-print-img"><img src="https://i.imgur.com/0tshOBWl.jpeg" alt="Міст через річку Горинь, Дубровиця. 1930" decoding="async"></span><span class="pa-print-y">1930</span></button>
+            <button type="button" class="pa-print" data-i="6"><span class="pa-print-img"><img src="https://i.imgur.com/hPI1Xdol.jpeg" alt="Молодь на човні річкою Горинь — мирні дні" decoding="async"></span><span class="pa-print-y">1930-ті</span></button>
+            <button type="button" class="pa-print" data-i="7"><span class="pa-print-img"><img src="https://i.imgur.com/5RaWLINl.jpeg" alt="Дубровиця, сільськогосподарська виставка. 1935" decoding="async"></span><span class="pa-print-y">1935</span></button>
+            <button type="button" class="pa-print" data-i="8"><span class="pa-print-img"><img src="https://i.imgur.com/ol9vPuFl.jpeg" alt="Куточок Ринкової площі, біля Плянтів, 1939" decoding="async"></span><span class="pa-print-y">1939</span></button>
+            <button type="button" class="pa-print" data-i="9"><span class="pa-print-img"><img src="https://i.imgur.com/i44qJOZl.jpeg" alt="Річка Горинь, міський пляж. 1960-ті" decoding="async"></span><span class="pa-print-y">1960-ті</span></button>
+            <button type="button" class="pa-print" data-i="10"><span class="pa-print-img"><img src="https://i.imgur.com/NKpzDFwl.jpeg" alt="Будівництво дев'ятиповерхівки" decoding="async"></span><span class="pa-print-y">1982</span></button>
+            <button type="button" class="pa-print" data-i="11"><span class="pa-print-img"><img src="https://i.imgur.com/FckBe6Gl.jpeg" alt="Панорама міста" decoding="async"></span><span class="pa-print-y">2002</span></button>
+        </div>
     </div>
 </section>
 
@@ -1442,6 +1472,13 @@ if ('IntersectionObserver' in window) {
 /* ── П'ять епох: картка відкриває всі світлини свого часу ── */
 var HERO = [{ src: 'https://i.imgur.com/caTP3ND.jpeg', title: 'Ринкова площа в суботу — єврейські крамниці зачинені', date: '1930–1939', cat: 'streets', per: '1900-1939', exact: true, id: 'caTP3ND' }];
 document.querySelectorAll('[data-feat="hero"]').forEach(function (el) { el.addEventListener('click', function () { openList(HERO, 0); }); });
+/* ── стрічка відбитків на першому екрані: та сама черга двічі, щоб рух ішов без шва; натиск відкриває світлину ── */
+var STRIP = [{"src": "https://i.imgur.com/rVnHRb1.jpeg", "title": "Єврейська пара біля мосту через Горинь, 1884 рік", "date": "1884", "cat": "people", "per": "before-1900", "exact": true, "id": "rVnHRb1"}, {"src": "https://i.imgur.com/67HOTtf.jpeg", "title": "Група людей перед костелом", "date": "1915", "cat": "architecture", "per": "1900-1939", "exact": true, "id": "67HOTtf"}, {"src": "https://i.imgur.com/cG8LhUv.jpeg", "title": "Станція Домбровиця. 1918", "date": "1918", "cat": "people", "per": "1900-1939", "exact": true, "id": "cG8LhUv"}, {"src": "https://i.imgur.com/yamDJ5H.jpeg", "title": "Хор Дубровицької церкви. 1923", "date": "1923", "cat": "people", "per": "1900-1939", "exact": true, "id": "yamDJ5H"}, {"src": "https://i.imgur.com/h6fG9oK.jpeg", "title": "Футбольна команда «Шомрія», 1925 рік", "date": "1925", "cat": "people", "per": "1900-1939", "exact": true, "id": "h6fG9oK"}, {"src": "https://i.imgur.com/0tshOBW.jpeg", "title": "Міст через річку Горинь, Дубровиця. 1930", "date": "1930", "cat": "streets", "per": "1900-1939", "exact": true, "id": "0tshOBW"}, {"src": "https://i.imgur.com/hPI1Xdo.jpeg", "title": "Молодь на човні річкою Горинь — мирні дні", "date": "1930-1939", "cat": "people", "per": "1900-1939", "exact": true, "id": "hPI1Xdo"}, {"src": "https://i.imgur.com/5RaWLIN.jpeg", "title": "Дубровиця, сільськогосподарська виставка. 1935", "date": "1935", "cat": "events", "per": "1900-1939", "exact": true, "id": "5RaWLIN"}, {"src": "https://i.imgur.com/ol9vPuF.jpeg", "title": "Куточок Ринкової площі, біля Плянтів, 1939", "date": "1939", "cat": "streets", "per": "1900-1939", "exact": true, "id": "ol9vPuF"}, {"src": "https://i.imgur.com/i44qJOZ.jpeg", "title": "Річка Горинь, міський пляж. 1960-ті", "date": "1960", "cat": "streets", "per": "1945-1991", "exact": true, "id": "i44qJOZ"}, {"src": "https://i.imgur.com/NKpzDFw.jpeg", "title": "Будівництво дев'ятиповерхівки", "date": "1982", "cat": "architecture", "per": "1945-1991", "exact": true, "id": "NKpzDFw"}, {"src": "https://i.imgur.com/FckBe6G.jpeg", "title": "Панорама міста", "date": "2002", "cat": "streets", "per": "after-1991", "exact": true, "id": "FckBe6G"}];
+(function () {
+  var tr = $('paStrip'); if (!tr) return;
+  Array.prototype.slice.call(tr.children).forEach(function (b) { var c = b.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; tr.appendChild(c); });
+  tr.addEventListener('click', function (e) { var b = e.target.closest('.pa-print'); if (b) openList(STRIP, +b.getAttribute('data-i')); });
+})();
 document.querySelectorAll('[data-era]').forEach(function (el) {
   el.addEventListener('click', function () { state.cat = 'all'; state.q = ''; var si = $('pxSearch'); if (si) si.value = ''; state.per = el.getAttribute('data-era'); apply(true); var bar = $('pxBar'); if (bar) window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 76), behavior: 'smooth' }); });
 });
