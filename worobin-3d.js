@@ -755,7 +755,17 @@ flood([-26, .3, -7], [-11.6, 6.5, -2.5], .4, 3.6); flood([-26, .3, 7], [-11.6, 6
 flood([-2, -1, 31], [0, 5.5, 11.5], .62, 3.4); flood([24, ground(24) + .3, 0], [HS, 4, 0], .7, 2.6); flood([0, -.5, -30], [0, 8, -12], .45, 2.4);
 var portLamp = new THREE.PointLight('#ffc27a', 0, 12, 2); portLamp.position.set(-10.2, C0 - .5, 0); portLamp.userData.i = 2.2; scene.add(portLamp); NL.points.push(portLamp);
 M.glass.emissive = new THREE.Color('#ffb15a'); M.glass.emissiveIntensity = 0;
+/* a lantern hanging in the portico, lit with the lamps */
+var lanternM = mat('#3a3025', {roughness: .5, metalness: .6}), lanternG = new THREE.MeshStandardMaterial({color: '#f3dcb0', roughness: .3, emissive: new THREE.Color('#ffb860'), emissiveIntensity: 0});
+(function(){ var x = -10.2, y = C0 - .55;
+  add(new THREE.CylinderGeometry(.012, .012, E1 - (y + .42), 4), lanternM, x, (E1 + y + .42)/2, 0, scene);
+  add(new THREE.CylinderGeometry(.2, .16, .42, 6), lanternG, x, y, 0, scene);
+  add(new THREE.CylinderGeometry(.03, .25, .16, 6), lanternM, x, y + .29, 0, scene);
+  add(new THREE.CylinderGeometry(.2, .1, .08, 6), lanternM, x, y - .25, 0, scene);
+  [0, 1, 2, 3, 4, 5].forEach(function(i){ var a = i*Math.PI/3; add(new THREE.BoxGeometry(.018, .44, .018), lanternM, x + Math.cos(a)*.19, y, Math.sin(a)*.19, scene); });
+})();
 function setLamps(n){
+  lanternG.emissiveIntensity = n*4;
   NL.spots.forEach(function(sp){ sp.intensity = n*sp.userData.i*(o.floodK == null ? 1 : o.floodK); });
   NL.points.forEach(function(pt){ pt.intensity = n*pt.userData.i; });
   M.glass.emissiveIntensity = n*1.5;
@@ -811,10 +821,11 @@ function resize(){
   var w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
   renderer.setSize(w, h, false);
+  if (PP) PP.size();
   camera.aspect = w/h;
-  camera.fov = w/h < 1 ? 45 : 34;
+  if (!posed) camera.fov = w/h < 1 ? 45 : 34;
   camera.updateProjectionMatrix();
-  if (!touched) camera.position.copy(home());
+  if (!touched && !posed && !introT) camera.position.copy(home());
 }
 var tween = null;
 function moveTo(p, ms){ tween = {a: camera.position.clone(), b: p, t0: performance.now(), ms: ms || 650}; wake(); }
@@ -840,15 +851,146 @@ function viewFrom(dir){
   touched = true; controls.autoRotate = false; moveTo(controls.target.clone().addScaledVector(d, off.length()), 900);
 }
 
+/* ═══════════ FILM FINISH (o.post, WebGL2): the frame is drawn into an HDR buffer and finished like a photograph —
+   ACES tone curve, a soft warm bloom on the bright parts, split toning, vignette, fine grain, a tilt-shift blur when the
+   camera comes close (the model reads as a museum maquette), and an old-print look for comparing with the photographs.
+   The canvas stays transparent round the model: colours are carried premultiplied, so the page shows through. ═══════════ */
+var PP = (function(){
+  if (!o.post || !renderer.capabilities.isWebGL2) return null;
+  renderer.toneMapping = THREE.NoToneMapping;
+  var LOW = Math.min(screen.width, screen.height) < 700 || (navigator.deviceMemory || 8) < 4;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1.25 : 1.5));
+  var VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+  var qs = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); qs.add(quad); quad.frustumCulled = false;
+  function rt(ms){ var r = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: !!ms, stencilBuffer: !!ms});
+    if (ms) r.samples = LOW ? 2 : 4; return r; }
+  var N = LOW ? 3 : 4, main = rt(true), L = [], S = [[rt(), rt()], [rt(), rt()]];
+  for (var i = 0; i < N; i++) L.push([rt(), rt()]);
+  function sm(u, fs){ return new THREE.ShaderMaterial({uniforms: u, vertexShader: VS, fragmentShader: fs, depthTest: false, depthWrite: false, blending: THREE.NoBlending}); }
+  var SAFE = 'vec4 sn(vec4 c){ return (c.r == c.r && c.g == c.g && c.b == c.b && c.a == c.a) ? clamp(c, 0., 40.) : vec4(0.); }';
+  var bright = sm({t: {value: null}, th: {value: .9}}, 'uniform sampler2D t; uniform float th; varying vec2 vUv; ' + SAFE +
+    ' void main(){ vec3 c = sn(texture2D(t, vUv)).rgb; float l = max(max(c.r, c.g), c.b); gl_FragColor = vec4(c*smoothstep(th, th*1.6 + .25, l), 1.); }');
+  var blur = sm({t: {value: null}, d: {value: new THREE.Vector2()}}, 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec4 c = texture2D(t, vUv)*.227;' +
+    ' c += (texture2D(t, vUv + d*1.385) + texture2D(t, vUv - d*1.385))*.316; c += (texture2D(t, vUv + d*3.231) + texture2D(t, vUv - d*3.231))*.07; gl_FragColor = c; }');
+  var copy = sm({t: {value: null}}, 'uniform sampler2D t; varying vec2 vUv; ' + SAFE + ' void main(){ gl_FragColor = sn(texture2D(t, vUv)); }');
+  var U = {t: {value: null}, s0: {value: null}, s1: {value: null}, time: {value: 0}, res: {value: new THREE.Vector2(1, 1)},
+    exposure: {value: 1}, bloom: {value: .55}, sat: {value: .96}, contrast: {value: .16}, vig: {value: 1.05}, grain: {value: 1},
+    lift: {value: new THREE.Vector3(.008, .006, .002)}, gain: {value: new THREE.Vector3(1, 1, 1)}, shT: {value: new THREE.Vector3(.97, 1, 1.03)}, hiT: {value: new THREE.Vector3(1.04, 1, .94)},
+    vigC: {value: new THREE.Vector3(.86, .74, .58)}, tilt: {value: 0}, focus: {value: .5}, photo: {value: 0}};
+  for (i = 0; i < N; i++) U['b' + i] = {value: null};
+  var bsum = []; for (i = 0; i < N; i++) bsum.push('texture2D(b' + i + ', vUv).rgb*' + [.55, .75, .9, 1.05][i]);
+  var comp = sm(U, [
+    'uniform sampler2D t, s0, s1' + bsum.map(function(_, k){ return ', b' + k; }).join('') + ';',
+    'uniform float time, exposure, bloom, sat, contrast, vig, grain, tilt, focus, photo; uniform vec2 res; uniform vec3 lift, gain, shT, hiT, vigC; varying vec2 vUv;',
+    SAFE,
+    'vec3 rrt(vec3 v){ vec3 a = v*(v + .0245786) - .000090537; vec3 b = v*(.983729*v + .4329510) + .238081; return a/b; }',
+    'vec3 aces(vec3 c){ c *= exposure/.6; c = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777)*c; c = rrt(c);',
+    '  c = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602)*c; return clamp(c, 0., 1.); }',
+    'vec3 srgb(vec3 c){ return mix(pow(c, vec3(1./2.4))*1.055 - .055, c*12.92, step(c, vec3(.0031308))); }',
+    'float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }',
+    'void main(){ vec2 d = vUv - .5; float r2 = dot(d, d);',
+    '  vec2 ca = d*r2*.004; vec4 m = sn(texture2D(t, vUv)); m.r = sn(texture2D(t, vUv + ca)).r; m.b = sn(texture2D(t, vUv - ca)).b;',
+    '  float tm = clamp(tilt*(smoothstep(.1, .46, abs(vUv.y - focus)) + r2*.9), 0., 1.);',
+    '  if (tm > .002){ vec4 sc = mix(sn(texture2D(s0, vUv)), sn(texture2D(s1, vUv)), smoothstep(.35, 1., tm)); m = mix(m, sc, tm); }',
+    '  vec3 b = (' + bsum.join(' + ') + ')*vec3(1.12, .97, .86)*bloom*.32;',
+    '  vec3 c = m.rgb + b; float a = clamp(m.a + max(max(b.r, b.g), b.b)*.8, 0., 1.);',
+    '  if (a < .002){ gl_FragColor = vec4(0.); return; }',
+    '  c = aces(c/a); c = mix(c, c*c*(3. - 2.*c), contrast);',
+    '  float l = dot(c, vec3(.2126, .7152, .0722)); c *= mix(shT, hiT, smoothstep(.05, .7, l));',
+    '  l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, sat); c = c*gain + lift*(1. - c);',
+    '  float vg = clamp(1. - r2*vig, 0., 1.); c *= mix(vigC, vec3(1.), vg*vg);',
+    '  c = srgb(clamp(c, 0., 1.));',
+    '  if (photo > .001){ float pl = dot(c, vec3(.299, .587, .114)); vec3 sp = vec3(pl*1.06 + .02, pl*.98 + .01, pl*.86 + .005);',
+    '    c = mix(c, sp, photo); c = mix(c, c*c*(3. - 2.*c), photo*.25); }',
+    '  float g = h(vUv*res + fract(time)*91.7) - .5; c += g*(.03 - l*.016)*grain*(1. + photo) + (h(vUv*res*1.3 + 7.) - .5)/255.;',
+    '  gl_FragColor = vec4(clamp(c, 0., 1.)*a, a); }'].join('\n'));
+  var W = 4, H = 4;
+  function size(){
+    var v = renderer.getDrawingBufferSize(new THREE.Vector2()); W = Math.max(4, v.x); H = Math.max(4, v.y);
+    main.setSize(W, H); var ww = W >> 1, hh = H >> 1;
+    for (var i = 0; i < N; i++){ L[i][0].setSize(Math.max(2, ww), Math.max(2, hh)); L[i][1].setSize(Math.max(2, ww), Math.max(2, hh)); ww >>= 1; hh >>= 1; }
+    S[0][0].setSize(Math.max(2, W >> 1), Math.max(2, H >> 1)); S[0][1].setSize(Math.max(2, W >> 1), Math.max(2, H >> 1));
+    S[1][0].setSize(Math.max(2, W >> 2), Math.max(2, H >> 2)); S[1][1].setSize(Math.max(2, W >> 2), Math.max(2, H >> 2));
+    U.res.value.set(W, H);
+  }
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, qc); }
+  function blur2(P, n){ for (var k = 0; k < n; k++){ var w = P[0].width, h = P[0].height;
+    blur.uniforms.t.value = P[0].texture; blur.uniforms.d.value.set(1/w, 0); pass(blur, P[1]); blur.uniforms.t.value = P[1].texture; blur.uniforms.d.value.set(0, 1/h); pass(blur, P[0]); } }
+  var tv = new THREE.Vector3(), auto = {tilt: true};
+  function render(now){
+    if (W < 8) size();
+    U.exposure.value = renderer.toneMappingExposure; U.time.value = (now || 0)/1000;
+    if (auto.tilt){                                                                        // close up, the frame narrows its focus like a lens over a maquette
+      var dist = camera.position.distanceTo(controls.target);
+      U.tilt.value += ((posed ? 0 : .62*(1 - THREE.MathUtils.smoothstep(dist, 17, 44))) - U.tilt.value)*.08;
+      tv.copy(controls.target).project(camera); U.focus.value = THREE.MathUtils.clamp(tv.y*.5 + .5, .2, .8);
+    }
+    renderer.setRenderTarget(main); renderer.clear(); renderer.render(scene, camera);
+    bright.uniforms.t.value = main.texture; pass(bright, L[0][0]); blur2(L[0], 1);
+    for (var i = 1; i < N; i++){ copy.uniforms.t.value = L[i - 1][0].texture; pass(copy, L[i][0]); blur2(L[i], 1); }
+    var tl = U.tilt.value > .01;
+    if (tl){ copy.uniforms.t.value = main.texture; pass(copy, S[0][0]); blur2(S[0], 1); copy.uniforms.t.value = S[0][0].texture; pass(copy, S[1][0]); blur2(S[1], 2); }
+    U.t.value = main.texture; for (i = 0; i < N; i++) U['b' + i].value = L[i][0].texture;
+    U.s0.value = tl ? S[0][0].texture : main.texture; U.s1.value = tl ? S[1][0].texture : main.texture;
+    pass(comp, null);
+  }
+  return {render: render, size: size, U: U, bright: bright.uniforms, auto: auto};
+})();
+
+/* ═══════════ CAMERA POSES · the intro flight and the photo viewpoints (the orbit controls rest meanwhile) ═══════════ */
+var posed = null, poseT = null;
+function easeIO(k){ return k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2; }
+function pose(p, ms){                                     // p: {pos, fwd, up, fov} — or null to hand the camera back to the orbit
+  var from = {pos: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov};
+  if (p && !posed) posed = {pos: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, rot: controls.autoRotate};
+  var to;
+  if (p){ var m = new THREE.Matrix4(), pos = new THREE.Vector3().fromArray(p.pos), f = new THREE.Vector3().fromArray(p.fwd).normalize(), up = new THREE.Vector3().fromArray(p.up || [0, 1, 0]);
+    m.lookAt(pos, pos.clone().add(f), up); to = {pos: pos, q: new THREE.Quaternion().setFromRotationMatrix(m), fov: p.fov}; }
+  else { if (!posed) return; to = {pos: posed.pos, q: posed.q, fov: posed.fov, back: posed}; }
+  controls.enabled = false; controls.autoRotate = false; tween = null;
+  poseT = {a: from, b: to, t0: performance.now(), ms: ms == null ? 1600 : ms}; wake();
+}
+function stepPose(now){
+  if (!poseT) return false;
+  var k = poseT.ms > 0 ? Math.min(1, (now - poseT.t0)/poseT.ms) : 1, e = easeIO(k), A = poseT.a, B = poseT.b;
+  /* the path bows outwards between far-apart viewpoints, so the camera does not cut through the building */
+  camera.position.lerpVectors(A.pos, B.pos, e);
+  var mid = A.pos.clone().add(B.pos).multiplyScalar(.5), cx = controls.target, rad = Math.max(A.pos.distanceTo(cx), B.pos.distanceTo(cx));
+  var dm = new THREE.Vector3(mid.x - cx.x, 0, mid.z - cx.z), lift = Math.sin(Math.PI*e);
+  if (dm.length() < rad*.7){ dm.setLength(rad*.7 - dm.length()); camera.position.addScaledVector(dm, lift); }
+  camera.quaternion.slerpQuaternions(A.q, B.q, e);
+  camera.fov = A.fov + (B.fov - A.fov)*e; camera.updateProjectionMatrix();
+  if (k >= 1){ var back = B.back; poseT = null;
+    if (back){ posed = null; controls.enabled = true; controls.autoRotate = back.rot; camera.up.set(0, 1, 0); resize(); } }
+  return true;
+}
+/* the opening flight: from high over the park, round and down to the usual view of the portico */
+function intro(){
+  if (reduced || touched) return;
+  var end = home(), off = end.clone().sub(controls.target), s = new THREE.Spherical().setFromVector3(off);
+  var s0 = new THREE.Spherical(s.radius*2.1, .2, s.theta - 1.9), sp = new THREE.Spherical();
+  var t0 = performance.now(), ms = 5200;
+  camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s0)); camera.lookAt(controls.target);
+  introT = function(now){
+    if (touched){ introT = null; return; }
+    var k = Math.min(1, (now - t0)/ms), e = easeIO(k);
+    sp.set(s0.radius + (s.radius - s0.radius)*e, s0.phi + (s.phi - s0.phi)*Math.pow(e, .8), s0.theta + (s.theta - s0.theta)*e);
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sp));
+    if (k >= 1) introT = null;
+  };
+}
+var introT = null;
+
 /* ── render only while the viewer is on screen ── */
 var onScreen = true, running = false, first = true;
 function tick(now){
   if (!running) return;
   requestAnimationFrame(tick);
   stepTween(now);
-  controls.update();
-  renderer.render(scene, camera);
-  if (first){ first = false; requestAnimationFrame(function(){ if (o.onReady) o.onReady(api); }); }
+  if (introT) introT(now);
+  if (!stepPose(now) && !posed) controls.update();
+  if (PP) PP.render(now); else renderer.render(scene, camera);
+  if (first){ first = false; if (o.intro) intro(); requestAnimationFrame(function(){ if (o.onReady) o.onReady(api); }); }
 }
 function wake(){ if (!running && onScreen && !document.hidden){ running = true; requestAnimationFrame(tick); } }
 function sync(){ if (onScreen && !document.hidden) wake(); else running = false; }
@@ -897,7 +1039,8 @@ var api = {
   zoomIn: function(){ zoomBy(1/1.35); }, zoomOut: function(){ zoomBy(1.35); },
   reset: function(){ touched = false; moveTo(home()); },
   autoRotate: function(on){ if (on === undefined) return controls.autoRotate; controls.autoRotate = !!on; return controls.autoRotate; },
-  snapshot: function(){ renderer.render(scene, camera); return canvas.toDataURL('image/png'); },
+  snapshot: function(){ if (PP) PP.render(performance.now()); else renderer.render(scene, camera); return canvas.toDataURL('image/png'); },
+  post: PP, pose: pose, posed: function(){ return !!posed; }, centre: new THREE.Vector3(GX, 5, GZ), ground: ground, lamp: [-10.2, C0 - .55, 0],
   view: function(side){ var D = {west: [-1, .22, 0], south: [0, .22, 1], east: [1, .22, 0], north: [0, .22, -1], sw: [-1, .3, .85], ne: [1, .3, -.85]}; viewFrom(D[side] || D.sw); },
   /* model-space directions of geographic east and north (x, z): the portico faces west, the colonnade south */
   compass: {east: [1, 0], north: [0, -1]},
