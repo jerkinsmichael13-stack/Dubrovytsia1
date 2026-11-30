@@ -271,6 +271,99 @@ mark.ps-hl{background:rgba(212,178,90,.42);color:inherit;border-radius:2px;paddi
 .ps-tok button{width:20px;height:20px;border:0;border-radius:50%;background:none;color:var(--color-text-light);cursor:pointer}
 .ps-tok button:hover{background:var(--rule);color:var(--color-text)}
 @media(max-width:900px){.ps-t1{flex-wrap:wrap}.ps-t1 .ps-search{max-width:none;flex-basis:100%}.ps-seg{flex:1 1 auto}.ps-more{margin-left:0}}
+
+/* ═══ СПИСОК СТАТЕЙ · редизайн (листопад 2026) ═══ */
+.ps-active[hidden],.ps-drawer[hidden]{display:none!important}
+.e-empire{--c:#8a7a5c}.e-revolution{--c:#9a4e1c}.e-poland{--c:#3e5552}.e-ww2{--c:#6b2622}.e-soviet{--c:#a9822f}
+[data-theme="dark"] .e-empire{--c:#b5a684}[data-theme="dark"] .e-revolution{--c:#c97a45}[data-theme="dark"] .e-poland{--c:#86aaa3}[data-theme="dark"] .e-ww2{--c:#bf6c64}[data-theme="dark"] .e-soviet{--c:#d4b25a}
+
+/* гістограма в кольорах доби */
+.ps-bar i{background:var(--c,var(--gold));opacity:.7;border-radius:2px 2px 0 0;transition:opacity .25s,background .25s}
+.ps-bar:hover i{opacity:1;background:var(--c,var(--gold))}
+.ps-bar.on i{opacity:1;background:var(--ink)}
+.ps-bars.dim .ps-bar:not(.in):not(.on) i{opacity:.16}
+.ps-eras{display:none}
+.ps-axis{border-top:1px solid var(--rule);padding-top:.4rem;margin-top:0}
+
+/* сегменти діб: кольорова мітка */
+.ps-seg .ps-chip b{display:inline-flex;align-items:center;gap:.4rem;justify-content:center}
+.ps-seg .ps-chip b i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.ps-seg .ps-chip[aria-pressed="true"] b{color:var(--color-text)}
+.ps-seg .ps-chip[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--c,var(--ink)),0 2px 8px rgba(20,15,8,.1)}
+
+/* перемикач вигляду */
+.ps-view{display:inline-flex;gap:2px;padding:3px;border-radius:10px;border:1px solid var(--color-border);flex:none}
+.ps-view button{display:inline-flex;align-items:center;gap:.4rem;min-height:36px;padding:0 .75rem;border:0;border-radius:7px;background:none;font:inherit;font-family:var(--font-body);font-size:.8rem;color:var(--color-text-secondary);cursor:pointer}
+.ps-view button svg{width:15px;height:15px}
+.ps-view button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.ps-view button:focus-visible,.ps-row:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
+.ps-more{margin-left:auto}
+
+/* шапка доби */
+.ps-era{padding-top:3.4rem}
+.ps-era-h{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:.6rem 3rem;align-items:start;margin:0 0 1.6rem;padding:1.2rem 0 0;border:0;border-top:3px solid var(--c)}
+.ps-era-h h2{font-size:clamp(2.1rem,3.6vw,3rem)}
+.ps-era-sub{margin:.45rem 0 0;font-family:var(--font-display);font-style:italic;font-size:1.22rem;color:var(--ink3)}
+.ps-era-txt{margin:.35rem 0 0;max-width:64ch;font-family:var(--font-body);font-size:.9rem;line-height:1.7;color:var(--color-text-secondary)}
+.ps-era-txt b{color:var(--color-text);font-weight:600}
+@media(max-width:800px){.ps-era-h{grid-template-columns:minmax(0,1fr)}.ps-era{padding-top:2.6rem}}
+
+/* картка-вирізка */
+.ps-grid{gap:1.5rem 1.25rem}
+.ps-card{border-radius:12px}
+.ps-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(20,15,8,.12);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.ps-thumb{display:block;aspect-ratio:3/2;margin:.5rem .5rem 0;border-radius:7px}
+.ps-thumb::after{display:none}
+.ps-thumb img{filter:sepia(.32) contrast(1.05) brightness(.98)}
+.ps-pg{position:absolute;right:.45rem;bottom:.45rem;z-index:1;padding:.14rem .45rem;border-radius:5px;background:rgba(20,15,8,.74);color:#f4e9c8;font-family:var(--font-body);font-size:.68rem;font-weight:600}
+.ps-cb{gap:.25rem;padding:.8rem 1rem 1.1rem}
+.ps-mast{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;padding-bottom:.5rem;margin-bottom:.15rem;border-bottom:1px solid var(--rule)}
+.ps-paper{min-width:0;font-family:var(--font-display);font-weight:600;font-size:1.04rem;line-height:1.2;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-yr{flex:none;font-family:var(--font-display);font-weight:400;font-size:1.45rem;line-height:1;color:var(--color-text);font-variant-numeric:lining-nums}
+.ps-date{font-family:var(--font-body);font-size:.74rem;color:var(--color-text-light)}
+.ps-ttl{margin-top:.2rem;font-size:1.26rem;line-height:1.22}
+.ps-snip{margin-top:.15rem;font-size:.82rem;-webkit-line-clamp:3}
+@media(max-width:600px){
+  .ps-grid{grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .ps-card{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:stretch;border-radius:10px}
+  .ps-card:hover{transform:none}
+  .ps-thumb{aspect-ratio:auto;min-height:124px;margin:.45rem 0 .45rem .45rem;border-radius:6px}
+  .ps-cb{padding:.65rem .85rem .75rem}
+  .ps-paper{font-size:.94rem}.ps-yr{font-size:1.2rem}
+  .ps-ttl{font-size:1.1rem;line-height:1.25}
+  .ps-snip{display:none}
+  .ps-mast{padding-bottom:.35rem}
+}
+
+/* вигляд «Список» */
+.ps-rows{border-top:1px solid var(--rule)}
+.ps-row{display:grid;grid-template-columns:4.4rem 13rem minmax(0,1fr) 5rem;grid-template-areas:"y m t l";gap:1.3rem;align-items:baseline;width:100%;padding:.9rem .5rem;border:0;border-bottom:1px solid var(--rule2);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:background .15s}
+.ps-row:hover{background:var(--paper)}
+.ps-r-y{grid-area:y;font-family:var(--font-display);font-size:1.55rem;line-height:1;color:var(--color-text);font-variant-numeric:lining-nums}
+.ps-r-m{grid-area:m;font-family:var(--font-body);font-size:.75rem;line-height:1.45;color:var(--color-text-light)}
+.ps-r-m b{display:block;font-family:var(--font-display);font-weight:600;font-size:1rem;color:var(--ink2)}
+.ps-r-t{grid-area:t;min-width:0;font-family:var(--font-display);font-weight:500;font-size:1.18rem;line-height:1.28;color:var(--color-text)}
+.ps-r-t small{display:block;margin-top:.25rem;font-family:var(--font-body);font-weight:400;font-size:.8rem;line-height:1.5;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-r-l{grid-area:l;font-family:var(--font-body);font-size:.72rem;color:var(--color-text-light);text-align:right}
+@media(max-width:700px){
+  .ps-row{grid-template-columns:3.3rem minmax(0,1fr);grid-template-areas:"y t" "y m";gap:.3rem .9rem;padding:.85rem .2rem}
+  .ps-r-y{font-size:1.3rem}.ps-r-m b{display:inline;font-size:.92rem}.ps-r-m b::after{content:', '}
+  .ps-r-t{font-size:1.08rem}.ps-r-t small,.ps-r-l{display:none}
+}
+
+/* цими днями */
+.ps-today-h b{color:var(--color-text)}
+.ps-today-l small{color:var(--ink3);font-weight:500}
+@media(max-width:600px){.ps-today-l button{flex-basis:230px}}
+.ps-t1{gap:.6rem}
+.ps-t1 .ps-search{flex:1 1 200px;max-width:300px}
+.ps-seg .ps-chip{padding:.4rem .7rem}
+.ps-seg .ps-chip small{font-size:.68rem}
+@media(max-width:1600px){.ps-view button span{display:none}.ps-view button{padding:0 .6rem}}
+.ps-active{border-top-style:solid;border-top-color:var(--rule2)}
+@media(max-width:900px){.ps-t1 .ps-search{max-width:none}.ps-view button span{display:inline}}
+.pw.ps-t1{padding:.75rem 2rem}.pw.ps-active{padding:.55rem 2rem .7rem}.pw.ps-drawer-in{padding:1rem 2rem 1.2rem}
+@media(max-width:900px){.pw.ps-t1{padding:.75rem 1.1rem}.pw.ps-active{padding:.55rem 1.1rem .7rem}.pw.ps-drawer-in{padding:1rem 1.1rem 1.2rem}}
 </style>
 
 
@@ -394,6 +487,7 @@ mark.ps-hl{background:rgba(212,178,90,.42);color:inherit;border-radius:2px;paddi
         </div>
         <div class="ps-seg" id="psEras" role="group" aria-label="Період"></div>
         <button type="button" class="ps-more" id="psMore" aria-expanded="false" aria-controls="psDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Теми й видання</span><i id="psMoreN"></i></button>
+        <div class="ps-view" id="psView" role="group" aria-label="Вигляд списку"><button type="button" data-view="cards" title="Вирізки" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="5.5" height="5.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Вирізки</span></button><button type="button" data-view="list" title="Список" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h13M1.5 8h13M1.5 12.5h13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Список</span></button></div>
     </div>
     <div class="ps-drawer" id="psDrawer" hidden>
         <div class="pw ps-drawer-in">
@@ -521,7 +615,10 @@ var THEMES = { plater: 'Плятери й маєток', jewish: 'Єврейсь
   transport: 'Залізниця, річка й шляхи', economy: 'Господарство', culture: 'Культура й спорт', war: 'Війни й військо', power: 'Влада й політика', daily: 'Повсякденне життя' };
 var LANG = { pl: 'польська', ru: 'російська', uk: 'українська', de: 'німецька' };
 var MONTHS = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-var S = { q: '', era: '', theme: '', src: '', lang: '', y0: 0, y1: 0 }, FIL = [], cur = -1;
+var S = { q: '', era: '', theme: '', src: '', lang: '', y0: 0, y1: 0 }, FIL = [], cur = -1, VIEW = 'cards';
+try { if (localStorage.getItem('ps-view') === 'list') VIEW = 'list'; } catch (x) {}
+var LANGIN = { pl: 'польською', ru: 'російською', de: 'німецькою' };
+function fdm(d){ var p = (d.date || '').split('-'), m = +p[1], dd = +p[2]; if (!m) return ''; return dd ? dd + ' ' + MONTHS[m - 1] : MNOM[m - 1]; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function norm(s){ return String(s || '').toLowerCase().replace(/[\u2019'`ʼ]/g, '').replace(/[іїйы]/g, 'и').replace(/є/g, 'е').replace(/ґ/g, 'г'); }
@@ -551,11 +648,11 @@ var nb = $('navBadge'); if (nb) { nb.textContent = ALL.length; nb.classList.add(
 
 /* ── гістограма по п'ятиріччях ── */
 var Y0 = Math.floor(Math.min.apply(null, years) / 5) * 5, Y1 = Math.floor(Math.max.apply(null, years) / 5) * 5, buckets = [];
-for (var y = Y0; y <= Y1; y += 5) buckets.push({ y: y, n: 0, era: '' });
-ALL.forEach(function(d){ if (!d.year) return; var b = buckets[Math.floor((d.year - Y0) / 5)]; b.n++; b.era = b.era || d.era; });
+for (var y = Y0; y <= Y1; y += 5) buckets.push({ y: y, n: 0, era: '', eras: {} });
+ALL.forEach(function(d){ if (!d.year) return; var b = buckets[Math.floor((d.year - Y0) / 5)]; b.n++; b.era = b.era || d.era; b.eras[d.era] = 1; });
 var maxB = Math.max.apply(null, buckets.map(function(b){ return b.n; }));
 $('psBars').innerHTML = buckets.map(function(b, i){
-  return '<button type="button" class="ps-bar' + (b.n ? '' : ' zero') + '" data-b="' + i + '"' + (b.n ? '' : ' disabled') + ' aria-label="' + b.y + '–' + (b.y + 4) + ': ' + b.n + '"><i style="height:' + (b.n ? Math.max(6, b.n / maxB * 100) : 2) + '%"></i><span class="tip">' + b.y + '–' + (b.y + 4) + ' · ' + b.n + '</span></button>';
+  return '<button type="button" class="ps-bar' + (b.n ? ' e-' + b.era : ' zero') + '" data-b="' + i + '"' + (b.n ? '' : ' disabled') + ' aria-label="' + b.y + '–' + (b.y + 4) + ': ' + b.n + '"><i style="height:' + (b.n ? Math.max(6, b.n / maxB * 100) : 2) + '%"></i><span class="tip">' + b.y + '–' + (b.y + 4) + ' · ' + b.n + '</span></button>';
 }).join('');
 $('psEraBand').innerHTML = buckets.map(function(b){ var e = b.era || (b.y < 1917 ? 'empire' : b.y < 1921 ? 'revolution' : b.y < 1939 ? 'poland' : b.y < 1945 ? 'ww2' : 'soviet'); return '<span style="background:' + ERA_COLOR[e] + ';opacity:.55"></span>'; }).join('');
 $('psAxis').innerHTML = [Y0, 1850, 1900, 1950, Y1 + 4].map(function(v){ return '<span>' + v + '</span>'; }).join('');
@@ -568,7 +665,7 @@ $('psBars').addEventListener('click', function(e){
 
 /* ── фільтри ── */
 var eraCount = {}; ALL.forEach(function(d){ eraCount[d.era] = (eraCount[d.era] || 0) + 1; });
-$('psEras').innerHTML = '<button type="button" class="ps-chip" data-era="" aria-pressed="true"><b>Усі</b><small>' + ALL.length + ' статей</small></button>' + ERAS.map(function(e){ return '<button type="button" class="ps-chip" data-era="' + e[0] + '" aria-pressed="false" title="' + e[1] + '"><b>' + e[2] + '</b><small>' + e[1] + ' · ' + (eraCount[e[0]] || 0) + '</small></button>'; }).join('');
+$('psEras').innerHTML = '<button type="button" class="ps-chip" data-era="" aria-pressed="true"><b>Усі</b><small>' + ALL.length + ' ' + plural(ALL.length, 'стаття', 'статті', 'статей') + '</small></button>' + ERAS.map(function(e){ return '<button type="button" class="ps-chip e-' + e[0] + '" data-era="' + e[0] + '" aria-pressed="false" title="' + e[1] + '"><b><i aria-hidden="true"></i>' + e[2] + '</b><small>' + e[1] + '</small></button>'; }).join('');
 var thCount = {}; ALL.forEach(function(d){ (d.themes || []).forEach(function(t){ thCount[t] = (thCount[t] || 0) + 1; }); });
 $('psThemes').innerHTML = Object.keys(THEMES).filter(function(k){ return thCount[k]; }).map(function(k){ return '<button type="button" class="ps-chip" data-th="' + k + '" aria-pressed="false">' + THEMES[k] + '<sup>' + thCount[k] + '</sup></button>'; }).join('');
 var srcSorted = Object.keys(srcs).sort(function(a, b){ return srcs[b] - srcs[a] || a.localeCompare(b, 'uk'); });
@@ -599,13 +696,21 @@ function snippet(d, qs){
   return t.slice(0, 220);
 }
 function card(d, qs){
-  var im = imgs(d)[0];
-  var badges = '<span>' + (d.language || '').toUpperCase() + '</span>' + (imgs(d).length > 1 ? '<span>' + imgs(d).length + ' стор.</span>' : '');
+  var im = imgs(d)[0], n = imgs(d).length, dm = fdm(d), ln = LANGIN[d.language];
+  var meta = [dm, ln].filter(Boolean).join(', ');
   return '<button type="button" class="ps-card" data-id="' + esc(d.id) + '">' +
-    '<span class="ps-thumb">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'ok\')">' : '') + '<span class="ps-year">' + (d.year || 'б. д.') + '</span><span class="ps-badges">' + badges + '</span></span>' +
-    '<span class="ps-cb"><span class="ps-src"><b>' + esc(d.source) + '</b> · ' + fdate(d) + '</span>' +
-    '<h3 class="ps-ttl">' + hl(d.headline, qs) + '</h3><p class="ps-snip">' + hl(snippet(d, qs), qs) + '</p>' +
-    '<span class="ps-th">' + (d.themes || []).map(function(t){ return '<span>' + THEMES[t] + '</span>'; }).join('') + '</span></span></button>';
+    '<span class="ps-thumb">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'ok\')">' : '') + (n > 1 ? '<span class="ps-pg">' + n + ' стор.</span>' : '') + '</span>' +
+    '<span class="ps-cb"><span class="ps-mast"><span class="ps-paper">' + esc(d.source) + '</span><span class="ps-yr">' + (d.year || 'б. д.') + '</span></span>' +
+    (meta ? '<span class="ps-date">' + meta + '</span>' : '') +
+    '<h3 class="ps-ttl">' + hl(d.headline, qs) + '</h3><p class="ps-snip">' + hl(snippet(d, qs), qs) + '</p></span></button>';
+}
+function row(d, qs, showY){
+  var n = imgs(d).length, dm = fdm(d);
+  return '<button type="button" class="ps-row" data-id="' + esc(d.id) + '">' +
+    '<span class="ps-r-y">' + (showY ? (d.year || 'б. д.') : '') + '</span>' +
+    '<span class="ps-r-m"><b>' + esc(d.source) + '</b>' + (dm || (d.year ? d.year + ' р.' : '')) + '</span>' +
+    '<span class="ps-r-t">' + hl(d.headline, qs) + '<small>' + hl(snippet(d, qs).slice(0, 160), qs) + '</small></span>' +
+    '<span class="ps-r-l">' + (d.language || '').toUpperCase() + (n > 1 ? ' · ' + n + ' стор.' : '') + '</span></button>';
 }
 function render(){
   var qs = norm(S.q).split(/\s+/).filter(Boolean);
@@ -613,8 +718,10 @@ function render(){
   var html = '';
   ERAS.forEach(function(e){
     var items = FIL.filter(function(d){ return d.era === e[0]; }); if (!items.length) return;
-    html += '<section class="ps-era" id="era-' + e[0] + '"><div class="ps-era-h"><h2>' + e[1] + '<i>' + e[2] + '</i></h2><span>' + items.length + ' ' + plural(items.length, 'стаття', 'статті', 'статей') + '</span></div>' +
-      '<div class="ps-era-note"><p>' + e[3] + '</p></div><div class="ps-grid">' + items.map(function(d){ return card(d, qs); }).join('') + '</div></section>';
+    var body, py = null;
+    if (VIEW === 'list') body = '<div class="ps-rows">' + items.map(function(d){ var r = row(d, qs, d.year !== py); py = d.year; return r; }).join('') + '</div>';
+    else body = '<div class="ps-grid">' + items.map(function(d){ return card(d, qs); }).join('') + '</div>';
+    html += '<section class="ps-era e-' + e[0] + '" id="era-' + e[0] + '"><header class="ps-era-h"><div><h2>' + e[1] + '</h2><p class="ps-era-sub">' + e[2] + ', ' + items.length + ' ' + plural(items.length, 'стаття', 'статті', 'статей') + '</p></div><p class="ps-era-txt">' + e[3] + '</p></header>' + body + '</section>';
   });
   $('psList').innerHTML = html || '<p class="ps-empty">Нічого не знайдено. <button type="button" data-reset>Скинути фільтри</button></p>';
   var active = S.q || S.era || S.theme || S.src || S.lang || S.y0;
@@ -631,7 +738,9 @@ function render(){
   $('psActive').innerHTML = toks.map(function(t){ return '<span class="ps-tok">' + esc(t[1]) + '<button type="button" data-untok="' + t[0] + '" aria-label="Прибрати фільтр">✕</button></span>'; }).join('') + '<span class="ps-status" id="psStatus"></span><button type="button" class="ps-reset on" id="psReset2" data-reset>Скинути все</button>';
   if ($('psStatus')) $('psStatus').innerHTML = active ? 'Знайдено: <b>' + FIL.length + '</b>' : '';
   $('psHistNow').textContent = S.y0 ? 'Показано ' + S.y0 + '–' + S.y1 : '';
-  document.querySelectorAll('.ps-bar').forEach(function(b){ b.classList.toggle('on', S.y0 && buckets[+b.dataset.b].y === S.y0); });
+  $('psBars').classList.toggle('dim', !!S.era);
+  document.querySelectorAll('.ps-bar').forEach(function(b){ var k = buckets[+b.dataset.b]; b.classList.toggle('on', !!S.y0 && k.y === S.y0); b.classList.toggle('in', !!S.era && !!k.eras[S.era]); });
+  document.querySelectorAll('#psView [data-view]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.view === VIEW)); });
   document.querySelectorAll('#psEras [data-era]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.era === S.era)); });
   document.querySelectorAll('[data-th]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.th === S.theme)); });
   $('psSrc').value = S.src; $('psLang').value = S.lang;
@@ -653,7 +762,8 @@ document.addEventListener('click', function(e){
   if ((t = e.target.closest('[data-th]'))) { S.theme = S.theme === t.dataset.th ? '' : t.dataset.th; apply(true); return; }
   if ((t = e.target.closest('[data-src]'))) { S.src = t.dataset.src; apply(true); return; }
   if (e.target.closest('[data-reset]')) { reset(); return; }
-  if ((t = e.target.closest('.ps-card,[data-open]'))) { openId(t.dataset.id || t.dataset.open); return; }
+  if ((t = e.target.closest('[data-view]'))) { if (VIEW !== t.dataset.view) { VIEW = t.dataset.view; try { localStorage.setItem('ps-view', VIEW); } catch (x) {} render(); } return; }
+  if ((t = e.target.closest('.ps-card,.ps-row,[data-open]'))) { openId(t.dataset.id || t.dataset.open); return; }
 });
 
 /* ── вибране з архіву: змінюється кожні 3 дні ── */
