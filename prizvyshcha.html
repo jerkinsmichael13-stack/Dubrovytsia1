@@ -131,7 +131,6 @@
                                 <p class="nav-menu-label nav-menu-label--gap">Каталоги</p>
                                     <a href="karty.html" class="nav-cat"><span>Карти й аерофото</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="poselennia.html" class="nav-cat"><span>Поселення Дубровиччини</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                                     <a href="prizvyshcha.html" class="nav-cat"><span>Прізвища й родини</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                                <a href="metrychni-knyhy.html#mkcalSection" class="nav-cat"><span>Метричні книги</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                                 <a href="metrychni-knyhy.html#booksCatalog" class="nav-cat"><span>Книги про Дубровицю</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                                 <a href="jewish-history.html" class="nav-cat"><span>Єврейська спадщина</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                                 <a href="metrychni-knyhy.html" class="nav-menu-all">Усі архівні справи <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -202,7 +201,6 @@
                 <p class="ft-title">Постаті й каталоги</p>
                 <a href="plater.html">Граф Юзеф Плятер</a>
                 <a href="radzyvil.html">Князь Домінік Радзивіл</a>
-                <a href="metrychni-knyhy.html#mkcalSection">Метричні книги</a>
                 <a href="metrychni-knyhy.html#booksCatalog">Книги про Дубровицю</a>
                 <a href="metrychni-knyhy.html">Усі архівні справи</a>
             </nav>
@@ -229,7 +227,7 @@ else catalog();
 
 function page(b){
   b.met = b.met || []; b.akt = b.akt || []; var a17 = b.akt.filter(function(x){ return +x[2] < 1800; }), a20 = b.akt.filter(function(x){ return +x[2] >= 1800; });
-  var n = b.name, eras = [['XVII ст.', 'акти й реєстри', a17.length], ['бл. 1800', 'інвентар Плятера', b.inv.length], ['XIX ст.', 'метричні книги', b.met.length], ['1914–1917', 'Перша світова', b.ww.length]].concat(a20.length ? [['1918–1925', 'справа про Воробин', a20.length]] : []).concat([['1938', 'список виборців', b.vot.length], ['1823–1991', 'преса', b.press.length]]);
+  var n = b.name, eras = [['XVII ст.', 'акти й реєстри', a17.length], ['бл. 1800', 'інвентар Плятера', b.inv.length]].concat(b.met.length ? [['XIX ст.', 'метричні книги', b.met.length]] : []).concat([['1914–1917', 'Перша світова', b.ww.length]].concat(a20.length ? [['1918–1925', 'справа про Воробин', a20.length]] : []).concat([['1938', 'список виборців', b.vot.length], ['1823–1991', 'преса', b.press.length]]));
   var mx = Math.max.apply(null, eras.map(function(e){ return e[2]; }).concat([1]));
   var total = b.akt.length + b.inv.length + b.met.length + b.ww.length + b.vot.length + b.press.length;
   /* прізвище так, як воно стоїть у записі; якщо писар помилився (Краско замість Красько) — правильне написання, а запис — у примітці */
@@ -280,10 +278,6 @@ function page(b){
       '<div class="sp-scroll"><table class="sp-tbl" id="tMet"><thead><tr><th>Ім\'я</th><th>Рік · подія</th><th>Поселення</th><th>Книга · примітки</th></tr></thead><tbody>' +
       b.met.map(function(x, i){ return '<tr' + (i >= 40 ? ' hidden' : '') + '><td>' + esc(x[2] || '—') + (x[3] ? '<span class="sp-fam">' + esc(x[3]) + '</span>' : '') + '</td><td>' + esc([x[0], x[1]].filter(Boolean).join(' · ')) + '</td><td>' + (x[5] ? '<a href="poselennia.html?p=' + x[5] + '">' + esc(x[4]) + '</a>' : esc(x[4] || '—')) + '</td><td>' + esc(x[7] || '') + (x[8] ? ', зобр. ' + esc(x[8]) : '') + (x[6] ? '<span class="sp-fam">' + esc(x[6]) + '</span>' : '') + (x[9] ? '<span class="sp-fam"><a href="' + esc(x[9]) + '" target="_blank" rel="noopener">запис на FamilySearch ↗</a></span>' : '') + '</td></tr>'; }).join('') +
       '</tbody></table></div>' + more('tMet', b.met.length, 40) + '</section>';
-  } else {
-    h += '<section class="ds-sec"><div class="ds-sh"><b>·</b><h2>XIX століття · метричні книги</h2><span>розшифровуються</span></div>' +
-      '<div class="ds-card sp-mk"><p class="ds-note" style="margin:0 0 1rem">Між інвентарем близько 1800 року і документами 1914 року лежить ціле століття. Його закриють метричні книги парафій Дубровиччини: записи про народження, шлюби й смерті. Коли розшифровки буде додано, записи з цим прізвищем з\'являться тут автоматично.</p><ul class="sp-mk-l" id="spMk"></ul>' +
-      '<p class="ds-note" style="margin:1rem 0 0">Хочете допомогти з розшифровкою? <a href="contacts.html">Напишіть нам</a> або перегляньте <a href="metrychni-knyhy.html#mkcalSection">каталог метричних книг</a>.</p></div></section>';
   }
   if (b.ww.length) {
     h += '<section class="ds-sec"><div class="ds-sh"><b>§ ' + (++sec) + '</b><h2>1914–1917 · Перша світова війна</h2><span>' + b.ww.length + ' ' + plural(b.ww.length, 'запис', 'записи', 'записів') + '</span></div>' +
