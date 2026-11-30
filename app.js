@@ -1488,7 +1488,7 @@ window.addEventListener('error', e => console.error('❌', e.message));
         });
         return out;
     }
-    var SUGGEST = [['place', ['poselennia.html', 'Усі поселення Дубровиччини', 'Атлас 1798, інвентар, преса, фото']], ['page', ['presa.html', 'Преса', '163 статті 1823–1991']], ['page', ['inventar-naselennia.html', 'Люди Домбровиці', 'Поіменно за інвентарем Плятера']], ['page', ['atlas-1798.html', 'Атлас 1798', 'Інтерактивна мапа']], ['page', ['doslidnyk.html', 'Дослідник', 'Хронологія й постаті']]];
+    var SUGGEST = [['place', ['poselennia.html', 'Усі поселення Дубровиччини', 'Атлас 1798, інвентар, преса, фото']], ['page', ['presa.html', 'Преса', '163 статті 1823–1991']], ['page', ['inventar-naselennia.html', 'Люди Домбровиці', 'Поіменно за інвентарем Плятера']], ['page', ['atlas-1798.html', 'Атлас 1798', 'Інтерактивна мапа']], ['page', ['doslidnyk.html', 'Дослідникам', 'Хронологія й постаті']]];
     var TRY = ['Плятер', 'Воробин', 'Кулик', 'костел', 'Велюнь', '1918', 'бурштин', 'синагога'];
     function chips(groups) {
         var all = 0; ORDER.forEach(function (t) { all += groups[t] ? groups[t].length : 0; });
