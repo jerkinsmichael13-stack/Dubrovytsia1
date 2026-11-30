@@ -30,7 +30,7 @@ var ORDER = ['day', 'morning', 'dusk', 'night'];
 
 /* ── світлини: камера розв'язана за точками на фасадах (f — фокусна відстань у пікселях знімка, cx/cy — головна точка) ── */
 var PHOTOS = [
-  {id: 'west', src: 'worobin-biblioteka-front-1914.jpg', t: 'Західний фасад', y: 'до 1914', W: 395, H: 226, f: 1185, cx: 196.4, cy: 112.4,
+  {id: 'west', src: 'worobin-biblioteka-front.jpg', t: 'Західний фасад', y: '', W: 395, H: 226, f: 1185, cx: 196.4, cy: 112.4,
     pos: [-82.92, 2.6, -.47], fwd: [.997, .058, .044], up: [-.061, .997, .052]},
   {id: 'south', src: 'worobin-biblioteka-pivden-1937.jpg', t: 'Південна колонада', y: '1937', W: 1600, H: 1110, f: 1641.5, cx: 798.7, cy: 553.9,
     pos: [-1.225, 3.88, 49.65], fwd: [.017, .109, -.994], up: [.006, .994, .109], k: 'Narodowe Archiwum Cyfrowe'},
@@ -176,7 +176,7 @@ function start(api){
   menu.innerHTML = ORDER.map(function(k){ return '<button type="button" data-m="' + k + '" aria-pressed="' + (k === 'day') + '">' + MOODS[k].t + '</button>'; }).join('');
   D.body.appendChild(menu);
   var pmenu = el('div', 'xw xphm'); pmenu.setAttribute('role', 'group'); pmenu.setAttribute('aria-label', 'Старі світлини');
-  pmenu.innerHTML = PHOTOS.map(function(p, i){ return '<button type="button" data-p="' + i + '">' + p.t + '<small>' + p.y + '</small></button>'; }).join('');
+  pmenu.innerHTML = PHOTOS.map(function(p, i){ return '<button type="button" data-p="' + i + '">' + p.t + (p.y ? '<small>' + p.y + '</small>' : '') + '</button>'; }).join('');
   D.body.appendChild(pmenu);
   function closeMenus(except){ [menu, pmenu].forEach(function(m){ if (m !== except) m.classList.remove('open'); }); D.querySelectorAll('.xw.open').forEach(function(m){ if (m !== except && m !== menu && m !== pmenu) m.classList.remove('open'); }); }
   bMood.addEventListener('click', function(){ var o = !menu.classList.contains('open'); closeMenus(menu); menu.classList.toggle('open', o); });
@@ -214,8 +214,8 @@ function start(api){
   function openPhoto(i){
     var p = PHOTOS[i]; if (!p) return; ph = p;
     if (mood !== 'day') setMood('day');
-    img.src = p.src; lab1.textContent = p.y;
-    cap.innerHTML = '<b>' + p.t + '</b><span>' + p.y + '</span><small>Тягніть по знімку, щоб порівняти з моделлю' + (p.k ? ' · ' + p.k : '') + '</small>';
+    img.src = p.src; lab1.textContent = p.y || 'світлина';
+    cap.innerHTML = '<b>' + p.t + '</b>' + (p.y ? '<span>' + p.y + '</span>' : '') + '<small>Тягніть по знімку, щоб порівняти з моделлю' + (p.k ? ' · ' + p.k : '') + '</small>';
     D.body.classList.add('x-photo'); closeMenus(null);
     var go = function(){ layout(true); setSplit(1); box.classList.remove('on');
       clearTimeout(openPhoto.t); openPhoto.t = setTimeout(function(){ box.classList.add('on'); var a0 = performance.now();

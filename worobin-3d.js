@@ -141,7 +141,7 @@ shaderHook(M.brick, 'brick', [
   'vec3 bc = vec3(0.50, 0.27, 0.19)*(0.8 + 0.4*h3(vec3(floor(u), row, 3.0)))*(0.85 + 0.25*fbm(vWPos*1.5));',
   'diffuseColor.rgb = mix(bc, vec3(0.55, 0.52, 0.47), mortar);'
 ].join('\n'), true);
-/* the house as the photographs of 1914 and 1937 show it: lime plaster gone grey-ochre with the years, not new white,
+/* the house as the old photographs show it: lime plaster gone grey-ochre with the years, not new white,
    and panes that take a little of the sky instead of reading as black holes (the same on the home page and here) */
 var AGE = {wall: [.86, .82, .73], blind: [.86, .82, .73], trim: [.9, .87, .79], col: [.9, .87, .79], plinth: [.8, .76, .67], sash: [.88, .86, .8], step: [.9, .88, .82]};
 Object.keys(AGE).forEach(function(k){ if (M[k]) M[k].color.multiply(new THREE.Color(AGE[k][0], AGE[k][1], AGE[k][2])); });
@@ -237,7 +237,7 @@ function cornice(x0, x1, z0, z1, y, layers, sides){
 
 /* ═══════════ MEASURES (m) · taken off the photographs. Scale: the window axes are 3.2 m apart (the south colonnade
    has a column between every two windows). The south front of 1937 gives the storeys and the entablature, the west
-   front of 1937 and the pre-1914 view give the portico and the pediment (about 27°), the view across the pond (before
+   front of 1937 and the old view of the west front give the portico and the pediment (about 27°), the view across the pond (before
    1917) gives the east front, its basement and the tower roof. ═══════════ */
 var HS = 8.5;                      // half side of the square block, 5 window axes a side
 var P = 1.5;                       // floor of the main storey = top of the podium (nine steps on the west)
@@ -584,8 +584,8 @@ function roofY(x, z){ return E3 + (HR - Math.max(Math.abs(x), Math.abs(z)))*RT; 
   for (var i = 1; i < 6; i++) sunk(box(.04, .85, .06, -.625 + i*.21, yb + .25, -.15, M.trim, g), 3);
 })();
 /* chimneys. Brick: a broad stack near the north-west eaves (west view), a tall one by the top of the roof (south view,
-   and the small dark one at the top across the pond), another south of it (dark, right of the pediment in the pre-1914 west
-   view). Plastered: one near the south-west corner, light beside the pediment before 1914 and plain at the left end of the
+   and the small dark one at the top across the pond), another south of it (dark, right of the pediment in the old west
+   view). Plastered: one near the south-west corner, light beside the pediment in the old west view and plain at the left end of the
    roof in the south view of 1937; Plastered: three on the north-east half, seen across the pond,
    low enough to stay hidden behind the roof in the view from the south */
 [[-7.0, -3.6, .6, 1.4, 2.1, M.brick], [-1.9, .9, .7, .7, 2.0, M.brick], [-7.0, 7.2, .8, .8, 2.1, M.wall], [-1.9, 5.0, .7, .7, 2.3, M.brick], [1.0, -3.0, 1.4, .7, 1.1, M.wall], [4.5, -3.6, 1.0, .7, 1.1, M.wall], [3.0, -7.2, .8, .7, 1.4, M.wall]].forEach(function(c){
