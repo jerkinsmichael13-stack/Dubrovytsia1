@@ -1,4 +1,4 @@
-/* Павільйон «Бібліотека» у Воробині під Дубровицею — 3D-реконструкція за фотографіями (до 1917 р., 1937 р.) та описом.
+/* «Бібліотека» Плятерів у Воробині під Дубровицею — 3D-реконструкція за фотографіями (до 1917 р., 1937 р.) та описом.
    Використання:  Worobin3D.mount(canvas, {autoRotate, zoom, touch, view, ...}).then(function(api){ ... })
    Бібліотека three.js r147 підвантажується з three-r147.js лише тоді, коли модель справді показують.
    Осі моделі: +x — схід (до Горині), −x — захід (портик), +z — південь (колонада), −z — північ (вежа). */
@@ -709,7 +709,7 @@ var GX = -3.4, GZ = -.4;
       });
     }
     /* the canvas is laid flat with its top to the north (−z), so the west portico looks at the left edge */
-    arc('ПАВІЛЬЙОН  «БІБЛІОТЕКА»', -Math.PI/2, true, fs*.22);
+    arc('«БІБЛІОТЕКА»  ПЛЯТЕРІВ', -Math.PI/2, true, fs*.22);
     arc('ВОРОБИН  ·  ДУБРОВИЦЯ', Math.PI/2, false, fs*.22);
     [0, Math.PI].forEach(function(t){ k.save(); k.translate(c + Math.sin(t)*rt, c - Math.cos(t)*rt); k.rotate(t + Math.PI/4); k.fillRect(-fs*.13, -fs*.13, fs*.26, fs*.26); k.restore(); });
   });
@@ -872,7 +872,9 @@ function useGLB(gltf){
     if (/^Material_/.test(nm) && inHall(ob)) return false;                                  // the drawn hall stays
     if (/^KX_door/.test(nm)){ var c = new THREE.Box3().setFromObject(ob).getCenter(new THREE.Vector3()); if (c.x < -7.5 && Math.abs(c.z) < 1.2) return false; }   // and the live west door
     return true; });
-  /* the invisible stand-ins (a door mask drawn with colour writes off) come back from the export as plain white unlit faces */
+  /* the invisible stand-ins (a door mask drawn with colour writes off) come back from the export as plain white unlit faces;
+     two reference-photo planes left in the scene hang 8 m below the ground and show under the turntable */
+  meshes = meshes.filter(function(ob){ return !(/^Material_/.test(ob.material.name || '') && new THREE.Box3().setFromObject(ob).min.y < -1); });
   meshes = meshes.filter(function(ob){ var m = ob.material; var c = m.color; return !(/^Material_/.test(m.name || '') && !m.map && c.r > .96 && c.g > .96 && c.b > .96); });
   meshes.forEach(function(ob){
     var mt = ob.material, nm = mt.name || '', k = nm.replace(/^KX_/, '').replace(/\.\d+$/, '');

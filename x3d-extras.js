@@ -33,10 +33,10 @@ var SPOTS = {
   ]},
   worobin: {sound: 'nature', spots: [
     {p: [-12.4, 7.0, 0], v: [-1, .2, .25], r: 20, t: 'Західний портик', d: 'Чотири дорицькі колони великого ордера, фронтон із круглим вікном і дев\'ять кам\'яних сходинок на всю ширину; обабіч сходів — кам\'яні плити під вазони.'},
-    {p: [0, 6.5, 11.8], v: [.15, .2, 1], r: 22, y: '1775', t: 'Південна колонада', d: 'Шість колон уздовж усього фасаду, над ними аттик. Воробинську книгозбірню 1775 року почав збирати Юзеф Антоній Плятер.'},
-    {p: [8.6, 5.0, 0], v: [1, .2, -.2], r: 20, y: '1887', t: 'Фасад до Горині', d: 'П\'ять заокруглених ніш на всю висоту. Схил тут спадає, тож видно цокольний поверх із віконцями. 1887 року павільйон перебудували під житло: великі зали поділили на кімнати.'},
+    {p: [0, 6.5, 11.8], v: [.15, .2, 1], r: 22, t: 'Південна колонада', d: 'Шість колон уздовж усього фасаду, над ними аттик. Будинок звели для книгозбірні, яку Юзеф Антоній Плятер почав збирати 1775 року.'},
+    {p: [8.6, 5.0, 0], v: [1, .2, -.2], r: 20, y: '1887', t: 'Фасад до Горині', d: 'П\'ять заокруглених ніш на всю висоту. Схил тут спадає, тож видно цокольний поверх із віконцями. 1887 року будинок перебудували під житло: великі зали поділили на кімнати.'},
     {p: [0, 15.5, -10.8], v: [-.3, .35, -1], r: 22, t: 'Вежа', d: 'Двоповерхова квадратна вежа на півночі під високим гострим дахом. Північний фасад відтворено за описом.'},
-    {p: [-3, 11.5, 0], v: [-.5, .7, .6], r: 26, y: '1918', t: 'Кінець Воробина', d: '22 листопада 1918 року, під час Домбровицького повстання, маєток спалили. На фотографіях 1937 року павільйон уже покинутий, із забитими вікнами, а в Другу світову його знищили повністю.'}
+    {p: [-3, 11.5, 0], v: [-.5, .7, .6], r: 26, y: '1918', t: 'Кінець Воробина', d: '22 листопада 1918 року, під час Домбровицького повстання, маєток спалили. На фотографіях 1937 року будинок покинутий, вікна забиті. У Другу світову його знищили.'}
   ]}
 };
 /* ═══════════ ЕКСКУРСІЇ: розділи з камерою (s — номер точки або p/v/r), текстом і, наприкінці, посиланнями.
@@ -66,16 +66,15 @@ var CSS = [
   '.xw button:hover{background:rgba(244,233,200,.08)}.xw button[aria-pressed="true"]{background:rgba(212,178,90,.2);color:var(--gold)}',
   '.xm{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}',
   /* markers: a small gilded point with a soft halo; its name slides out on hover and while it is the one being told about */
-  '.xp{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transition:opacity .35s;will-change:transform;-webkit-tap-highlight-color:transparent}',
-  '.xp i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d8,#e2bd62 55%,#a8822c);',
-  '  box-shadow:0 0 0 1.5px rgba(23,18,11,.55),0 0 10px 2px rgba(255,214,120,.55);transition:transform .25s cubic-bezier(.16,1,.3,1)}',
-  '.xp i::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(240,210,140,.55);animation:xpHalo 3.2s ease-in-out infinite}',
-  '.xp span{position:absolute;left:24px;top:50%;transform:translate(-6px,-50%);padding:.28rem .62rem .3rem;border-radius:999px;white-space:nowrap;border:1px solid rgba(212,178,90,.45);',
+  '.xp{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transition:opacity .35s;will-change:transform;-webkit-tap-highlight-color:transparent}',
+  '.xp i{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1px solid rgba(244,233,200,.75);background:rgba(23,18,11,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);',
+  '  color:#f4e9c8;font:500 .86rem/1 var(--display);font-style:normal;font-variant-numeric:lining-nums;box-shadow:0 2px 10px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.16,1,.3,1),background .2s,color .2s,border-color .2s}',
+  '.xp span{position:absolute;left:30px;top:50%;transform:translate(-6px,-50%);padding:.3rem .65rem .32rem;border-radius:8px;white-space:nowrap;border:0;',
   '  background:rgba(23,18,11,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#f4e9c8;font:400 .9rem/1 var(--display);letter-spacing:.01em;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.16,1,.3,1)}',
-  '.xp.l span{left:auto;right:24px;transform:translate(6px,-50%)}',
-  '.xp:hover i,.xp.on i{transform:scale(1.35)}',
+  '.xp.l span{left:auto;right:30px;transform:translate(6px,-50%)}',
+  '.xp:hover i,.xp.on i{transform:scale(1.1);background:#f4e9c8;color:#17120b;border-color:#f4e9c8}',
   '.xp:hover span,.xp.on span,.xp:focus-visible span{opacity:1;transform:translate(0,-50%)}',
-  '.xp:focus-visible{outline:none}.xp:focus-visible i{box-shadow:0 0 0 2px #f4e9c8,0 0 12px 3px rgba(255,214,120,.7)}',
+  '.xp:focus-visible{outline:none}.xp:focus-visible i{box-shadow:0 0 0 2px #17120b,0 0 0 4px #f4e9c8}',
   '.xp.hid{opacity:0;pointer-events:none}.xp.dim{opacity:0;pointer-events:none}.xp.dim.on{opacity:.55}',
   '.xm.off .xp{opacity:0;pointer-events:none}',
   '@keyframes xpHalo{0%,100%{transform:scale(.75);opacity:.85}50%{transform:scale(1.15);opacity:.25}}',
@@ -127,7 +126,7 @@ function init(api){
   /* ── markers ── */
   var layer = el('div', 'xm'); document.body.appendChild(layer);
   var spots = CFG.spots.map(function(s, i){
-    var b = el('button', 'xp', '<i></i><span></span>'); b.querySelector('span').textContent = s.t; b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '. ' + s.t);
+    var b = el('button', 'xp', '<i>' + (i + 1) + '</i><span></span>'); b.querySelector('span').textContent = s.t; b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '. ' + s.t);
     b.addEventListener('click', function(e){ e.stopPropagation(); stopTour(); show(i); });
     layer.appendChild(b);
     return {s: s, b: b, v: new T.Vector3(s.p[0], s.p[1], s.p[2]), occ: false};
@@ -410,9 +409,11 @@ function init(api){
     }
     /* a few bare boughs from the trunk into the crown, seen through the gaps in the leaves */
     var boughG = new T.CylinderGeometry(.05, .11, 1, 5); boughG.translate(0, .5, 0);
+    /* trees stay in the blended pass, so one in the way can turn see-through smoothly, with no shader swap when it starts */
+    function ghost(m){ m.transparent = true; m.userData.at0 = m.alphaTest; }
     function tree(x, y, z, kind, s){
-      var g = new T.Group(); g.position.set(x, y, z); g.rotation.y = rnd()*6.28; var mats = [];
-      var sp = SP[kind] || SP.dec, trunkH = kind === 'con' ? 1.4*s : sp.tr*s, tr = new T.Mesh(trunkG, trunkM); tr.scale.set(s*(kind === 'chestnut' ? 1.3 : 1), Math.max(.01, trunkH), s*(kind === 'chestnut' ? 1.3 : 1)); tr.position.y = trunkH/2; g.add(tr);
+      var g = new T.Group(); g.position.set(x, y, z); g.rotation.y = rnd()*6.28; var mats = [], tkM = trunkM.clone();
+      var sp = SP[kind] || SP.dec, trunkH = kind === 'con' ? 1.4*s : sp.tr*s, tr = new T.Mesh(trunkG, tkM); tr.scale.set(s*(kind === 'chestnut' ? 1.3 : 1), Math.max(.01, trunkH), s*(kind === 'chestnut' ? 1.3 : 1)); tr.position.y = trunkH/2; g.add(tr);
       g.userData.ph = rnd()*6.28;
       if (kind === 'con'){
         var cm = new T.MeshStandardMaterial({color: '#' + new T.Color(conC).multiplyScalar(.55).getHexString(), roughness: .95, vertexColors: true}); mats.push(cm);
@@ -432,13 +433,14 @@ function init(api){
         lc.userData.leaf = li; lc.userData.c0 = leafC[li]; lc.userData.c1 = autumnC[li]; mats.push(lc); FOL.push(lc);
         var cards = new T.Mesh(leafCards(blobs, sp.tr ? 64 : 26, (sp.tr ? 1.05 : .55)*Math.sqrt(s), .82, 1.38), lc); cards.customDepthMaterial = leafDepth; crown.add(cards);
         if (sp.tr) for (var bi = 0; bi < 4; bi++){                                       // boughs
-          var bo = new T.Mesh(boughG, trunkM), ba = bi*1.57 + rnd()*.8, bl = sp.o*s*(.7 + rnd()*.5) + sp.cy*s*.4;
+          var bo = new T.Mesh(boughG, tkM), ba = bi*1.57 + rnd()*.8, bl = sp.o*s*(.7 + rnd()*.5) + sp.cy*s*.4;
           bo.scale.set(s, bl, s); bo.position.set(0, -.15*s, 0); bo.rotation.set(Math.cos(ba)*(.55 + rnd()*.35), 0, Math.sin(ba)*(.55 + rnd()*.35)); crown.add(bo); }
         if (!sp.tr) tr.visible = false;
       }
-      mats.push(trunkM);
+      mats.push(tkM);
+      mats.forEach(ghost);
       g.traverse(function(m){ if (m.isMesh){ m.castShadow = true; m.receiveShadow = true; } });
-      scene.add(g); trees.push({g: g, mats: mats.filter(function(m){ return m !== trunkM; }), kind: kind, x: x, z: z, fade: 0, low: !sp.tr || kind === 'con', trunk: trunkM});   // narrow spruces never need to fade out of the way
+      scene.add(g); trees.push({g: g, mats: mats.filter(function(m){ return m !== tkM; }), kind: kind, x: x, z: z, fade: 0, all: mats, low: !sp.tr && kind !== 'con'});   // only the low bushes never need to fade out of the way
       placed.push([x, z]);
     }
     /* ── GROUNDS: each building gets its own setting, painted onto a skin over the turntable and planted deliberately:
@@ -759,20 +761,36 @@ function init(api){
       c.scale.setScalar(1 - .42*k);
       o.mats.forEach(function(m){ if (!m.userData.c0) return; m.color.set(weather === 'autumn' && m.userData.ca ? m.userData.ca : m.userData.c0).lerp(tmpC.set(bare), k); }); });
   }
-  var tv = new T.Vector3();
+  var tc = new T.Vector3(), lastTT = 0, sized = false;
   function stepTrees(){
     if (!trees.length) return;
-    var tt = performance.now()/1000;
+    var tt = performance.now()/1000, dt = lastTT ? Math.min(.1, tt - lastTT) : .016; lastTT = tt;
     if (!reduced) trees.forEach(function(o){ var c = o.g.userData.crown; if (!c) return; var p = o.g.userData.ph; c.rotation.z = Math.sin(tt*.9 + p)*.018 + Math.sin(tt*2.3 + p*2)*.006; c.rotation.x = Math.cos(tt*.7 + p)*.012; });
-    tv.copy(cam.position).sub(centre).setY(0); var cd = tv.length(); tv.normalize();
+    if (!sized){ sized = true; trees.forEach(function(o){ var bb = new T.Box3().setFromObject(o.g); o.c = bb.getCenter(new T.Vector3()); var sz = bb.getSize(new T.Vector3()); o.r = Math.max(sz.x, sz.z)*.45; o.ry = sz.y*.45; }); }
+    /* the building's outline on screen; a tree fades only while it is nearer than the building and its crown covers that outline */
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (var i = 0; i < 8; i++){ tc.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(cam);
+      if (tc.x < x0) x0 = tc.x; if (tc.x > x1) x1 = tc.x; if (tc.y < y0) y0 = tc.y; if (tc.y > y1) y1 = tc.y; }
+    var dB = cam.position.distanceTo(centre), th = Math.tan(cam.fov*Math.PI/360), k = 1 - Math.exp(-dt*4.5);
     trees.forEach(function(o){
-      var dx = o.x - centre.x, dz = o.z - centre.z, dd = Math.hypot(dx, dz), dot = (dx*tv.x + dz*tv.z)/(dd || 1);
-      var block = !o.low && dot > .5 && dd < cd ? Math.min(1, (dot - .5)*4) : 0;
-      if (Math.abs(block - o.fade) < .01) return; o.fade += (block - o.fade)*.15;
-      o.mats.forEach(function(m){ var on = o.fade > .02; if (m.transparent !== on){ m.transparent = on; m.depthWrite = !on; m.needsUpdate = true; } m.opacity = 1 - o.fade*(m.userData.blob ? .96 : .82); });
-      o.g.traverse(function(ch){ if (ch.isMesh && ch.material === o.trunk) ch.visible = o.fade < .35; });
+      var want = 0;
+      if (!o.low){
+        var dT = cam.position.distanceTo(o.c);
+        if (dT < dB){
+          tc.copy(o.c).project(cam);
+          if (tc.z < 1){
+            var ry = Math.max(o.r, o.ry)/(dT*th), rx = o.r/(dT*th*cam.aspect);
+            var ox = Math.max(x0 - tc.x, 0, tc.x - x1)/rx, oy = Math.max(y0 - tc.y, 0, tc.y - y1)/ry, out = Math.hypot(ox, oy);
+            want = .85*(1 - T.MathUtils.smoothstep(out, .25, 1.05));
+          }
+        }
+      }
+      if (Math.abs(want - o.fade) < .002){ if (o.fade === want) return; o.fade = want; } else o.fade += (want - o.fade)*k;
+      var op = 1 - o.fade;
+      o.all.forEach(function(m){ m.opacity = op; if (m.userData.at0) m.alphaTest = m.userData.at0*op; m.depthWrite = o.fade < .02; });
     });
   }
+
 
   /* ═══════════ WINDOWS · a room behind every pane ("interior mapping"): the view ray is traced into a box of plastered walls,
      floor and ceiling behind the glass, so the windows have depth instead of a flat dark fill ═══════════ */
