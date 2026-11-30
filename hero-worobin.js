@@ -270,12 +270,12 @@ function attach(api, o){
   function poplarCrown(){ var g = lumpy([[0, 0, 0, .55], [.12, .9, .05, .5], [-.08, 1.8, -.05, .42], [0, 2.6, 0, .3], [.2, .45, -.15, .4], [-.2, 1.35, .15, .4]], 7.7, .14); g.scale(1, 1.25, 1); return g; }
   function merge(P, N){ var len = 0; P.forEach(function(a){ len += a.length; }); var p = new Float32Array(len), n = new Float32Array(len), at = 0;
     P.forEach(function(a, i){ p.set(a, at); n.set(N[i], at); at += a.length; }); var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); return g; }
-  function windy(m, amt, bare){                                                      // bare: the crown thins in winter (uWSnow)
+  function windy(m, amt, bare){                                                      // bare: the crown thins in winter (uWSnow), shrinking up from its foot so it stays on the trunk
     m.customProgramCacheKey = function(){ return 'windy' + amt + (bare ? 'b' : ''); };   // each variant its own program
     m.onBeforeCompile = function(sh){
       sh.uniforms.uTime = U.uTime; sh.uniforms.uWSnow = U.uWSnow; sh.uniforms.uWind = U.uWind;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime, uWSnow, uWind;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (bare ? 'transformed *= 1.0 - .3*uWSnow;\n' : '') + '#ifdef USE_INSTANCING\n vec3 ip = instanceMatrix[3].xyz;\n#else\n vec3 ip = vec3(0.0);\n#endif\n' +
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (bare ? 'transformed = (transformed - vec3(0.0, -.82, 0.0))*(1.0 - .3*uWSnow) + vec3(0.0, -.82, 0.0);\n' : '') + '#ifdef USE_INSTANCING\n vec3 ip = instanceMatrix[3].xyz;\n#else\n vec3 ip = vec3(0.0);\n#endif\n' +
           ' float k = max(0.0, position.y + 1.0)*uWind*(1.0 + .3*max(0.0, uWind - 1.0)*sin(uTime*.41 + ip.x*.02));\n transformed.x += (sin(uTime*1.1 + ip.x*.13 + ip.z*.07) + .35*sin(uTime*2.7 + ip.z*.3))*' + amt.toFixed(3) + '*k;\n transformed.z += cos(uTime*.9 + ip.z*.11)*' + (amt*.6).toFixed(3) + '*k;\n vLY = position.y; vLN = normal; vLP = position;')
         .replace('#include <common>', '#include <common>\nvarying float vLY; varying vec3 vLN, vLP;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLY; varying vec3 vLN, vLP;')

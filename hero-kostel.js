@@ -555,7 +555,7 @@ function attach(api, o){
     m.onBeforeCompile = function(sh){
       sh.uniforms.uTime = U.uTime; sh.uniforms.uWSnow = U.uWSnow;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime, uWSnow;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (bare ? 'transformed *= 1.0 - .3*uWSnow;\n' : '') + '#ifdef USE_INSTANCING\n vec3 ip = instanceMatrix[3].xyz;\n#else\n vec3 ip = vec3(0.0);\n#endif\n' +
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (bare ? 'transformed = (transformed - vec3(0.0, -.82, 0.0))*(1.0 - .3*uWSnow) + vec3(0.0, -.82, 0.0);\n' : '') + '#ifdef USE_INSTANCING\n vec3 ip = instanceMatrix[3].xyz;\n#else\n vec3 ip = vec3(0.0);\n#endif\n' +
           ' float k = max(0.0, position.y + 1.0);\n transformed.x += (sin(uTime*1.1 + ip.x*.13 + ip.z*.07) + .35*sin(uTime*2.7 + ip.z*.3))*' + amt.toFixed(3) + '*k;\n transformed.z += cos(uTime*.9 + ip.z*.11)*' + (amt*.6).toFixed(3) + '*k;\n vLY = position.y; vLN = normal; vLP = position;')
         .replace('#include <common>', '#include <common>\nvarying float vLY; varying vec3 vLN, vLP;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLY; varying vec3 vLN, vLP;')
@@ -605,7 +605,7 @@ function attach(api, o){
       var s = t[3]; q.setFromEuler(e.set(0, hash(t[0], t[2])*6.28, 0));
       m4.compose(pv.set(t[0], t[1] + trunkH*s + crownY*s, t[2]), q, sv.set(s, s*(kind === 'blob' ? .9 : 1), s)); im.setMatrixAt(i, m4);
       im.setColorAt(i, colors[Math.floor(hash(t[2], t[0])*colors.length)]);
-      m4.compose(pv.set(t[0], t[1] + trunkH*s/2, t[2]), q, sv.set(s, trunkH*s + .2, s)); tr.setMatrixAt(i, m4);
+      m4.compose(pv.set(t[0], t[1] + trunkH*s*.6, t[2]), q, sv.set(s, trunkH*s*1.2 + .2, s)); tr.setMatrixAt(i, m4);   // the trunk reaches up into the crown
     });
     im.castShadow = tr.castShadow = cast; im.receiveShadow = true; scene.add(im); scene.add(tr);
     if (kind !== 'cone') CROWNS.push({im: im, base: im.instanceColor.array.slice(), L: L});
