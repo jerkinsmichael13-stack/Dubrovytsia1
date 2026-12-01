@@ -31,10 +31,10 @@ ORDER = [
     'chastyna-3',
     ('povstannia', 'Ревком'), ('respublika', 'Республіка'), ('liudy', 'Люди'),
     'chastyna-4',
-    ('sud', 'Слідство й суд'), ('pidsudni', 'Підсудні'), ('holosy', 'Голоси'), ('nevynni', 'Не ті люди'),
+    ('sud', 'Слідство й суд'), ('pidsudni', 'Підсудні'), ('holosy', 'Голоси'), ('nevynni', 'Однофамільці'),
     'chastyna-5',
-    ('kharkiv-1925', 'Харків, 1925'), ('lyaskovtsi', 'Лясковці'), ('stepan', 'Степан'),
-    ('potim', 'Долі'), ('rozbizhnosti', 'Розбіжності'), ('dokumenty', 'Документи'), ('dzherelo', 'Джерела'),
+    ('kharkiv-1925', 'Харків, 1925'), ('stepan', 'Степан'),
+    ('dokumenty', 'Документи'), ('dzherelo', 'Джерела'),
 ]
 ROMAN = {'chastyna-1': 'I', 'chastyna-2': 'II', 'chastyna-3': 'III', 'chastyna-4': 'IV', 'chastyna-5': 'V'}
 
@@ -63,7 +63,7 @@ def docs_block(docs):
     """Список документів із групами за роками + панель пошуку й фільтрів."""
     from collections import Counter, OrderedDict
     e = html.escape
-    yr = lambda d: d['iso'][:4] if d['iso'][:4] <= '1925' else 'пізніше'
+    yr = lambda d: d['iso'][:4]
     groups = OrderedDict()
     for d in docs: groups.setdefault(yr(d), []).append(d)
     tc = Counter(doc_type(d) for d in docs)
@@ -92,7 +92,8 @@ def docs_block(docs):
 
 
 def build():
-    docs = sorted(json.loads(rd(R + 'w18-docs.json')), key=lambda d: d['iso'])
+    # у списку — документи до 1925 року включно; пізніші архівні аркуші (1930, 1977) не показуємо
+    docs = sorted((d for d in json.loads(rd(R + 'w18-docs.json')) if d['iso'][:4] <= '1925'), key=lambda d: d['iso'])
     docs_html = docs_block(docs)
     people = rd(R + 'tools/povstantsi/w18-list.html')
 

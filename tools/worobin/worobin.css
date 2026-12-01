@@ -1336,3 +1336,94 @@
 .w18-3d span{grid-column:1;font:400 .86rem/1.45 var(--ds-body);color:rgba(244,233,200,.72)}
 .w18-3d i{grid-column:2;grid-row:1/3;font:500 .9rem var(--ds-body);font-style:normal;color:#d4b25a}
 @media(max-width:520px){.w18-3d{grid-template-columns:1fr}.w18-3d i{grid-column:1;grid-row:auto}}
+
+/* § 1: обвинувачення й три групи джерел */
+.w18-charge{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr);gap:1.2rem clamp(1.6rem,4vw,3.4rem);margin:clamp(2.6rem,5vw,3.6rem) 0 0;padding:clamp(1.4rem,3vw,2rem) 0 0;border-top:1px solid var(--w-rule2)}
+.w18-charge-h h3{margin:0 0 .6rem;font:400 clamp(1.5rem,2.4vw,1.85rem)/1.15 var(--ds-display);color:var(--w-ink)}
+.w18-charge-h p{margin:0;font-size:.84rem;line-height:1.6;color:var(--w-ink3)}
+.w18-charge-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.w18-charge-l li{display:flex;flex-direction:column;padding:1.05rem 1.1rem 1.15rem;border-radius:8px;background:var(--w-alt);border-top:3px solid var(--ds-red)}
+.w18-charge-l b{align-self:flex-start;padding:.18rem .5rem;border-radius:4px;font:600 .72rem/1.4 var(--ds-body);color:#fff;background:var(--ds-red);font-variant-numeric:lining-nums}
+.w18-charge-l em{margin:.65rem 0 .4rem;font:normal 400 1.12rem/1.25 var(--ds-display);color:var(--w-ink)}
+.w18-charge-l span{font-size:.84rem;line-height:1.6;color:var(--w-ink2)}
+.w18-charge-pen{grid-column:2;margin:0;font-size:.86rem;line-height:1.6;color:var(--w-ink2)}
+.w18-srcx{margin:clamp(2.6rem,5vw,3.6rem) 0 0}
+.w18-srcx-h{margin:0 0 1.1rem;font:400 clamp(1.5rem,2.4vw,1.85rem)/1.15 var(--ds-display);color:var(--w-ink)}
+.w18-srcx-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.w18-srcx-g article{display:flex;flex-direction:column;padding:1.3rem 1.35rem 1.2rem;border-radius:10px;background:var(--w-card);border:1px solid var(--w-rule);--sx:var(--w-gold)}
+.w18-srcx-g .sx-pl{--sx:var(--w-plc)}.w18-srcx-g .sx-sov{--sx:var(--w-ember)}
+.w18-srcx-g small{display:flex;align-items:center;gap:.5rem;font:600 .62rem/1 var(--ds-body);letter-spacing:.16em;text-transform:uppercase;color:var(--sx)}
+.w18-srcx-g small::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--sx)}
+.w18-srcx-g h4{margin:.6rem 0 .45rem;font:400 1.32rem/1.2 var(--ds-display);color:var(--w-ink)}
+.w18-srcx-g article > p{margin:0 0 .9rem;font-size:.84rem;line-height:1.55;color:var(--w-ink3)}
+.w18-srcx-g ul{list-style:none;margin:0 0 1rem;padding:0;border-top:1px solid var(--w-rule)}
+.w18-srcx-g li{display:grid;grid-template-columns:4.1rem minmax(0,1fr);gap:.6rem;padding:.55rem 0;border-bottom:1px solid var(--w-rule);font-size:.85rem;line-height:1.5;color:var(--w-ink2)}
+.w18-srcx-g li time{font:500 .95rem/1.4 var(--ds-display);color:var(--sx);font-variant-numeric:lining-nums}
+.w18-srcx-g li a{color:var(--w-ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--sx) 45%,transparent);text-underline-offset:3px}
+.w18-srcx-g li a:hover{text-decoration-color:var(--sx)}
+.w18-srcx-a{margin-top:auto;align-self:flex-start;font:600 .8rem/1.3 var(--ds-body);color:var(--sx);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--sx) 40%,transparent)}
+.w18-srcx-a::after{content:' →'}
+.w18-srcx-a:hover{border-bottom-color:currentColor}
+@media(max-width:1000px){.w18-charge{grid-template-columns:1fr}.w18-charge-pen{grid-column:1}.w18-srcx-g{grid-template-columns:1fr}}
+@media(max-width:760px){.w18-charge-l{grid-template-columns:1fr}}
+.w18{--w-plc:#46597f}
+[data-theme="dark"] .w18{--w-plc:#9aaed6}
+.w18-inn-h{display:flex;align-items:center;gap:1rem;margin:2.2rem 0 1rem;font:600 .72rem/1 var(--ds-body);letter-spacing:.14em;text-transform:uppercase;color:var(--w-gold)}
+.w18-inn-h::after{content:'';flex:1;height:1px;background:var(--w-rule2)}
+.w18-inn p.w18-inn-doc{margin:-.2rem 0 .9rem}
+.w18-inn--one{grid-template-columns:minmax(0,1fr)}
+.w18-inn--one article{max-width:none}
+.w18-inn--one article>p:not([class]){columns:2 22rem;column-gap:2.2rem}
+/* Джерела */
+.w18-bib-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.6rem,4vw,3.6rem)}
+.w18-bib-c > section + section{margin-top:2.2rem}
+.w18-bib h3{display:flex;align-items:center;gap:1rem;margin:0 0 .4rem;font:600 .72rem/1 var(--ds-body);letter-spacing:.14em;text-transform:uppercase;color:var(--w-gold)}
+.w18-bib h3::after{content:'';flex:1;height:1px;background:var(--w-rule2)}
+.w18-bib-l{list-style:none;margin:0;padding:0}
+.w18-bib-l li{padding:.9rem 0;border-bottom:1px solid var(--w-rule);font-size:.9rem;line-height:1.6;color:var(--w-ink2)}
+.w18-bib-l b{font:500 1.08rem/1.35 var(--ds-display);color:var(--w-ink)}
+.w18-bib-l small{display:block;margin-top:.35rem;font-size:.76rem;line-height:1.5;color:var(--w-ink3)}
+.w18-bib-n{margin:.5rem 0 .3rem;font-size:.8rem;color:var(--w-ink3)}
+.w18-bib-t{list-style:none;margin:0;padding:0}
+.w18-bib-t li{display:grid;grid-template-columns:5.6rem minmax(0,1fr);gap:.9rem;padding:.62rem 0;border-bottom:1px solid var(--w-rule);font-size:.86rem;line-height:1.5;color:var(--w-ink2)}
+.w18-bib-t time{font:500 .95rem/1.45 var(--ds-display);color:var(--w-gold);font-variant-numeric:lining-nums}
+.w18-bib-t b{font-weight:600;color:var(--w-ink)}
+.w18-bib-t a{color:var(--w-ink2);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--w-gold) 40%,transparent);text-underline-offset:3px}
+.w18-bib-t a:hover{color:var(--w-ink);text-decoration-color:var(--w-gold)}
+@media(max-width:900px){.w18-bib-g{grid-template-columns:1fr}}
+@media(max-width:480px){.w18-bib-t li{grid-template-columns:1fr;gap:.1rem}}
+/* Харків, 1925: галерея рядами */
+.w18-k25-rows{margin:2.6rem 0 0;display:grid;gap:2.4rem}
+.w18-k25-r h3{display:flex;align-items:baseline;gap:.8rem;margin:0 0 1rem;padding-bottom:.55rem;border-bottom:1px solid var(--w-rule2);font:400 1.45rem/1.1 var(--ds-display);color:var(--w-ink)}
+.w18-k25-r h3 small{font:500 .74rem/1.2 var(--ds-body);color:var(--w-ink3)}
+.w18-k25-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1.4rem 1.1rem}
+.w18-k25-t{position:relative;scroll-margin-top:calc(var(--hdr-h,70px) + 90px)}
+.w18-k25-a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none;border-radius:8px;outline-offset:4px}
+.w18-k25-pic{position:relative;display:block;aspect-ratio:320/410;border-radius:6px;overflow:hidden;background:#1b1611;box-shadow:0 1px 0 var(--w-rule),0 10px 24px rgba(28,22,12,.12)}
+.w18-k25-pic img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.25) contrast(1.05);transition:transform .5s var(--ds-ease),filter .3s}
+.w18-k25-pic i{position:absolute;left:.45rem;bottom:.45rem;min-width:1.5rem;height:1.5rem;padding:0 .35rem;border-radius:1rem;background:rgba(16,13,10,.78);color:#f3e3b5;font:600 .7rem/1.5rem var(--ds-body);font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
+.w18-k25-t .w18-k25-role{margin:.7rem 0 .15rem;font:600 .64rem/1.35 var(--ds-body);letter-spacing:.07em;text-transform:uppercase;color:var(--w-gold)}
+.w18-k25-nm{font:500 1.18rem/1.15 var(--ds-display);color:var(--w-ink)}
+.w18-k25-t .w18-k25-sub{margin:.25rem 0 0;font:400 .74rem/1.4 var(--ds-body);color:var(--w-ink3)}
+.w18-k25-note{margin:.45rem 0 0;font:400 .8rem/1.5 var(--ds-body);color:var(--w-ink2)}
+.w18-k25-go{margin-top:auto;padding-top:.55rem;align-self:flex-start;font:600 .74rem/1.3 var(--ds-body);color:var(--w-gold);border-bottom:1px solid color-mix(in srgb,var(--w-gold) 40%,transparent)}
+.w18-k25-go::after{content:' →'}
+a.w18-k25-a:hover .w18-k25-pic img,a.w18-k25-a:focus-visible .w18-k25-pic img{transform:scale(1.05);filter:sepia(.1) contrast(1.08)}
+a.w18-k25-a:hover .w18-k25-go{border-bottom-color:currentColor}
+a.w18-k25-a:hover .w18-k25-nm{color:var(--w-ember)}
+.w18-k25-t.is-fam .w18-k25-pic{opacity:.92}
+.w18-k25-t.on .w18-k25-pic,.w18-k25-t.flash .w18-k25-pic{box-shadow:0 0 0 3px var(--w-gold),0 10px 24px rgba(28,22,12,.16)}
+.w18-k25-t .w18-k25-back{position:absolute;top:.4rem;right:.4rem;display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:0;border-radius:50%;background:rgba(16,13,10,.62);color:#f3e3b5;text-decoration:none;cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+.w18-k25-t .w18-k25-back svg{width:1.05rem;height:1.05rem}
+.w18-k25-t:hover .w18-k25-back,.w18-k25-t .w18-k25-back:focus-visible{opacity:1}
+.w18-k25-t .w18-k25-back:hover{background:#e2bd5a;color:#1c1917}
+@media(hover:none){.w18-k25-t .w18-k25-back{opacity:1}}
+.w18-k25-rows + .w18-k25-x{margin-top:2.6rem;padding-top:1.4rem;border-top:1px solid var(--w-rule2)}
+@media(max-width:600px){.w18-k25-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .9rem}.w18-k25-nm{font-size:1.06rem}}
+.w18-ic-v{width:100%;margin:0 0 1.3rem;border-collapse:collapse;font-size:.78rem;line-height:1.35;font-variant-numeric:lining-nums}
+.w18-ic-v th,.w18-ic-v td{padding:.34rem 0;border-bottom:1px dotted var(--w-rule2);text-align:left;font-weight:400}
+.w18-ic-v thead th{padding-top:0;font:600 .62rem/1.3 var(--ds-body);letter-spacing:.1em;text-transform:uppercase;color:var(--w-ink3)}
+.w18-ic-v tbody th{color:var(--w-ink)}
+.w18-ic-v td{color:var(--w-ink2);white-space:nowrap;padding-left:.6rem}
+.w18-ic-v td.ok{color:var(--w-plc);font-style:italic}
+.w18-srcx-g li > span{min-width:0}

@@ -318,7 +318,7 @@
   var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var faces = {}, legs = {};
   [].forEach.call(sec.querySelectorAll('.w18-k25-f'), function(f){ faces[f.getAttribute('data-k')] = f; });
-  [].forEach.call(sec.querySelectorAll('.w18-k25-row a'), function(a){ legs[a.getAttribute('data-k')] = a; });
+  [].forEach.call(sec.querySelectorAll('.w18-k25-t'), function(a){ legs[a.getAttribute('data-k')] = a; });
   var cur = null, timer = null;
   var hl = function(k){
     if (cur === k) return; clear(); var f = faces[k]; if (!f) return; cur = k;
@@ -362,9 +362,8 @@
     var a = legs[k];
     a.addEventListener('mouseenter', function(){ clearTimeout(timer); hl(k); });
     a.addEventListener('mouseleave', clear);
-    a.addEventListener('focus', function(){ hl(k); });
-    a.addEventListener('blur', clear);
-    a.addEventListener('click', function(e){ e.preventDefault(); toCard(k); });
+    a.addEventListener('focusin', function(){ hl(k); });
+    a.addEventListener('focusout', clear);
   });
   [].forEach.call(sec.querySelectorAll('.w18-k25-back'), function(b){
     b.addEventListener('click', function(){ showFace(b.getAttribute('data-k')); });
