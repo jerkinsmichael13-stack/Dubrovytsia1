@@ -153,7 +153,7 @@ page = f'''{head_start}<meta name="description" content="{e(desc)}">
       <nav class="cover-crumbs" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><a href="plater.html">Плятери</a><span>/</span><a href="worobin-1918.html">Воробин, 1918</a><span>/</span>Учасники</nav>
       <p class="cover-kicker">Дубровицьке повстання · листопад 1918 — січень 1919</p>
       <h1 class="cover-title">Учасники <em>повстання</em></h1>
-      <p class="cover-lede">Хто підняв Дубровицю, хто вів загони на Воробин, хто лежав пораненим у лікарні й хто сидів потім на лаві підсудних. Про кожного — окремо, що каже польська кримінальна справа, що пише радянська книжка Лева Степанова, газети й родинні архіви.</p>
+      <p class="cover-lede">Хто готував повстання в Дубровиці, хто вів загони на Воробин, хто лежав пораненим у шпиталі й кого потім судили. Про кожного окремо зібрано, що каже польська кримінальна справа, що пише Лев Степанов, що писали газети і що відомо з родинних переказів.</p>
       <dl class="cover-facts">
         <div><dt>людей у реєстрі</dt><dd>{n_all}</dd></div>
         <div><dt>згадані в польській справі</dt><dd>{n_case}</dd></div>
@@ -214,17 +214,26 @@ print('povstantsi-1918.html', len(page), 'людей', n_all, 'повних', n_
 
 # ── для розділу «Люди» сторінки worobin-1918: стислий покажчик (повні біографії — у реєстрі) ──
 def w18_list():
-    ph = [p for p in P if p.get('photo')][:14]
-    out = ['<div class="w18-ppl3">',
-           '<a class="w18-ppl3-cta" href="povstantsi-1918.html"><span class="w18-ppl3-faces" aria-hidden="true">'
-           + ''.join(f'<img src="{p["photo"]}" alt="" loading="lazy" decoding="async">' for p in ph)
-           + f'</span><b>Реєстр учасників повстання</b><span>{n_all} людей · біографії, де кожне джерело подано окремо, фото й згадки в пресі</span><i>Відкрити реєстр →</i></a>',
-           '<dl class="w18-ppl3-t">']
+    def life(p):
+        l = (p.get('life') or '').strip()
+        return '' if not l or l in ('? — ?', '—') else l
+    def entry(p):
+        ph = (f'<img src="{p["photo"]}" alt="" loading="lazy" decoding="async">' if p.get('photo')
+              else f'<span aria-hidden="true">{initials(p["name"])}</span>')
+        meta = ' · '.join(x for x in (p.get('place') if p.get('place') not in (None, '', '—') else '', life(p)) if x)
+        case = '<i title="згаданий у польській кримінальній справі">у справі</i>' if 'S' in p['src'] else ''
+        return (f'<li><a href="povstantsi-1918.html#p-{p["id"]}"><span class="w18-ix-f">{ph}</span>'
+                f'<span class="w18-ix-t"><b>{e(p["name"])}</b><small>{e(p["role"])}</small>'
+                f'<span class="w18-ix-m">{e(meta)}{case}</span></span></a></li>')
+    n_case = sum('S' in p['src'] for p in P)
+    out = ['<div class="w18-ix">',
+           f'<p class="w18-ix-sum"><b>{n_all}</b> людей у реєстрі, з них <b>{n_case}</b> згадані в польській кримінальній справі. '
+           f'<a href="povstantsi-1918.html">Відкрити реєстр з біографіями →</a></p>']
     for t, title, desc in TIERS:
         ps = [p for p in P if p['tier'] == t]
-        out.append(f'<dt><b>{ROMAN[t]}</b> {title} <small>{len(ps)}</small></dt><dd>'
-                   + ', '.join(f'<a href="povstantsi-1918.html#p-{p["id"]}">{e(p["name"])}</a>' for p in ps) + '</dd>')
-    out.append('</dl></div>')
+        out.append(f'<section class="w18-ix-g"><h3><b>{ROMAN[t]}</b>{title}<small>{len(ps)}</small></h3><p>{e(desc)}</p>'
+                   f'<ul>{"".join(entry(p) for p in ps)}</ul></section>')
+    out.append('</div>')
     return ''.join(out)
 open(os.path.join(HERE, 'w18-list.html'), 'w', encoding='utf-8').write(w18_list())
 
