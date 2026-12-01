@@ -1014,12 +1014,27 @@ var POSTS = [[-136, 2], [-136, -31], [-112, -62], [-112, -2], [-80, -31], [-70, 
 var DEF2 = [[-86, -40], [-86, -22], [-80, -41], [-80, -21], [-72, -38], [-72, -24], [-71, -52], [-71, -10], [-74, -62], [-74, -1], [-66, -31], [-109, -26], [-109, -37], [-90, -62], [-90, -1], [-68, -42]];   // варта займає позиції довкола палацу
 var IN_N = [cN[0] + 4, cN[1]], IN_S = [cS[0] + 4, cS[1]];
 var INNER = [[-80, -30], [-80, -33], [-80, -27], [-82, -36], [-82, -25], [-78, -31]];
+function ovm(){ var r = {}; for (var a = 0; a < arguments.length; a++) for (var k in arguments[a]) r[k] = arguments[a][k]; return r; }
+var GONE = {12: {c: [70, -30], hide: true}, 13: {c: [70, -30], hide: true}, 14: {c: [70, -30], hide: true}, 15: {c: [70, -30], hide: true}}, WND_IN = {c: [cN[0] + 3, cN[1]], hide: true};
 var GROUPS = [
-  {id: 'def', cls: 'def', col: 0x3c5f9f, n: 22,
-   st: [{pts: POSTS.concat(INNER)}, {pts: POSTS.concat(INNER)}, {pts: DEF2.concat(INNER)},
-        {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_N, r: 2, hide: true}, {c: IN_N, r: 2, hide: true},
-        Cc(-72, -31, 4.2), {line: [-143.8, -54, -153.6, -8], fallAt: 1.3}, {line: [-143.8, -54, -153.6, -8], down: true}],
+  // варта: 16 стражників Кальтенберга. Десятеро загинуть; Ліпінського й Піскунова (0, 1) поранять — вони лишаться в будинку й виживуть;
+  // ще четверо (12–15) серед загиблих не значаться — вони зникають, коли варта відступає до будинку.
+  {id: 'def', cls: 'def', col: 0x3c5f9f, n: 16,
+   st: [{pts: POSTS}, {pts: POSTS}, {pts: DEF2},
+        {c: IN_S, r: 2, hide: true, ov: GONE}, {c: IN_S, r: 2, hide: true, ov: GONE}, {c: IN_S, r: 2, hide: true, ov: GONE}, {c: IN_S, r: 2, hide: true, ov: GONE},
+        {c: IN_N, r: 2, hide: true, ov: GONE}, {c: IN_N, r: 2, hide: true, ov: GONE},
+        Cc(-72, -31, 3.6, {unarmed: true, ov: ovm(GONE, {0: WND_IN, 1: WND_IN})}),
+        {line: [-143.8, -54, -148.7, -31.4], fallAt: 1.3, unarmed: true, ov: ovm(GONE, {0: WND_IN, 1: WND_IN})},
+        {line: [-143.8, -54, -148.7, -31.4], down: true, unarmed: true, ov: ovm(GONE, {0: {c: [-58, -22], down: true}, 1: {c: [-55, -19], down: true}})}],
    lab: ['', 'варта на постах', 'варта займає позиції', 'оборонці відступають до палацу', 'оборонці в правому крилі', 'оборонці в правому крилі', 'оборонці в правому крилі', 'оборонці через горище — в ліве крило', 'оборонці в лівому крилі', 'полонені', 'полонених вивели на дорогу', '']},
+  // Плятери, повірений Пшедзимирський (0), ветеринар Росін (1: поранений, лишиться в будинку й помре від ран) і службовці маєтку
+  {id: 'civ', cls: 'def', fig: 'civ', col: 0x3c5f9f, n: 12,
+   st: [{c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true},
+        {c: IN_N, r: 2, hide: true}, {c: IN_N, r: 2, hide: true},
+        Cc(-75, -26, 3.2, {ov: {1: WND_IN}}),
+        {line: [-149.2, -29, -153.6, -8], fallAt: 1.3, ov: {0: {c: [-120, -76]}, 1: WND_IN}},
+        {line: [-149.2, -29, -153.6, -8], down: true, ov: {0: {c: [-120, -76], down: true}, 1: WND_IN}}],
+   lab: ['', '', '', '', '', '', '', '', '', '', '', '']},
   {id: 'a1', cls: 'att', col: 0xa33a2a, n: 34, spawn: [-227, 470],
    st: [null, null, Cc(-191, 210, 11), Cc(-118, 10, 9), Cc(-96, 14, 9), Cc(-66, 8, 7), Cc(-96, 14, 9), Cc(-96, 14, 9), Cc(-98, 16, 10), Cc(-62, -12, 9), Cc(-166, -30, 7), {hide: true, c: [-225, 450], r: 10}],
    lab: ['', '', 'загін № 1 · шляхом з Дубровиці', 'загін № 1 · крізь браму', 'нападники', 'шукають вартових', 'нападники', 'нападники', 'нападники', 'нападники', 'нападники', '']},
@@ -1027,8 +1042,8 @@ var GROUPS = [
    st: [null, null, Cc(-245, 40, 10), Cc(-120, -44, 7), Cc(-120, -44, 7), Cc(-120, -44, 7), Cc(-120, -44, 7), Cc(-120, -42, 7), Cc(-120, -42, 7), Cc(-68, -64, 6), Cc(-162, -48, 5), {hide: true, c: [-350, 60], r: 8}],
    lab: ['', '', 'загін № 3 · з флангу', 'загін № 3 · за палацом, від шляху', '', '', '', '', '', '', '', '']},
   {id: 'a2', cls: 'att', col: 0xa33a2a, n: 26, spawn: [70, 460],
-   st: [null, null, Cc(52, 140, 10), Cc(-34, 52, 7), Cc(-62, -16, 8), Cc(-60, 52, 7), Cc(-62, -16, 8), Cc(-60, -18, 8), Cc(-60, -18, 8), Cc(-52, -31, 7), Cc(-168, -12, 5), {hide: true, c: [70, 450], r: 8}],
-   lab: ['', '', 'загін № 2 · з флангу, з боку саду', 'загін № 2 · повз німецькі пости', 'загін № 2 · на подвір\'ї', 'обшук службових помешкань', '', '', '', '', '', '']},
+   st: [null, null, Cc(52, 140, 10), Cc(-34, 52, 7), Cc(-62, -16, 8), Cc(-60, 52, 7), Cc(-62, -16, 8), Cc(-60, -18, 8), Cc(-60, -18, 8), Cc(-52, -31, 7), Cc(-168, -12, 5), Cc(-63, -16, 4)],
+   lab: ['', '', 'загін № 2 · з флангу, з боку саду', 'загін № 2 · повз німецькі пости', 'загін № 2 · на подвір\'ї', 'обшук службових помешкань', '', '', '', '', '', 'б\'ють поранених прикладами']},
   {id: 'a4', cls: 'att', col: 0xa33a2a, n: 20, spawn: [40, -500], 
    st: [null, null, Cc(57, -238, 6, {hold: true}), Cc(-90, -76, 7, {delay: 2600}), Cc(-90, -76, 7), Cc(-90, -76, 7), Cc(-90, -76, 7), Cc(-90, -74, 7), Cc(-90, -74, 7), Cc(-48, -22, 5), Cc(-154, -68, 4), {hide: true, c: [-80, -490], r: 8}],
    lab: ['', '', 'загін № 4 · чекає ракети', 'загін № 4 · іде в атаку', '', '', '', '', '', '', '', '']},
@@ -1038,6 +1053,10 @@ var GROUPS = [
   {id: 'moch', cls: 'att', col: 0xa33a2a, n: 18, spawn: [-360, -100],
    st: [null, null, null, null, null, null, null, null, Cc(-212, -90, 6), Cc(-110, -70, 6), Cc(-148, -84, 5), {hide: true, c: [-360, -100], r: 6}],
    lab: ['', '', '', '', '', '', '', '', 'загін Ісаака Петрушка · з Мочулища', '', '', '']},
+  // управитель Мольський — бранець загону з Мочулища: іде з ним без зброї, живим
+  {id: 'mol', cls: 'def', fig: 'civ', col: 0x3c5f9f, n: 1, spawn: [-360, -100],
+   st: [null, null, null, null, null, null, null, null, Cc(-210, -92, 1), Cc(-107, -69, 1), Cc(-145, -82, 1), {hide: true, c: [-360, -100], r: 1}],
+   lab: ['', '', '', '', '', '', '', '', '', '', '', '']},
   {id: 'ger', cls: 'ger', col: 0x6f7a5e, n: 9,
    st: STEPS.map(function(){ return {pts: [[-14, 44], [12, 44], [36, 44], [58, 44], [-6, 55], [18, 57], [42, 55], [30, 62], [26, 60]]}; }),
    lab: ['', 'німецька артилерія · пости з боку саду', 'німецькі пости', 'німецькі пости', '', '', '', '', '', '', '', '']}
@@ -1054,7 +1073,7 @@ var PINS = [
   [[[-232, -96], 'ведуть управителя Мольського']],
   [[[-76, -36], 'складають зброю'], [[-56, -22], '«на голосування»']],
   [[[-143, -62], 'розстріл на дорозі'], [[-120, -76], 'Пшедзимирського вбито при втечі']],
-  [[[-149, -32], '21 тіло рядком'], [[-200, 250], 'Нашора з бочкою горілки']]
+  [[[-149, -32], '21 тіло рядком'], [[-57, -20], 'Ліпінський і Піскунов — живі'], [[-200, 250], 'Нашора з бочкою горілки']]
 ];
 /* навігація: люди обходять будівлі, мур і паркан і заходять крізь брами, двері й міст */
 var OBST = [PAL.N, PAL.M, PAL.S, OF1, OF2, NB].concat(SMALL, NORTH, FOREST, [aabb(BARN7)]);
@@ -1104,8 +1123,8 @@ var ROUTES_DEF = [
 /* фігури в одязі доби: селяни — кожухи й свити, смушеві шапки, червона кокарда й пов'язка; варта — шинелі й кашкети з синьою стрічкою;
    німці — польові сірі шинелі й сталеві шоломи. Одяг — body (колір кожному свій), барва сторони — mark (світиться вночі). */
 function personGeo(kind){
-  var body = [], rest = [], mark = [], att = kind === 'att', ger = kind === 'ger';
-  var cl = ger ? 1.28 : att ? 1.16 : 1.2, coat = new T.CylinderGeometry(.23, ger ? .43 : att ? .46 : .41, cl, 10); coat.translate(0, 1.6 - cl/2, 0); body.push([coat]);
+  var body = [], rest = [], mark = [], guns = [], att = kind === 'att', ger = kind === 'ger', civ = kind === 'civ';
+  var cl = civ ? 1.34 : ger ? 1.28 : att ? 1.16 : 1.2, coat = new T.CylinderGeometry(.23, ger ? .43 : att ? .46 : .41, cl, 10); coat.translate(0, 1.6 - cl/2, 0); body.push([coat]);
   var sh = new T.SphereGeometry(.27, 10, 6); sh.scale(1.12, .55, .88); sh.translate(0, 1.6, 0); body.push([sh]);
   [-1, 1].forEach(function(s){ var a = new T.CylinderGeometry(.075, .095, .68, 6); a.translate(0, -.34, 0); a.rotateZ(s*.16); a.rotateX(-.28); a.translate(s*.32, 1.58, .02); body.push([a]);
     var hn = new T.SphereGeometry(.06, 6, 5); hn.translate(s*.42, .95, .18); rest.push([hn, 0xc9a283]); });
@@ -1121,41 +1140,54 @@ function personGeo(kind){
     var sk = new T.CylinderGeometry(.2, .25, .1, 12, 1, true); sk.translate(0, 1.86, -.02); rest.push([sk, 0x4a5142]);
     var col = new T.TorusGeometry(.17, .045, 5, 12); col.rotateX(Math.PI/2); col.translate(0, 1.66, 0); mark.push([col]);
     [-1, 1].forEach(function(s){ var pu = new T.BoxGeometry(.12, .1, .07); pu.translate(s*.14, 1.18, .25); rest.push([pu, 0x3a2e22]); }); }
+  else if (civ){ var brim = new T.CylinderGeometry(.26, .26, .025, 14); brim.translate(0, 1.95, 0); rest.push([brim, 0x1d1a17]);                // цивільні: фетровий капелюх
+    var crown = new T.CylinderGeometry(.15, .165, .17, 12); crown.translate(0, 2.04, 0); rest.push([crown, 0x1d1a17]);
+    var bd2 = new T.CylinderGeometry(.168, .168, .04, 12, 1, true); bd2.translate(0, 1.98, 0); mark.push([bd2]); }
   else { var cap = new T.CylinderGeometry(.17, .15, .13, 10); cap.translate(0, 1.97, 0); rest.push([cap, 0x232838]);                          // кашкет варти
     var vs = new T.BoxGeometry(.2, .025, .12); vs.translate(0, 1.92, .15); rest.push([vs, 0x141414]);
     var bd = new T.CylinderGeometry(.172, .172, .045, 10, 1, true); bd.translate(0, 1.935, 0); mark.push([bd]);
     [-1, 1].forEach(function(s){ var ep = new T.BoxGeometry(.12, .03, .2); ep.translate(s*.27, 1.64, 0); rest.push([ep, 0x2c3242]); }); }
-  var gl = ger || !att ? 1.3 : 1.05, gun = new T.BoxGeometry(.05, gl, .07); gun.rotateZ(.25); gun.translate(.28, 1.42, -.16); rest.push([gun, 0x3a2a1c]);
-  var brl = new T.CylinderGeometry(.018, .018, .45, 5); brl.rotateZ(.25); brl.translate(.28 - Math.sin(.25)*(gl/2 + .2), 1.42 + Math.cos(.25)*(gl/2 + .2), -.16); rest.push([brl, 0x1a1a1a]);
-  return {body: mergeG(body), rest: mergeG(rest, true), mark: mergeG(mark.length ? mark : [[new T.BoxGeometry(.01, .01, .01)]])};
+  if (!civ){ var gl = ger || !att ? 1.3 : 1.05, gun = new T.BoxGeometry(.05, gl, .07); gun.rotateZ(.25); gun.translate(.28, 1.42, -.16); guns.push([gun, 0x3a2a1c]);   // гвинтівка окремо: полонені її складають
+    var brl = new T.CylinderGeometry(.018, .018, .45, 5); brl.rotateZ(.25); brl.translate(.28 - Math.sin(.25)*(gl/2 + .2), 1.42 + Math.cos(.25)*(gl/2 + .2), -.16); guns.push([brl, 0x1a1a1a]); }
+  return {body: mergeG(body), rest: mergeG(rest, true), mark: mergeG(mark.length ? mark : [[new T.BoxGeometry(.01, .01, .01)]]), gun: guns.length ? mergeG(guns, true) : null};
 }
-var FIG = {def: personGeo('def'), att: personGeo('att'), ger: personGeo('ger')}, FIG_S = 1.45;
-var CLOTH = {att: [0x86684a, 0x9a8160, 0x5e5546, 0x6a604e, 0x4e463c, 0x74593e, 0x7d6f58], def: [0x3b4150, 0x444a3c, 0x353a44, 0x4c4a42, 0x5a5a52], ger: [0x5e6352, 0x646856, 0x585d4d]};
+var FIG = {def: personGeo('def'), civ: personGeo('civ'), att: personGeo('att'), ger: personGeo('ger')}, FIG_S = 1.45, ZERO_M = new T.Matrix4().makeScale(0, 0, 0);
+var CLOTH = {att: [0x86684a, 0x9a8160, 0x5e5546, 0x6a604e, 0x4e463c, 0x74593e, 0x7d6f58], def: [0x3b4150, 0x444a3c, 0x353a44, 0x4c4a42, 0x5a5a52], civ: [0x2a2724, 0x3a332c, 0x2f3236, 0x4a4036, 0x24262a], ger: [0x5e6352, 0x646856, 0x585d4d]};
 var restMat = new T.MeshStandardMaterial({vertexColors: true, roughness: .8});
 GROUPS.forEach(function(G){
-  var geo = FIG[G.cls];
+  var geo = FIG[G.fig || G.cls];
   G.mesh = new T.InstancedMesh(geo.body, new T.MeshStandardMaterial({color: 0xffffff, roughness: .92}), G.n);
   G.rest = new T.InstancedMesh(geo.rest, restMat, G.n);
+  if (geo.gun){ G.gun = new T.InstancedMesh(geo.gun, restMat, G.n); G.gun.castShadow = true; G.gun.frustumCulled = false; G.gun.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(G.gun); }
   G.mark = new T.InstancedMesh(geo.mark, new T.MeshStandardMaterial({color: G.col, roughness: .6, emissive: G.col, emissiveIntensity: .5}), G.n);
   [G.mesh, G.rest, G.mark].forEach(function(m){ m.castShadow = true; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(m); });
-  var cp = CLOTH[G.cls]; for (var k = 0; k < G.n; k++) G.mesh.setColorAt(k, col(cp[(hash(k, 11 + G.n)*cp.length)|0]).offsetHSL(0, (hash(k, 5) - .5)*.05, (hash(k, 3) - .5)*.08 - (G.cls === 'att' ? .07 : 0)));
+  var cp = CLOTH[G.fig || G.cls]; for (var k = 0; k < G.n; k++) G.mesh.setColorAt(k, col(cp[(hash(k, 11 + G.n)*cp.length)|0]).offsetHSL(0, (hash(k, 5) - .5)*.05, (hash(k, 3) - .5)*.08 - (G.cls === 'att' ? .07 : 0)));
   G.from = []; G.to = []; G.cur = []; for (k = 0; k < G.n; k++){ G.from.push([0, 0, 0, 0]); G.to.push([0, 0, 0, 0]); G.cur.push([0, 0, 0, 0]); }
   G.ring = new T.Mesh(new T.RingGeometry(.92, 1, 64), new T.MeshBasicMaterial({color: G.col, transparent: true, opacity: 0, depthWrite: false, fog: false})); G.ring.rotation.x = -Math.PI/2; G.ring.renderOrder = 3; scene.add(G.ring);
   G.disc = new T.Mesh(new T.CircleGeometry(1, 48), new T.MeshBasicMaterial({color: G.col, transparent: true, opacity: 0, depthWrite: false, fog: false})); G.disc.rotation.x = -Math.PI/2; G.disc.renderOrder = 2; scene.add(G.disc);
 });
 function layout(G, k){
-  var st = G.st[k], out = [];
-  for (var i = 0; i < G.n; i++){
+  var st = G.st[k], out = [], ov = st && st.ov || {}, slot = [], ns = 0, i;
+  for (i = 0; i < G.n; i++) if (!ov[i]) slot[i] = ns++;
+  for (i = 0; i < G.n; i++){
     if (!st){ var sp0 = G.spawn || [0, 0]; out.push([sp0[0], sp0[1], 0, 0]); continue; }
-    var x, z;
+    var x, z, o = ov[i];
+    if (o){ out.push([o.c[0] + (hash(i, 13) - .5)*1.6, o.c[1] + (hash(i, 17) - .5)*1.6, o.hide ? 0 : 1, o.down ? 1 : 0]); continue; }   // окрема роль: поранений, утікач, той, хто зник
     if (st.pts){ var p = st.pts[i % st.pts.length]; x = p[0] + (i >= st.pts.length ? 1.4 : 0); z = p[1] + (i >= st.pts.length ? 1.1 : 0); }
-    else if (st.line){ var f = G.n > 1 ? i/(G.n - 1) : .5; x = lerp(st.line[0], st.line[2], f); z = lerp(st.line[1], st.line[3], f); }
+    else if (st.line){ var f = ns > 1 ? slot[i]/(ns - 1) : .5; x = lerp(st.line[0], st.line[2], f); z = lerp(st.line[1], st.line[3], f); }
     else { var a = i*2.39996, rr = st.r*Math.sqrt((i + .5)/G.n); x = st.c[0] + Math.cos(a)*rr; z = st.c[1] + Math.sin(a)*rr; }
     out.push([x, z, st.hide ? 0 : 1, st.down ? 1 : 0]);
   }
   return out;
 }
 
+/* складена зброя: купа гвинтівок біля входу, з капітуляції */
+var pileGeo = (function(){ var s = new T.BoxGeometry(1.3, .05, .07), b = new T.CylinderGeometry(.018, .018, .45, 5); b.rotateZ(Math.PI/2); b.translate(-.86, 0, 0);
+  return mergeG([[s, 0x3a2a1c], [b, 0x1a1a1a]], true); })();
+var gunPile = new T.InstancedMesh(pileGeo, restMat, 12); gunPile.visible = false; gunPile.castShadow = true; scene.add(gunPile); gunPile.userData.set = false;
+function placePile(){ for (var k = 0; k < 12; k++){ var px = -77 + (hash(k, 21) - .5)*2.6, pz = -37 + (hash(k, 23) - .5)*2;
+    dummy.position.set(px, gY(px, pz) + .06 + (k % 3)*.08, pz); dummy.rotation.set(0, hash(k, 27)*6.28, (hash(k, 25) - .5)*.15); dummy.scale.setScalar(FIG_S); dummy.updateMatrix(); gunPile.setMatrixAt(k, dummy.matrix); }
+  gunPile.instanceMatrix.needsUpdate = true; gunPile.userData.set = true; }
 /* маршрути: світлі стрічки з «біжучими» шевронами і стрілкою */
 var chevTex = (function(){ var c = document.createElement('canvas'); c.width = 64; c.height = 64; var g = c.getContext('2d');
   var gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.3, 'rgba(255,255,255,.04)'); gr.addColorStop(.7, 'rgba(255,255,255,.04)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -1380,8 +1412,8 @@ function go(k, instant){
       G.to[i] = L[i]; }
     G.labText = (G.lab && G.lab[k]) || ''; planPaths(G, first || instant, k); });
   fromHour = curHour; fireFrom = fireCur.slice(); roofFrom = roofCur.slice();
-  step = k; twStart = performance.now(); tw = first ? 1 : 0; volleyDone = false; afterShot = 0; VOLLEY_T = GROUPS[0].dur/1000 + 1.3 + (k === 10 ? voiceLen(10) + 1.2 : 0);
-  showVoice(k, k === 10 ? GROUPS[0].dur/1000 + .9 : first ? 99 : k === 3 ? 5 : 2.4);   // на кроці 3 цитата — після ракети showArch(k);
+  step = k; twStart = performance.now(); tw = first ? 1 : 0; volleyDone = false; afterShot = 0; VOLLEY_T = Math.max(GROUPS[0].dur || TW, GROUPS[1].dur || TW)/1000 + 1.3 + (k === 10 ? voiceLen(10) + 1.2 : 0);
+  showVoice(k, k === 10 ? Math.max(GROUPS[0].dur || TW, GROUPS[1].dur || TW)/1000 + .9 : first ? 99 : k === 3 ? 5 : 2.4);   // на кроці 3 цитата — після ракети showArch(k);
   var s = STEPS[k]; cT.textContent = s.time; cT.classList.toggle('long', s.time.length > 7); cD.textContent = s.day; cH.textContent = s.h; cP.textContent = s.p; cS2.textContent = s.s;
   var card = document.getElementById('card'); card.classList.remove('fresh'); void card.offsetWidth; card.classList.add('fresh');
   tickEls.forEach(function(b, j){ b.classList.toggle('cur', j === k); b.classList.toggle('done', j < k); var sp = b.firstChild; if (!sp._short) sp._short = sp.textContent; sp.textContent = j === k ? sp.dataset.full : sp._short; });
@@ -1603,12 +1635,13 @@ function frame(now){
       var face = moving ? Math.atan2(dirx, dirz) : (G.cls === 'def' ? Math.atan2(c[0] + 88, c[1] + 31) : Math.atan2(-88 - c[0], -31 - c[1])) + (hash(i, 7) - .5)*.8;
       dummy.position.set(c[0], gy + bob, c[1]); dummy.rotation.set(c[3]*Math.PI/2, face, moving ? Math.sin(now*.014 + i)*.06 : 0); dummy.scale.setScalar(Math.max(.001, c[2])*FIG_S);
       dummy.updateMatrix(); G.mesh.setMatrixAt(i, dummy.matrix); G.rest.setMatrixAt(i, dummy.matrix); G.mark.setMatrixAt(i, dummy.matrix);
+      if (G.gun) G.gun.setMatrixAt(i, stc && stc.unarmed && ei > .2 ? ZERO_M : dummy.matrix);                                 // зброю склали
       if (c[2] > .3 && !c[3]){ sx += c[0]; sz2 += c[1]; nv++; }
       if (G.cls === 'att' && i % 4 === 0 && c[2] > .5 && night > .2 && tIdx < TORCH.n){
         torchArr[tIdx*3] = c[0] + .45; torchArr[tIdx*3 + 1] = gy + 3.6 + bob + Math.sin(now*.02 + i)*.1; torchArr[tIdx*3 + 2] = c[1];
         tCol[tIdx*3] = 1; tCol[tIdx*3 + 1] = .55 + Math.sin(now*.03 + i)*.08; tCol[tIdx*3 + 2] = .18; tSz[tIdx] = 1.5 + Math.sin(now*.025 + i*3)*.35; tA[tIdx] = night*c[2]; tIdx++; }
     }
-    G.mesh.instanceMatrix.needsUpdate = G.rest.instanceMatrix.needsUpdate = G.mark.instanceMatrix.needsUpdate = true;
+    G.mesh.instanceMatrix.needsUpdate = G.rest.instanceMatrix.needsUpdate = G.mark.instanceMatrix.needsUpdate = true; if (G.gun) G.gun.instanceMatrix.needsUpdate = true;
     G.mark.material.emissiveIntensity = .5 + night*1.3;
     var txt = G.labText;
     if (nv && txt) G.labPos.set(sx/nv, H(sx/nv, sz2/nv) + 7, sz2/nv);
@@ -1635,8 +1668,9 @@ function frame(now){
   for (var ri = 0; ri < RN; ri++){ var R1 = RS[ri]; R1[1] -= dt*26; R1[0] += dt*4; if (R1[1] < 0){ R1[1] += 70; R1[0] = rnd()*240 - 120; R1[2] = rnd()*240 - 120; }
     var bx0 = tgt.x + R1[0], bz0 = tgt.z + R1[2], by0 = H(bx0, bz0) + R1[1]; rnPos[ri*6] = bx0; rnPos[ri*6 + 1] = by0; rnPos[ri*6 + 2] = bz0; rnPos[ri*6 + 3] = bx0 + .25; rnPos[ri*6 + 4] = by0 - 1.4; rnPos[ri*6 + 5] = bz0; }
   rnGeo.attributes.position.needsUpdate = true; rainLines.material.opacity = rainCur*.22;
+  if (!gunPile.userData.set) placePile(); gunPile.visible = step >= 9 && (step > 9 || tw > .55);
   // підвода
-  if (step === 6 || step === 11){ cart.visible = true; var cu = Math.max(.001, Math.min(.995, step === 6 ? (time*.04) % 1 : tw*.5)); var cp = CART_PATH.getPointAt(cu), ct = CART_PATH.getTangentAt(cu);
+  if (step === 6 || step === 11){ cart.visible = true; var cu = Math.max(.001, Math.min(.995, step === 6 ? (time*.04) % 1 : .002)); var cp = CART_PATH.getPointAt(cu), ct = CART_PATH.getTangentAt(cu);   // на кроці «Після» підвода чекає: поранених повезуть увечері
     cart.position.set(cp.x, H(cp.x, cp.z), cp.z); cart.rotation.y = Math.atan2(ct.x, ct.z) + Math.PI; cart.userData.lamp.intensity = night*2.2; }
   else cart.visible = false;
   cartLab.firstChild.textContent = step === 6 ? 'підвода з пораненими' : 'віз: Ліпінський під двома трупами';
