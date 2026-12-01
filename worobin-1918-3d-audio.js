@@ -1,5 +1,6 @@
 /* Облога Воробина · звук.
    Записи (Freesound): постріл здалеку, ракетниця, граната, затвор, залп — w18-audio/*.mp3.
+   Музика — п'єси для бандури в ладі думи, синтезовані для цієї сторінки (w18-audio/intro.mp3, final.mp3).
    Вітер, мряка, вогонь, гомін натовпу, сурма, черга кулемета й обвал даху генеруються тут же, у браузері. */
 (function(){
 'use strict';
@@ -10,7 +11,7 @@ try { if (localStorage.getItem('w18-sound') === 'off') A.on = false; } catch (e)
 if (!AC){ A.on = false; return; }
 
 var ctx, master, sfx, amb, verbIn, buf = {}, L = {}, voices = 0, lastShot = 0, duck = 1, roofWas = [0, 0, 0], camP = [0, 0, 0], camR = [1, 0, 0];
-var FILES = ['shot', 'flare', 'grenade', 'bolt', 'volley'];
+var FILES = ['shot', 'flare', 'grenade', 'bolt', 'volley', 'intro', 'final'], mus, musBus, musWant = null, musCur = null;
 var clamp = function(v, a, b){ return v < a ? a : v > b ? b : v; };
 
 /* ── генерація буферів ── */
@@ -89,12 +90,22 @@ function mgBurst(x, y, z, at, n){
 /* ── запуск ── */
 function load(name){ return fetch('w18-audio/' + name + '.mp3').then(function(r){ return r.arrayBuffer(); })
   .then(function(ab){ return new Promise(function(ok, no){ ctx.decodeAudioData(ab, ok, no); }); })
-  .then(function(b){ buf[name] = b; }).catch(function(){}); }
+  .then(function(b){ buf[name] = b; if (name === musWant && !musCur) music(musWant, .3); }).catch(function(){}); }
+/* музика: вступ на огляді маєтку, тиха кода на кроці «Після» */
+function music(name, delay){
+  musWant = name;
+  if (musCur && musCur.name !== name){ var o = musCur; o.g.gain.setTargetAtTime(0, ctx.currentTime, .9); setTimeout(function(){ try { o.s.stop(); } catch (e){} }, 4500); musCur = null; }
+  if (!name || musCur || !buf[name]) return;
+  var s = ctx.createBufferSource(), g = gain(0), t0 = ctx.currentTime + (delay || 0); s.buffer = buf[name]; s.connect(g); g.connect(musBus);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 1.5); s.start(t0);
+  var me = musCur = {name: name, s: s, g: g}; s.onended = function(){ if (musCur === me) musCur = null; }; }
+function musFor(k){ return k === 0 ? 'intro' : k === 11 ? 'final' : null; }
 
 function build(){
   ctx = new AC(); master = gain(0);
   var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .1; master.connect(lim); lim.connect(ctx.destination);
   var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .25;
+  musBus = gain(.42); musBus.connect(master);
   sfx = gain(.9); amb = gain(1); sfx.connect(comp); amb.connect(comp); comp.connect(master);
   var cv = ctx.createConvolver(); cv.buffer = impulse(2.4); verbIn = gain(1); var vo = gain(.55); verbIn.connect(cv); cv.connect(vo); vo.connect(comp);
   buf.rumble = rumbleBuf();
@@ -119,7 +130,8 @@ A.start = function(){
   if (!A.on) return;
   if (!ctx){ try { build(); } catch (e){ A.on = false; return; } }
   if (ctx.state !== 'running') ctx.resume();
-  A.started = true; set(master.gain, .7, .8); };
+  A.started = true; set(master.gain, .7, .8);
+  if (!musCur && window.W18S) music(musFor(W18S.step()), 1.2); };
 A.toggle = function(){
   A.on = !A.on; try { localStorage.setItem('w18-sound', A.on ? 'on' : 'off'); } catch (e){}
   if (A.on) A.start(); else if (ctx) set(master.gain, 0, .15);
@@ -138,6 +150,7 @@ A.volley = function(x, y, z){
   duck = 0; setTimeout(function(){ duck = 1; }, 5200); };                     // після залпу — тиша
 A.step = function(k, prev, P){
   if (!live()) return;
+  if (k !== prev) music(musFor(k), k === 11 ? 4 : 1.2);
   if (k === 2) bugle(P.bugle[0], P.bugle[1], P.bugle[2], 2.2);
   if (k === 3 && prev !== 3){ oneShot('flare', P.rocket[0], P.rocket[1], P.rocket[2], {vol: 1.4, verb: .8}); mgBurst(P.mg[0], P.mg[1], P.mg[2], 1.9, 12); } };
 
@@ -151,7 +164,7 @@ A.frame = function(S){
   set(L.rain.gain, S.rain*.07*dk, 1);
   for (k = 0; k < 3; k++){ var c = S.parts[k], P = place(c[0], c[1], c[2]), F = L.fire[k];
     set(F.g.gain, S.fire[k]*Math.max(P.g, .1)*.22*(dk ? 1 : .3), .6); set(F.lp.frequency, P.lp, .3); if (F.pn) set(F.pn.pan, P.pan, .2);
-    if (S.roof[k] > .5 && roofWas[k] <= .5) oneShot('rumble', c[0], c[1], c[2], {vol: 2.4, verb: .8});      // обвалюється дах
+    if ((S.step === 8 || S.step === 9) && S.roof[k] > .5 && roofWas[k] <= .5) oneShot('rumble', c[0], c[1], c[2], {vol: 2.4, verb: .8});      // обвалюється дах
     roofWas[k] = S.roof[k]; }
   var G = S.crowds.slice().sort(function(a, b){ return b[3] - a[3]; });
   for (k = 0; k < 3; k++){ var cr = L.crowd[k], q = G[k];

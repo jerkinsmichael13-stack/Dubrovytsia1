@@ -1643,7 +1643,7 @@ function frame(now){
   FRN++; if (FRN % 2 === 0 || camFly < 1) renderer.shadowMap.needsUpdate = true;
   var pn = performance.now(); if (pn - VOT > 400){ VOT = pn; VOFF_T = document.body.classList.contains('intro-on') ? 0 : (dockEl.offsetHeight || 0)*.55; }
   if (Math.abs(VOFF - VOFF_T) > .5){ VOFF = lerp(VOFF, VOFF_T, Math.min(1, Math.max(dt, .05)*3)); viewOff(); camera.updateProjectionMatrix(); }                  // тіні — через кадр
-  if (window.W18A) W18A.frame({cam: camera, t: time, day: day, rain: rainCur, fire: fireCur, roof: roofCur, parts: PCEN, crowds: AUDG, loud: CROWD_L[step]});
+  if (window.W18A) W18A.frame({cam: camera, step: step, t: time, day: day, rain: rainCur, fire: fireCur, roof: roofCur, parts: PCEN, crowds: AUDG, loud: CROWD_L[step]});
   if (PP){ PP.U.time.value = time; PP.render(); } else renderer.render(scene, camera);
   var fdt = now - (LASTF || now); LASTF = now; FAVG = FAVG*.95 + Math.min(200, fdt)*.05;          // адаптивна роздільність: тримаємо ~45+ fps
   if (now - QT > 1500 && !document.hidden && DTMAX < .1){ QT = now;
