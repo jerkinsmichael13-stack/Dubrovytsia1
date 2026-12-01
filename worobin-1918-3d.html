@@ -184,6 +184,7 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
   .lb.b span,.lb.pin span{font-size:13.5px}
   .panel{max-height:calc(100% - 300px)}
 }
+#sndBtn .w0{display:none}#sndBtn.off .w0{display:inline}#sndBtn.off .w1{display:none}
 </style>
 </head>
 <body class="intro-on">
@@ -204,6 +205,7 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
     <button type="button" class="chip" id="recam" title="Повернути камеру до цієї сцени"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 5.5h2l1.2-2h4.6l1.2 2h2v7.5h-11z"/><circle cx="8" cy="9" r="2.4"/></svg><span>Камера</span></button>
     <button type="button" class="chip" id="lblBtn" aria-pressed="false" title="Показати назви будівель"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h11v7h-6l-3 3v-3h-2z"/></svg><span>Будівлі</span></button>
     <button type="button" class="chip" id="filmBtn" aria-pressed="true" title="Вигляд старої фотографії: сепія, зерно, подряпини"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M2.5 5.5h11M2.5 10.5h11M5 3v2.5M8 3v2.5M11 3v2.5M5 10.5V13M8 10.5V13M11 10.5V13"/></svg><span>Плівка</span></button>
+    <button type="button" class="chip" id="sndBtn" aria-pressed="true" title="Звук: постріли, вогонь, вітер"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z"/><path class="w1" d="M10.6 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.8a6 6 0 0 1 0 8.4"/><path class="w0" d="m10.5 6 4 4m0-4-4 4"/></svg><span>Звук</span></button>
     <button type="button" class="chip" id="infoBtn" aria-expanded="false" aria-controls="info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2V11M8 5v.01"/></svg><span>Про схему</span></button>
   </div>
 </header>
@@ -219,6 +221,7 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
   <p><b>Краєвид.</b> Довкілля — за аерофотознімком району: на захід від шляху вузькі смуги полів аж до великого лісу, на схід — заплава Горині зі стогами, шлях на південь веде до Дубровиці, на північ — на Висоцьк; Селець — за заплавою на північному сході, Острівці й Мочулище — на заході. Поля, переліски й стоги намальовано узагальнено.</p>
   
   <p><b>Фігурки</b> збільшено, щоб їх було видно. Їхня кількість умовна. <b>Погода</b> (мряка, туман) — художня: якою вона була тієї ночі, документи не кажуть.</p>
+  <p><b>Звук.</b> Постріл здалеку — Resaural, ракетниця — Olivier Girardot (ogsoundfx), граната — Robinhood76, затвор — j1987, залп — qubodup (запис DVIDS); усі з Freesound.org (№ 541164, 423109, 569685, 107795, 854206). Вітер, мряка, вогонь, гомін натовпу, сурму, кулеметну чергу й обвал даху згенеровано в браузері. Звуки умовні: записів тієї ночі немає.</p>
   <a class="go" href="worobin-1918.html#khronika">Повна хроніка з цитатами й сканами</a>
 </aside>
 <aside class="panel" id="binfo" aria-live="polite"></aside>
@@ -246,13 +249,14 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
     <p>Вісімнадцять годин від перших пострілів до розстрілу на дорозі — так, як їх описали свідки в польській кримінальній справі. Показано, де стояла варта, звідки йшли загони, де були німецькі пости і як горів палац.</p>
     <button type="button" id="start">Дивитися</button>
     <button type="button" class="alt" id="explore">Оглянути маєток самому</button>
-    <small>Тягніть, щоб обертати; колесом або двома пальцями — наближати; натисніть на будівлю, щоб дізнатися про неї.</small>
+    <small>Сцена звучить: постріли, вогонь, вітер. Вимкнути звук можна кнопкою «Звук» угорі.<br>Тягніть, щоб обертати; колесом або двома пальцями — наближати; натисніть на будівлю, щоб дізнатися про неї.</small>
   </div>
 </div>
 
 <script src="three-r147.js"></script>
 <script src="gltf-r147.js"></script>
-<script src="worobin-1918-3d.js?v=20261201b"></script>
+<script src="worobin-1918-3d-audio.js?v=20261201c"></script>
+<script src="worobin-1918-3d.js?v=20261201c"></script>
 <script>
 (function(){
   var ib = document.getElementById('infoBtn'), info = document.getElementById('info');
@@ -260,8 +264,12 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
   ib.onclick = function(){ setInfo(!info.classList.contains('open')); };
   document.getElementById('infoX').onclick = function(){ setInfo(false); };
   var intro = document.getElementById('intro');
-  document.getElementById('start').onclick = function(){ intro.classList.add('off'); document.body.classList.remove('intro-on'); setTimeout(function(){ document.getElementById('play').click(); }, 500); };
-  document.getElementById('explore').onclick = function(){ intro.classList.add('off'); document.body.classList.remove('intro-on'); };
+  var snd = document.getElementById('sndBtn'), W18A = window.W18A || {};
+  function sndUI(){ snd.setAttribute('aria-pressed', !!W18A.on); snd.classList.toggle('off', !W18A.on); }
+  sndUI(); snd.onclick = function(){ if (W18A.toggle) W18A.toggle(); sndUI(); };
+  document.getElementById('start').onclick = function(){ if (W18A.start) W18A.start();
+    intro.classList.add('off'); document.body.classList.remove('intro-on'); setTimeout(function(){ document.getElementById('play').click(); }, 500); };
+  document.getElementById('explore').onclick = function(){ if (W18A.start) W18A.start(); intro.classList.add('off'); document.body.classList.remove('intro-on'); };
 })();
 </script>
 </body>

@@ -1171,7 +1171,7 @@ var ROUTES = ROUTES_DEF.map(function(R0){
   var m = new T.Mesh(g, mat); m.renderOrder = 2; scene.add(m);
   var end = curve.getPointAt(1), tg2 = curve.getTangentAt(1), sh = new T.Shape(); sh.moveTo(0, 7); sh.lineTo(-5.5, -2); sh.lineTo(0, 0); sh.lineTo(5.5, -2); sh.lineTo(0, 7);
   var hd = new T.Mesh(new T.ShapeGeometry(sh), new T.MeshBasicMaterial({color: colr, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, fog: false, toneMapped: false}));
-  hd.rotation.x = -Math.PI/2; hd.rotation.z = -Math.atan2(tg2.x, -tg2.z) + Math.PI; hd.rotation.order = 'XYZ'; hd.position.set(end.x, gY(end.x, end.z) + .9, end.z); hd.renderOrder = 2; scene.add(hd);
+  hd.rotation.x = -Math.PI/2; hd.rotation.z = -Math.atan2(tg2.x, -tg2.z); hd.rotation.order = 'XYZ'; hd.position.set(end.x, gY(end.x, end.z) + .9, end.z); hd.renderOrder = 2; scene.add(hd);
   var st0 = curve.getPointAt(.12);
   return {m: m, hd: hd, tex: t, on: R0.on, op: 0, tag: R0.tag, tagP: new T.Vector3(st0.x, H(st0.x, st0.z) + 4, st0.z)};
 });
@@ -1391,13 +1391,14 @@ function go(k, instant){
       rg.rotation.x = -Math.PI/2; rg.position.set(x, y + .3, z); rg.renderOrder = 3; rg.userData.ping = j; scene.add(rg); PIN_RINGS.push(rg); }); });
   ROUTES.forEach(function(r){ r.target = r.on.indexOf(k) > -1 ? 1 : 0; });
   if (k === 3 && prev !== 3) rocket.t = 0;
+  if (window.W18A) W18A.step(k, prev, {bugle: [-70, H(-70, -31) + 4, -31], rocket: [-150, H(-150, -120) + 2, -120], mg: [-82, H(-82, -24) + 6, -24]});
   if (k === 3){ [900, 1900, 3000, 4300].forEach(function(t, j){ setTimeout(function(){ boomAt([-74, -84, -96, -70][j], [-28, -18, -36, -44][j]); }, t); }); }
   if (k === 4) setTimeout(function(){ boomAt(cM[0] + 4, cM[1]); }, 1200);
   userMoved = false; flyTo(k, first || instant);
   var bt = document.getElementById('bigt'); if (bt && !first && k > 0){ bt.firstChild.textContent = s.time; bt.lastChild.textContent = s.h; bt.classList.remove('show'); void bt.offsetWidth; bt.classList.add('show'); }
   document.body.classList.toggle('overview', k === 0);
 }
-function boomAt(x, z){ if (step !== 3 && step !== 4) return; var b = BOOMS.find(function(q){ return q.t > 1.2; }) || BOOMS[0]; b.t = 0; var y = H(x, z); b.m.position.set(x, y + 1, z); b.l.position.set(x, y + 3, z);
+function boomAt(x, z){ if (step !== 3 && step !== 4) return; var b = BOOMS.find(function(q){ return q.t > 1.2; }) || BOOMS[0]; b.t = 0; var y = H(x, z); if (window.W18A) W18A.boom(x, y + 1, z); b.m.position.set(x, y + 1, z); b.l.position.set(x, y + 3, z);
   for (var k = 0; k < 26; k++) emit(SMOKE, x + (rnd() - .5)*4, y + 1.5, z + (rnd() - .5)*4, (rnd() - .5)*3, 1.5 + rnd()*2, (rnd() - .5)*3, 4, 4 + rnd()*3, 1);
   for (k = 0; k < 28; k++) emit(EMBER, x, y + 1, z, (rnd() - .5)*16, 6 + rnd()*10, (rnd() - .5)*16, 1.2, 1); }
 
@@ -1407,7 +1408,7 @@ function play(){ playing = true; playIc.setAttribute('d', 'M4 2.5h3v11H4zM9 2.5h
 playBtn.onclick = function(){ playing ? stop() : play(); };
 document.getElementById('prev').onclick = function(){ stop(); go(step - 1); };
 document.getElementById('next').onclick = function(){ stop(); go(step + 1); };
-addEventListener('keydown', function(e){ if (e.key === 'ArrowRight'){ stop(); go(step + 1); } if (e.key === 'ArrowLeft'){ stop(); go(step - 1); } if (e.key === ' '){ e.preventDefault(); playing ? stop() : play(); } });
+addEventListener('keydown', function(e){ if (e.key === 'ArrowRight'){ stop(); go(step + 1); } if (e.key === 'ArrowLeft'){ stop(); go(step - 1); } if (e.key === ' ' && !/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)){ e.preventDefault(); playing ? stop() : play(); } });
 controls.addEventListener('start', function(){ userMoved = true; camFly = 1; });
 document.getElementById('recam').onclick = function(){ flyTo(step); userMoved = false; };
 document.getElementById('lblBtn').onclick = function(){ var on = document.body.classList.toggle('lbl'); this.setAttribute('aria-pressed', on); };
@@ -1481,6 +1482,7 @@ function shoot(inten){
     var a = out ? win : [src[0], H(src[0], src[1]) + 3.4, src[1]], b = out ? [src[0] + (Math.random() - .5)*6, H(src[0], src[1]) + 1.5, src[1] + (Math.random() - .5)*6] : win;
     tr2.on = true; tr2.t = 0; tr2.a = a; tr2.b = b; tr2.len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); tr2.c = out ? [2.2, 2, 1.4] : [2.6, 1.2, .4];
     emit(FLASH, a[0], a[1], a[2], 0, 0, 0, .09, out ? 3 : 2.4, 0);
+    if (window.W18A) W18A.shot(a, out);
   }
 }
 function upd(P, dt, fn){ var pos = P.g.attributes.position.array, cl = P.g.attributes.aCol.array, sz = P.g.attributes.aSize.array, al = P.g.attributes.aA.array;
@@ -1550,6 +1552,7 @@ function frame(now){
   // залп на дорозі
   if (step === 10 && !volleyDone && (now - twStart)/1000 > VOLLEY_T){ volleyDone = true;
     GROUPS.forEach(function(G){ if (G.id !== 'a1') return; G.cur.forEach(function(c){ if (c[2] > .6) emit(FLASH, c[0] + .8, H(c[0], c[1]) + 3.2, c[1], 0, 0, 0, .16, 3.4, 0); }); });
+    if (window.W18A) W18A.volley(-152, H(-152, -30) + 3, -30);
     var bv = BOOMS[0]; bv.t = .55; bv.m.position.set(-160, -50, -30); bv.l.position.set(-150, H(-150, -30) + 4, -30); afterShot = now; }
   var inten = lerp(SHOTS[Math.max(0, step - 1)] || 0, SHOTS[step], e)*(tw < .5 && step < 2 ? 0 : 1)*(step === 10 && !volleyDone ? 0 : 1)*(1 - hush*.85);
   if (now - lastShot > 70){ lastShot = now; if (inten > 0) shoot(inten); }
@@ -1570,6 +1573,7 @@ function frame(now){
       if (rt2 > 2.3 && rt2 < 2.4) for (var bb = 0; bb < 40; bb++) emit(EMBER, rocket.head.position.x, rocket.head.position.y, rocket.head.position.z, (rnd() - .5)*22, (rnd() - .3)*18, (rnd() - .5)*22, 2.2, 1.4);
     } else { rocket.t = -1; rocket.head.visible = false; rocket.light.intensity = 0; } }
   // люди
+  var AUDG = [];
   var tIdx = 0, ta = TORCH.g.attributes, torchArr = ta.position.array, tCol = ta.aCol.array, tSz = ta.aSize.array, tA = ta.aA.array, gIdx = 0;
   GROUPS.forEach(function(G){
     var sx = 0, sz2 = 0, nv = 0, stc = G.st[step];
@@ -1600,6 +1604,7 @@ function frame(now){
     if (showR){ var rr = (stc && stc.r ? stc.r : 6) + 2.5, cx2 = sx/nv, cz2 = sz2/nv, cy = H(cx2, cz2) + .45;
       G.ring.position.set(cx2, cy, cz2); G.ring.scale.setScalar(rr*(1 + .04*Math.sin(time*2.5))); G.disc.position.set(cx2, cy - .05, cz2); G.disc.scale.setScalar(rr); }
     G.ring.material.opacity = lerp(G.ring.material.opacity, showR ? .38 : 0, .08); G.disc.material.opacity = lerp(G.disc.material.opacity, showR ? .07 : 0, .08);
+    if (G.cls === 'att' && nv) AUDG.push([sx/nv, H(sx/nv, sz2/nv) + 2, sz2/nv, nv]);
     if (G.cls === 'att' && gIdx < 4 && nv){ torchLights[gIdx].position.set(sx/nv, H(sx/nv, sz2/nv) + 5, sz2/nv); torchLights[gIdx].intensity = night*1.3*(1 + .15*Math.sin(now*.02 + gIdx)); gIdx++; }
   });
   for (var z2 = tIdx; z2 < TORCH.n; z2++) tA[z2] = 0;
@@ -1638,6 +1643,7 @@ function frame(now){
   FRN++; if (FRN % 2 === 0 || camFly < 1) renderer.shadowMap.needsUpdate = true;
   var pn = performance.now(); if (pn - VOT > 400){ VOT = pn; VOFF_T = document.body.classList.contains('intro-on') ? 0 : (dockEl.offsetHeight || 0)*.55; }
   if (Math.abs(VOFF - VOFF_T) > .5){ VOFF = lerp(VOFF, VOFF_T, Math.min(1, Math.max(dt, .05)*3)); viewOff(); camera.updateProjectionMatrix(); }                  // тіні — через кадр
+  if (window.W18A) W18A.frame({cam: camera, t: time, day: day, rain: rainCur, fire: fireCur, roof: roofCur, parts: PCEN, crowds: AUDG, loud: CROWD_L[step]});
   if (PP){ PP.U.time.value = time; PP.render(); } else renderer.render(scene, camera);
   var fdt = now - (LASTF || now); LASTF = now; FAVG = FAVG*.95 + Math.min(200, fdt)*.05;          // адаптивна роздільність: тримаємо ~45+ fps
   if (now - QT > 1500 && !document.hidden && DTMAX < .1){ QT = now;
@@ -1645,6 +1651,8 @@ function frame(now){
     else if (FAVG < 15 && DPR < DPR0){ DPR = Math.min(DPR0, DPR*1.1); renderer.setPixelRatio(DPR); size(); } }
 }
 var FRN = 0, LASTF = 0, FAVG = 16, QT = 0;
+var CROWD_L = [0, 0, .8, 1, .8, .9, .5, .6, .7, 1, .7, .4];                       // гучність гомону на кожному кроці
+var PCEN = PARTS.map(function(R0, p){ return [(R0.x0 + R0.x1)/2, PGRP[p].position.y + PGRP[p].userData.h, (R0.z0 + R0.z1)/2]; });
 var VOT = 0, VOFF = 0, VOFF_T = 0, dockEl = document.querySelector('.dock');
 function viewOff(){ if (VOFF > .5) camera.setViewOffset(innerWidth, innerHeight, 0, VOFF, innerWidth, innerHeight); else camera.clearViewOffset(); }   // центр кадру — над карткою, а не за нею
 function size(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; VOFF_T = document.body.classList.contains('intro-on') ? 0 : (dockEl.offsetHeight || 0)*.55; viewOff(); camera.updateProjectionMatrix();

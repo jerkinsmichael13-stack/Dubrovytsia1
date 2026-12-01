@@ -1,0 +1,160 @@
+/* Облога Воробина · звук.
+   Записи (Freesound): постріл здалеку, ракетниця, граната, затвор, залп — w18-audio/*.mp3.
+   Вітер, мряка, вогонь, гомін натовпу, сурма, черга кулемета й обвал даху генеруються тут же, у браузері. */
+(function(){
+'use strict';
+var AC = window.AudioContext || window.webkitAudioContext;
+var A = window.W18A = {on: true, started: false, shot: nop, boom: nop, step: nop, volley: nop, frame: nop, start: nop, toggle: nop};
+function nop(){}
+try { if (localStorage.getItem('w18-sound') === 'off') A.on = false; } catch (e){}
+if (!AC){ A.on = false; return; }
+
+var ctx, master, sfx, amb, verbIn, buf = {}, L = {}, voices = 0, lastShot = 0, duck = 1, roofWas = [0, 0, 0], camP = [0, 0, 0], camR = [1, 0, 0];
+var FILES = ['shot', 'flare', 'grenade', 'bolt', 'volley'];
+var clamp = function(v, a, b){ return v < a ? a : v > b ? b : v; };
+
+/* ── генерація буферів ── */
+function loopBuf(sec, fill, ch){                    // безшовна петля: кінець плавно переходить у початок
+  var sr = ctx.sampleRate, n = (sec*sr)|0, f = (sr*.25)|0, b = ctx.createBuffer(ch || 1, n, sr);
+  for (var c = 0; c < (ch || 1); c++){ var a = new Float32Array(n + f); fill(a, sr); var d = b.getChannelData(c);
+    for (var i = 0; i < n; i++) d[i] = i < f ? a[i]*(i/f) + a[n + i]*(1 - i/f) : a[i]; }
+  return b; }
+function white(a){ for (var i = 0; i < a.length; i++) a[i] = Math.random()*2 - 1; }
+function brown(a){ var l = 0; for (var i = 0; i < a.length; i++){ l = (l + .02*(Math.random()*2 - 1))/1.02; a[i] = l*3.5; } }
+function crackle(a, sr){                               // тріск: короткі сплески шуму різної сили
+  for (var i = 0; i < a.length; i++) a[i] = 0;
+  var t = 0; while (t < a.length){ t += (sr/(18 + Math.random()*40))|0; var len = (sr*(.001 + Math.random()*.006))|0, amp = Math.pow(Math.random(), 2.2)*(Math.random() < .06 ? 1 : .45);
+    for (var k = 0; k < len && t + k < a.length; k++) a[t + k] += (Math.random()*2 - 1)*amp*Math.exp(-k/(len*.3)); } }
+function babble(a, sr){                                // гомін: рожевий шум, модульований складами кількох голосів
+  var b0 = 0, b1 = 0, b2 = 0, V = [], v, i;
+  for (v = 0; v < 9; v++) V.push({ph: Math.random()*6.28, f: 2.6 + Math.random()*3.4, g: 0, on: Math.random() < .6, sw: 0});
+  for (i = 0; i < a.length; i++){
+    var w = Math.random()*2 - 1; b0 = .997*b0 + w*.029; b1 = .985*b1 + w*.032; b2 = .95*b2 + w*.048; var pink = b0 + b1 + b2 + w*.02, env = 0;
+    if (i % 256 === 0) for (v = 0; v < 9; v++){ var q = V[v]; if (--q.sw < 0){ q.on = Math.random() < .55; q.sw = (sr/256)*(.6 + Math.random()*2.4); } }
+    for (v = 0; v < 9; v++){ var q2 = V[v]; q2.ph += 6.283*q2.f/sr; var s = Math.max(0, Math.sin(q2.ph)); q2.g += ((q2.on ? 1 : 0) - q2.g)*.0004; env += s*s*q2.g; }
+    a[i] = pink*env*.5; } }
+function impulse(sec){                                // відлуння поля й лісу
+  var sr = ctx.sampleRate, n = (sec*sr)|0, b = ctx.createBuffer(2, n, sr);
+  for (var c = 0; c < 2; c++){ var d = b.getChannelData(c), lp = 0; for (var i = 0; i < n; i++){ var t = i/n; lp += ((Math.random()*2 - 1) - lp)*(.5 - .42*t); d[i] = lp*Math.pow(1 - t, 3.2)*(i < sr*.03 ? i/(sr*.03) : 1); } }
+  return b; }
+function rumbleBuf(){ var sr = ctx.sampleRate, n = (sr*2.6)|0, b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), l = 0;
+  for (var i = 0; i < n; i++){ var t = i/sr; l = (l + .03*(Math.random()*2 - 1))/1.03; var pop = Math.random() < .0009 ? (Math.random()*2 - 1)*.8 : 0; d[i] = (l*6 + pop)*(t < .05 ? t/.05 : Math.exp(-(t - .05)*1.6)); }
+  return b; }
+
+/* ── вузли ── */
+function filt(type, f, q){ var n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; if (q != null) n.Q.value = q; return n; }
+function gain(v){ var g = ctx.createGain(); g.gain.value = v; return g; }
+function pan(){ return ctx.createStereoPanner ? ctx.createStereoPanner() : null; }
+function chain(nodes){ for (var i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]); return nodes[0]; }
+function loop(b, rate){ var s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = Math.random()*b.duration*.5; s.playbackRate.value = rate || 1; s.start(0, Math.random()*b.duration); return s; }
+function set(p, v, tc){ p.setTargetAtTime(v, ctx.currentTime, tc || .4); }
+
+/* положення джерела відносно камери: гучність, приглушення й панорама */
+function place(x, y, z){
+  var dx = x - camP[0], dy = y - camP[1], dz = z - camP[2], d = Math.sqrt(dx*dx + dy*dy + dz*dz) || 1;
+  return {d: d, g: 1/(1 + Math.pow(d/90, 1.3)), lp: clamp(16000*Math.exp(-d/230), 700, 16000), pan: clamp((dx*camR[0] + dy*camR[1] + dz*camR[2])/d, -1, 1)*.75}; }
+
+function oneShot(name, x, y, z, o){
+  o = o || {}; var b = buf[name]; if (!b || voices > 16) return null;
+  var P = place(x, y, z), t = ctx.currentTime + (o.at || 0) + P.d/340*.35;                    // трохи затримки: звук іде повільніше за світло
+  var s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = (o.rate || 1)*(.92 + Math.random()*.16);
+  var lp = filt('lowpass', Math.min(P.lp, o.lp || 16000)), g = gain(0), pn = pan(), sv = gain(clamp(P.d/400, .12, .7)*(o.verb == null ? 1 : o.verb));
+  var v = (o.vol || 1)*P.g; g.gain.setValueAtTime(v, t);
+  if (o.cut){ g.gain.setValueAtTime(v, t + o.cut); g.gain.exponentialRampToValueAtTime(.0001, t + o.cut + .06); }
+  if (pn) pn.pan.value = P.pan;
+  s.connect(lp); lp.connect(g); if (pn){ g.connect(pn); pn.connect(sfx); } else g.connect(sfx); lp.connect(sv); sv.connect(verbIn);
+  voices++; s.onended = function(){ voices--; try { s.disconnect(); g.disconnect(); sv.disconnect(); } catch (e){} };
+  if (o.cut) s.start(t, 0, o.cut + .08); else s.start(t); return s; }
+
+/* сурма: «тривога» на натуральних звуках (соль — до — мі — соль) */
+function bugle(x, y, z, at){
+  var P = place(x, y, z), t0 = ctx.currentTime + (at || 0), out = gain(.7*Math.max(P.g, .4)), lp = filt('lowpass', Math.min(2600, P.lp)), pn = pan(), sv = gain(.55);
+  if (pn) pn.pan.value = P.pan; out.connect(lp); if (pn){ lp.connect(pn); pn.connect(sfx); } else lp.connect(sfx); lp.connect(sv); sv.connect(verbIn);
+  var N = [[392, .16], [523, .16], [659, .16], [784, .55], [659, .16], [784, .16], [659, .16], [784, .16], [523, .7]], t = t0;
+  N.forEach(function(n){
+    var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = filt('lowpass', 600, 2), g = gain(0), vib = ctx.createOscillator(), vg = gain(n[1] > .4 ? 4 : 0);
+    o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = n[0]; o2.frequency.value = n[0]*1.003; vib.frequency.value = 5.2; vib.connect(vg); vg.connect(o1.frequency); vg.connect(o2.frequency);
+    var mix = gain(.5), g2 = gain(.25); o1.connect(mix); o2.connect(g2); g2.connect(mix); mix.connect(f); f.connect(g); g.connect(out);
+    f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(2400, t + .05); f.frequency.setTargetAtTime(1500, t + .08, .1);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32, t + .025); g.gain.setTargetAtTime(.24, t + .05, .08); g.gain.setTargetAtTime(0, t + n[1] - .03, .02);
+    [o1, o2, vib].forEach(function(o){ o.start(t); o.stop(t + n[1] + .2); });
+    t += n[1] + .035; }); }
+
+/* черга кулемета, а потім затвор: кулемет заклинило */
+function mgBurst(x, y, z, at, n){
+  for (var k = 0; k < n; k++) oneShot('shot', x, y, z, {at: at + k*.092 + Math.random()*.01, rate: 1.22, cut: k < n - 1 ? .11 : 0, vol: .95, verb: .6});
+  oneShot('bolt', x, y, z, {at: at + n*.092 + .45, vol: 1.6, verb: .2});
+  oneShot('bolt', x, y, z, {at: at + n*.092 + 1.3, vol: 1.3, rate: .95, verb: .2}); }
+
+/* ── запуск ── */
+function load(name){ return fetch('w18-audio/' + name + '.mp3').then(function(r){ return r.arrayBuffer(); })
+  .then(function(ab){ return new Promise(function(ok, no){ ctx.decodeAudioData(ab, ok, no); }); })
+  .then(function(b){ buf[name] = b; }).catch(function(){}); }
+
+function build(){
+  ctx = new AC(); master = gain(0);
+  var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .1; master.connect(lim); lim.connect(ctx.destination);
+  var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .25;
+  sfx = gain(.9); amb = gain(1); sfx.connect(comp); amb.connect(comp); comp.connect(master);
+  var cv = ctx.createConvolver(); cv.buffer = impulse(2.4); verbIn = gain(1); var vo = gain(.55); verbIn.connect(cv); cv.connect(vo); vo.connect(comp);
+  buf.rumble = rumbleBuf();
+  // вітер
+  var wb = loopBuf(9, brown);
+  L.windLp = filt('lowpass', 420, .6); L.wind = gain(0); chain([loop(wb), L.windLp, L.wind, amb]);
+  L.windHi = gain(0); chain([loop(loopBuf(7, white)), filt('bandpass', 2600, .5), L.windHi, amb]);
+  // мряка
+  L.rain = gain(0); chain([loop(loopBuf(6, white)), filt('highpass', 1400), filt('lowpass', 7500), L.rain, amb]);
+  // пожежа: тріск і гул, звідти, де горить
+  var cb = loopBuf(5, crackle), rb = loopBuf(8, brown);
+  L.fire = [0, 1, 2].map(function(){ var pn = pan(), g = gain(0), lp = filt('lowpass', 8000);
+    chain([loop(cb, .9 + Math.random()*.2), filt('highpass', 900), lp]); chain([loop(rb, .8 + Math.random()*.3), filt('lowpass', 260), gain(.7), lp]);
+    lp.connect(g); if (pn){ g.connect(pn); pn.connect(amb); } else g.connect(amb); return {g: g, pn: pn, lp: lp}; });
+  // гомін натовпу
+  var bb = loopBuf(8, babble);
+  L.crowd = [0, 1, 2].map(function(k){ var pn = pan(), g = gain(0), lp = filt('lowpass', 2000);
+    chain([loop(bb, .92 + k*.06), filt('bandpass', 650 + k*90, .6), lp, g]); if (pn){ g.connect(pn); pn.connect(amb); } else g.connect(amb); return {g: g, pn: pn, lp: lp}; });
+  FILES.forEach(load);
+}
+A.start = function(){
+  if (!A.on) return;
+  if (!ctx){ try { build(); } catch (e){ A.on = false; return; } }
+  if (ctx.state !== 'running') ctx.resume();
+  A.started = true; set(master.gain, .7, .8); };
+A.toggle = function(){
+  A.on = !A.on; try { localStorage.setItem('w18-sound', A.on ? 'on' : 'off'); } catch (e){}
+  if (A.on) A.start(); else if (ctx) set(master.gain, 0, .15);
+  return A.on; };
+document.addEventListener('visibilitychange', function(){ if (!ctx) return; if (document.hidden) ctx.suspend(); else if (A.on) ctx.resume(); });
+
+function live(){ return ctx && A.on && A.started && ctx.state === 'running'; }
+
+/* ── події зі сцени ── */
+A.shot = function(p, out){
+  if (!live()) return; var now = ctx.currentTime; if (now - lastShot < .05) return; lastShot = now;
+  oneShot('shot', p[0], p[1], p[2], {vol: out ? .8 : 1, rate: out ? 1.08 : 1}); };
+A.boom = function(x, y, z){ if (live()) oneShot('grenade', x, y, z, {vol: 1.1}); };
+A.volley = function(x, y, z){
+  if (!live()) return; oneShot('volley', x, y, z, {vol: 1.3, verb: 1.2});
+  duck = 0; setTimeout(function(){ duck = 1; }, 5200); };                     // після залпу — тиша
+A.step = function(k, prev, P){
+  if (!live()) return;
+  if (k === 2) bugle(P.bugle[0], P.bugle[1], P.bugle[2], 2.2);
+  if (k === 3 && prev !== 3){ oneShot('flare', P.rocket[0], P.rocket[1], P.rocket[2], {vol: 1.4, verb: .8}); mgBurst(P.mg[0], P.mg[1], P.mg[2], 1.9, 12); } };
+
+/* щокадру: камера, вогонь, мряка, натовпи */
+A.frame = function(S){
+  if (!live()) return;
+  var e = S.cam.matrixWorld.elements; camP = [e[12], e[13], e[14]]; camR = [e[0], e[1], e[2]];
+  var hgt = clamp((camP[1] - 20)/300, 0, 1), dk = duck, k;
+  set(L.wind.gain, (.10 + .14*hgt + .05*S.day)*(dk ? 1 : .55), 1.2); set(L.windLp.frequency, 300 + 260*hgt + 120*Math.sin(S.t*.13) + 90*Math.sin(S.t*.37), 1);
+  set(L.windHi.gain, (.006 + .012*hgt)*(.6 + .4*Math.sin(S.t*.21)), 1.5);
+  set(L.rain.gain, S.rain*.07*dk, 1);
+  for (k = 0; k < 3; k++){ var c = S.parts[k], P = place(c[0], c[1], c[2]), F = L.fire[k];
+    set(F.g.gain, S.fire[k]*Math.max(P.g, .1)*.22*(dk ? 1 : .3), .6); set(F.lp.frequency, P.lp, .3); if (F.pn) set(F.pn.pan, P.pan, .2);
+    if (S.roof[k] > .5 && roofWas[k] <= .5) oneShot('rumble', c[0], c[1], c[2], {vol: 2.4, verb: .8});      // обвалюється дах
+    roofWas[k] = S.roof[k]; }
+  var G = S.crowds.slice().sort(function(a, b){ return b[3] - a[3]; });
+  for (k = 0; k < 3; k++){ var cr = L.crowd[k], q = G[k];
+    if (!q){ set(cr.g.gain, 0, .8); continue; }
+    var P2 = place(q[0], q[1], q[2]); set(cr.g.gain, Math.min(1, q[3]/22)*P2.g*1.5*S.loud*dk, .8); set(cr.lp.frequency, Math.min(2400, P2.lp), .5); if (cr.pn) set(cr.pn.pan, P2.pan, .3); } };
+})();
