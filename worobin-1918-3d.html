@@ -116,7 +116,7 @@ h1{margin:0;font:400 clamp(1.7rem,3vw,2.5rem)/1.05 var(--display);letter-spacing
 .ticks button.cur span{color:var(--paper)}
 
 /* вступ */
-.intro{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 40%,rgba(13,12,10,.3),rgba(8,7,5,.9));transition:opacity 1.2s var(--ease),visibility 1.2s}
+.intro{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(80% 70% at 50% 40%,rgba(13,12,10,.3),rgba(8,7,5,.9));transition:opacity 1.2s var(--ease),visibility 1.2s}
 .intro.off{opacity:0;visibility:hidden}
 .intro>div{max-width:34rem;text-align:center}
 .intro .k{margin:0;font:italic 400 17px var(--display);color:var(--ember)}
@@ -126,7 +126,7 @@ h1{margin:0;font:400 clamp(1.7rem,3vw,2.5rem)/1.05 var(--display);letter-spacing
 .intro button:hover{background:#fff8e8}
 .intro .alt{display:block;margin:.8rem auto 0;background:none;color:var(--muted);padding:.3rem;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .intro .alt:hover{background:none;color:var(--paper)}
-.fin{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 45%,rgba(13,12,10,.55),rgba(8,7,5,.93));opacity:0;visibility:hidden;transition:opacity 1.6s var(--ease),visibility 1.6s}
+.fin{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(80% 70% at 50% 45%,rgba(13,12,10,.55),rgba(8,7,5,.93));opacity:0;visibility:hidden;transition:opacity 1.6s var(--ease),visibility 1.6s}
 .fin.on{opacity:1;visibility:visible}.fin>div{max-width:33rem;text-align:center}
 .fin .k{margin:0;font:italic 400 17px var(--display);color:var(--ember)}.fin h2{margin:.5rem 0 0;font:400 clamp(2.2rem,5vw,3.4rem)/1.05 var(--display)}
 .fin p{margin:1rem auto 0;font:400 15px/1.6 var(--body);color:rgba(236,228,210,.85)}
@@ -176,6 +176,7 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
 @media(max-height:720px) and (min-width:641px){.voice{top:38%}.voice q{font-size:clamp(1.05rem,1.5vw,1.35rem)}}
 @media(max-width:1020px){.tools .chip span{display:none}.tools .chip{padding:.5rem .6rem}}
 @media(max-width:640px){
+  .intro,.fin{place-items:start center;padding:28px 18px 40px}.intro h2{font-size:2.3rem}.intro p,.fin p{font-size:14px}.intro .disc{font-size:12.5px}.intro button{margin-top:1.2rem}
   .voice{left:50%;top:118px;width:calc(100vw - 32px);transform:translateX(-50%);text-align:center}
   .voice q{border-left:0;padding-left:0;font-size:1.12rem}
   .voice figcaption{padding-left:0}
@@ -234,7 +235,7 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
   <p><b>Краєвид.</b> Довкілля відтворено з аерофотознімка району: на захід від шляху вузькі смуги полів аж до великого лісу, на схід — заплава Горині зі стогами, шлях на південь веде до Дубровиці, на північ — на Висоцьк; Селець — за заплавою на північному сході, Острівці й Мочулище — на заході. Поля, переліски й стоги намальовано узагальнено.</p>
   
   <p><b>Фігурки</b> збільшено, щоб їх було видно. Їхня кількість умовна. <b>Погода</b> (мряка, туман) — художня: якою вона була тієї ночі, документи не кажуть.</p>
-  <p><b>Звук.</b> Постріл здалеку — Resaural, ракетниця — Olivier Girardot (ogsoundfx), граната — Robinhood76, затвор — j1987, залп — qubodup (запис DVIDS); усі з Freesound.org (№ 541164, 423109, 569685, 107795, 854206). Вітер, мряка, вогонь, гомін натовпу, сурму, кулеметну чергу й обвал даху згенеровано в браузері. Музика — дві п'єси для бандури в ладі кобзарських дум, написані й синтезовані для цієї сторінки. Звуки умовні: записів тієї ночі немає.</p>
+  <p><b>Звук.</b> Постріл здалеку — Resaural, ракетниця — Olivier Girardot (ogsoundfx), граната — Robinhood76, затвор — j1987, залп — qubodup (запис DVIDS); усі з Freesound.org (№ 541164, 423109, 569685, 107795, 854206). Гомін натовпу (сорок синтезованих голосів), вітер, мряку, вогонь, сурму, кулеметну чергу й обвал даху створено для цієї сторінки. Музика — дві п'єси для колісної ліри в дусі поліських плачів, з бубном у вступі й подзвоном у фіналі; мелодії написано й синтезовано для цієї сторінки. Звуки умовні: записів тієї ночі немає.</p>
   <a class="go" href="worobin-1918.html#khronika">Повна хроніка з цитатами й сканами</a>
 </aside>
 <aside class="panel" id="binfo" aria-live="polite"></aside>
@@ -273,17 +274,17 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
     <p class="k">Воробин, 21–22 листопада 1918 року</p>
     <h2>Облога маєтку Плятерів</h2>
     <p>Вісімнадцять годин від перших пострілів до розстрілу на дорозі — так, як їх описали свідки в польській кримінальній справі. Показано, де стояла варта, звідки йшли загони, де були німецькі пости і як горів палац.</p>
-    <p class="disc">Точного плану маєтку не збереглося. Будівлі розставлено за аерофотознімками й описами, вигляд — за малюнком 1870 року, світлинами й історією резиденції, а події — за протоколами кримінальної справи й спогадами. Те, чого джерела не кажуть (вікна, брами, точні місця загонів, погода), показано умовно.</p>
+    <p class="disc">Точного плану маєтку не збереглося. Будівлі стоять там, де їхні обриси видно на аерофотознімках і де їх описують джерела; їхній вигляд відтворено з малюнка 1870 року, світлин та історії резиденції, а події — з протоколів кримінальної справи й спогадів. Те, про що джерела мовчать (вікна, брами, точні місця загонів, погода), показано умовно.</p>
     <button type="button" id="start">Дивитися</button>
     <button type="button" class="alt" id="explore">Оглянути маєток самому</button>
-    <small>Сцена звучить: бандура, постріли, вогонь, вітер. Вимкнути звук можна кнопкою «Звук» угорі.<br>Тягніть, щоб обертати; колесом або двома пальцями — наближати; натисніть на будівлю, щоб дізнатися про неї.</small>
+    <small>Сцена звучить: ліра, постріли, вогонь, вітер. Вимкнути звук можна кнопкою «Звук» угорі.<br>Тягніть, щоб обертати; колесом або двома пальцями — наближати; натисніть на будівлю, щоб дізнатися про неї.</small>
   </div>
 </div>
 
 <script src="three-r147.js"></script>
 <script src="gltf-r147.js"></script>
-<script src="worobin-1918-3d-audio.js?v=20261201g"></script>
-<script src="worobin-1918-3d.js?v=20261201h"></script>
+<script src="worobin-1918-3d-audio.js?v=20261201h"></script>
+<script src="worobin-1918-3d.js?v=20261201j"></script>
 <script>
 (function(){
   var ib = document.getElementById('infoBtn'), info = document.getElementById('info');

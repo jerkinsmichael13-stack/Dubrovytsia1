@@ -1523,7 +1523,7 @@ function frame(now){
     camera.position.lerpVectors(camFrom.p, camTo.p, ce); controls.target.lerpVectors(camFrom.t, camTo.t, ce);
     camera.position.y += Math.sin(ce*Math.PI)*Math.max(Math.min(14, camFrom.p.distanceTo(camTo.p)*.3), Math.min(70, camFrom.p.distanceTo(camTo.p)*.2)); }
   else if (!userMoved && step === 6 && cart.visible){ var cg = new T.Vector3(cart.position.x, cart.position.y + 2, cart.position.z);
-    var off = camera.position.clone().sub(controls.target); off.lerp(new T.Vector3(34, 18, 42), .015); controls.target.lerp(cg, .04); camera.position.copy(controls.target).add(off); }
+    var off = camera.position.clone().sub(controls.target); off.lerp(new T.Vector3(34, 18, 42), 1 - Math.exp(-dt*.9)); controls.target.lerp(cg, 1 - Math.exp(-dt*2.4)); camera.position.copy(controls.target).add(off); }
   else if (!userMoved && step >= 0){ camera.position.sub(controls.target).applyAxisAngle(UPV, .00022).multiplyScalar(.99982).add(controls.target); }
   // вікна
   var wl = WINDOWS[step]*night;
@@ -1682,5 +1682,5 @@ setTimeout(function(){ CAMDUR = 3400; }, 6500);
 applyHF(scene);
 document.getElementById('load').classList.add('off');
 requestAnimationFrame(frame);
-window.W18S = {go: go, step: function(){ return step; }, cam: function(p, t){ userMoved = true; camFly = 1; camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); }};
+window.W18S = {go: go, step: function(){ return step; }, dbg: function(dtmax){ if (dtmax) DTMAX = dtmax; return {SMOKE: SMOKE, fireCur: fireCur, cart: cart, controls: controls, renderer: renderer}; }, cam: function(p, t){ userMoved = true; camFly = 1; camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); }};
 })();

@@ -1,7 +1,8 @@
 /* Облога Воробина · звук.
    Записи (Freesound): постріл здалеку, ракетниця, граната, затвор, залп — w18-audio/*.mp3.
-   Музика — п'єси для бандури в ладі думи, синтезовані для цієї сторінки (w18-audio/intro.mp3, final.mp3).
-   Вітер, мряка, вогонь, гомін натовпу, сурма, черга кулемета й обвал даху генеруються тут же, у браузері. */
+   Музика — колісна ліра з бурдонами в дусі поліських плачів; у вступі бубон, у фіналі подзвін; синтезовано для цієї сторінки (w18-audio/intro.mp3, final.mp3).
+   Гомін натовпу — 40 синтезованих голосів, змішаних заздалегідь (w18-audio/crowd1.mp3, crowd2.mp3).
+   Вітер, мряка, вогонь, сурма, черга кулемета й обвал даху генеруються тут же, у браузері. */
 (function(){
 'use strict';
 var AC = window.AudioContext || window.webkitAudioContext;
@@ -11,7 +12,7 @@ try { if (localStorage.getItem('w18-sound') === 'off') A.on = false; } catch (e)
 if (!AC){ A.on = false; return; }
 
 var ctx, master, sfx, amb, verbIn, buf = {}, L = {}, voices = 0, lastShot = 0, duck = 1, roofWas = [0, 0, 0], camP = [0, 0, 0], camR = [1, 0, 0];
-var FILES = ['shot', 'flare', 'grenade', 'bolt', 'volley', 'intro', 'final'], mus, musBus, musWant = null, musCur = null;
+var FILES = ['shot', 'flare', 'grenade', 'bolt', 'volley', 'crowd1', 'crowd2', 'intro', 'final'], mus, musBus, musWant = null, musCur = null;
 var clamp = function(v, a, b){ return v < a ? a : v > b ? b : v; };
 
 /* ── генерація буферів ── */
@@ -26,28 +27,6 @@ function crackle(a, sr){                               // тріск: корот
   for (var i = 0; i < a.length; i++) a[i] = 0;
   var t = 0; while (t < a.length){ t += (sr/(18 + Math.random()*40))|0; var len = (sr*(.001 + Math.random()*.006))|0, amp = Math.pow(Math.random(), 2.2)*(Math.random() < .06 ? 1 : .45);
     for (var k = 0; k < len && t + k < a.length; k++) a[t + k] += (Math.random()*2 - 1)*amp*Math.exp(-k/(len*.3)); } }
-function babble(a, sr){                                // гомін: кілька голосів — імпульси голосових зв'язок крізь форманти голосних, склад за складом
-  var VOW = [[730, 1090], [570, 840], [300, 870], [530, 1840], [270, 2290], [400, 1600], [640, 1190]], i, v;
-  for (i = 0; i < a.length; i++) a[i] = 0;
-  for (v = 0; v < 7; v++){
-    var f0 = 95 + Math.random()*115, ph = 0, t = Math.random()*sr*.8|0, y1 = 0, y2 = 0, z1 = 0, z2 = 0, w1 = 0, w2 = 0, pv = 0, shout = v === 0;
-    while (t < a.length){
-      var nSyl = 2 + (Math.random()*7|0), base = f0*(shout && Math.random() < .5 ? 1.5 : 1)*(.92 + Math.random()*.16), loud = shout ? .9 + Math.random()*.4 : .35 + Math.random()*.45;
-      for (var s = 0; s < nSyl && t < a.length; s++){
-        var len = (sr*(.11 + Math.random()*.17))|0, Vw = VOW[(Math.random()*VOW.length)|0], cons = (sr*.025)|0;
-        var F1 = Vw[0]*(.9 + Math.random()*.2), F2 = Vw[1]*(.9 + Math.random()*.2), fp = base*(1 - .12*s/nSyl);
-        var r1 = Math.exp(-Math.PI*90/sr), r2 = Math.exp(-Math.PI*130/sr), r3 = Math.exp(-Math.PI*200/sr), c1 = 2*r1*Math.cos(2*Math.PI*F1/sr), c2 = 2*r2*Math.cos(2*Math.PI*F2/sr), c3 = 2*r3*Math.cos(2*Math.PI*2550/sr);
-        for (var k = 0; k < len && t + k < a.length; k++){
-          var u = k/len, env = Math.min(1, k/(sr*.018))*Math.min(1, (len - k)/(sr*.04)), src;
-          ph += (fp*(1 + .03*Math.sin(u*3)))/sr; if (ph >= 1) ph -= 1;
-          var pu = ph < .4 ? Math.sin(Math.PI*ph/.4) : 0; src = k < cons ? (Math.random()*2 - 1)*.35 : (pu - pv)*6 + (Math.random()*2 - 1)*.05; pv = pu;   // приголосний — шум, далі голос (похідна імпульсу: яскравіший тембр)
-          var o1 = src + c1*y1 - r1*r1*y2; y2 = y1; y1 = o1;
-          var o2 = src + c2*z1 - r2*r2*z2; z2 = z1; z1 = o2;
-          var o3 = src + c3*w1 - r3*r3*w2; w2 = w1; w1 = o3;
-          a[t + k] += (o1*.012 + o2*.028 + o3*.012)*env*loud; }
-        t += len + (sr*Math.random()*.05|0); }
-      t += (sr*(.25 + Math.random()*(shout ? 2.5 : 1.1)))|0; } }
-  var m = 0; for (i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i])); for (i = 0; i < a.length; i++) a[i] /= m*1.1; }
 function drops(a, sr){                                 // мряка: дрібні краплі на листі й даху й тихий шелест
   var b = 0; for (var i = 0; i < a.length; i++){ b = .96*b + .04*(Math.random()*2 - 1); a[i] = b*.6; }
   var t = 0; while (t < a.length){ t += (sr/(90 + Math.random()*120))|0; var f = 1800 + Math.random()*3500, len = (sr*(.004 + Math.random()*.01))|0, amp = Math.pow(Math.random(), 3)*.5;
@@ -118,7 +97,8 @@ function mgBurst(x, y, z, at, n){
 /* ── запуск ── */
 function load(name){ return fetch('w18-audio/' + name + '.mp3').then(function(r){ return r.arrayBuffer(); })
   .then(function(ab){ return new Promise(function(ok, no){ ctx.decodeAudioData(ab, ok, no); }); })
-  .then(function(b){ buf[name] = b; if (name === musWant && !musCur) music(musWant, .3); }).catch(function(){}); }
+  .then(function(b){ buf[name] = b; if (name === musWant && !musCur) music(musWant, .3);
+    if (/^crowd/.test(name)) L.crowd.forEach(function(c, k){ if (c.src || buf['crowd' + (k % 2 + 1)] !== b) return; c.src = loop(b, .97 + k*.035); c.src.connect(c.hp); }); }).catch(function(){}); }
 /* музика: вступ на огляді маєтку, тиха кода на кроці «Після» */
 function music(name, delay){
   musWant = name;
@@ -127,7 +107,7 @@ function music(name, delay){
   var s = ctx.createBufferSource(), g = gain(0), t0 = ctx.currentTime + (delay || 0); s.buffer = buf[name]; s.connect(g); g.connect(musBus);
   g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 1.5); s.start(t0);
   var me = musCur = {name: name, s: s, g: g}; s.onended = function(){ if (musCur === me) musCur = null; }; }
-function musFor(k){ return k === 0 ? 'intro' : k === 11 ? 'final' : null; }
+function musFor(k){ return k <= 1 ? 'intro' : k === 11 ? 'final' : null; }   // вступ звучить і ввечері перед нападом, стихає з тривогою о 22:00
 
 function build(){
   ctx = new AC(); master = gain(0);
@@ -149,9 +129,8 @@ function build(){
     chain([loop(cb, .9 + Math.random()*.2), filt('bandpass', 1700, .6), gain(2.4), lp]); chain([loop(rb, .8 + Math.random()*.3), filt('lowpass', 200), gain(.45), lp]);
     lp.connect(g); if (pn){ g.connect(pn); pn.connect(amb); } else g.connect(amb); return {g: g, pn: pn, lp: lp}; });
   // гомін натовпу
-  var BB = [loopBuf(9, babble), loopBuf(9, babble)];
-  L.crowd = [0, 1, 2].map(function(k){ var pn = pan(), g = gain(0), lp = filt('lowpass', 2000);
-    chain([loop(BB[k % 2], .97 + k*.03), filt('highpass', 140), lp, g]); if (pn){ g.connect(pn); pn.connect(amb); } else g.connect(amb); return {g: g, pn: pn, lp: lp}; });
+  L.crowd = [0, 1, 2].map(function(k){ var pn = pan(), g = gain(0), lp = filt('lowpass', 2000), hp = filt('highpass', 150);   // гомін — записані петлі (w18-audio/crowd*.mp3), запускаються, щойно завантажаться
+    chain([hp, lp, g]); if (pn){ g.connect(pn); pn.connect(amb); } else g.connect(amb); return {g: g, pn: pn, lp: lp, hp: hp}; });
   FILES.forEach(load);
 }
 A.start = function(){
