@@ -1,5 +1,6 @@
 /* Облога Воробина · звук.
    Записи (Freesound): постріл здалеку, ракетниця, граната, затвор, залп — w18-audio/*.mp3.
+   Фон під оповідь — смичкові й бурдон ліри (w18-audio/bedN.mp3 — ніч, bedF.mp3 — пожежа), петлі.
    Музика — колісна ліра з бурдонами в дусі поліських плачів; у вступі бубон, у фіналі подзвін; синтезовано для цієї сторінки (w18-audio/intro.mp3, final.mp3).
    Гомін натовпу — 40 синтезованих голосів, змішаних заздалегідь (w18-audio/crowd1.mp3, crowd2.mp3).
    Вітер, мряка, вогонь, сурма, черга кулемета й обвал даху генеруються тут же, у браузері. */
@@ -12,7 +13,7 @@ try { if (localStorage.getItem('w18-sound') === 'off') A.on = false; } catch (e)
 if (!AC){ A.on = false; return; }
 
 var ctx, master, sfx, amb, verbIn, buf = {}, L = {}, voices = 0, lastShot = 0, duck = 1, roofWas = [0, 0, 0], camP = [0, 0, 0], camR = [1, 0, 0];
-var FILES = ['shot', 'flare', 'grenade', 'bolt', 'volley', 'crowd1', 'crowd2', 'intro', 'final'], mus, musBus, musWant = null, musCur = null;
+var FILES = ['shot', 'flare', 'grenade', 'bolt', 'volley', 'crowd1', 'crowd2', 'intro', 'bedN', 'bedF', 'final'], mus, musBus, musWant = null, musCur = null;
 var clamp = function(v, a, b){ return v < a ? a : v > b ? b : v; };
 
 /* ── генерація буферів ── */
@@ -104,10 +105,10 @@ function music(name, delay){
   musWant = name;
   if (musCur && musCur.name !== name){ var o = musCur; o.g.gain.setTargetAtTime(0, ctx.currentTime, .9); setTimeout(function(){ try { o.s.stop(); } catch (e){} }, 4500); musCur = null; }
   if (!name || musCur || !buf[name]) return;
-  var s = ctx.createBufferSource(), g = gain(0), t0 = ctx.currentTime + (delay || 0); s.buffer = buf[name]; s.connect(g); g.connect(musBus);
-  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 1.5); s.start(t0);
+  var bed = /^bed/.test(name), s = ctx.createBufferSource(), g = gain(0), t0 = ctx.currentTime + (delay || 0); s.buffer = buf[name]; s.loop = bed; s.connect(g); g.connect(musBus);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(bed ? .5 : 1, t0 + (bed ? 4 : 1.5)); s.start(t0);
   var me = musCur = {name: name, s: s, g: g}; s.onended = function(){ if (musCur === me) musCur = null; }; }
-function musFor(k){ return k <= 1 ? 'intro' : k === 11 ? 'final' : null; }   // вступ звучить і ввечері перед нападом, стихає з тривогою о 22:00
+function musFor(k){ return k <= 1 ? 'intro' : k <= 6 ? 'bedN' : k <= 9 ? 'bedF' : k === 11 ? 'final' : null; }   // вступ — до 22:00; далі тихий фон під оповідь: «ніч», потім «пожежа»; на розстрілі тиша
 
 function build(){
   ctx = new AC(); master = gain(0);
@@ -166,7 +167,7 @@ var lastF = 0;
 A.frame = function(S){
   if (!live()) return; var nowT = ctx.currentTime; if (nowT - lastF < .1) return; lastF = nowT;
   var e = S.cam.matrixWorld.elements; camP = [e[12], e[13], e[14]]; camR = [e[0], e[1], e[2]];
-  var hgt = clamp((camP[1] - 20)/300, 0, 1), dk = duck, k, mq = musCur ? .5 : 1;
+  var hgt = clamp((camP[1] - 20)/300, 0, 1), dk = duck, k, mq = musCur ? (/^bed/.test(musCur.name) ? .85 : .5) : 1;
   set(L.wind.gain, (.06 + .08*hgt + .03*S.day)*(dk ? 1 : .55)*mq, 1.2); set(L.windLp.frequency, 300 + 260*hgt + 120*Math.sin(S.t*.13) + 90*Math.sin(S.t*.37), 1);
   set(L.windHi.gain, .0015*hgt*(.6 + .4*Math.sin(S.t*.21))*mq, 1.5);
   set(L.rain.gain, S.rain*.05*dk*mq, 1);
@@ -178,5 +179,5 @@ A.frame = function(S){
   for (k = 0; k < 3; k++){ var cr = L.crowd[k], q = G[k];
     if (!q){ set(cr.g.gain, 0, .8); continue; }
     var P2 = place(q[0], q[1], q[2]); set(cr.g.gain, (k < 2 ? 1 : 0)*Math.min(1, q[3]/22)*P2.g*.55*S.loud*dk*mq, .8); set(cr.lp.frequency, Math.min(2200, P2.lp), .5); if (cr.pn) set(cr.pn.pan, P2.pan, .3); } };
-if (/audiotest/.test(location.search)) A._t = {get ctx(){ return ctx; }, buf: buf, L: L, oneShot: oneShot, bugle: bugle, mgBurst: mgBurst, music: music, setCam: function(p, r){ camP = p; camR = r; }, amb: function(){ return amb; }, sfx: function(){ return sfx; }};
+if (/audiotest/.test(location.search)) A._t = {get ctx(){ return ctx; }, buf: buf, L: L, oneShot: oneShot, bugle: bugle, mgBurst: mgBurst, music: music, musName: function(){ return musCur && musCur.name; }, setCam: function(p, r){ camP = p; camR = r; }, amb: function(){ return amb; }, sfx: function(){ return sfx; }};
 })();
