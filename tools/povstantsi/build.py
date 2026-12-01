@@ -150,7 +150,7 @@ page = f'''{head_start}<meta name="description" content="{e(desc)}">
 <section class="pv-hero" aria-label="Учасники повстання">
   <div class="pv-hero-in">
     <div>
-      <nav class="cover-crumbs" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><a href="plater.html">Плятери</a><span>/</span><a href="worobin-1918.html">Воробин, 1918</a><span>/</span>Учасники</nav>
+      <nav class="cover-crumbs" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><a href="plater.html">Плятери</a><span>/</span><a href="worobin-1918.html">Дубровицьке повстання</a><span>/</span>Учасники</nav>
       <p class="cover-kicker">Дубровицьке повстання · листопад 1918 — січень 1919</p>
       <h1 class="cover-title">Учасники <em>повстання</em></h1>
       <p class="cover-lede">Хто готував повстання в Дубровиці, хто вів загони на Воробин, хто лежав пораненим у шпиталі й кого потім судили. Про кожного окремо зібрано, що каже польська кримінальна справа, що пише Лев Степанов, що писали газети і що відомо з родинних переказів.</p>
