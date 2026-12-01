@@ -1495,6 +1495,50 @@ a.w18-k25-a:hover .w18-k25-nm{color:var(--w-ember)}
 .w18-ix-m i{padding:.05rem .4rem;border-radius:999px;font:600 .6rem/1.4 var(--ds-body);font-style:normal;letter-spacing:.03em;color:var(--w-plc);border:1px solid color-mix(in srgb,var(--w-plc) 40%,transparent)}
 @media(max-width:1000px){.w18-ix-g ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.w18-ix-g ul{grid-template-columns:1fr}}
+/* Книга хворих */
+.w18-hb-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.6rem,4vw,3.4rem);align-items:center;margin:0 0 2.2rem}
+.w18-hb-top .w18-lead{margin-bottom:1.3rem}
+.w18-hb-leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1.4rem}
+.w18-hb-leg li{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.6rem;align-items:baseline;padding:.45rem 0;border-top:1px solid var(--w-rule)}
+.w18-hb-leg b{font:400 1.6rem/1 var(--ds-display);color:var(--w-ink);font-variant-numeric:lining-nums}
+.w18-hb-leg span{font-size:.82rem;line-height:1.45;color:var(--w-ink2)}
+.w18-hb-leg .w18-tag{font-style:normal;margin:0 .2rem 0 0}
+.w18-hb-scans{position:relative;height:clamp(300px,30vw,400px)}
+.w18-hb-scans button{position:absolute;top:0;width:46%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:zoom-in;transition:transform .35s var(--ds-ease),z-index 0s}
+.w18-hb-scans button:nth-child(1){left:0;top:6%;transform:rotate(-4deg);z-index:1}
+.w18-hb-scans button:nth-child(2){left:27%;top:0;transform:rotate(1.5deg);z-index:2}
+.w18-hb-scans button:nth-child(3){left:54%;top:14%;transform:rotate(5deg);z-index:1}
+.w18-hb-scans button:hover,.w18-hb-scans button:focus-visible{transform:rotate(0) translateY(-6px);z-index:3}
+.w18-hb-scans img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 12%;border-radius:4px;border:6px solid #f4ecdc;background:#e9e1cf;box-shadow:0 18px 34px -16px rgba(40,28,10,.55)}
+.w18-hb-scans span{display:block;margin-top:.55rem;padding:0 .2rem;font:500 .82rem/1.3 var(--ds-display);color:var(--w-ink)}
+.w18-hb-scans small{display:block;font:500 .66rem/1.4 var(--ds-body);color:var(--w-ink3)}
+.w18-ledger tbody tr > :first-child{border-left:3px solid transparent}
+.w18-ledger tr.st-c > :first-child{border-left-color:var(--w-ember)}
+.w18-ledger tr.st-d > :first-child{border-left-color:var(--w-ink2)}
+.w18-ledger tr.st-o > :first-child{border-left-color:var(--w-night-ph)}
+.w18-ledger tr.st-r > :first-child{border-left-color:var(--w-rule2)}
+.w18-ledger td.dn{min-width:5.2rem;padding-top:.85rem}
+.w18-ledger td.dn b{display:block;font:400 1.3rem/1 var(--ds-display);color:var(--w-ink);font-variant-numeric:lining-nums}
+.w18-ledger td.dn i{display:block;width:var(--w);height:4px;margin-top:.45rem;border-radius:2px;background:var(--w-gold);opacity:.75}
+.w18-ledger tr.st-c td.dn i{background:var(--w-ember)}
+.w18-ledger tr.st-o td.dn i{background:var(--w-night-ph)}
+@media(max-width:900px){.w18-hb-top{grid-template-columns:1fr}.w18-hb-scans{height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}.w18-hb-scans button{position:static;width:auto;transform:none!important}}
+@media(max-width:520px){.w18-hb-leg{grid-template-columns:1fr}}
+/* § 6: картка й скани над текстом, позначки аркушів у рядку */
+.w18-wit-g{display:block;margin-top:2.2rem}
+.w18-wit-side{position:static;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.4rem 2.4rem;align-items:start;margin:0 0 2.6rem;padding:1.3rem 1.4rem;border:1px solid var(--w-rule2);border-radius:14px;background:var(--w-card)}
+.w18-wit-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.6rem;padding:0;border:0;border-radius:0;background:none}
+.w18-wit-card dt{margin:0 0 .2rem}
+.w18-wit-side .w18-wit-sk{grid-column:2;grid-row:1;margin:0 0 .55rem}
+.w18-wit-side .w18-wit-scans{grid-column:2;grid-row:1;margin-top:1.4rem;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
+.w18-wit-text{max-width:42rem;margin:0 auto}
+.w18-wit-arc{float:none;display:inline-block;width:auto;margin:0 .55rem .1rem 0;padding:.12rem .42rem;border-radius:4px;background:var(--w-alt);border:1px solid var(--w-rule);font:600 .62rem/1.3 var(--ds-body);letter-spacing:.03em;color:var(--w-ink3);vertical-align:.18em;text-align:left}
+.w18-wit-notes{max-width:42rem;margin:2.6rem auto 0}
+@media(max-width:900px){.w18-wit-side{grid-template-columns:1fr}.w18-wit-side .w18-wit-sk,.w18-wit-side .w18-wit-scans{grid-column:1;grid-row:auto}.w18-wit-side .w18-wit-scans{margin-top:0}}
+@media(max-width:520px){.w18-wit-card{grid-template-columns:1fr}}
+.w18-hb-scans span{display:none}
+.w18-hb-cap{margin:.9rem 0 0;font-size:.76rem;line-height:1.5;color:var(--w-ink3)}
+@media(max-width:900px){.w18-hb-scans span{display:block}.w18-hb-cap{display:none}}
 </style>
 </head>
 <body>
@@ -2097,10 +2141,10 @@ a.w18-k25-a:hover .w18-k25-nm{color:var(--w-ember)}
         <div class="w18-wit-g">
             <aside class="w18-wit-side">
                 <dl class="w18-wit-card">
-                    <dt>Хто</dt><dd>Віктор Ліпінський, син Генрика, 37 років, римо-католик, осадник з осади «Антонін» Дубровицької ґміни. У Воробині служив у варті лише близько пів року.</dd>
-                    <dt>Коли й де</dt><dd>6 вересня 1922 року, слідчий суддя Луцького окружного суду в Сарненському повіті</dd>
-                    <dt>Хто ще вижив</dt><dd>Дмитро Піскунов, поранений у ноги на початку бою</dd>
-                    <dt>Справа</dt><dd>ДАРО, ф. 32, оп. 28, спр. 904, арк. 395–397</dd>
+                    <div><dt>Хто</dt><dd>Віктор Ліпінський, син Генрика, 37 років, римо-католик, осадник з осади «Антонін» Дубровицької ґміни. У Воробині служив у варті лише близько пів року.</dd></div>
+                    <div><dt>Коли й де</dt><dd>6 вересня 1922 року, слідчий суддя Луцького окружного суду в Сарненському повіті</dd></div>
+                    <div><dt>Хто ще вижив</dt><dd>Дмитро Піскунов, поранений у ноги на початку бою</dd></div>
+                    <div><dt>Справа</dt><dd>ДАРО, ф. 32, оп. 28, спр. 904, арк. 395–397</dd></div>
                 </dl>
                 <p class="w18-wit-sk">Оригінал · 5 сторінок</p>
                 <div class="w18-wit-scans">
@@ -2262,34 +2306,47 @@ a.w18-k25-a:hover .w18-k25-nm{color:var(--w-ember)}
 <section class="ds-sec" id="poraneni">
     <div class="w18-wrap">
         <div class="ds-sh"><b>§ 9</b><h2>Книга хворих</h2><span>дубровицька лікарня, записи від 22 листопада 1918</span></div>
-        <p class="w18-lead">30 травня 1920 року слідчий суддя Родзевич оглянув у Дубровиці книгу хворих повітової лікарні: на сторінках 32–37 записано дванадцять чоловіків, привезених 22 листопада з вогнепальними ранами. Районний лікар Добровольський додав реєстр із діагнозами й датами виписки. За цими записами слідство шукало обвинувачених — і через них же заарештовувало однофамільців.</p>
+        <div class="w18-hb-top">
+            <div>
+                <p class="w18-lead">30 травня 1920 року слідчий суддя Родзевич оглянув у Дубровиці книгу хворих повітової лікарні: на сторінках 32–37 записано дванадцять чоловіків, привезених 22 листопада з вогнепальними ранами. Районний лікар Добровольський додав реєстр із діагнозами й датами виписки. За цими записами слідство шукало обвинувачених — і через них же заарештовувало однофамільців.</p>
+                <ul class="w18-hb-leg">
+                    <li><b>12</b><span>поранених нападників у книзі хворих</span></li>
+                    <li><b>3</b><span><i class="w18-tag w18-tag--c">засуджені</i> 1923 року, в апеляції виправдані</span></li>
+                    <li><b>8</b><span><i class="w18-tag">розшук</i> так і не постали перед судом</span></li>
+                    <li><b>1</b><span><i class="w18-tag w18-tag--d">загинув</i> узимку 1919 року</span></li>
+                    <li><b>2</b><span><i class="w18-tag w18-tag--o">оборонці</i> маєтку з реєстру лікаря</span></li>
+                </ul>
+            </div>
+            <div class="w18-hb-fig">
+            <div class="w18-hb-scans">
+                <button type="button" data-doc="d86"><img src="w18-scans/t/IMG_6989.webp" alt="Протокол огляду книги хворих, 30.V.1920" width="190" height="284" loading="lazy" decoding="async"><span>Огляд книги хворих<small>30.V.1920 · арк. 585</small></span></button><button type="button" data-doc="d89"><img src="w18-scans/t/IMG_7013.webp" alt="Реєстр поранених районного лікаря" width="190" height="281" loading="lazy" decoding="async"><span>Реєстр лікаря Добровольського<small>3.VI.1920 · арк. 598–599</small></span></button><button type="button" data-doc="d89"><img src="w18-scans/t/IMG_7012.webp" alt="Супровідний лист районного лікаря" width="190" height="145" loading="lazy" decoding="async"><span>Супровідний лист лікаря<small>3.VI.1920</small></span></button>
+            </div>
+                <p class="w18-hb-cap">Огляд книги хворих, 30.V.1920 · реєстр лікаря Добровольського й супровідний лист, 3.VI.1920. Натисніть, щоб відкрити скан.</p>
+            </div>
+        </div>
         <div class="w18-tblw">
             <table class="w18-tbl w18-ledger">
                 <thead><tr><th scope="col">Запис</th><th scope="col">Поранений</th><th scope="col" class="c-wd">Рана</th><th scope="col">Днів<small>у лікарні</small></th><th scope="col">Що з ним сталося</th></tr></thead>
                 <tbody>
-                    <tr><td class="d">№ 119</td><th scope="row">Федір Рабешко<small>син Павла · Дубровиця</small></th><td class="c-wd">права гомілка, перелом</td><td class="d">50</td><td><span class="w18-tag">розшук</span> казав: <q>хотів побачити кров Плятерів, але побачив свою</q>; 1919 переховувався; 1921 поліція писала, що він виїхав до Білої Криниці, але там його ніхто не знав; 1925 року — у Харкові</td></tr>
-                    <tr><td class="d">№ 120</td><th scope="row">Олександр Правник<small>син Томаша, 29 · Орв'яниця</small></th><td class="c-wd">праве стегно</td><td class="d">101</td><td><span class="w18-tag">розшук</span> поліція 1921 року писала, що він пішов до війська й не повернувся</td></tr>
-                    <tr><td class="d">№ 121</td><th scope="row">Сергій Будкевич<small>син Терентія, 23 · Орв'яниця</small></th><td class="c-wd">ліва гомілка</td><td class="d">15</td><td><span class="w18-tag">розшук</span> поліція 1921: то «виїхав до Корця», то «переховується по навколишніх селах»; до суду не дійшло</td></tr>
-                    <tr><td class="d">№ 123</td><th scope="row">Марко Дем'янець<small>син Аверкія, 26 · Берестя</small></th><td class="c-wd">праве стегно, перелом; у реєстрі — ліве</td><td class="d">62</td><td><span class="w18-tag">розшук</span> ґміна 1920: «удома присутній»; до суду не дійшло</td></tr>
-                    <tr><td class="d">№ 124</td><th scope="row">Мойсей Цегельник<small>син Кузьми, 25 · Дубровиця</small></th><td class="c-wd">праве передпліччя</td><td class="d">17</td><td><span class="w18-tag">розшук</span> бургомістр: у Дубровиці такого не знають</td></tr>
-                    <tr><td class="d">№ 125</td><th scope="row">Онуфрій Харківець<small>син Івана, 17 · Колки</small></th><td class="c-wd">шия й праве плече</td><td class="d">36</td><td><span class="w18-tag w18-tag--c">засуджений</span> 10 р., в апеляції виправданий</td></tr>
-                    <tr><td class="d">№ 126</td><th scope="row">Федір Будкевич<small>син Терентія, 40 · Орв'яниця</small></th><td class="c-wd">права гомілка, перелом; у реєстрі — ліва</td><td class="d">101</td><td><span class="w18-tag">розшук</span> поліція 1921: з 1914 у війську, додому не повертався</td></tr>
-                    <tr><td class="d">№ 127</td><th scope="row">Григорій Конончук<small>син Максима, 21 · Дубровиця</small></th><td class="c-wd">праве стегно, перелом</td><td class="d">101</td><td><span class="w18-tag">розшук</span> 1918 пішов до більшовицького війська</td></tr>
-                    <tr><td class="d">№ 128</td><th scope="row">Іван Дем'янець<small>син Григорія, 19 · Берестя</small></th><td class="c-wd">ліве передпліччя, перелом</td><td class="d">98</td><td><span class="w18-tag w18-tag--c">засуджений</span> 10 р., в апеляції виправданий</td></tr>
-                    <tr><td class="d">№ 129</td><th scope="row">Марко Велюнець<small>син Яна, 28 · Селець</small></th><td class="c-wd">голова, перелом черепа</td><td class="d">48</td><td><span class="w18-tag">розшук</span> не знайдений (поліція 13.V.1921: «шостий тиждень хворий на тиф»); двічі заарештовували однофамільця Марка, сина Якова</td></tr>
-                    <tr><td class="d">№ 130</td><th scope="row">Теодор Пирішко<small>син Бориса, 21 · Дубровиця; у книзі — Федір</small></th><td class="c-wd">права гомілка, перелом</td><td class="d">101</td><td><span class="w18-tag w18-tag--c">засуджений</span> 10 р., в апеляції виправданий</td></tr>
-                    <tr><td class="d">№ 131</td><th scope="row">Василь Конончук<small>син Василя, 33 · Дубровиця</small></th><td class="c-wd">праве стегно і мізинець правої руки</td><td class="d">64</td><td><span class="w18-tag w18-tag--d">загинув</span> «комендант нападу»; поліція писала, що 1919 року його вбили петлюрівці</td></tr>
-                    <tr class="sep def"><td class="d">реєстр</td><th scope="row">Дмитро Піскунов<small>вартовий маєтку</small></th><td class="c-wd">обидві гомілки</td><td class="d">73</td><td><span class="w18-tag w18-tag--o">оборонець</span> після одужання виїхав</td></tr>
-                    <tr class="def"><td class="d">реєстр</td><th scope="row">Віктор Ліпінський<small>стражник маєтку</small></th><td class="c-wd">розтягнення стопи з крововиливом</td><td class="d">66</td><td><span class="w18-tag w18-tag--o">оборонець</span> головний свідок-очевидець 1922–1923</td></tr>
+                    <tr class="st-r"><td class="d">№ 119</td><th scope="row">Федір Рабешко<small>син Павла · Дубровиця</small></th><td class="c-wd">права гомілка, перелом</td><td class="dn"><b>50</b><i style="--w:49.5%"></i></td><td><span class="w18-tag">розшук</span> казав: <q>хотів побачити кров Плятерів, але побачив свою</q>; 1919 переховувався; 1921 поліція писала, що він виїхав до Білої Криниці, але там його ніхто не знав; 1925 року — у Харкові</td></tr>
+                    <tr class="st-r"><td class="d">№ 120</td><th scope="row">Олександр Правник<small>син Томаша, 29 · Орв'яниця</small></th><td class="c-wd">праве стегно</td><td class="dn"><b>101</b><i style="--w:100.0%"></i></td><td><span class="w18-tag">розшук</span> поліція 1921 року писала, що він пішов до війська й не повернувся</td></tr>
+                    <tr class="st-r"><td class="d">№ 121</td><th scope="row">Сергій Будкевич<small>син Терентія, 23 · Орв'яниця</small></th><td class="c-wd">ліва гомілка</td><td class="dn"><b>15</b><i style="--w:14.9%"></i></td><td><span class="w18-tag">розшук</span> поліція 1921: то «виїхав до Корця», то «переховується по навколишніх селах»; до суду не дійшло</td></tr>
+                    <tr class="st-r"><td class="d">№ 123</td><th scope="row">Марко Дем'янець<small>син Аверкія, 26 · Берестя</small></th><td class="c-wd">праве стегно, перелом; у реєстрі — ліве</td><td class="dn"><b>62</b><i style="--w:61.4%"></i></td><td><span class="w18-tag">розшук</span> ґміна 1920: «удома присутній»; до суду не дійшло</td></tr>
+                    <tr class="st-r"><td class="d">№ 124</td><th scope="row">Мойсей Цегельник<small>син Кузьми, 25 · Дубровиця</small></th><td class="c-wd">праве передпліччя</td><td class="dn"><b>17</b><i style="--w:16.8%"></i></td><td><span class="w18-tag">розшук</span> бургомістр: у Дубровиці такого не знають</td></tr>
+                    <tr class="st-c"><td class="d">№ 125</td><th scope="row">Онуфрій Харківець<small>син Івана, 17 · Колки</small></th><td class="c-wd">шия й праве плече</td><td class="dn"><b>36</b><i style="--w:35.6%"></i></td><td><span class="w18-tag w18-tag--c">засуджений</span> 10 р., в апеляції виправданий</td></tr>
+                    <tr class="st-r"><td class="d">№ 126</td><th scope="row">Федір Будкевич<small>син Терентія, 40 · Орв'яниця</small></th><td class="c-wd">права гомілка, перелом; у реєстрі — ліва</td><td class="dn"><b>101</b><i style="--w:100.0%"></i></td><td><span class="w18-tag">розшук</span> поліція 1921: з 1914 у війську, додому не повертався</td></tr>
+                    <tr class="st-r"><td class="d">№ 127</td><th scope="row">Григорій Конончук<small>син Максима, 21 · Дубровиця</small></th><td class="c-wd">праве стегно, перелом</td><td class="dn"><b>101</b><i style="--w:100.0%"></i></td><td><span class="w18-tag">розшук</span> 1918 пішов до більшовицького війська</td></tr>
+                    <tr class="st-c"><td class="d">№ 128</td><th scope="row">Іван Дем'янець<small>син Григорія, 19 · Берестя</small></th><td class="c-wd">ліве передпліччя, перелом</td><td class="dn"><b>98</b><i style="--w:97.0%"></i></td><td><span class="w18-tag w18-tag--c">засуджений</span> 10 р., в апеляції виправданий</td></tr>
+                    <tr class="st-r"><td class="d">№ 129</td><th scope="row">Марко Велюнець<small>син Яна, 28 · Селець</small></th><td class="c-wd">голова, перелом черепа</td><td class="dn"><b>48</b><i style="--w:47.5%"></i></td><td><span class="w18-tag">розшук</span> не знайдений (поліція 13.V.1921: «шостий тиждень хворий на тиф»); двічі заарештовували однофамільця Марка, сина Якова</td></tr>
+                    <tr class="st-c"><td class="d">№ 130</td><th scope="row">Теодор Пирішко<small>син Бориса, 21 · Дубровиця; у книзі — Федір</small></th><td class="c-wd">права гомілка, перелом</td><td class="dn"><b>101</b><i style="--w:100.0%"></i></td><td><span class="w18-tag w18-tag--c">засуджений</span> 10 р., в апеляції виправданий</td></tr>
+                    <tr class="st-d"><td class="d">№ 131</td><th scope="row">Василь Конончук<small>син Василя, 33 · Дубровиця</small></th><td class="c-wd">праве стегно і мізинець правої руки</td><td class="dn"><b>64</b><i style="--w:63.4%"></i></td><td><span class="w18-tag w18-tag--d">загинув</span> «комендант нападу»; поліція писала, що 1919 року його вбили петлюрівці</td></tr>
+                    <tr class="sep def st-o"><td class="d">реєстр</td><th scope="row">Дмитро Піскунов<small>вартовий маєтку</small></th><td class="c-wd">обидві гомілки</td><td class="dn"><b>73</b><i style="--w:72.3%"></i></td><td><span class="w18-tag w18-tag--o">оборонець</span> після одужання виїхав</td></tr>
+                    <tr class="def st-o"><td class="d">реєстр</td><th scope="row">Віктор Ліпінський<small>стражник маєтку</small></th><td class="c-wd">розтягнення стопи з крововиливом</td><td class="dn"><b>66</b><i style="--w:65.3%"></i></td><td><span class="w18-tag w18-tag--o">оборонець</span> головний свідок-очевидець 1922–1923</td></tr>
                 </tbody>
             </table>
         </div>
         <p class="w18-src">Протокол огляду книги хворих, 30.V.1920, арк. 585; реєстр районного лікаря Добровольського, 3.VI.1920, арк. 598–599. Таблицю звірено зі сканами оригіналів; у реєстрі лікаря по батькові дописано олівцем, а місце рани подекуди відрізняється від книги. <button type="button" class="w18-scanbtn" data-doc="d86"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>скан книги хворих</button> <button type="button" class="w18-scanbtn" data-doc="d89"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>скан реєстру лікаря</button></p>
-        <div class="w18-scanrow">
-            <button type="button" data-doc="d86"><img src="w18-scans/t/IMG_6989.webp" alt="Протокол огляду книги хворих, 30.V.1920" width="190" height="284" loading="lazy" decoding="async"><span>Огляд книги хворих<small>30.V.1920 · арк. 585</small></span></button>
-            <button type="button" data-doc="d89"><img src="w18-scans/t/IMG_7013.webp" alt="Реєстр поранених районного лікаря" width="190" height="281" loading="lazy" decoding="async"><span>Реєстр лікаря Добровольського<small>3.VI.1920 · арк. 598–599</small></span></button>
-            <button type="button" data-doc="d89"><img src="w18-scans/t/IMG_7012.webp" alt="Супровідний лист районного лікаря" width="190" height="145" loading="lazy" decoding="async"><span>Супровідний лист лікаря<small>3.VI.1920</small></span></button>
-        </div>
+
     </div>
 </section>
 
@@ -2324,25 +2381,6 @@ a.w18-k25-a:hover .w18-k25-nm{color:var(--w-ember)}
             </div>
         </div>
 
-        <div class="w18-shift" aria-labelledby="w18-shift-h">
-            <div class="w18-shift-t">
-                <h3 id="w18-shift-h">Чому радянський Воробин — у грудні</h3>
-                <p>Усі польські документи, перша газетна звістка («Київська Думка» вже 27 листопада) і навіть спогади 1927 та 1958 років називають ніч з 21 на 22 листопада 1918 року. З кінця 1960-х радянські тексти пишуть <b>4 грудня</b>, Степанов — ніч на 5 грудня. Різниця рівно тринадцять днів — стільки, скільки між старим і новим стилем.</p>
-                <p>Як вона могла з'явитися, показує <a href="presa.html?id=1967-polisky-mayak-lita-buremni-dokumenty">районна газета 1967 року</a>: уривок польського обвинувального акту там надруковано під заголовком <q>21 листопада 1918 р. (за старим стилем)</q>. Але польський суд і гетьманська Україна з весни 1918 року вже жили за новим стилем — дату «перевели» вдруге. Якщо відняти ці 13 днів, ранні дати Степанова лягають на справу: конференція 3–4 грудня — це 20–21 листопада (як у спогаді 1927 року), похорон 7 грудня — 24 листопада, похід на Сарни 8 грудня — 25 листопада.</p>
-            </div>
-            <div class="w18-cal" aria-hidden="true">
-                <div class="m">
-                    <b>Листопад 1918</b>
-                    <div class="g"><s>пн</s><s>вт</s><s>ср</s><s>чт</s><s>пт</s><s>сб</s><s>нд</s><i></i><i></i><i></i><i></i><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span class="p">21</span><span class="p">22</span><span>23</span><span class="p2">24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span></div>
-                </div>
-                <div class="arrow"><span>+13 днів</span></div>
-                <div class="m">
-                    <b>Грудень 1918</b>
-                    <div class="g"><s>пн</s><s>вт</s><s>ср</s><s>чт</s><s>пт</s><s>сб</s><s>нд</s><i></i><i></i><i></i><i></i><i></i><i></i><span>1</span><span>2</span><span>3</span><span class="s">4</span><span class="s">5</span><span>6</span><span class="s2">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span></div>
-                </div>
-                <p class="k"><span class="p"></span>облога в польській справі · <span class="s"></span>штурм у радянських текстах з 1967 р. · рамка — похорон загиблих повстанців</p>
-            </div>
-        </div>
 
         <div class="w18-two-tg" role="group" aria-labelledby="w18-two-tg-l">
             <span id="w18-two-tg-l">Показати в епізодах</span>
