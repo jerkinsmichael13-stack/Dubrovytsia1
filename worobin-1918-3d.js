@@ -1002,7 +1002,7 @@ var STEPS = [
 var N = STEPS.length;
 var FIRE = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 1, .35], [.35, 1, 1], [1, 1, 1], [.8, .6, .75], [.5, .35, .45]];   // [північне (ліве), середина, південне (праве)]
 var ROOF_GONE = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 1], [1, 1, 1], [1, 1, 1]];
-var SHOTS = [0, 0, .5, 1, .55, .35, .3, .65, .5, 0, 0, 0];
+var SHOTS = [0, 0, 0, 1, .55, .35, .3, .65, .5, 0, 0, 0];                 // до ракети не стріляють: загони підходять, варта сурмить тривогу
 var WINDOWS = [.2, 1, .3, .12, .06, .05, .05, 0, 0, 0, 0, 0];
 var RAIN = [0, .3, .5, .6, .7, .6, .5, .2, .1, .25, .35, .45];      // мряка (погода умовна)
 
@@ -1017,7 +1017,7 @@ var GROUPS = [
    st: [{pts: POSTS.concat(INNER)}, {pts: POSTS.concat(INNER)}, {pts: DEF2.concat(INNER)},
         {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_S, r: 2, hide: true}, {c: IN_N, r: 2, hide: true}, {c: IN_N, r: 2, hide: true},
         Cc(-72, -31, 4.2), {line: [-143.8, -54, -153.6, -8], fallAt: 1.3}, {line: [-143.8, -54, -153.6, -8], down: true}],
-   lab: ['', 'варта на постах', 'варта займає позиції', 'оборонці відступають до палацу', 'оборонці в правому крилі', 'оборонці в правому крилі', 'оборонці в правому крилі', 'оборонці перейшли в ліве крило', 'оборонці в лівому крилі', 'полонені', 'полонених вивели на дорогу', '']},
+   lab: ['', 'варта на постах', 'варта займає позиції', 'оборонці відступають до палацу', 'оборонці в правому крилі', 'оборонці в правому крилі', 'оборонці в правому крилі', 'оборонці через горище — в ліве крило', 'оборонці в лівому крилі', 'полонені', 'полонених вивели на дорогу', '']},
   {id: 'a1', cls: 'att', col: 0xa33a2a, n: 34, spawn: [-227, 470],
    st: [null, null, Cc(-191, 210, 11), Cc(-118, 10, 9), Cc(-96, 14, 9), Cc(-66, 8, 7), Cc(-96, 14, 9), Cc(-96, 14, 9), Cc(-98, 16, 10), Cc(-62, -12, 9), Cc(-166, -30, 7), {hide: true, c: [-225, 450], r: 10}],
    lab: ['', '', 'загін № 1 · шляхом з Дубровиці', 'загін № 1 · крізь браму', 'нападники', 'шукають вартових', 'нападники', 'нападники', 'нападники', 'нападники', 'нападники', '']},
@@ -1028,7 +1028,7 @@ var GROUPS = [
    st: [null, null, Cc(52, 140, 10), Cc(-34, 52, 7), Cc(-62, -16, 8), Cc(-60, 52, 7), Cc(-62, -16, 8), Cc(-60, -18, 8), Cc(-60, -18, 8), Cc(-52, -31, 7), Cc(-168, -12, 5), {hide: true, c: [70, 450], r: 8}],
    lab: ['', '', 'загін № 2 · з флангу, з боку саду', 'загін № 2 · повз німецькі пости', 'загін № 2 · на подвір\'ї', 'обшук службових помешкань', '', '', '', '', '', '']},
   {id: 'a4', cls: 'att', col: 0xa33a2a, n: 20, spawn: [40, -500], 
-   st: [null, null, Cc(57, -238, 6), Cc(-90, -76, 7), Cc(-90, -76, 7), Cc(-90, -76, 7), Cc(-90, -76, 7), Cc(-90, -74, 7), Cc(-90, -74, 7), Cc(-48, -22, 5), Cc(-154, -68, 4), {hide: true, c: [-80, -490], r: 8}],
+   st: [null, null, Cc(57, -238, 6, {hold: true}), Cc(-90, -76, 7, {delay: 2600}), Cc(-90, -76, 7), Cc(-90, -76, 7), Cc(-90, -76, 7), Cc(-90, -74, 7), Cc(-90, -74, 7), Cc(-48, -22, 5), Cc(-154, -68, 4), {hide: true, c: [-80, -490], r: 8}],
    lab: ['', '', 'загін № 4 · чекає ракети', 'загін № 4 · іде в атаку', '', '', '', '', '', '', '', '']},
   {id: 'ost', cls: 'att', col: 0xa33a2a, n: 2, spawn: [-360, 70],
    st: [null, null, null, null, null, null, null, null, Cc(-205, 44, 5), Cc(-104, 20, 5), Cc(-170, 6, 4), {hide: true, c: [-360, 70], r: 5}],
@@ -1048,7 +1048,7 @@ var PINS = [
   [[[cS[0], cS[1]], 'Ліпінського поранено в ногу'], [[cM[0], cM[1]], 'гранати в порожню залу']],
   [[[-60, 50], 'шукають «гайдамаків»']],
   [[DUB, 'до лікарні в Дубровиці']],
-  [[[cM[0], cM[1]], 'середина в огні'], [[cN[0], cN[1]], 'через горище — в ліве крило'], [DUB, 'у Дубровиці: «два пуди бензину» з аптеки']],
+  [[[cM[0], cM[1]], 'середина в огні'], [DUB, 'у Дубровиці: «два пуди бензину» з аптеки']],
   [[[-232, -96], 'ведуть управителя Мольського']],
   [[[-76, -36], 'складають зброю'], [[-56, -22], '«на голосування»']],
   [[[-143, -62], 'розстріл на дорозі'], [[-120, -76], 'Пшедзимирського вбито при втечі']],
@@ -1377,7 +1377,7 @@ function go(k, instant){
     G.labText = (G.lab && G.lab[k]) || ''; planPaths(G, first || instant, k); });
   fromHour = curHour; fireFrom = fireCur.slice(); roofFrom = roofCur.slice();
   step = k; twStart = performance.now(); tw = first ? 1 : 0; volleyDone = false; afterShot = 0; VOLLEY_T = GROUPS[0].dur/1000 + 1.3 + (k === 10 ? voiceLen(10) + 1.2 : 0);
-  showVoice(k, k === 10 ? GROUPS[0].dur/1000 + .9 : first ? 99 : 2.4); showArch(k);
+  showVoice(k, k === 10 ? GROUPS[0].dur/1000 + .9 : first ? 99 : k === 3 ? 5 : 2.4);   // на кроці 3 цитата — після ракети showArch(k);
   var s = STEPS[k]; cT.textContent = s.time; cT.classList.toggle('long', s.time.length > 7); cD.textContent = s.day; cH.textContent = s.h; cP.textContent = s.p; cS2.textContent = s.s;
   var card = document.getElementById('card'); card.classList.remove('fresh'); void card.offsetWidth; card.classList.add('fresh');
   tickEls.forEach(function(b, j){ b.classList.toggle('cur', j === k); b.classList.toggle('done', j < k); var sp = b.firstChild; if (!sp._short) sp._short = sp.textContent; sp.textContent = j === k ? sp.dataset.full : sp._short; });
@@ -1464,11 +1464,16 @@ function layoutLabels(){                                                        
   placed = [];
 }
 function ease(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
-function randomFrom(G){ for (var k = 0; k < 6; k++){ var c = G.cur[(Math.random()*G.n)|0]; if (c[2] > .6 && !c[3]) return c; } return null; }
+var FIRE_R = 125, NOW = 0;                                                                 // стріляють лише ті, хто вже біля палацу
+function canFire(G){ var st = G.st[step]; if (!st || st.hide || st.hold) return false;
+  return !(st.delay && NOW - twStart < st.delay); }
+function randomFrom(G){ if (!canFire(G)) return null;
+  for (var k = 0; k < 6; k++){ var c = G.cur[(Math.random()*G.n)|0]; if (c[2] > .6 && !c[3] && Math.hypot(c[0] + 88, c[1] + 31) < FIRE_R) return c; } return null; }
 function shoot(inten){
-  var att = GROUPS.filter(function(G){ return G.cls === 'att'; }), defWing = step >= 7 ? PAL.N : PAL.S, y0 = palN.position.y;
+  var att = GROUPS.filter(function(G){ return G.cls === 'att' && canFire(G); }), defWing = step >= 7 ? PAL.N : PAL.S, y0 = palN.position.y;
   var n = Math.random() < inten*.9 ? 1 + (Math.random()*2*inten|0) : 0;
   for (var q = 0; q < n; q++){
+    if (!att.length) return;
     var tr2 = TR.find(function(t){ return !t.on; }); if (!tr2) return;
     var src = randomFrom(att[(Math.random()*att.length)|0]); if (!src) continue;
     var face = Math.random(), win = face < .5 ? [defWing.x1 + .2, y0 + 2 + Math.random()*7, lerp(defWing.z0, defWing.z1, Math.random())] : [lerp(defWing.x0, defWing.x1, Math.random()), y0 + 2 + Math.random()*7, Math.random() < .5 ? defWing.z0 - .2 : defWing.z1 + .2];
@@ -1486,6 +1491,7 @@ var HOT = PARTS.map(function(R0, p){ var r = rngF(90 + p), out = []; for (var k 
 function frame(now){
   requestAnimationFrame(frame);
   if (window.W18S && W18S.tAt != null){ now = twStart + W18S.tAt*1000; camStart = Math.min(camStart, twStart); }
+  NOW = now;
   var dt = Math.min(DTMAX, clock.getDelta()), time = now*.001;
   if (playing && now > nextAt){ if (step < N - 1){ go(step + 1); nextAt = now + dwellFor(step); } else stop(); }
   tw = Math.min(1, (now - twStart)/TW); var e = ease(tw);
@@ -1568,7 +1574,7 @@ function frame(now){
   GROUPS.forEach(function(G){
     var sx = 0, sz2 = 0, nv = 0, stc = G.st[step];
     for (var i = 0; i < G.n; i++){
-      var a = G.from[i], b = G.to[i], c = G.cur[i], tr = Math.min(1, Math.max(0, (now - twStart)/(G.dur || TW)*1.1 - (i % 7)*.015)), ei = tr*tr*(3 - 2*tr), P = G.paths && G.paths[i];
+      var a = G.from[i], b = G.to[i], c = G.cur[i], tr = Math.min(1, Math.max(0, (now - twStart - (stc && stc.delay || 0))/(G.dur || TW)*1.1 - (i % 7)*.015)), ei = tr*tr*(3 - 2*tr), P = G.paths && G.paths[i];
       c[0] = lerp(a[0], b[0], ei); c[1] = lerp(a[1], b[1], ei); c[3] = lerp(a[3], b[3], ei);
       c[2] = a[2] < b[2] ? b[2]*ss(0, .12, ei) : a[2] > b[2] ? a[2]*(1 - ss(.86, 1, ei)) : b[2];                 // з'являються на початку шляху, зникають наприкінці
       var dirx = b[0] - a[0], dirz = b[1] - a[1];
@@ -1589,8 +1595,8 @@ function frame(now){
     if (nv && txt) G.labPos.set(sx/nv, H(sx/nv, sz2/nv) + 7, sz2/nv);
     else if (txt && stc && stc.hide) G.labPos.set(stc.c[0], 17, stc.c[1]);
     if (G.lab$.firstChild.textContent !== txt){ G.lab$.firstChild.textContent = txt; G.lab$._w = 0; }
-    project(G.lab$, G.labPos, !txt || tw < .55);
-    var showR = nv > 3 && G.cls !== 'ger' && txt && now - twStart > (G.dur || TW)*.85;                  // кільце — коли загін дійшов
+    project(G.lab$, G.labPos, !txt || tw < .55 || (stc && stc.delay && now - twStart < stc.delay + 400));   // загін № 4 рушає лише після ракети
+    var showR = nv > 3 && G.cls !== 'ger' && txt && now - twStart > (G.dur || TW)*.85 + (stc && stc.delay || 0);                  // кільце — коли загін дійшов
     if (showR){ var rr = (stc && stc.r ? stc.r : 6) + 2.5, cx2 = sx/nv, cz2 = sz2/nv, cy = H(cx2, cz2) + .45;
       G.ring.position.set(cx2, cy, cz2); G.ring.scale.setScalar(rr*(1 + .04*Math.sin(time*2.5))); G.disc.position.set(cx2, cy - .05, cz2); G.disc.scale.setScalar(rr); }
     G.ring.material.opacity = lerp(G.ring.material.opacity, showR ? .38 : 0, .08); G.disc.material.opacity = lerp(G.disc.material.opacity, showR ? .07 : 0, .08);
