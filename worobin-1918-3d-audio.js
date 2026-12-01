@@ -26,14 +26,37 @@ function crackle(a, sr){                               // тріск: корот
   for (var i = 0; i < a.length; i++) a[i] = 0;
   var t = 0; while (t < a.length){ t += (sr/(18 + Math.random()*40))|0; var len = (sr*(.001 + Math.random()*.006))|0, amp = Math.pow(Math.random(), 2.2)*(Math.random() < .06 ? 1 : .45);
     for (var k = 0; k < len && t + k < a.length; k++) a[t + k] += (Math.random()*2 - 1)*amp*Math.exp(-k/(len*.3)); } }
-function babble(a, sr){                                // гомін: рожевий шум, модульований складами кількох голосів
-  var b0 = 0, b1 = 0, b2 = 0, V = [], v, i;
-  for (v = 0; v < 9; v++) V.push({ph: Math.random()*6.28, f: 2.6 + Math.random()*3.4, g: 0, on: Math.random() < .6, sw: 0});
-  for (i = 0; i < a.length; i++){
-    var w = Math.random()*2 - 1; b0 = .997*b0 + w*.029; b1 = .985*b1 + w*.032; b2 = .95*b2 + w*.048; var pink = b0 + b1 + b2 + w*.02, env = 0;
-    if (i % 256 === 0) for (v = 0; v < 9; v++){ var q = V[v]; if (--q.sw < 0){ q.on = Math.random() < .55; q.sw = (sr/256)*(.6 + Math.random()*2.4); } }
-    for (v = 0; v < 9; v++){ var q2 = V[v]; q2.ph += 6.283*q2.f/sr; var s = Math.max(0, Math.sin(q2.ph)); q2.g += ((q2.on ? 1 : 0) - q2.g)*.0004; env += s*s*q2.g; }
-    a[i] = pink*env*.5; } }
+function babble(a, sr){                                // гомін: кілька голосів — імпульси голосових зв'язок крізь форманти голосних, склад за складом
+  var VOW = [[730, 1090], [570, 840], [300, 870], [530, 1840], [270, 2290], [400, 1600], [640, 1190]], i, v;
+  for (i = 0; i < a.length; i++) a[i] = 0;
+  for (v = 0; v < 7; v++){
+    var f0 = 95 + Math.random()*115, ph = 0, t = Math.random()*sr*.8|0, y1 = 0, y2 = 0, z1 = 0, z2 = 0, w1 = 0, w2 = 0, pv = 0, shout = v === 0;
+    while (t < a.length){
+      var nSyl = 2 + (Math.random()*7|0), base = f0*(shout && Math.random() < .5 ? 1.5 : 1)*(.92 + Math.random()*.16), loud = shout ? .9 + Math.random()*.4 : .35 + Math.random()*.45;
+      for (var s = 0; s < nSyl && t < a.length; s++){
+        var len = (sr*(.11 + Math.random()*.17))|0, Vw = VOW[(Math.random()*VOW.length)|0], cons = (sr*.025)|0;
+        var F1 = Vw[0]*(.9 + Math.random()*.2), F2 = Vw[1]*(.9 + Math.random()*.2), fp = base*(1 - .12*s/nSyl);
+        var r1 = Math.exp(-Math.PI*90/sr), r2 = Math.exp(-Math.PI*130/sr), r3 = Math.exp(-Math.PI*200/sr), c1 = 2*r1*Math.cos(2*Math.PI*F1/sr), c2 = 2*r2*Math.cos(2*Math.PI*F2/sr), c3 = 2*r3*Math.cos(2*Math.PI*2550/sr);
+        for (var k = 0; k < len && t + k < a.length; k++){
+          var u = k/len, env = Math.min(1, k/(sr*.018))*Math.min(1, (len - k)/(sr*.04)), src;
+          ph += (fp*(1 + .03*Math.sin(u*3)))/sr; if (ph >= 1) ph -= 1;
+          var pu = ph < .4 ? Math.sin(Math.PI*ph/.4) : 0; src = k < cons ? (Math.random()*2 - 1)*.35 : (pu - pv)*6 + (Math.random()*2 - 1)*.05; pv = pu;   // приголосний — шум, далі голос (похідна імпульсу: яскравіший тембр)
+          var o1 = src + c1*y1 - r1*r1*y2; y2 = y1; y1 = o1;
+          var o2 = src + c2*z1 - r2*r2*z2; z2 = z1; z1 = o2;
+          var o3 = src + c3*w1 - r3*r3*w2; w2 = w1; w1 = o3;
+          a[t + k] += (o1*.012 + o2*.028 + o3*.012)*env*loud; }
+        t += len + (sr*Math.random()*.05|0); }
+      t += (sr*(.25 + Math.random()*(shout ? 2.5 : 1.1)))|0; } }
+  var m = 0; for (i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i])); for (i = 0; i < a.length; i++) a[i] /= m*1.1; }
+function drops(a, sr){                                 // мряка: дрібні краплі на листі й даху й тихий шелест
+  var b = 0; for (var i = 0; i < a.length; i++){ b = .96*b + .04*(Math.random()*2 - 1); a[i] = b*.6; }
+  var t = 0; while (t < a.length){ t += (sr/(90 + Math.random()*120))|0; var f = 1800 + Math.random()*3500, len = (sr*(.004 + Math.random()*.01))|0, amp = Math.pow(Math.random(), 3)*.5;
+    for (var k = 0; k < len && t + k < a.length; k++) a[t + k] += Math.sin(2*Math.PI*f*k/sr)*amp*Math.exp(-k/(len*.25)); } }
+function thumpBuf(){                                   // низький удар вибуху під записом гранати
+  var sr = ctx.sampleRate, n = (sr*1.2)|0, b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), ph = 0, l = 0;
+  for (var i = 0; i < n; i++){ var t = i/sr, f = 30 + 34*Math.exp(-t*7); ph += f/sr; l = (l + .05*(Math.random()*2 - 1))/1.05;
+    d[i] = (Math.sin(2*Math.PI*ph)*.8 + l*2.5)*Math.min(1, t/.004)*Math.exp(-t*4.2); }
+  return b; }
 function impulse(sec){                                // відлуння поля й лісу
   var sr = ctx.sampleRate, n = (sec*sr)|0, b = ctx.createBuffer(2, n, sr);
   for (var c = 0; c < 2; c++){ var d = b.getChannelData(c), lp = 0; for (var i = 0; i < n; i++){ var t = i/n; lp += ((Math.random()*2 - 1) - lp)*(.5 - .42*t); d[i] = lp*Math.pow(1 - t, 3.2)*(i < sr*.03 ? i/(sr*.03) : 1); } }
@@ -67,19 +90,24 @@ function oneShot(name, x, y, z, o){
   voices++; s.onended = function(){ voices--; try { s.disconnect(); g.disconnect(); sv.disconnect(); } catch (e){} };
   if (o.cut) s.start(t, 0, o.cut + .08); else s.start(t); return s; }
 
-/* сурма: «тривога» на натуральних звуках (соль — до — мі — соль) */
+/* сурма: «тривога» на натуральних звуках (соль — до — мі — соль); спектр мідного духового, підтягування тону й подих на початку ноти */
+var brassWave = null;
 function bugle(x, y, z, at){
-  var P = place(x, y, z), t0 = ctx.currentTime + (at || 0), out = gain(.7*Math.max(P.g, .4)), lp = filt('lowpass', Math.min(2600, P.lp)), pn = pan(), sv = gain(.55);
+  if (!brassWave){ var H = [0, 1, .95, .8, .66, .52, .4, .3, .22, .16, .11, .08, .05, .035, .02], re = new Float32Array(H.length), im = new Float32Array(H.length);
+    for (var h = 1; h < H.length; h++) im[h] = H[h]; brassWave = ctx.createPeriodicWave(re, im); }
+  var P = place(x, y, z), t0 = ctx.currentTime + (at || 0), out = gain(.8*Math.max(P.g, .4)), lp = filt('lowpass', Math.min(3200, P.lp)), pn = pan(), sv = gain(.7);
   if (pn) pn.pan.value = P.pan; out.connect(lp); if (pn){ lp.connect(pn); pn.connect(sfx); } else lp.connect(sfx); lp.connect(sv); sv.connect(verbIn);
-  var N = [[392, .16], [523, .16], [659, .16], [784, .55], [659, .16], [784, .16], [659, .16], [784, .16], [523, .7]], t = t0;
-  N.forEach(function(n){
-    var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = filt('lowpass', 600, 2), g = gain(0), vib = ctx.createOscillator(), vg = gain(n[1] > .4 ? 4 : 0);
-    o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = n[0]; o2.frequency.value = n[0]*1.003; vib.frequency.value = 5.2; vib.connect(vg); vg.connect(o1.frequency); vg.connect(o2.frequency);
-    var mix = gain(.5), g2 = gain(.25); o1.connect(mix); o2.connect(g2); g2.connect(mix); mix.connect(f); f.connect(g); g.connect(out);
-    f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(2400, t + .05); f.frequency.setTargetAtTime(1500, t + .08, .1);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32, t + .025); g.gain.setTargetAtTime(.24, t + .05, .08); g.gain.setTargetAtTime(0, t + n[1] - .03, .02);
-    [o1, o2, vib].forEach(function(o){ o.start(t); o.stop(t + n[1] + .2); });
-    t += n[1] + .035; }); }
+  var N = [[392, .16], [523, .16], [659, .16], [784, .55], [659, .16], [784, .16], [659, .16], [784, .16], [523, .75]], t = t0;
+  N.forEach(function(n, j){
+    var o = ctx.createOscillator(), f = filt('lowpass', 700, 1.2), g = gain(0), vib = ctx.createOscillator(), vg = gain(n[1] > .4 ? n[0]*.006 : 0), d = n[1];
+    o.setPeriodicWave(brassWave); o.frequency.setValueAtTime(n[0]*.965, t); o.frequency.exponentialRampToValueAtTime(n[0], t + .045);
+    vib.frequency.value = 5.4; vib.connect(vg); vg.connect(o.frequency);
+    o.connect(f); f.connect(g); g.connect(out);
+    f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(3400, t + .04); f.frequency.setTargetAtTime(2200, t + .06, .12); f.frequency.setTargetAtTime(900, t + d - .04, .03);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .02); g.gain.setTargetAtTime(.22, t + .04, .1); g.gain.setTargetAtTime(0, t + d - .02, .025);
+    o.start(t); vib.start(t); o.stop(t + d + .25); vib.stop(t + d + .25);
+    if (buf.breath){ var bs = ctx.createBufferSource(), bg = gain(.05); bs.buffer = buf.breath; bs.connect(filt('bandpass', 1800, .8)).connect(bg); bg.connect(out); bs.start(t, Math.random()*.5, .05); }
+    t += d + (j === 3 ? .06 : .03); }); }
 
 /* черга кулемета, а потім затвор: кулемет заклинило */
 function mgBurst(x, y, z, at, n){
@@ -108,29 +136,29 @@ function build(){
   musBus = gain(.42); musBus.connect(master);
   sfx = gain(.9); amb = gain(1); sfx.connect(comp); amb.connect(comp); comp.connect(master);
   var cv = ctx.createConvolver(); cv.buffer = impulse(1.8); verbIn = gain(1); var vo = gain(.28); verbIn.connect(cv); cv.connect(vo); vo.connect(comp);
-  buf.rumble = rumbleBuf();
+  buf.rumble = rumbleBuf(); buf.thump = thumpBuf(); buf.breath = loopBuf(1, white);
   // вітер
   var wb = loopBuf(9, brown);
   L.windLp = filt('lowpass', 420, .6); L.wind = gain(0); chain([loop(wb), L.windLp, L.wind, amb]);
   L.windHi = gain(0); chain([loop(loopBuf(7, white)), filt('bandpass', 2600, .5), L.windHi, amb]);
   // мряка
-  L.rain = gain(0); chain([loop(loopBuf(6, white)), filt('highpass', 700), filt('lowpass', 3200), L.rain, amb]);
+  L.rain = gain(0); chain([loop(loopBuf(6, drops)), filt('highpass', 250), filt('lowpass', 6000), L.rain, amb]);
   // пожежа: тріск і гул, звідти, де горить
   var cb = loopBuf(5, crackle), rb = loopBuf(8, brown);
   L.fire = [0, 1, 2].map(function(){ var pn = pan(), g = gain(0), lp = filt('lowpass', 8000);
-    chain([loop(cb, .9 + Math.random()*.2), filt('bandpass', 1500, .7), gain(.6), lp]); chain([loop(rb, .8 + Math.random()*.3), filt('lowpass', 220), gain(.9), lp]);
+    chain([loop(cb, .9 + Math.random()*.2), filt('bandpass', 1700, .6), gain(2.4), lp]); chain([loop(rb, .8 + Math.random()*.3), filt('lowpass', 200), gain(.45), lp]);
     lp.connect(g); if (pn){ g.connect(pn); pn.connect(amb); } else g.connect(amb); return {g: g, pn: pn, lp: lp}; });
   // гомін натовпу
-  var bb = loopBuf(8, babble);
+  var BB = [loopBuf(9, babble), loopBuf(9, babble)];
   L.crowd = [0, 1, 2].map(function(k){ var pn = pan(), g = gain(0), lp = filt('lowpass', 2000);
-    chain([loop(bb, .92 + k*.06), filt('bandpass', 650 + k*90, .6), lp, g]); if (pn){ g.connect(pn); pn.connect(amb); } else g.connect(amb); return {g: g, pn: pn, lp: lp}; });
+    chain([loop(BB[k % 2], .97 + k*.03), filt('highpass', 140), lp, g]); if (pn){ g.connect(pn); pn.connect(amb); } else g.connect(amb); return {g: g, pn: pn, lp: lp}; });
   FILES.forEach(load);
 }
 A.start = function(){
   if (!A.on) return;
   if (!ctx){ try { build(); } catch (e){ A.on = false; return; } }
   if (ctx.state !== 'running') ctx.resume();
-  A.started = true; set(master.gain, .7, .8);
+  A.started = true; set(master.gain, .6, .8);
   if (!musCur && window.W18S) music(musFor(W18S.step()), 1.2); };
 A.toggle = function(){
   A.on = !A.on; try { localStorage.setItem('w18-sound', A.on ? 'on' : 'off'); } catch (e){}
@@ -144,7 +172,7 @@ function live(){ return ctx && A.on && A.started && ctx.state === 'running'; }
 A.shot = function(p, out){
   if (!live()) return; var now = ctx.currentTime; if (now - lastShot < .16 || Math.random() < .3) return; lastShot = now;
   oneShot('shot', p[0], p[1], p[2], {vol: out ? .6 : .75, rate: out ? 1.08 : 1, verb: .6}); };
-A.boom = function(x, y, z){ if (live()) oneShot('grenade', x, y, z, {vol: 1.1}); };
+A.boom = function(x, y, z){ if (!live()) return; oneShot('grenade', x, y, z, {vol: 1, verb: .7}); oneShot('thump', x, y, z, {vol: .75, verb: .3}); };
 A.volley = function(x, y, z){
   if (!live()) return; oneShot('volley', x, y, z, {vol: 1.3, verb: 1.2});
   duck = 0; setTimeout(function(){ duck = 1; }, 5200); };                     // після залпу — тиша
@@ -155,19 +183,21 @@ A.step = function(k, prev, P){
   if (k === 3 && prev !== 3){ oneShot('flare', P.rocket[0], P.rocket[1], P.rocket[2], {vol: 1.4, verb: .8}); mgBurst(P.mg[0], P.mg[1], P.mg[2], 1.9, 12); } };
 
 /* щокадру: камера, вогонь, мряка, натовпи */
+var lastF = 0;
 A.frame = function(S){
-  if (!live()) return;
+  if (!live()) return; var nowT = ctx.currentTime; if (nowT - lastF < .1) return; lastF = nowT;
   var e = S.cam.matrixWorld.elements; camP = [e[12], e[13], e[14]]; camR = [e[0], e[1], e[2]];
   var hgt = clamp((camP[1] - 20)/300, 0, 1), dk = duck, k, mq = musCur ? .5 : 1;
   set(L.wind.gain, (.06 + .08*hgt + .03*S.day)*(dk ? 1 : .55)*mq, 1.2); set(L.windLp.frequency, 300 + 260*hgt + 120*Math.sin(S.t*.13) + 90*Math.sin(S.t*.37), 1);
   set(L.windHi.gain, .0015*hgt*(.6 + .4*Math.sin(S.t*.21))*mq, 1.5);
-  set(L.rain.gain, S.rain*.012*dk*mq, 1);
+  set(L.rain.gain, S.rain*.05*dk*mq, 1);
   for (k = 0; k < 3; k++){ var c = S.parts[k], P = place(c[0], c[1], c[2]), F = L.fire[k];
-    set(F.g.gain, S.fire[k]*Math.max(P.g, .08)*.13*(dk ? 1 : .3)*mq, .6); set(F.lp.frequency, Math.min(P.lp, 3500), .3); if (F.pn) set(F.pn.pan, P.pan, .2);
+    set(F.g.gain, S.fire[k]*Math.max(P.g, .08)*.2*(dk ? 1 : .3)*mq, .6); set(F.lp.frequency, Math.min(P.lp, 3500), .3); if (F.pn) set(F.pn.pan, P.pan, .2);
     if ((S.step === 8 || S.step === 9) && S.roof[k] > .5 && roofWas[k] <= .5) oneShot('rumble', c[0], c[1], c[2], {vol: 2.4, verb: .8});      // обвалюється дах
     roofWas[k] = S.roof[k]; }
-  var G = S.crowds.slice().sort(function(a, b){ return b[3] - a[3]; });
+  var G = S.crowds.map(function(q){ return q.concat([q[3]*place(q[0], q[1], q[2]).g]); }).sort(function(a, b){ return b[4] - a[4]; });
   for (k = 0; k < 3; k++){ var cr = L.crowd[k], q = G[k];
     if (!q){ set(cr.g.gain, 0, .8); continue; }
-    var P2 = place(q[0], q[1], q[2]); set(cr.g.gain, (k < 2 ? 1 : 0)*Math.min(1, q[3]/22)*P2.g*.7*S.loud*dk*mq, .8); set(cr.lp.frequency, Math.min(1500, P2.lp), .5); if (cr.pn) set(cr.pn.pan, P2.pan, .3); } };
+    var P2 = place(q[0], q[1], q[2]); set(cr.g.gain, (k < 2 ? 1 : 0)*Math.min(1, q[3]/22)*P2.g*.55*S.loud*dk*mq, .8); set(cr.lp.frequency, Math.min(2200, P2.lp), .5); if (cr.pn) set(cr.pn.pan, P2.pan, .3); } };
+if (/audiotest/.test(location.search)) A._t = {get ctx(){ return ctx; }, buf: buf, L: L, oneShot: oneShot, bugle: bugle, mgBurst: mgBurst, music: music, setCam: function(p, r){ camP = p; camR = r; }, amb: function(){ return amb; }, sfx: function(){ return sfx; }};
 })();
