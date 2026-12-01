@@ -126,6 +126,15 @@ h1{margin:0;font:400 clamp(1.7rem,3vw,2.5rem)/1.05 var(--display);letter-spacing
 .intro button:hover{background:#fff8e8}
 .intro .alt{display:block;margin:.8rem auto 0;background:none;color:var(--muted);padding:.3rem;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .intro .alt:hover{background:none;color:var(--paper)}
+.fin{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 45%,rgba(13,12,10,.55),rgba(8,7,5,.93));opacity:0;visibility:hidden;transition:opacity 1.6s var(--ease),visibility 1.6s}
+.fin.on{opacity:1;visibility:visible}.fin>div{max-width:33rem;text-align:center}
+.fin .k{margin:0;font:italic 400 17px var(--display);color:var(--ember)}.fin h2{margin:.5rem 0 0;font:400 clamp(2.2rem,5vw,3.4rem)/1.05 var(--display)}
+.fin p{margin:1rem auto 0;font:400 15px/1.6 var(--body);color:rgba(236,228,210,.85)}
+.fin button{margin-top:1.6rem;padding:.85rem 1.8rem;border-radius:2px;border:0;background:var(--paper);color:#17130d;font:500 15px var(--body);cursor:pointer}
+.fin .alt{display:block;margin:.7rem auto 0;padding:.3rem;background:none;border:0;color:var(--muted);font:400 14px var(--body);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+.fin .alt:hover{color:var(--paper)}
+.card .txt.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 2.4em),rgba(0,0,0,.15));mask-image:linear-gradient(#000 calc(100% - 2.4em),rgba(0,0,0,.15))}
+.intro .disc{margin-top:1rem;padding:.7rem .9rem;border-left:2px solid var(--ember);background:rgba(8,7,5,.45);text-align:left;font-size:13.5px;line-height:1.55;color:rgba(236,228,210,.74)}
 .intro small{display:block;margin-top:1.1rem;font:400 12.5px var(--body);color:var(--muted)}
 .load{position:fixed;inset:0;z-index:10;display:grid;place-items:center;font:italic 400 1.2rem var(--display);color:var(--muted);background:var(--ink);transition:opacity .8s}
 .load.off{opacity:0;pointer-events:none}
@@ -145,10 +154,12 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
 @keyframes bigt{0%{opacity:0;transform:translate(-50%,8px)}18%{opacity:1;transform:translate(-50%,0)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-4px)}}
 
 /* голос свідка */
-.voice{position:fixed;left:50%;top:38%;z-index:4;width:min(40rem,calc(100vw - 32px));margin:0;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity 1.6s var(--ease)}
+.voice{position:fixed;left:clamp(20px,3vw,40px);top:40%;z-index:4;width:min(27rem,34vw);margin:0;transform:translateY(-50%);text-align:left;pointer-events:none;opacity:0;transition:opacity 1.6s var(--ease)}
 .voice.show{opacity:1}
-.voice::before{content:'';position:absolute;inset:-18% -14%;z-index:-1;background:radial-gradient(closest-side,rgba(8,6,4,.62),rgba(8,6,4,.32) 60%,rgba(8,6,4,0))}
-.voice q{display:block;font:italic 400 clamp(1.3rem,2.5vw,1.95rem)/1.38 var(--display);color:#f6eedc;text-shadow:0 2px 26px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9);quotes:'«' '»';text-wrap:balance}
+.voice::before{content:'';position:absolute;inset:-22% -18% -22% -30%;z-index:-1;background:radial-gradient(closest-side,rgba(8,6,4,.66),rgba(8,6,4,.34) 60%,rgba(8,6,4,0))}
+.voice q{border-left:2px solid var(--ember);padding-left:.9rem}
+.voice figcaption{padding-left:calc(.9rem + 2px)}
+.voice q{display:block;font:italic 400 clamp(1.15rem,1.7vw,1.6rem)/1.4 var(--display);color:#f6eedc;text-shadow:0 2px 26px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9);quotes:'«' '»';text-wrap:balance}
 .voice figcaption{margin-top:1rem;font:500 13px/1.45 var(--body);color:rgba(236,228,210,.78);text-shadow:0 1px 10px rgba(0,0,0,.95)}
 .voice figcaption b{font-weight:600;color:var(--paper)}
 .voice figcaption b::before{content:'— '}
@@ -162,10 +173,12 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
 .arch figcaption{margin-top:6px;font:italic 400 14px/1.3 var(--display);color:#3a3022}
 
 @media(prefers-reduced-motion:reduce){.card.fresh .anim,.bigt.show{animation:none}.bigt{display:none}}
-@media(max-height:720px) and (min-width:641px){.voice{top:31%}.voice q{font-size:clamp(1.15rem,2.1vw,1.55rem)}}
+@media(max-height:720px) and (min-width:641px){.voice{top:38%}.voice q{font-size:clamp(1.05rem,1.5vw,1.35rem)}}
 @media(max-width:1020px){.tools .chip span{display:none}.tools .chip{padding:.5rem .6rem}}
 @media(max-width:640px){
-  .voice{top:30%}
+  .voice{left:50%;top:118px;width:calc(100vw - 32px);transform:translateX(-50%);text-align:center}
+  .voice q{border-left:0;padding-left:0;font-size:1.12rem}
+  .voice figcaption{padding-left:0}
   .arch{top:150px;right:12px;width:150px}
   .legend,.sub{display:none}
   .tools .chip span{display:none}
@@ -198,7 +211,7 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
   <div>
     <a class="back" href="worobin-1918.html#khronika"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Дубровицьке повстання</a>
     <h1>Облога Воробина</h1>
-    <p class="sub">21–22 листопада 1918 року, година за годиною, за свідченнями з кримінальної справи № 67/22</p>
+    <p class="sub">21–22 листопада 1918 року, година за годиною, зі свідчень у кримінальній справі № 67/22</p>
     <div class="legend"><span><i style="background:var(--def);color:var(--def)"></i>варта й оборонці</span><span><i style="background:var(--att);color:var(--att)"></i>повстанці</span><span><i style="background:var(--ger);color:var(--ger)"></i>німецькі пости</span><span><i style="background:var(--gold);color:var(--gold)"></i>подія</span></div>
   </div>
   <div class="tools">
@@ -214,11 +227,11 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
   <button type="button" class="x" aria-label="Закрити" id="infoX">×</button>
   <p class="k">Як зроблено</p>
   <h2>Про цю реконструкцію</h2>
-  <p><b>Розташування будівель</b> узято з аерофотознімків, де видно обриси будівель маєтку. Масштаб і сторони світу визначено за будинком «Бібліотека»: портик на захід, вежа на північ, колонада на південь. Стави, річки й насип через перешийок — за обрисами на аерофотознімку; парк і сад намальовано за описами й старими фотографіями.</p>
-  <p><b>Палац</b> — П-подібна будівля біля шляху. Він має два двоповерхові крила й одноповерхову середину, як його описав вартовий Ліпінський. Решту будівель відтворено за історією резиденції й малюнком Наполеона Орди 1870 року. Вікна, дахи й ганок умовні.</p>
-  <p><b>Події</b> взято з протоколів слідства 1919–1922 років, обвинувального акту й вироків. Напрямки загонів — за схемою з газети «Красная звезда» 1927 року. Місця варти, німецьких постів і розстрілу приблизні. Час подано так, як його називали свідки; де вони розходяться, це сказано в картці.</p>
-  <p><b>Довкола маєтку.</b> На північ, за ставами (туди веде насип із містком через перешийок), — житлові будинки й, імовірно, спиртовий завод; на захід через шлях — будівлі лісництва. Брами, входи й портик відтворено за звичайним планом садиб і позначено як умовні.</p>
-  <p><b>Краєвид.</b> Довкілля — за аерофотознімком району: на захід від шляху вузькі смуги полів аж до великого лісу, на схід — заплава Горині зі стогами, шлях на південь веде до Дубровиці, на північ — на Висоцьк; Селець — за заплавою на північному сході, Острівці й Мочулище — на заході. Поля, переліски й стоги намальовано узагальнено.</p>
+  <p><b>Розташування будівель</b> узято з аерофотознімків, де видно обриси будівель маєтку. Масштаб і сторони світу визначено за будинком «Бібліотека»: портик на захід, вежа на північ, колонада на південь. Стави, річки й насип через перешийок узято з обрисів на аерофотознімку; парк і сад намальовано з описів і старих фотографій.</p>
+  <p><b>Палац</b> — П-подібна будівля біля шляху. Він має два двоповерхові крила й одноповерхову середину, як його описав вартовий Ліпінський. Решту будівель відтворено з історії резиденції й малюнка Наполеона Орди 1870 року. Вікна, дахи й ганок умовні.</p>
+  <p><b>Події</b> взято з протоколів слідства 1919–1922 років, обвинувального акту й вироків. Напрямки загонів узято зі схеми в газеті «Красная звезда» 1927 року. Місця варти, німецьких постів і розстрілу приблизні. Час подано так, як його називали свідки; де вони розходяться, це сказано в картці.</p>
+  <p><b>Довкола маєтку.</b> На північ, за ставами (туди веде насип із містком через перешийок), — житлові будинки й, імовірно, спиртовий завод; на захід через шлях — будівлі лісництва. Брами, входи й портик відтворено так, як їх зазвичай ставили в садибах, і позначено як умовні.</p>
+  <p><b>Краєвид.</b> Довкілля відтворено з аерофотознімка району: на захід від шляху вузькі смуги полів аж до великого лісу, на схід — заплава Горині зі стогами, шлях на південь веде до Дубровиці, на північ — на Висоцьк; Селець — за заплавою на північному сході, Острівці й Мочулище — на заході. Поля, переліски й стоги намальовано узагальнено.</p>
   
   <p><b>Фігурки</b> збільшено, щоб їх було видно. Їхня кількість умовна. <b>Погода</b> (мряка, туман) — художня: якою вона була тієї ночі, документи не кажуть.</p>
   <p><b>Звук.</b> Постріл здалеку — Resaural, ракетниця — Olivier Girardot (ogsoundfx), граната — Robinhood76, затвор — j1987, залп — qubodup (запис DVIDS); усі з Freesound.org (№ 541164, 423109, 569685, 107795, 854206). Вітер, мряка, вогонь, гомін натовпу, сурму, кулеметну чергу й обвал даху згенеровано в браузері. Музика — дві п'єси для бандури в ладі кобзарських дум, написані й синтезовані для цієї сторінки. Звуки умовні: записів тієї ночі немає.</p>
@@ -242,11 +255,25 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
   </div>
 </div>
 
+<div class="fin" id="fin" role="dialog" aria-labelledby="finH">
+  <div>
+    <p class="k">22 листопада 1918 року</p>
+    <h2 id="finH">Після облоги</h2>
+    <p>У маєтку загинули двадцять дві людини, серед них брати Ігнацій та Антоній Плятери. З оборонців вижили двоє, обидва поранені: Віктор Ліпінський і Дмитро Піскунов. Під Воробином загинули й повстанці; їхні імена — в реєстрі учасників.</p>
+    <p>За напад судили 1923 року: на лаві підсудних у Ковелі сиділо восьмеро, ватажків серед них не було.</p>
+    <button type="button" id="finAgain">Переглянути ще раз</button>
+    <a class="alt" href="worobin-1918.html#khronika">Повна хроніка на сторінці «Дубровицьке повстання»</a>
+    <a class="alt" href="povstantsi-1918.html">Реєстр учасників</a>
+    <button type="button" class="alt" id="finX">Залишитися в сцені</button>
+  </div>
+</div>
+
 <div class="intro" id="intro">
   <div>
     <p class="k">Воробин, 21–22 листопада 1918 року</p>
     <h2>Облога маєтку Плятерів</h2>
     <p>Вісімнадцять годин від перших пострілів до розстрілу на дорозі — так, як їх описали свідки в польській кримінальній справі. Показано, де стояла варта, звідки йшли загони, де були німецькі пости і як горів палац.</p>
+    <p class="disc">Точного плану маєтку не збереглося. Будівлі розставлено за аерофотознімками й описами, вигляд — за малюнком 1870 року, світлинами й історією резиденції, а події — за протоколами кримінальної справи й спогадами. Те, чого джерела не кажуть (вікна, брами, точні місця загонів, погода), показано умовно.</p>
     <button type="button" id="start">Дивитися</button>
     <button type="button" class="alt" id="explore">Оглянути маєток самому</button>
     <small>Сцена звучить: бандура, постріли, вогонь, вітер. Вимкнути звук можна кнопкою «Звук» угорі.<br>Тягніть, щоб обертати; колесом або двома пальцями — наближати; натисніть на будівлю, щоб дізнатися про неї.</small>
@@ -255,8 +282,8 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
 
 <script src="three-r147.js"></script>
 <script src="gltf-r147.js"></script>
-<script src="worobin-1918-3d-audio.js?v=20261201f"></script>
-<script src="worobin-1918-3d.js?v=20261201e"></script>
+<script src="worobin-1918-3d-audio.js?v=20261201g"></script>
+<script src="worobin-1918-3d.js?v=20261201h"></script>
 <script>
 (function(){
   var ib = document.getElementById('infoBtn'), info = document.getElementById('info');
@@ -264,6 +291,13 @@ body.intro-on .dock,body.intro-on .top,body.intro-on .compass,body.intro-on #lab
   ib.onclick = function(){ setInfo(!info.classList.contains('open')); };
   document.getElementById('infoX').onclick = function(){ setInfo(false); };
   var intro = document.getElementById('intro');
+  var fin = document.getElementById('fin');
+  document.getElementById('finX').onclick = function(){ fin.classList.remove('on'); };
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') fin.classList.remove('on'); });
+  document.getElementById('finAgain').onclick = function(){ fin.classList.remove('on'); W18S.go(0); setTimeout(function(){ document.getElementById('play').click(); }, 400); };
+  var cPe = document.getElementById('cP'); function more(){ cPe.classList.toggle('more', cPe.scrollHeight - cPe.scrollTop - cPe.clientHeight > 4); }
+  cPe.addEventListener('scroll', more, {passive: true}); new MutationObserver(function(){ cPe.scrollTop = 0; requestAnimationFrame(more); }).observe(cPe, {childList: true, characterData: true, subtree: true}); addEventListener('resize', more);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ document.querySelectorAll('#labels .lb').forEach(function(e){ e._w = 0; }); });
   var snd = document.getElementById('sndBtn'), W18A = window.W18A || {};
   function sndUI(){ snd.setAttribute('aria-pressed', !!W18A.on); snd.classList.toggle('off', !W18A.on); }
   sndUI(); snd.onclick = function(){ if (W18A.toggle) W18A.toggle(); sndUI(); };

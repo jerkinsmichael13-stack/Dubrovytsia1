@@ -861,6 +861,8 @@ for (i = 0; i < 9; i++){ var ic = ISLAND[(rt()*ISLAND.length)|0], ix = lerp(ic[0
     if (pw < .2 && rf() < .02){ TREES[rf() < .7 ? 'willow' : 'shrub'].push([x, y, z, sc*1.2, rf()*6.283, 0]); cnt++; } }
 })();
 var treeMat = new T.MeshStandardMaterial({vertexColors: true, roughness: .95, flatShading: true});
+treeMat.userData.hf = 1; treeMat.onBeforeCompile = function(sh){ ['uHF', 'uHFC', 'uFG', 'uFP'].forEach(function(k){ sh.uniforms[k] = HFOG[k]; });   // дерева біля самої камери розчиняються, щоб не затуляти кадр
+  sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n#ifdef USE_FOG\n{ float cd = distance(vFogWP, cameraPosition); if (cd < 34.){ float dn = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (dn > smoothstep(10., 34., cd)) discard; } }\n#endif'); };
 (function(){                                                                                       // кущики сухої листопадової трави
   var P = [], Cc = [], rr = rngF(97);
   for (var k = 0; k < 7; k++){ var a = rr()*6.283, l = .35 + rr()*.45, lean = .25 + rr()*.35, bx0 = Math.cos(a)*.08, bz0 = Math.sin(a)*.08, w = .035;
@@ -964,12 +966,12 @@ var cN = cen(PAL.N), cM = cen(PAL.M), cS = cen(PAL.S), DUB = [-220, 400];
 var STEPS = [
  {t: 14.9, cam: [[150, 92, 168], [-42, 0, -16]], time: 'листопад 1918', day: 'маєток Плятерів', h: 'Воробин перед повстанням',
   p: 'Маєток стоїть у старому парку між шляхом на Дубровицю і схилом над лугами Горині. Палацу як такого Плятери не збудували: жили в офіцинах. Найбільша — двоповерхова будівля біля шляху з двома крилами й одноповерховою серединою. Парадний вхід із портиком веде з двору, чорний — із боку шляху. На подвір\'ї — газон з ялиною. Довкола — пейзажний парк із доріжками, гаями й галявинами, частково обнесений муром, а над схилом — «Бібліотека». На північ, за ставами, — житлові будинки й, імовірно, спиртовий завод; туди веде дорога насипом через перешийок. Натисніть на будь-яку будівлю, щоб дізнатися про неї більше.',
-  s: 'Розташування — за аерофотознімками; будівлі — за історією резиденції, малюнком Н. Орди (1870) і описом Ліпінського (1922). Брами й входи — умовно.'},
+  s: 'Розташування взято з аерофотознімків; будівлі відтворено з історії резиденції, малюнка Н. Орди (1870) й опису Ліпінського (1922). Брами й входи умовні.'},
  {t: 21, cam: [[-36, 7, -6], [-92, 7, -33]], time: '21:00', day: '21 листопада, четвер', h: 'Вечір перед нападом',
-  p: 'У палаці брати Ігнацій та Антоній Плятери, повірений Пшедзимирський і службовці. Маєток стереже найнята варта — шістнадцять чоловік під командою Кальтенберга з Рівного, з кулеметом. Біля саду стоїть німецька артилерія, і з того боку маєток стережуть її пости. А в Дубровиці о 10-й вечора повстанці захоплюють державну варту.',
+  p: 'У палаці брати Ігнацій та Антоній Плятери, повірений Пшедзимирський і службовці. Маєток стереже найнята варта — шістнадцять чоловік під командою Кальтенберга з Рівного, з кулеметом. Біля саду стоїть німецька артилерія, і з того боку маєток стережуть її пости. А в Дубровиці о 10-й вечора повстанці захоплять державну варту.',
   s: 'Ліпінський, 6.IX.1922, арк. 395; Буйновський, Латта, 1920; Ф. Пирішко, «Червоний прапор», 1958'},
  {t: 22, cam: [[-90, 470, 560], [-100, 0, 30]], time: '22:00', day: '21 листопада', h: 'Облога',
-  p: 'З темряви виходять натовпи селян із навколишніх сіл, з карабінами, револьверами й гранатами, зі смолоскипами. За схемою 1927 року загін № 1 іде шляхом з Дубровиці, № 2 і № 3 обходять маєток з флангів, а № 4 стоїть на півночі й чекає сигналу ракетою. Варта сурмить тривогу й займає позиції.',
+  p: 'З темряви виходять натовпи селян із навколишніх сіл, з карабінами, револьверами й гранатами, зі смолоскипами. На схемі 1927 року загін № 1 іде шляхом з Дубровиці, № 2 і № 3 обходять маєток з флангів, а № 4 стоїть на півночі й чекає сигналу ракетою. Варта сурмить тривогу й займає позиції.',
   s: 'Обвинувальний акт, арк. 3; Ліпінський, арк. 395 зв.; «Красная звезда», 1927. Інші свідки називають 23:00, північ або 1–2-гу ночі.'},
  {t: 22.33, cam: [[-26, 34, 24], [-90, 6, -31]], time: '≈ 22:20', day: '21 листопада', h: 'Перші двадцять хвилин',
   p: 'Злітає ракета, і загін з півночі теж іде в атаку. Селяни відразу стріляють і кидають гранати. На подвір\'ї падає вартовий Піскунов, поранений в обидві ноги; поранено й ветеринара Росіна. Кулемет оборонців заклинює. Німецькі пости з боку саду пропускають селян крізь свої ряди. За двадцять хвилин оборонці відступають до палацу й заносять туди поранених.',
@@ -989,14 +991,14 @@ var STEPS = [
  {t: 37, cam: [[-520, 170, -40], [-180, 0, -10]], time: 'удень', day: '22 листопада', h: 'Підмога із сіл',
   p: 'До Острівців прискакує вершник: «Воробин оточений!». Лук\'ян і Хома Гончарі беруть карабіни й біжать до маєтку. З Мочулища приходить загін із сорока чоловік на чолі з Ісааком Петрушком і веде з собою управителя Мольського. Палац горить.',
   s: 'Голяк і Латта, 1920, арк. 571–573; Мольський, 1920 і 1922, арк. 565, 374'},
- {t: 40, cam: [[-44, 16, -2], [-86, 6, -36]], time: '≈ 16:00', day: '22 листопада', h: 'Капітуляція',
+ {t: 40, cam: [[-44, 16, -2], [-86, 6, -36]], time: '15:00–16:00', day: '22 листопада', h: 'Капітуляція',
   p: 'Набої скінчилися, будинок горить, дах провалюється. Оборонці складають зброю й виходять: селяни пообіцяли, що їх лише заарештують і що буде суд. На них кидаються з багнетами, але один із ватажків зупиняє натовп. Сибіковський чув, як Олександр Конончук поставив долю полонених «на голосування».',
-  s: 'Буйновський, 1920, арк. 579 зв.; Ліпінський, арк. 396; Сибіковський, арк. 398'},
+  s: 'Буйновський, 1920, арк. 579 зв.; Ліпінський, арк. 396; Сибіковський, арк. 398. Ліпінський пише, що здалися близько 16:00; більшість свідків називає для розстрілу 15:00, тож капітуляція була раніше.'},
  {t: 41, cam: [[-112, 14, -84], [-150, 2, -28]], time: '15:00–17:00', day: '22 листопада', h: 'Розстріл',
   p: 'Полонених виводять на дорогу, шикують у шеренгу й розстрілюють. Повіреного Пшедзимирського вбивають раніше, коли він кидається тікати. Мітлюх казав, що графів відвели вбік на дорогу й розстріляли окремо. Згодом Свириденко бачить 21 тіло, покладене рядком.',
   s: 'Ліпінський, арк. 396–397; Сибіковський, арк. 398; Мітлюх, 1919. Час: близько 15:00 (Мольський, Калінський, Свириденко, Литвинчук) або 17:00 (Ліпінський).'},
- {t: 42.5, cam: [[-118, 26, 40], [-154, 1, -10]], time: '17:00–18:00', day: '22 листопада, вечір', h: 'Після',
-  p: 'Поранених Ліпінського й Піскунова три-чотири години б\'ють прикладами. Ліпінського рятує селянин, який просить віддати його під «революційний трибунал»: пораненого кладуть на воза під два трупи. Увечері обох привозять до лікарні в Дубровиці. Литвинчук зустрічає п\'яного Нашору, за яким везуть бочку горілки. Палац догоряє.',
+ {t: 42.5, cam: [[-174, 20, 0], [-144, 1, -34]], time: '17:00–21:00', day: '22 листопада, вечір', h: 'Після',
+  p: 'Після розстрілу поранених Ліпінського й Піскунова три-чотири години б\'ють прикладами. Ліпінського рятує селянин, який просить віддати його під «революційний трибунал»: пораненого кладуть на воза під два трупи. Увечері обох привозять до лікарні в Дубровиці. Ще о 5–6-й вечора Литвинчук зустрічає п\'яного Нашору, за яким везуть бочку горілки. Палац догоряє.',
   s: 'Ліпінський, арк. 396 зв.; Литвинчук; фельдшери, 1920'}
 ];
 var N = STEPS.length;
@@ -1095,7 +1097,7 @@ var ROUTES_DEF = [
   {pts: [[57, -236], [52, -218], [BRIDGE.x, -212], [BRIDGE.x, -195], [BRIDGE.x, -177], [8, -124], [-40, -92], [-84, -84]], on: [3], tag: '4'},
   {pts: [[-360, 70], [-285, 56], [-212, 44]], on: [8]},
   {pts: [[-360, -100], [-292, -95], [-218, -90]], on: [8]},
-  {pts: [[-150, -26], [-164, 40], [-190, 200], [-208, 330], [-227, 470]], on: [6, 11], gold: true}
+  {pts: [[-150, -26], [-164, 40], [-190, 200], [-208, 330], [-227, 470]], on: [6], gold: true}
 ];
 
 /* фігурки: свита/кожух у кольорі сторони, обличчя, шапка, рушниця */
@@ -1109,7 +1111,7 @@ function personGeo(kind){
     var hn = new T.SphereGeometry(.06, 6, 5); hn.translate(s*.42, .95, .18); rest.push([hn, 0xc9a283]); });
   [-1, 1].forEach(function(s){ var l = new T.CylinderGeometry(.075, .085, .45, 6); l.translate(s*.11, .25, 0); rest.push([l, att ? 0x4a4236 : 0x2a2620]);
     var bt = new T.BoxGeometry(.13, .1, .24); bt.translate(s*.11, .05, .04); rest.push([bt, att ? 0x5a4630 : 0x1c1814]); });
-  var belt = new T.CylinderGeometry(.27, .28, .08, 10); belt.translate(0, 1.18, 0); rest.push([belt, att ? 0x7a2a22 : 0x3a2a1c]);              // селяни підперезані крайкою
+  var belt = new T.CylinderGeometry(.285, .3, .14, 10); belt.translate(0, 1.18, 0); mark.push([belt]);                                         // пояс у барві сторони (у селян — червона крайка), щоб сторони було видно здалеку
   var hd = new T.SphereGeometry(.145, 9, 7); hd.translate(0, 1.84, 0); rest.push([hd, 0xd2ad8b]);
   if (att){ var cr = new T.TorusGeometry(.2, .06, 5, 12); cr.rotateX(Math.PI/2); cr.translate(0, 1.66, 0); rest.push([cr, 0xb09f7e]);          // смушевий комір
     var pap = new T.CylinderGeometry(.17, .16, .24, 9); pap.translate(0, 1.98, 0); rest.push([pap, 0x2e2620]);                                  // смушева шапка
@@ -1134,7 +1136,7 @@ GROUPS.forEach(function(G){
   var geo = FIG[G.cls];
   G.mesh = new T.InstancedMesh(geo.body, new T.MeshStandardMaterial({color: 0xffffff, roughness: .92}), G.n);
   G.rest = new T.InstancedMesh(geo.rest, restMat, G.n);
-  G.mark = new T.InstancedMesh(geo.mark, new T.MeshStandardMaterial({color: G.col, roughness: .6, emissive: G.col, emissiveIntensity: .4}), G.n);
+  G.mark = new T.InstancedMesh(geo.mark, new T.MeshStandardMaterial({color: G.col, roughness: .6, emissive: G.col, emissiveIntensity: .5}), G.n);
   [G.mesh, G.rest, G.mark].forEach(function(m){ m.castShadow = true; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(m); });
   var cp = CLOTH[G.cls]; for (var k = 0; k < G.n; k++) G.mesh.setColorAt(k, col(cp[(hash(k, 11 + G.n)*cp.length)|0]).offsetHSL(0, (hash(k, 5) - .5)*.05, (hash(k, 3) - .5)*.08 - (G.cls === 'att' ? .07 : 0)));
   G.from = []; G.to = []; G.cur = []; for (k = 0; k < G.n; k++){ G.from.push([0, 0, 0, 0]); G.to.push([0, 0, 0, 0]); G.cur.push([0, 0, 0, 0]); }
@@ -1156,20 +1158,20 @@ function layout(G, k){
 
 /* маршрути: світлі стрічки з «біжучими» шевронами і стрілкою */
 var chevTex = (function(){ var c = document.createElement('canvas'); c.width = 64; c.height = 64; var g = c.getContext('2d');
-  var gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.25, 'rgba(255,255,255,.22)'); gr.addColorStop(.75, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round';
+  var gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.3, 'rgba(255,255,255,.04)'); gr.addColorStop(.7, 'rgba(255,255,255,.04)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
   g.beginPath(); g.moveTo(18, 16); g.lineTo(40, 32); g.lineTo(18, 48); g.stroke(); var t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; return t; })();
 var ROUTES = ROUTES_DEF.map(function(R0){
   var curve = new T.CatmullRomCurve3(R0.pts.map(function(p){ return new T.Vector3(p[0], 0, p[1]); })), L = curve.getLength(), segs = Math.ceil(L/2.5), pos = [], uv = [], idx = [];
-  for (var k = 0; k <= segs; k++){ var tt = k/segs, p = curve.getPointAt(tt), tg = curve.getTangentAt(tt), nx = -tg.z, nz = tg.x, w = 3.6;
-    var dk = deckY(p.x, p.z); pos.push(p.x + nx*w, Math.max(dk, H(p.x + nx*w, p.z + nz*w)) + .7, p.z + nz*w, p.x - nx*w, Math.max(dk, H(p.x - nx*w, p.z - nz*w)) + .7, p.z - nz*w); uv.push(tt*L/7.2, 0, tt*L/7.2, 1);
+  for (var k = 0; k <= segs; k++){ var tt = k/segs, p = curve.getPointAt(tt), tg = curve.getTangentAt(tt), nx = -tg.z, nz = tg.x, w = 2.5;
+    var dk = deckY(p.x, p.z); pos.push(p.x + nx*w, Math.max(dk, H(p.x + nx*w, p.z + nz*w)) + .7, p.z + nz*w, p.x - nx*w, Math.max(dk, H(p.x - nx*w, p.z - nz*w)) + .7, p.z - nz*w); uv.push(tt*L/5.2, 0, tt*L/5.2, 1);
     if (k){ var a = (k - 1)*2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
   var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   var t = chevTex.clone(); t.needsUpdate = true;
-  var colr = R0.gold ? new T.Color(1.6, 1.25, .6) : new T.Color(1.9, .55, .35);
+  var colr = R0.gold ? new T.Color(1, .8, .42) : new T.Color(1.25, .42, .28);
   var mat = new T.MeshBasicMaterial({map: t, color: colr, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, fog: false, toneMapped: false});
   var m = new T.Mesh(g, mat); m.renderOrder = 2; scene.add(m);
-  var end = curve.getPointAt(1), tg2 = curve.getTangentAt(1), sh = new T.Shape(); sh.moveTo(0, 7); sh.lineTo(-5.5, -2); sh.lineTo(0, 0); sh.lineTo(5.5, -2); sh.lineTo(0, 7);
+  var end = curve.getPointAt(1), tg2 = curve.getTangentAt(1), sh = new T.Shape(); sh.moveTo(0, 5); sh.lineTo(-3.8, -1.5); sh.lineTo(0, 0); sh.lineTo(3.8, -1.5); sh.lineTo(0, 5);
   var hd = new T.Mesh(new T.ShapeGeometry(sh), new T.MeshBasicMaterial({color: colr, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, fog: false, toneMapped: false}));
   hd.rotation.x = -Math.PI/2; hd.rotation.z = -Math.atan2(tg2.x, -tg2.z); hd.rotation.order = 'XYZ'; hd.position.set(end.x, gY(end.x, end.z) + .9, end.z); hd.renderOrder = 2; scene.add(hd);
   var st0 = curve.getPointAt(.12);
@@ -1195,10 +1197,10 @@ function particles(n, additive, tex, boost, shape){
   var st = []; for (var k = 0; k < n; k++) st.push({life: 1, max: 1, x: 0, y: -999, z: 0, vx: 0, vy: 0, vz: 0, s0: 1, kind: 0});
   return {g: g, m: m, st: st, n: n, i: 0};
 }
-var FLAME = particles(LOW ? 600 : 1000, true, DOT, 2.6, 1), EMBER = particles(LOW ? 160 : 300, true, DOT, 5, 2), SMOKE = particles(LOW ? 420 : 800, false, PUFF, 1), FLASH = particles(140, true, DOT, 6, 2);
+var FLAME = particles(LOW ? 600 : 1000, true, DOT, 2.6, 1), EMBER = particles(LOW ? 160 : 300, true, DOT, 5, 2), SMOKE = particles(LOW ? 520 : 1100, false, PUFF, 1), FLASH = particles(140, true, DOT, 6, 2);
 var TORCH = particles(240, true, DOT, 3.2, 1), MIST = particles(LOW ? 70 : 130, false, PUFF, 1); MIST.m.uniforms.uNear.value = 140; SMOKE.m.uniforms.uNear.value = 14;
 function emit(P, x, y, z, vx, vy, vz, life, size, kind){ var s = P.st[P.i]; P.i = (P.i + 1) % P.n; s.x = x; s.y = y; s.z = z; s.vx = vx; s.vy = vy; s.vz = vz; s.life = 0; s.max = life; s.s0 = size; s.kind = kind || 0; }
-var smokeAcc = [0, 0, 0];
+var smokeAcc = [0, 0, 0], plumeAcc = [0, 0, 0], roofPrev = [0, 0, 0];
 var fireLights = [0, 1, 2].map(function(k){ var l = new T.PointLight(0xff7a2a, 0, 90, 1.8), c = cen(PARTS[k]); l.position.set(c[0] + 10, 18, c[1]); scene.add(l); return l; });
 var FLAME_GEO = (function(){ var g = new T.ConeGeometry(1, 1, 14, 1, true); g.translate(0, .5, 0); return g; })();
 var flameMatO = new T.MeshBasicMaterial({color: new T.Color(2.6, .8, .2), transparent: true, opacity: .2, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false, toneMapped: false});
@@ -1224,6 +1226,7 @@ for (i = 0; i < RN; i++) RS.push([rnd()*240 - 120, rnd()*70, rnd()*240 - 120]);
 var BOOMS = [];
 for (i = 0; i < 6; i++){ var bm = new T.Mesh(new T.SphereGeometry(1, 16, 10), new T.MeshBasicMaterial({color: new T.Color(4, 1.8, .5), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false})); scene.add(bm);
   var bl = new T.PointLight(0xffa040, 0, 60, 2); scene.add(bl); BOOMS.push({m: bm, l: bl, t: 9}); }
+var MUZZLE = (LOW ? [] : [0, 1, 2]).map(function(){ var l = new T.PointLight(0xffc070, 0, 22, 2); scene.add(l); return l; }); MUZZLE.k = 0;    // спалахи з дула
 /* ракета */
 var rocket = {t: -1, light: new T.PointLight(0xff5a40, 0, 200, 1.5), head: new T.Mesh(new T.SphereGeometry(.7, 10, 8), new T.MeshBasicMaterial({color: new T.Color(6, 2, 1.5), toneMapped: false}))};
 scene.add(rocket.light); scene.add(rocket.head); rocket.head.visible = false;
@@ -1250,16 +1253,16 @@ var INFO = {
   palace: {k: 'резиденція Плятерів', h: 'Палац', p: ['Найбільша будівля маєтку, біля самого шляху. Справжнього палацу Плятери так і не збудували, тож жили в офіцинах. Та, що стала резиденцією, була двоповерхова: на першому поверсі три великі салони, їдальня, кабінет і 12 гостьових кімнат, на другому — бібліотечна зала й ще 17 кімнат. Селяни називали її палацом.', 'Вартовий Ліпінський 1922 року описав будинок так: два двоповерхові крила й одноповерхова середина. Тут 21–22 листопада 1918 року двадцять з гаком людей трималися майже вісімнадцять годин.', 'На аерофотознімку — П-подібна руїна біля шляху. Вікна, портик і двері на схемі умовні.'], s: 'Історія резиденції; Ліпінський, 6.IX.1922, арк. 395 зв.–396'},
   portico: {k: 'вхід', h: 'Парадний вхід', p: ['Портик посередині палацу, з боку двору. Сюди під\'їжджали від головної брами повз газон з ялиною.', 'Вигляд портика й розташування входів умовні: їх відтворено за звичайним планом таких садиб, а не за документом.'], s: ''},
   back: {k: 'вхід', h: 'Чорний вхід', p: ['Двері із заднього боку палацу, від шляху, і хвіртка в паркані навпроти них.', 'Розташування умовне.'], s: ''},
-  gate: {k: 'в\'їзд', h: 'Головна брама', p: ['В\'їзд у маєток зі шляху Дубровиця — Воробин: мурований стовп із кованою брамою, далі липова алея й під\'їзд до двору.', 'Розташування умовне. Саме шляхом з Дубровиці, за схемою 1927 року, ішов загін № 1.'], s: '«Красная звезда», 1927'},
+  gate: {k: 'в\'їзд', h: 'Головна брама', p: ['В\'їзд у маєток зі шляху Дубровиця — Воробин: мурований стовп із кованою брамою, далі липова алея й під\'їзд до двору.', 'Розташування умовне. На схемі 1927 року саме цим шляхом з Дубровиці іде загін № 1.'], s: '«Красная звезда», 1927'},
   wingS: {k: 'крило палацу', h: 'Праве (південне) крило', p: ['Двоповерхове крило. Ліпінський пише, що спершу оборонялися «в правому крилі, від дороги», а коли середина загорілася, перейшли через горище до лівого.', 'Чому праве — південне: Ліпінський сам уточнює, що рахує «від дороги». Якщо стати на шляху обличчям до будинку (на схід), праворуч буде південне крило. Будинок довгою стороною стоїть уздовж шляху, тож обидва крила однаково близькі до дороги, і «від дороги» означає саме точку погляду.'], s: 'Ліпінський, арк. 395 зв.–396; аерофотознімок'},
   wingN: {k: 'крило палацу', h: 'Ліве (північне) крило', p: ['Сюди оборонці перейшли через горище, коли середина палацу загорілася. Тут вони трималися до капітуляції близько 4-ї години пополудні.', 'Ліве — якщо дивитися від шляху, як Ліпінський.'], s: 'Ліпінський, арк. 396'},
-  ofc: {k: 'службова будівля', h: 'Менша офіцина', p: ['Одноповерхова, тринадцять осей, з рустованими кутами й ризалітом під трикутним фронтоном. Тут були кухні, комори, пральня й контора.', 'На аерофотознімку — Г-подібна руїна з багатьма кімнатами на південь від подвір\'я. Ототожнення приблизне.'], s: 'Історія резиденції; фото 1938 року'},
+  ofc: {k: 'службова будівля', h: 'Менша офіцина', p: ['Одноповерхова, тринадцять осей, з рустованими кутами й ризалітом під трикутним фронтоном. Тут були кухні, комори, пральня й контора.', 'На аерофотознімку — Г-подібна руїна з багатьма кімнатами на південь від подвір\'я. Ототожнення приблизне.', 'Вигляд узято з єдиної відомої світлини офіцини, 1938 року. Між війнами офіцини відбудовували, тож у 1918 році будинок міг виглядати трохи інакше.'], s: 'Історія резиденції; світлина 1938 року'},
   nb: {k: 'господарство', h: 'Господарська будівля', p: ['Довга одноповерхова будівля на північ від подвір\'я. Призначення невідоме: можливо, стайня чи каретня.'], s: 'Аерофотознімок'},
   lib: {k: 'будинок', h: '«Бібліотека»', p: ['Квадратний будинок на високому цоколі над лугами Горині: із заходу — портик із чотирьох дорицьких колон, з півдня — колонада, з півночі — вежа. До 1914 року тут була книгозбірня на 8000 томів і родинний архів.', 'У документах про повстання «Бібліотеку» не згадують. Будинок ще фотографували 1937 року.'], s: 'Історія резиденції; 3D-модель за фото до 1917 і 1937 років', link: ['worobin-3d.html', 'Окрема 3D-модель «Бібліотеки» →']},
   court: {k: 'подвір\'я', h: 'Газон з ялиною', p: ['Старий дерев\'яний двір під високим ламаним дахом стояв між двома офіцинами. Його розібрали, щоб звести на цьому місці палац, але палац так і не збудували. Тож у 1918 році двору вже не було, і на схемі його немає.', 'Перед двором і офіциною Орда 1870 року намалював газон за низькою жердяною огорожею з ялиною посередині, довкола нього — під\'їзну дорогу, а над усім — високі пірамідальні тополі. Так і показано на схемі.'], s: 'Історія резиденції; Н. Орда, 1870'},
   garden: {k: 'парк', h: 'Парк за муром', p: ['Будинки Воробина потопали в зелені нерегулярного пейзажного парку на кілька гектарів, з могутніми старими деревами: білими тополями, тополями, липами, високими ялинами, ясенами, каштанами. На верхньому рівні — офіцини й «Бібліотека», на нижньому — ставки, обсаджені старими деревами. Частину парку обнесено муром (його видно на аерофотознімку).', 'Доріжки, гаї й галявини на схемі — умовні: плану парку не збереглося.', 'З цього боку маєток стерегли німецькі пости. Ліпінський пише, що саме вони пропустили селян. Брама з двору — умовно.'], s: 'Історія резиденції; Ліпінський, арк. 395 зв.'},
   guns: {k: 'німецька армія', h: 'Німецька артилерія', p: ['У листопаді 1918 року у Воробині стояв полк німецької артилерії. Німецька армія вже поверталася додому, а 15 листопада в Дубровиці солдати заарештували своїх офіцерів. Пости з боку саду пропустили нападників, а спогад 1927 року пише, що німецька солдатська рада дала повстанцям гвинтівки, набої й бомби.', 'Місце гармат на схемі умовне.'], s: 'Ліпінський, арк. 395 зв.; телеграма № 410; «Красная звезда», 1927'},
-  north: {k: 'за ставами', h: 'Житлові будинки й завод', p: ['На північ від маєтку, за ставами: житлові будинки й, найімовірніше, спиртовий завод. Будівлі — за обрисами на аерофотознімках.'], s: 'Аерофотознімки'},
+  north: {k: 'за ставами', h: 'Житлові будинки й завод', p: ['На північ від маєтку, за ставами: житлові будинки й, найімовірніше, спиртовий завод. Будівлі відтворено з обрисів на аерофотознімках.'], s: 'Аерофотознімки'},
   bridge: {k: 'переправа', h: 'Насип і місток', p: ['Дорога на північ, до житлових будинків і заводу, ішла через перешийок між двома ставами: земляними насипами з обох берегів, а над протокою посередині — невеликий дерев\'яний місток. Місце — за аерофотознімком, вигляд умовний.'], s: 'Аерофотознімок'},
   road: {k: 'шлях', h: 'Шлях Дубровиця — Воробин', p: ['Шлях на південь до Дубровиці, близько 5 км, обсаджений тополями. Ним ішов загін № 1, ним везли поранених до лікарні, і на ньому розстріляли полонених.'], s: '«Красная звезда», 1927; Ліпінський; Мітлюх'}
 };
@@ -1358,16 +1361,17 @@ function showVoice(k, delay){ var v = VOICE[k]; VO.k = k; voiceEl.classList.remo
   voiceEl.querySelector('q').textContent = v.q; voiceEl.querySelector('b').textContent = v.w; voiceEl.querySelector('small').textContent = v.s;
   VO.t0 = performance.now() + delay*1000; VO.t1 = VO.t0 + voiceLen(k)*1000; }
 /* архівні зображення в окремі моменти */
-var ARCH = {0: {src: 'worobin-orda-1870.jpg', c: 'Воробин на рисунку Наполеона Орди, 1870', at: 3.5}, 11: {src: 'worobin-oficyna-1938.jpg', c: 'Ліва офіцина у Воробині, 1938', at: 9}};
+var ARCH = {0: {src: 'worobin-orda-1870.jpg', c: 'Воробин на рисунку Наполеона Орди, 1870', at: 3.5}, 11: {src: 'worobin-oficyna-1938.jpg', c: 'Одна з офіцин Воробина, відбудована між війнами. Світлина 1938 року', at: 9}};
 var archEl = document.getElementById('arch'), archT = 0;
 function showArch(k){ archEl.classList.remove('show', 'big'); var a = ARCH[k]; archT = 0; if (!a || matchMedia('(max-width:640px)').matches && k === 0) return;
   archEl.querySelector('img').src = a.src; archEl.querySelector('figcaption').textContent = a.c; archT = performance.now() + a.at*1000; }
 archEl.onclick = function(){ archEl.classList.toggle('big'); };
 /* «стара плівка»: денні кроки й розстріл — повністю, нічні — ледь-ледь */
-var PHOTO_T = [.6, .75, .75, .7, .7, .75, .75, .85, .85, .9, 1, .8], photoCur = 0, filmOn = true, filmBtn = document.getElementById('filmBtn');
+var PHOTO_T = [.55, .72, .72, .68, .68, .72, .72, .7, .7, .72, .82, .78], photoCur = 0, filmOn = true, filmBtn = document.getElementById('filmBtn');
 filmBtn.onclick = function(){ filmOn = !filmOn; filmBtn.setAttribute('aria-pressed', filmOn); };
 function dwellFor(k){ var b = k >= 1 && k <= 6 ? 14000 : 11500; if (VOICE[k]) b += voiceLen(k)*1000*.6; if (k === 10) b = VOLLEY_T*1000 + 9000; if (k === 11) b += 3000; return b; }
 function go(k, instant){
+  if (k > N - 1 && step === N - 1){ showFin(); return; }
   k = Math.max(0, Math.min(N - 1, k)); if (k === step && !instant) return;
   var first = step < 0, prev = step;
   GROUPS.forEach(function(G){ var L = layout(G, k);
@@ -1399,9 +1403,11 @@ function go(k, instant){
   document.body.classList.toggle('overview', k === 0);
 }
 function boomAt(x, z){ if (step !== 3 && step !== 4) return; var b = BOOMS.find(function(q){ return q.t > 1.2; }) || BOOMS[0]; b.t = 0; var y = H(x, z); if (window.W18A) W18A.boom(x, y + 1, z); b.m.position.set(x, y + 1, z); b.l.position.set(x, y + 3, z);
-  for (var k = 0; k < 26; k++) emit(SMOKE, x + (rnd() - .5)*4, y + 1.5, z + (rnd() - .5)*4, (rnd() - .5)*3, 1.5 + rnd()*2, (rnd() - .5)*3, 4, 4 + rnd()*3, 1);
+  for (var k = 0; k < 3; k++) emit(FLASH, x + (rnd() - .5)*2, y + 1.5 + k, z + (rnd() - .5)*2, 0, 0, 0, .2 + k*.05, 11 - k*2, 0);
+  for (k = 0; k < 26; k++) emit(SMOKE, x + (rnd() - .5)*4, y + 1.5, z + (rnd() - .5)*4, (rnd() - .5)*3, 1.5 + rnd()*2, (rnd() - .5)*3, 4, 4 + rnd()*3, 1);
   for (k = 0; k < 28; k++) emit(EMBER, x, y + 1, z, (rnd() - .5)*16, 6 + rnd()*10, (rnd() - .5)*16, 1.2, 1); }
 
+function showFin(){ var f = document.getElementById('fin'); if (f){ f.classList.add('on'); var b = f.querySelector('button'); if (b) b.focus({preventScroll: true}); } }
 var playing = false, nextAt = 0, playBtn = document.getElementById('play'), playIc = document.getElementById('playIc'), DWELL = 10000;
 function stop(){ playing = false; playIc.setAttribute('d', 'M4 2.5v11l9-5.5z'); playBtn.setAttribute('aria-label', 'Відтворити'); }
 function play(){ playing = true; playIc.setAttribute('d', 'M4 2.5h3v11H4zM9 2.5h3v11H9z'); playBtn.setAttribute('aria-label', 'Пауза'); if (step >= N - 1) go(0); nextAt = performance.now() + dwellFor(step); }
@@ -1482,6 +1488,7 @@ function shoot(inten){
     var a = out ? win : [src[0], H(src[0], src[1]) + 3.4, src[1]], b = out ? [src[0] + (Math.random() - .5)*6, H(src[0], src[1]) + 1.5, src[1] + (Math.random() - .5)*6] : win;
     tr2.on = true; tr2.t = 0; tr2.a = a; tr2.b = b; tr2.len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); tr2.c = out ? [2.2, 2, 1.4] : [2.6, 1.2, .4];
     emit(FLASH, a[0], a[1], a[2], 0, 0, 0, .09, out ? 3 : 2.4, 0);
+    if (K.night > .3 && MUZZLE.length){ var ml = MUZZLE[MUZZLE.k++ % MUZZLE.length]; ml.position.set(a[0], a[1] + .5, a[2]); ml.intensity = 2.2; }
     if (window.W18A) W18A.shot(a, out);
   }
 }
@@ -1495,7 +1502,7 @@ function frame(now){
   if (window.W18S && W18S.tAt != null){ now = twStart + W18S.tAt*1000; camStart = Math.min(camStart, twStart); }
   NOW = now;
   var dt = Math.min(DTMAX, clock.getDelta()), time = now*.001;
-  if (playing && now > nextAt){ if (step < N - 1){ go(step + 1); nextAt = now + dwellFor(step); } else stop(); }
+  if (playing && now > nextAt){ if (step < N - 1){ go(step + 1); nextAt = now + dwellFor(step); } else { stop(); showFin(); } }
   tw = Math.min(1, (now - twStart)/TW); var e = ease(tw);
   curHour = lerp(fromHour, STEPS[step].t, e);
   for (var p = 0; p < 3; p++){ fireCur[p] = lerp(fireFrom[p], FIRE[step][p], e); roofCur[p] = lerp(roofFrom[p], ROOF_GONE[step][p], ss(.3, 1, tw)); }
@@ -1504,7 +1511,7 @@ function frame(now){
   skyU.time.value = time; skyU.glow.value = fireMax*night*.8;
   HFOG.uFG.value.set(fireMax*.34, fireMax*.14, fireMax*.05, 75).multiplyScalar(1).setW(75); HFOG.uFG.value.x *= lerp(.35, 1.4, night); HFOG.uFG.value.y *= lerp(.35, 1.4, night); HFOG.uFG.value.z *= lerp(.35, 1.4, night);
   HFOG.uFP.value.set(cM[0], 10, cM[1]);
-  if (PP){ PP.U.tilt.value = LOW ? 0 : ss(30, 120, camera.position.y - controls.target.y)*.45; PP.bright.th.value = lerp(.85, 1.3, day); PP.U.exposure.value *= 1 - fireMax*.14*day - fireMax*.06 - fireMax*K.dusk*.14;
+  if (PP){ PP.U.tilt.value = LOW ? 0 : ss(30, 120, camera.position.y - controls.target.y)*.45; PP.bright.th.value = lerp(1.02, 1.3, day); PP.U.exposure.value *= 1 - fireMax*.14*day - fireMax*.06 - fireMax*K.dusk*.14;
     var vOn = VO.t0 && now > VO.t0 && now < VO.t1; if (vOn !== !!VO.on){ VO.on = vOn; voiceEl.classList.toggle('show', vOn); LBL.classList.toggle('hush', vOn); }
     hush = lerp(hush, vOn ? 1 : 0, Math.min(1, dt*1.6)); var as = afterShot ? (now - afterShot)/1000 : 99, black = as < 1 ? ss(0, .25, as) : as < 4 ? 1 : 1 - ss(4, 6.5, as);   // після залпу — тиша й темрява
     PP.U.exposure.value *= (1 - hush*.22)*(1 - black*.5); PP.U.sat.value *= 1 - black*.5;
@@ -1515,12 +1522,12 @@ function frame(now){
   if (camFly < 1){ camFly = Math.min(1, Math.max(0, (now - camStart)/CAMDUR)); var ce = ease(camFly);
     camera.position.lerpVectors(camFrom.p, camTo.p, ce); controls.target.lerpVectors(camFrom.t, camTo.t, ce);
     camera.position.y += Math.sin(ce*Math.PI)*Math.max(Math.min(14, camFrom.p.distanceTo(camTo.p)*.3), Math.min(70, camFrom.p.distanceTo(camTo.p)*.2)); }
-  else if (!userMoved && (step === 6 || step === 11) && cart.visible){ var cg = new T.Vector3(cart.position.x, cart.position.y + 2, cart.position.z);
+  else if (!userMoved && step === 6 && cart.visible){ var cg = new T.Vector3(cart.position.x, cart.position.y + 2, cart.position.z);
     var off = camera.position.clone().sub(controls.target); off.lerp(new T.Vector3(34, 18, 42), .015); controls.target.lerp(cg, .04); camera.position.copy(controls.target).add(off); }
   else if (!userMoved && step >= 0){ camera.position.sub(controls.target).applyAxisAngle(UPV, .00022).multiplyScalar(.99982).add(controls.target); }
   // вікна
   var wl = WINDOWS[step]*night;
-  GLASS_MATS.forEach(function(g){ var k2 = g.kind === 'palace' ? wl*2.6 : g.kind === 'ofc' ? (step <= 1 ? 2 : .25)*night : g.kind === 'house' ? (step === 0 ? .5 : 1.4)*night : (step <= 1 ? 1.2 : .1)*night; g.m.emissiveIntensity = lerp(g.m.emissiveIntensity, k2, .05); });
+  GLASS_MATS.forEach(function(g){ var k2 = g.kind === 'palace' ? wl*1.5 : g.kind === 'ofc' ? (step <= 1 ? 2 : .25)*night : g.kind === 'house' ? (step === 0 ? .5 : 1.4)*night : (step <= 1 ? 1.2 : .1)*night; g.m.emissiveIntensity = lerp(g.m.emissiveIntensity, k2, .05); });
   // пожежа
   for (p = 0; p < 3; p++){
     var f = fireCur[p], grp = PGRP[p], ud = grp.userData, R0 = PARTS[p], gy = grp.position.y, burnt = Math.max(f*.8, roofCur[p]);
@@ -1538,6 +1545,12 @@ function frame(now){
       if (Math.random() < .1) emit(EMBER, fx, fy + 2, fz, (Math.random() - .5)*3 + 2.5, 5 + Math.random()*6, (Math.random() - .5)*3, 2.5 + Math.random()*2.5, .45 + Math.random()*.3, 0);
     }
     smokeAcc[p] += f*(LOW ? 7 : 13)*dt;
+    plumeAcc[p] += f*(LOW ? .6 : 1)*dt;                                                       // стовп диму, який видно з полів
+    while (plumeAcc[p] >= 1){ plumeAcc[p]--; emit(SMOKE, lerp(R0.x0, R0.x1, Math.random()), gy + ud.h + 4, lerp(R0.z0, R0.z1, Math.random()), 1.5 + Math.random(), 5 + Math.random()*2.5, -.4, 24 + Math.random()*8, 16 + Math.random()*10, 0); }
+    if ((step === 8 || step === 9) && roofCur[p] > .5 && roofPrev[p] <= .5){                // обвал даху: сніп іскор і хмара пилу
+      for (var cb2 = 0; cb2 < (LOW ? 50 : 110); cb2++) emit(EMBER, lerp(R0.x0, R0.x1, Math.random()), gy + ud.h, lerp(R0.z0, R0.z1, Math.random()), (Math.random() - .5)*14, 8 + Math.random()*16, (Math.random() - .5)*14, 2 + Math.random()*2.5, .6 + Math.random()*.5, 0);
+      for (cb2 = 0; cb2 < 24; cb2++) emit(SMOKE, lerp(R0.x0, R0.x1, Math.random()), gy + ud.h*.6, lerp(R0.z0, R0.z1, Math.random()), (Math.random() - .5)*6, 2 + Math.random()*3, (Math.random() - .5)*6, 7 + Math.random()*4, 9 + Math.random()*6, 1); }
+    roofPrev[p] = roofCur[p];
     while (smokeAcc[p] >= 1){ smokeAcc[p]--; var hs2 = HOT[p][(Math.random()*HOT[p].length)|0]; emit(SMOKE, hs2[0] + (Math.random() - .5)*5, gy + ud.h + 2 + Math.random()*2, hs2[1] + (Math.random() - .5)*5, 1 + Math.random()*1.5, 4 + Math.random()*3, -.5 + (Math.random() - .5), 12 + Math.random()*7, 7 + Math.random()*6, 0); }
   }
   if (Math.random() < dt*2) emit(SMOKE, CHIMNEY.x, CHIMNEY.y, CHIMNEY.z, .8, 2.5, -.3, 9, 3, 2);          // заводський комин куриться
@@ -1559,17 +1572,19 @@ function frame(now){
   for (var j = 0; j < TRN; j++){ var t2 = TR[j], o = j*6;
     if (!t2.on){ trPos[o] = trPos[o + 3] = 1e6; continue; }
     t2.t += dt*420/Math.max(20, t2.len); if (t2.t >= 1){ t2.on = false; continue; }
-    var u0 = Math.max(0, t2.t - 7/t2.len), u1 = t2.t;
+    var u0 = Math.max(0, t2.t - 4/t2.len), u1 = t2.t;
     for (var q = 0; q < 3; q++){ trPos[o + q] = lerp(t2.a[q], t2.b[q], u0); trPos[o + 3 + q] = lerp(t2.a[q], t2.b[q], u1); }
-    trCol[o] = t2.c[0]*.2; trCol[o + 1] = t2.c[1]*.2; trCol[o + 2] = t2.c[2]*.2; trCol[o + 3] = t2.c[0]; trCol[o + 4] = t2.c[1]; trCol[o + 5] = t2.c[2]; }
+    trCol[o] = trCol[o + 1] = trCol[o + 2] = 0; trCol[o + 3] = t2.c[0]*.45; trCol[o + 4] = t2.c[1]*.45; trCol[o + 5] = t2.c[2]*.45; }
   trGeo.attributes.position.needsUpdate = trGeo.attributes.color.needsUpdate = true;
+  MUZZLE.forEach(function(l){ l.intensity *= Math.exp(-dt*28); });
   BOOMS.forEach(function(b){ if (b.t > 1.2){ b.m.material.opacity = 0; b.l.intensity = 0; return; } b.t += dt; var u = b.t/1.2;
-    b.m.scale.setScalar(1 + u*3.5); b.m.material.opacity = Math.pow(1 - u, 2)*.42; b.l.intensity = Math.pow(1 - u, 2)*(2 + night*3.2); });
+    b.m.material.opacity = 0; b.l.intensity = Math.pow(1 - u, 2)*(2 + night*3.2); });
   if (rocket.t >= 0){ rocket.t += dt; var rt2 = rocket.t, r0 = [-150, -120];
     if (rt2 < 4.8){ var hh = Math.min(rt2, 2.3), y = H(r0[0], r0[1]) + 64*hh - 13.5*hh*hh + (rt2 > 2.3 ? -5*(rt2 - 2.3) : 0);
       rocket.head.visible = true; rocket.head.position.set(r0[0] + rt2*3, y, r0[1] + rt2*10); rocket.light.position.copy(rocket.head.position);
-      rocket.light.intensity = (rt2 < 2.3 ? 1.2 : 4*(1 - (rt2 - 2.3)/2.5))*(.3 + night*.9);
+      rocket.light.intensity = (rt2 < 2.3 ? 1 : 2.6*(1 - (rt2 - 2.3)/2.5))*(.3 + night*.9);
       emit(FLAME, rocket.head.position.x, rocket.head.position.y, rocket.head.position.z, 0, -2, 0, .5, rt2 > 2.3 ? 4 : 1.6, 0);
+      if (rt2 < 2.3) emit(SMOKE, rocket.head.position.x, rocket.head.position.y, rocket.head.position.z, .3, -.4, 0, 4.5, 1.6, 2);              // димний слід ракети
       if (rt2 > 2.3 && rt2 < 2.4) for (var bb = 0; bb < 40; bb++) emit(EMBER, rocket.head.position.x, rocket.head.position.y, rocket.head.position.z, (rnd() - .5)*22, (rnd() - .3)*18, (rnd() - .5)*22, 2.2, 1.4);
     } else { rocket.t = -1; rocket.head.visible = false; rocket.light.intensity = 0; } }
   // люди
@@ -1594,7 +1609,7 @@ function frame(now){
         tCol[tIdx*3] = 1; tCol[tIdx*3 + 1] = .55 + Math.sin(now*.03 + i)*.08; tCol[tIdx*3 + 2] = .18; tSz[tIdx] = 1.5 + Math.sin(now*.025 + i*3)*.35; tA[tIdx] = night*c[2]; tIdx++; }
     }
     G.mesh.instanceMatrix.needsUpdate = G.rest.instanceMatrix.needsUpdate = G.mark.instanceMatrix.needsUpdate = true;
-    G.mark.material.emissiveIntensity = .35 + night*1.1;
+    G.mark.material.emissiveIntensity = .5 + night*1.3;
     var txt = G.labText;
     if (nv && txt) G.labPos.set(sx/nv, H(sx/nv, sz2/nv) + 7, sz2/nv);
     else if (txt && stc && stc.hide) G.labPos.set(stc.c[0], 17, stc.c[1]);
@@ -1627,14 +1642,14 @@ function frame(now){
   cartLab.firstChild.textContent = step === 6 ? 'підвода з пораненими' : 'віз: Ліпінський під двома трупами';
   project(cartLab, new T.Vector3(cart.position.x, cart.position.y + 6, cart.position.z), !cart.visible || camFly < 1);
   // маршрути
-  ROUTES.forEach(function(r){ r.op += ((r.target || 0) - r.op)*.05; r.m.material.opacity = r.op*.62; r.hd.material.opacity = r.op*.8; r.m.visible = r.hd.visible = r.op > .01; r.tex.offset.x -= dt*1.1;
+  ROUTES.forEach(function(r){ r.op += ((r.target || 0) - r.op)*.05; r.m.material.opacity = r.op*.4; r.hd.material.opacity = r.op*.55; r.m.visible = r.hd.visible = r.op > .01; r.tex.offset.x -= dt*1.1;
     if (r.tagEl) project(r.tagEl, r.tagP, r.op < .5); });
   PIN_RINGS.forEach(function(rg, k){ var u = ((time*.55 + k*.37) % 1); if (rg.userData.ping){ rg.scale.setScalar(1 + u*2.4); rg.material.opacity = Math.pow(1 - u, 1.5)*.7*Math.min(1, tw*2); } else rg.material.opacity = .75*Math.min(1, tw*2); });
   // підписи й компас
   controls.update();
   var showB = step === 0 || document.body.classList.contains('lbl');
   var lblOn = document.body.classList.contains('lbl');
-  BL.forEach(function(b){ var wing = b.k === 'wingN' || b.k === 'wingS'; project(b.el, b.p, wing ? !(lblOn || step === 4 || step === 7) : !showB); });
+  BL.forEach(function(b){ var wing = b.k === 'wingN' || b.k === 'wingS', door = b.k === 'portico' || b.k === 'back'; project(b.el, b.p, wing ? !(lblOn || step === 4 || step === 7) : door ? !lblOn : !showB); });
   DIRS.forEach(function(d){ project(d.el, d.p, !(step === 0 || step === 2 || step === 6 || step === 8 || document.body.classList.contains('lbl'))); });
   pinEls.forEach(function(p2){ project(p2.el, p2.p, tw < .45); });
   layoutLabels();
