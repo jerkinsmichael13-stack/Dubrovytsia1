@@ -33,7 +33,7 @@ ORDER = [
     'chastyna-4',
     ('sud', 'Слідство й суд'), ('pidsudni', 'Підсудні'), ('holosy', 'Голоси'), ('nevynni', 'Однофамільці'),
     'chastyna-5',
-    ('kharkiv-1925', 'Харків, 1925'), ('stepan', 'Степан'),
+    ('kharkiv-1925', 'Харків, 1925'),
     ('dokumenty', 'Документи'), ('dzherelo', 'Джерела'),
 ]
 ROMAN = {'chastyna-1': 'I', 'chastyna-2': 'II', 'chastyna-3': 'III', 'chastyna-4': 'IV', 'chastyna-5': 'V'}
