@@ -104,21 +104,21 @@ function musFor(k){ return k === 0 ? 'intro' : k === 11 ? 'final' : null; }
 function build(){
   ctx = new AC(); master = gain(0);
   var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .1; master.connect(lim); lim.connect(ctx.destination);
-  var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .25;
+  var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.attack.value = .006; comp.release.value = .35;
   musBus = gain(.42); musBus.connect(master);
   sfx = gain(.9); amb = gain(1); sfx.connect(comp); amb.connect(comp); comp.connect(master);
-  var cv = ctx.createConvolver(); cv.buffer = impulse(2.4); verbIn = gain(1); var vo = gain(.55); verbIn.connect(cv); cv.connect(vo); vo.connect(comp);
+  var cv = ctx.createConvolver(); cv.buffer = impulse(1.8); verbIn = gain(1); var vo = gain(.28); verbIn.connect(cv); cv.connect(vo); vo.connect(comp);
   buf.rumble = rumbleBuf();
   // вітер
   var wb = loopBuf(9, brown);
   L.windLp = filt('lowpass', 420, .6); L.wind = gain(0); chain([loop(wb), L.windLp, L.wind, amb]);
   L.windHi = gain(0); chain([loop(loopBuf(7, white)), filt('bandpass', 2600, .5), L.windHi, amb]);
   // мряка
-  L.rain = gain(0); chain([loop(loopBuf(6, white)), filt('highpass', 1400), filt('lowpass', 7500), L.rain, amb]);
+  L.rain = gain(0); chain([loop(loopBuf(6, white)), filt('highpass', 700), filt('lowpass', 3200), L.rain, amb]);
   // пожежа: тріск і гул, звідти, де горить
   var cb = loopBuf(5, crackle), rb = loopBuf(8, brown);
   L.fire = [0, 1, 2].map(function(){ var pn = pan(), g = gain(0), lp = filt('lowpass', 8000);
-    chain([loop(cb, .9 + Math.random()*.2), filt('highpass', 900), lp]); chain([loop(rb, .8 + Math.random()*.3), filt('lowpass', 260), gain(.7), lp]);
+    chain([loop(cb, .9 + Math.random()*.2), filt('bandpass', 1500, .7), gain(.6), lp]); chain([loop(rb, .8 + Math.random()*.3), filt('lowpass', 220), gain(.9), lp]);
     lp.connect(g); if (pn){ g.connect(pn); pn.connect(amb); } else g.connect(amb); return {g: g, pn: pn, lp: lp}; });
   // гомін натовпу
   var bb = loopBuf(8, babble);
@@ -142,8 +142,8 @@ function live(){ return ctx && A.on && A.started && ctx.state === 'running'; }
 
 /* ── події зі сцени ── */
 A.shot = function(p, out){
-  if (!live()) return; var now = ctx.currentTime; if (now - lastShot < .05) return; lastShot = now;
-  oneShot('shot', p[0], p[1], p[2], {vol: out ? .8 : 1, rate: out ? 1.08 : 1}); };
+  if (!live()) return; var now = ctx.currentTime; if (now - lastShot < .16 || Math.random() < .3) return; lastShot = now;
+  oneShot('shot', p[0], p[1], p[2], {vol: out ? .6 : .75, rate: out ? 1.08 : 1, verb: .6}); };
 A.boom = function(x, y, z){ if (live()) oneShot('grenade', x, y, z, {vol: 1.1}); };
 A.volley = function(x, y, z){
   if (!live()) return; oneShot('volley', x, y, z, {vol: 1.3, verb: 1.2});
@@ -158,16 +158,16 @@ A.step = function(k, prev, P){
 A.frame = function(S){
   if (!live()) return;
   var e = S.cam.matrixWorld.elements; camP = [e[12], e[13], e[14]]; camR = [e[0], e[1], e[2]];
-  var hgt = clamp((camP[1] - 20)/300, 0, 1), dk = duck, k;
-  set(L.wind.gain, (.10 + .14*hgt + .05*S.day)*(dk ? 1 : .55), 1.2); set(L.windLp.frequency, 300 + 260*hgt + 120*Math.sin(S.t*.13) + 90*Math.sin(S.t*.37), 1);
-  set(L.windHi.gain, (.006 + .012*hgt)*(.6 + .4*Math.sin(S.t*.21)), 1.5);
-  set(L.rain.gain, S.rain*.07*dk, 1);
+  var hgt = clamp((camP[1] - 20)/300, 0, 1), dk = duck, k, mq = musCur ? .5 : 1;
+  set(L.wind.gain, (.06 + .08*hgt + .03*S.day)*(dk ? 1 : .55)*mq, 1.2); set(L.windLp.frequency, 300 + 260*hgt + 120*Math.sin(S.t*.13) + 90*Math.sin(S.t*.37), 1);
+  set(L.windHi.gain, .0015*hgt*(.6 + .4*Math.sin(S.t*.21))*mq, 1.5);
+  set(L.rain.gain, S.rain*.012*dk*mq, 1);
   for (k = 0; k < 3; k++){ var c = S.parts[k], P = place(c[0], c[1], c[2]), F = L.fire[k];
-    set(F.g.gain, S.fire[k]*Math.max(P.g, .1)*.22*(dk ? 1 : .3), .6); set(F.lp.frequency, P.lp, .3); if (F.pn) set(F.pn.pan, P.pan, .2);
+    set(F.g.gain, S.fire[k]*Math.max(P.g, .08)*.13*(dk ? 1 : .3)*mq, .6); set(F.lp.frequency, Math.min(P.lp, 3500), .3); if (F.pn) set(F.pn.pan, P.pan, .2);
     if ((S.step === 8 || S.step === 9) && S.roof[k] > .5 && roofWas[k] <= .5) oneShot('rumble', c[0], c[1], c[2], {vol: 2.4, verb: .8});      // обвалюється дах
     roofWas[k] = S.roof[k]; }
   var G = S.crowds.slice().sort(function(a, b){ return b[3] - a[3]; });
   for (k = 0; k < 3; k++){ var cr = L.crowd[k], q = G[k];
     if (!q){ set(cr.g.gain, 0, .8); continue; }
-    var P2 = place(q[0], q[1], q[2]); set(cr.g.gain, Math.min(1, q[3]/22)*P2.g*1.5*S.loud*dk, .8); set(cr.lp.frequency, Math.min(2400, P2.lp), .5); if (cr.pn) set(cr.pn.pan, P2.pan, .3); } };
+    var P2 = place(q[0], q[1], q[2]); set(cr.g.gain, (k < 2 ? 1 : 0)*Math.min(1, q[3]/22)*P2.g*.7*S.loud*dk*mq, .8); set(cr.lp.frequency, Math.min(1500, P2.lp), .5); if (cr.pn) set(cr.pn.pan, P2.pan, .3); } };
 })();

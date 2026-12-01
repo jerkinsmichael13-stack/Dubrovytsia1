@@ -256,10 +256,10 @@ var PP = (function(){
   var copy = new T.ShaderMaterial({uniforms: {t: {value: null}}, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ vec4 c = texture2D(t, vUv); gl_FragColor = (c.r == c.r && c.g == c.g && c.b == c.b) ? clamp(c, 0., 60.) : vec4(0., 0., 0., 1.); }'});
   var comp = new T.ShaderMaterial({uniforms: {t: {value: null}, b0: {value: null}, b1: {value: null}, b2: {value: null}, b3: {value: null}, b4: {value: null}, s0: {value: null}, s1: {value: null},
       bloom: {value: 1.2}, exposure: {value: 1}, time: {value: 0}, sat: {value: .9}, lift: {value: new T.Vector3()}, gain: {value: new T.Vector3(1, 1, 1)}, vig: {value: 1.1}, res: {value: new T.Vector2(1, 1)},
-      tilt: {value: 0}, focus: {value: .5}, shT: {value: new T.Vector3(1, 1, 1)}, hiT: {value: new T.Vector3(1, 1, 1)}, vigC: {value: new T.Vector3(1, 1, 1)}, contrast: {value: .28}, photo: {value: 0}},
+      tilt: {value: 0}, focus: {value: .5}, shT: {value: new T.Vector3(1, 1, 1)}, hiT: {value: new T.Vector3(1, 1, 1)}, vigC: {value: new T.Vector3(1, 1, 1)}, contrast: {value: .28}, photo: {value: 0}, nite: {value: 0}},
     vertexShader: VS, depthTest: false, depthWrite: false,
     fragmentShader: [
-      'uniform sampler2D t, b0, b1, b2, b3, b4, s0, s1; uniform float bloom, exposure, time, sat, vig, tilt, focus, contrast, photo; uniform vec3 lift, gain, shT, hiT, vigC; uniform vec2 res; varying vec2 vUv;',
+      'uniform sampler2D t, b0, b1, b2, b3, b4, s0, s1; uniform float bloom, exposure, time, sat, vig, tilt, focus, contrast, photo, nite; uniform vec3 lift, gain, shT, hiT, vigC; uniform vec2 res; varying vec2 vUv;',
       'vec3 sn(vec3 c){ return (c.r == c.r && c.g == c.g && c.b == c.b) ? clamp(c, 0., 60.) : vec3(0.); }',
       'vec3 aces(vec3 x){ return clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.); }',
       'float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }',
@@ -274,13 +274,13 @@ var PP = (function(){
       '  l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, sat); c = c*gain + lift*(1. - c);',
       '  float vg = clamp(1. - r2*vig, 0., 1.); c *= mix(vigC*.7, vec3(1.), vg*vg);',
       '  c = pow(max(c, 0.), vec3(1./2.2));',
-      '  if (photo > .001){ float pl = dot(c, vec3(.299, .587, .114)); vec3 sp = vec3(pl*1.07 + .015, pl*.975 + .006, pl*.8);',              // стара фотографія: сепія, щільніші тіні, плівкова віньєтка
-      '    c = mix(c, mix(sp, vec3(pl), .2), photo*.9); c = mix(c, c*c*(3. - 2.*c), photo*.3); c *= 1. - photo*.42*smoothstep(.06, .32, r2);',
+      '  if (photo > .001){ float pl = dot(c, vec3(.299, .587, .114)); vec3 sp = mix(vec3(pl*1.07 + .015, pl*.975 + .006, pl*.8), vec3(pl*.74 + .012, pl*.9 + .02, pl*1.12 + .035), nite);',   // стара плівка: удень сепія, уночі синє тонування, як у німому кіно
+      '    c = mix(c, mix(sp, vec3(pl), .2), photo*.9); c = mix(c, c*c*(3. - 2.*c), photo*.3*(1. - nite*.7)); c *= 1. - photo*.42*(1. - nite*.45)*smoothstep(.06, .32, r2);',
       '    float fr = floor(time*14.); float scr = step(.9975, h(vec2(floor(vUv.x*700.), fr)))*(.4 + .6*h(vec2(floor(vUv.y*40.), fr)));',  // подряпини
-      '    c += photo*scr*.07; float dst = step(.99985, h(floor(vUv*res*.35) + fr*7.13)); c = mix(c, vec3(.07, .055, .04), dst*photo*.85);',      // порошинки
-      '    c *= 1. + photo*(h(vec2(fr, 3.1)) - .5)*.045; c += photo*vec3(.018, .012, .004); }',                                                   // мерехтіння
+      '    c += photo*scr*(.07 + nite*.09); float dst = step(.99985 - nite*.00012, h(floor(vUv*res*.35) + fr*7.13)); c = mix(c, mix(vec3(.07, .055, .04), vec3(.78, .84, .9), nite), dst*photo*.85);',   // уночі порошинки світлі      // порошинки
+      '    c *= 1. + photo*(h(vec2(fr, 3.1)) - .5)*(.045 + nite*.05); c += photo*mix(vec3(.018, .012, .004), vec3(.012, .02, .034), nite); }',                                                   // мерехтіння
 
-      '  float g = h(vUv*res + fract(time)*91.7) - .5; c += g*(.026 - l*.014)*(1. + photo*1.9) + (h(vUv*res*1.3 + 7.) - .5)/255.; gl_FragColor = vec4(c, 1.); }'].join('\n')});
+      '  float g = h(vUv*res + fract(time)*91.7) - .5; c += g*(.026 - l*.014)*(1. + photo*(1.9 + nite*1.4)) + (h(vUv*res*1.3 + 7.) - .5)/255.; gl_FragColor = vec4(c, 1.); }'].join('\n')});
   function size(w, h){ main.setSize(w, h); var ww = w, hh = h; for (var i = 0; i < N; i++){ ww = Math.max(2, ww >> 1); hh = Math.max(2, hh >> 1); L[i][0].setSize(ww, hh); L[i][1].setSize(ww, hh); }
     S[0][0].setSize(Math.max(2, w >> 1), Math.max(2, h >> 1)); S[0][1].setSize(Math.max(2, w >> 1), Math.max(2, h >> 1)); S[1][0].setSize(Math.max(2, w >> 2), Math.max(2, h >> 2)); S[1][1].setSize(Math.max(2, w >> 2), Math.max(2, h >> 2));
     comp.uniforms.res.value.set(w, h); }
@@ -1364,7 +1364,7 @@ function showArch(k){ archEl.classList.remove('show', 'big'); var a = ARCH[k]; a
   archEl.querySelector('img').src = a.src; archEl.querySelector('figcaption').textContent = a.c; archT = performance.now() + a.at*1000; }
 archEl.onclick = function(){ archEl.classList.toggle('big'); };
 /* «стара плівка»: денні кроки й розстріл — повністю, нічні — ледь-ледь */
-var PHOTO_T = [.6, .25, .25, .25, .25, .3, .3, .85, .85, .9, 1, .55], photoCur = 0, filmOn = true, filmBtn = document.getElementById('filmBtn');
+var PHOTO_T = [.6, .75, .75, .7, .7, .75, .75, .85, .85, .9, 1, .8], photoCur = 0, filmOn = true, filmBtn = document.getElementById('filmBtn');
 filmBtn.onclick = function(){ filmOn = !filmOn; filmBtn.setAttribute('aria-pressed', filmOn); };
 function dwellFor(k){ var b = k >= 1 && k <= 6 ? 14000 : 11500; if (VOICE[k]) b += voiceLen(k)*1000*.6; if (k === 10) b = VOLLEY_T*1000 + 9000; if (k === 11) b += 3000; return b; }
 function go(k, instant){
@@ -1508,7 +1508,7 @@ function frame(now){
     var vOn = VO.t0 && now > VO.t0 && now < VO.t1; if (vOn !== !!VO.on){ VO.on = vOn; voiceEl.classList.toggle('show', vOn); LBL.classList.toggle('hush', vOn); }
     hush = lerp(hush, vOn ? 1 : 0, Math.min(1, dt*1.6)); var as = afterShot ? (now - afterShot)/1000 : 99, black = as < 1 ? ss(0, .25, as) : as < 4 ? 1 : 1 - ss(4, 6.5, as);   // після залпу — тиша й темрява
     PP.U.exposure.value *= (1 - hush*.22)*(1 - black*.5); PP.U.sat.value *= 1 - black*.5;
-    photoCur = lerp(photoCur, filmOn ? PHOTO_T[step] : 0, Math.min(1, dt*.8)); PP.U.photo.value = photoCur;
+    photoCur = lerp(photoCur, filmOn ? PHOTO_T[step] : 0, Math.min(1, dt*.8)); PP.U.photo.value = photoCur; PP.U.nite.value = lerp(PP.U.nite.value, night*(1 - fireMax*.5*day), Math.min(1, dt*1.5));
     if (archT && now > archT){ archEl.classList.add('show'); archT = 0; } }
   waterU.uTime.value = time; waterU.uFire.value = fireMax*(.3 + night); waterU.fogColor.value.copy(scene.fog.color); waterU.fogDensity.value = scene.fog.density;
   // камера: проліт, далі повільний наїзд
