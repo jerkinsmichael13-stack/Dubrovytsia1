@@ -32,6 +32,8 @@ var ORDER = ['day', 'morning', 'dusk', 'night'];
 var PHOTOS = [
   {id: 'west', src: 'worobin-biblioteka-front.jpg', t: 'Західний фасад', y: '', W: 395, H: 226, f: 1185, cx: 196.4, cy: 112.4,
     pos: [-82.92, 2.6, -.47], fwd: [.997, .058, .044], up: [-.061, .997, .052]},
+  {id: 'nw', src: 'worobin-biblioteka-portyk-1937.jpg', t: 'Портик з північного заходу', y: '1937', W: 1600, H: 1118, f: 3015.7, cx: 800.7, cy: 557.3,
+    pos: [-60.45, .5, -28.64], fwd: [.882, .122, .455], up: [-.105, .993, -.062], k: 'Narodowe Archiwum Cyfrowe'},
   {id: 'south', src: 'worobin-biblioteka-pivden-1937.jpg', t: 'Південна колонада', y: '1937', W: 1600, H: 1110, f: 1641.5, cx: 798.7, cy: 553.9,
     pos: [-1.225, 3.88, 49.65], fwd: [.017, .109, -.994], up: [.006, .994, .109], k: 'Narodowe Archiwum Cyfrowe'},
   {id: 'east', src: 'worobin-biblioteka-stav.jpg', t: 'Від ставу й Горині', y: 'до 1917', W: 1428, H: 846, f: 2256.7, cx: 714.6, cy: 423.6,

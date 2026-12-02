@@ -287,7 +287,9 @@ function attach(api, o){
   var conM = new T.MeshStandardMaterial({roughness: .95, flatShading: true}); windy(conM, .025);
   var trunkM = new T.MeshStandardMaterial({color: '#4a3826', roughness: 1});
   var list = {blob: [], cone: [], pop: []};
-  function add(kind, x, z, s, old){ list[kind].push([x, H(x, z), z, s, old || 0]); }
+  function add(kind, x, z, s, old){
+    if (x > -80 && x < -14 && Math.abs(z) < 4.4) return;                             // nothing grows on the drive or the forecourt
+    list[kind].push([x, H(x, z), z, s, old || 0]); }
   /* the forest */
   var step = lite ? 9 : 6, rnd = (function(seed){ return function(){ seed = (seed*16807) % 2147483647; return (seed - 1)/2147483646; }; })(1918);
   for (var fx = CX - SIZE/2 + 4; fx < CX + SIZE/2 - 4; fx += step) for (var fz = -SIZE/2 + 4; fz < SIZE/2 - 4; fz += step){
