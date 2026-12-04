@@ -15,7 +15,7 @@
 
   function hasGL() { try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } }
   /* без WebGL повертаємо темний перший екран зі стрічкою відбитків */
-  function fallback() { cover.classList.remove('cover--ring'); var e = cover.querySelector('.pr-engr'); if (e) e.remove(); host.remove(); }
+  function fallback() { cover.classList.remove('cover--ring'); ['.pr-engr', '.pr-bg'].forEach(function (q) { var e = cover.querySelector(q); if (e) e.remove(); }); host.remove(); }
   if (!hasGL()) { fallback(); return; }
 
   /* ── вибір світлин: рівно по хронології, без перекосу в один рік ── */
@@ -55,6 +55,12 @@
     for (var i = 0; i < d.length; i += 4) { var v = (Math.random() * 255) | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = a; }
     var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(g, 0, 0);
     ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.drawImage(c, 0, 0); ctx.restore();
+  }
+
+  /* розмита копія для дальніх карток: маленьке полотно, яке відеокарта розтягує м'яко */
+  function soft(src, px) {
+    var c = document.createElement('canvas'); c.width = px; c.height = Math.max(2, Math.round(px * src.height / src.width));
+    var x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c;
   }
 
   /* лице картки: паспарту, золотий кант, світлина в сепії, рік олівцем унизу */
@@ -111,7 +117,7 @@
   /* ── сцена ── */
   var T, renderer, scene, camera, ring, disc, dial, cards = [], items = [], N = 32, R = 9;
   var theta = 0, vel = 0, target = null, drag = null, hoverI = -1, frontI = -1, lastT = 0, idleUntil = 0, visible = true, built = false;
-  var ray, mouse, fogCol;
+  var ray, mouse, fogCol, frontSpot, camBase = null, introT0 = 0, intro = RM ? 1 : 0, par = { x: 0, y: 0, tx: 0, ty: 0 };
 
   function cssVar(n, d) { var v = getComputedStyle(cover).getPropertyValue(n).trim(); return v || d; }
 
@@ -132,6 +138,10 @@
     sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     var sc = sun.shadow.camera; sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14; sc.near = 1; sc.far = 40; sun.shadow.radius = 4; sun.shadow.bias = -0.0005;
     scene.add(sun);
+    /* тепле світло на передню картку: погляд сам іде туди */
+    var spot = new T.SpotLight(0xffe2b8, 0.9, 30, 0.42, 1, 1.2);
+    spot.position.set(0, 8, 16); spot.target.position.set(0, 0.6, 8.6); scene.add(spot); scene.add(spot.target);
+    frontSpot = spot;
 
     ring = new T.Group(); scene.add(ring);
     ray = new T.Raycaster(); mouse = new T.Vector2(-9, -9);
@@ -149,6 +159,9 @@
     disc = new T.Mesh(new T.CylinderGeometry(R + 1.9, R + 1.9, 5, 160, 1, false), [side, top, side]);
     disc.position.y = -2.5; disc.receiveShadow = true; disc.renderOrder = 1;
     ring.add(disc);
+    /* непрозоре дно під відбитками: крізь стіл не просвічує тло сторінки */
+    var base = new T.Mesh(new T.CircleGeometry(R + 1.9, 96), new T.MeshBasicMaterial({ color: cssVar('--ring-top', '#f8f3e9'), fog: true }));
+    base.rotation.x = -Math.PI / 2; base.position.y = -2.4; disc.add(base); base.position.set(0, 0.11, 0);
     /* роки на краю стола */
     var S = 2048, cv = document.createElement('canvas'); cv.width = cv.height = S;
     var ctx = cv.getContext('2d'), c = S / 2, sc = c / (R + 1.9), ink = cssVar('--ring-ink', 'rgba(92,68,30,.78)');
@@ -190,8 +203,8 @@
         var g = new T.Group(), a = i / N * Math.PI * 2;
         g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a;
         var inner = new T.Group(); inner.rotation.x = -0.07; g.add(inner);
-        var fm = new T.MeshStandardMaterial({ roughness: 0.55, transparent: true, alphaTest: 0.5 });
-        var bm = new T.MeshStandardMaterial({ roughness: 0.6, transparent: true, alphaTest: 0.5 });
+        var fm = new T.MeshStandardMaterial({ roughness: 0.55, transparent: true, alphaTest: 0.02 });
+        var bm = new T.MeshStandardMaterial({ roughness: 0.6, transparent: true, alphaTest: 0.02 });
         var rfm = new T.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false }), rbm = new T.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false });
         var plane = new T.PlaneGeometry(1, 1);
         var front = new T.Mesh(plane, fm), back = new T.Mesh(plane, bm), edge = new T.Mesh(new T.BoxGeometry(1, 1, 1), edgeMat);
@@ -205,7 +218,7 @@
         var rf = new T.Mesh(plane, rfm), rb = new T.Mesh(plane, rbm);
         rb.rotation.y = Math.PI; rinner.add(rf); rinner.add(rb); rg.renderOrder = 0;
         ring.add(rg); ring.add(g);
-        var c = { g: g, inner: inner, front: front, back: back, edge: edge, rg: rg, rinner: rinner, p: p, i: i, lift: 0, img: null, ft: null, bt: null };
+        var c = { g: g, inner: inner, front: front, back: back, edge: edge, stand: stand, rg: rg, rinner: rinner, p: p, i: i, lift: 0, img: null, rise: RM ? 1 : 0, mag: 0 };
         /* полотно щоразу нове: змінювати розмір уже завантаженої текстури WebGL не дозволяє */
         function shape(w, h) {
           c.w = w; c.h = h;
@@ -215,12 +228,15 @@
           var fc = document.createElement('canvas'), bc = document.createElement('canvas'), px = small.matches ? 384 : 512;
           fc.width = bc.width = px; fc.height = bc.height = Math.round(px * h / w);
           drawFront(fc, p, c.img, i); drawBack(bc, p, i);
-          var ft = new T.CanvasTexture(fc), bt = new T.CanvasTexture(bc);
-          ft.encoding = bt.encoding = T.sRGBEncoding; ft.anisotropy = bt.anisotropy = 4;
-          if (c.ft) { c.ft.dispose(); c.bt.dispose(); }
-          c.ft = ft; c.bt = bt;
-          fm.map = rfm.map = ft; bm.map = rbm.map = bt;
+          function tx(cv, sharp) { var t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; if (sharp) t.anisotropy = 4; else { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } return t; }
+          if (c.tx) c.tx.forEach(function (t) { t.dispose(); });
+          /* три різкості: спереду чітко, збоку м'якше, позаду розмито, як на знімку з малою глибиною різкості */
+          c.F = [tx(fc, 1), tx(soft(fc, 128)), tx(soft(fc, 40))];
+          c.B = [tx(bc, 1), tx(soft(bc, 128)), tx(soft(bc, 40))];
+          c.tx = c.F.concat(c.B); c.lf = c.lb = -1;
+          fm.map = rfm.map = c.F[0]; bm.map = rbm.map = c.B[0];
           fm.needsUpdate = bm.needsUpdate = rfm.needsUpdate = rbm.needsUpdate = true;
+          c.fm = fm; c.bm = bm; c.rfm = rfm; c.rbm = rbm;
         }
         shape(1.52, 1.16);
         var im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
@@ -235,6 +251,7 @@
       theta = -indexAngle(Math.max(0, indexOfYear(keepYear))); target = null; vel = 0;
       built = true;
       cover.classList.add('has-ring');
+      if (intro < 1) label.classList.add('is-intro');
       updateFront(true);
     });
   }
@@ -252,12 +269,26 @@
     var sm = small.matches;
     camera.fov = sm ? 38 : 30;
     var Rr = sm ? 6 : 7.6;
-    camera.position.set(0, sm ? 3.1 : 3.0, Rr + (sm ? 7.4 : 8.2));
-    camera.lookAt(0, sm ? 0.55 : 0.7, Rr - 0.6);
+    camBase = { p: new T.Vector3(0, sm ? 3.1 : 3.0, Rr + (sm ? 7.4 : 8.2)), l: new T.Vector3(0, sm ? 0.55 : 0.7, Rr - 0.6) };
+    if (frontSpot) { frontSpot.position.set(0, 8, Rr + 8); frontSpot.target.position.set(0, 0.6, Rr); }
+    placeCamera();
     /* кружало праворуч від тексту: зсуваємо проєкцію, не саму сцену */
     var f = Math.max(0.08, Math.min(0.21, 0.08 + (w - 1000) * 0.13 / 500));   /* на вужчих екранах менше зсуву, щоб етикетка вміщалась */
     if (!sm) camera.setViewOffset(w, h, -w * f, 0, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
+  }
+
+  var tmpP, tmpL, wp = null, fadeL = 0.37;
+  function ease(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function placeCamera() {
+    if (!camBase) return;
+    tmpP = tmpP || new T.Vector3(); tmpL = tmpL || new T.Vector3();
+    var e = ease(Math.min(1, intro)), k = 1 - e;
+    /* вступ: камера спускається згори до столу */
+    tmpP.copy(camBase.p).add(new T.Vector3(0, 6.5 * k, 4.5 * k));
+    tmpL.copy(camBase.l).add(new T.Vector3(0, -0.8 * k, -3 * k));
+    tmpP.x += par.x * 0.55; tmpP.y += par.y * 0.3;
+    camera.position.copy(tmpP); camera.lookAt(tmpL);
   }
 
   function updateFront(force) {
@@ -297,12 +328,45 @@
     else if (Math.abs(vel) > 0.002) { theta += vel * dt; vel *= Math.pow(0.04, dt); if (Math.abs(vel) < 0.06) { target = Math.round(theta / step) * step; vel = 0; } }
     else if (!RM && t > idleUntil && hoverI < 0) theta -= dt * step * 0.13;
     ring.rotation.y = theta;
-    /* підсвітка й підйом картки під курсором і передньої */
-    var f = frontIndex();
+    if (intro < 1) { introT0 = introT0 || t; intro = Math.min(1, (t - introT0) / 2800); if (intro >= 1) { label.classList.remove('is-intro'); } }   /* за годинником, а не за кадрами: на слабкому пристрої вступ не затягується */
+    par.x += (par.tx - par.x) * Math.min(1, dt * 2.5); par.y += (par.ty - par.y) * Math.min(1, dt * 2.5);
+    placeCamera();
+    var f = frontIndex(), TAU = Math.PI * 2; wp = wp || new T.Vector3();
     cards.forEach(function (c, i) {
-      var want = (i === hoverI ? 0.22 : 0) + (i === f ? 0.06 : 0);
+      /* вступ: картки, що лежали на столі, встають хвилею від передньої */
+      if (c.rise < 1) {
+        var rel0 = Math.abs(((i / N * TAU + theta) % TAU + TAU * 1.5) % TAU - Math.PI) ;
+        var delay = 0.5 + rel0 / Math.PI * 1.4;
+        c.rise = Math.max(0, Math.min(1, (intro * 2.8 - delay) / 0.9));
+      }
+      var r = c.rise, back = 1 - (1 - r) * (1 - r) * (1 - r) + Math.sin(r * Math.PI) * 0.06;
+      var tilt = -Math.PI / 2 + (Math.PI / 2 - 0.07) * Math.min(1.04, back);
+      /* передня картка більшає й виходить уперед */
+      var phi = ((i / N * TAU + theta) % TAU + TAU * 1.5) % TAU - Math.PI, cs = Math.cos(phi);
+      var magT = Math.pow(Math.max(0, cs), 80) * c.rise;
+      c.mag += (magT - c.mag) * Math.min(1, dt * 7);
+      var want = (i === hoverI ? 0.2 : 0);
       c.lift += (want - c.lift) * Math.min(1, dt * 8);
-      c.inner.position.y = c.lift; c.rinner.position.y = c.lift;
+      var sc = 1 + 0.36 * c.mag;
+      c.inner.rotation.x = c.rinner.rotation.x = tilt;
+      c.inner.scale.set(sc, sc, sc); c.rinner.scale.set(sc, sc, sc);
+      c.inner.position.set(0, c.lift + 0.05 * c.mag, 0.9 * c.mag); c.rinner.position.set(0, c.lift + 0.05 * c.mag, 0.9 * c.mag);
+      c.stand.position.z = 0.02 + 0.9 * c.mag; c.stand.scale.setScalar(sc);
+      /* картки, що заходять за текст ліворуч, тануть: там лишається видно план */
+      if (!small.matches) {
+        c.g.getWorldPosition(wp); wp.project(camera);
+        var sx = (wp.x + 1) / 2, a = Math.max(0, Math.min(1, (sx - fadeL) / 0.12));
+        if (a !== c.a) {
+          c.a = a; var vis = a > 0.01; c.g.visible = c.rg.visible = vis;
+          if (vis && c.fm) { c.fm.opacity = c.bm.opacity = a; c.rfm.opacity = c.rbm.opacity = 0.3 * a; }
+        }
+      }
+      /* різкість за відстанню */
+      if (c.F) {
+        var lf = cs > 0.62 ? 0 : cs > 0.05 ? 1 : 2, lb = cs < -0.62 ? 2 : cs < -0.05 ? 1 : 0;
+        if (lf !== c.lf) { c.lf = lf; c.fm.map = c.rfm.map = c.F[lf]; c.fm.needsUpdate = c.rfm.needsUpdate = true; }
+        if (lb !== c.lb) { c.lb = lb; c.bm.map = c.rbm.map = c.B[lb]; c.bm.needsUpdate = c.rbm.needsUpdate = true; }
+      }
     });
     updateFront(false);
     placeLabel();
@@ -313,7 +377,7 @@
   function setMouse(e) { var r = host.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / r.width * 2 - 1; mouse.y = -(e.clientY - r.top) / r.height * 2 + 1; }
   function hitAt(e) {
     setMouse(e); ray.setFromCamera(mouse, camera);
-    var objs = []; cards.forEach(function (c) { objs.push(c.front, c.back, c.edge); });
+    var objs = []; cards.forEach(function (c) { if (c.g.visible && (c.a === undefined || c.a > 0.35)) objs.push(c.front, c.back, c.edge); });
     var h = ray.intersectObjects(objs, false)[0];
     return h ? h.object.userData.i : -1;
   }
@@ -335,6 +399,8 @@
       var i = hitAt(e); hoverI = i; host.classList.toggle('is-hot', i >= 0);
     });
     el.addEventListener('pointerleave', function () { hoverI = -1; host.classList.remove('is-hot'); idleUntil = performance.now() + 1500; });
+    cover.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' || RM) return; var r = cover.getBoundingClientRect(); par.tx = ((e.clientX - r.left) / r.width - 0.6) * 2; par.ty = ((e.clientY - r.top) / r.height - 0.5) * -2; });
+    cover.addEventListener('pointerleave', function () { par.tx = par.ty = 0; });
     el.addEventListener('pointerdown', function (e) { if (e.button) return; drag = { x: e.clientX, t0: theta, lt: performance.now(), moved: false }; vel = 0; target = null; });
     window.addEventListener('pointerup', function (e) {
       if (!drag) return; var d = drag; drag = null; host.classList.remove('is-drag'); idleUntil = performance.now() + 7000;

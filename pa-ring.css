@@ -22,10 +22,20 @@ section.cover.cover--ring {
 .cover--ring .cover-facts dt { color: rgba(35, 27, 18, .58); }
 .cover--ring .pa-strip { display: none; }
 
+/* блякле тло: план Домбровиці 1855 року, як аркуш під склом */
+.pr-bg {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: url(pa-bg-plan-1855.webp) no-repeat -2% 0% / min(1180px, 86%) auto;
+    opacity: .2;
+    -webkit-mask-image: radial-gradient(60% 75% at 30% 28%, #000 25%, transparent 75%); mask-image: radial-gradient(60% 75% at 30% 28%, #000 25%, transparent 75%);
+}
+[data-theme="dark"] .pr-bg { filter: invert(1) sepia(1) saturate(.7) brightness(1.05); opacity: .12; }
+.pr-label.is-intro { opacity: 0; }
+
 /* гравюра Орди в кутку, як на сторінці старого альбому */
 .pr-engr {
     position: absolute; z-index: 1; left: -2%; top: -4%; width: min(46vw, 640px); height: auto; pointer-events: none;
-    filter: grayscale(1) sepia(.45) contrast(1.35) brightness(1.08); mix-blend-mode: multiply; opacity: .2;
+    filter: grayscale(1) sepia(.45) contrast(1.35) brightness(1.08); mix-blend-mode: multiply; opacity: .16;
     -webkit-mask-image: radial-gradient(70% 70% at 45% 40%, #000 30%, transparent 75%); mask-image: radial-gradient(70% 70% at 45% 40%, #000 30%, transparent 75%);
 }
 
@@ -34,9 +44,8 @@ section.cover.cover--ring {
 .pa-ring.is-drag { cursor: grabbing; }
 .pa-ring.is-hot { cursor: pointer; }
 .pa-ring canvas { display: block; width: 100%; height: 100%; }
-.pa-ring::after { /* текст ліворуч завжди читається */
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, var(--ring-bg) 0%, var(--ring-bg) 34%, rgba(241, 234, 220, 0) 57%);
+.pa-ring canvas { /* ліворуч під текстом сцена тане, і там видно план */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 31%, #000 50%); mask-image: linear-gradient(90deg, transparent 0%, transparent 31%, #000 50%);
 }
 .pa-ring:focus-visible .pr-label { outline: 2px solid #8a6420; outline-offset: 4px; }
 
@@ -66,7 +75,6 @@ section.cover.cover--ring {
 [data-theme="dark"] .cover--ring .cover-facts { border-top-color: rgba(245, 240, 232, .16); }
 [data-theme="dark"] .cover--ring .cover-facts dt { color: rgba(245, 240, 232, .56); }
 [data-theme="dark"] .pr-engr { filter: grayscale(1) invert(1) sepia(.5) brightness(.9); mix-blend-mode: screen; opacity: .1; }
-[data-theme="dark"] .pa-ring::after { background: linear-gradient(90deg, var(--ring-bg) 0%, var(--ring-bg) 34%, rgba(21, 17, 12, 0) 57%); }
 [data-theme="dark"] .pr-label { background: #221c14; color: #f2ead8; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(217, 180, 74, .2); }
 [data-theme="dark"] .pr-t { color: #f7f1e6; }
 [data-theme="dark"] .pr-m { color: rgba(245, 240, 232, .55); }
@@ -78,8 +86,7 @@ section.cover.cover--ring {
     .cover--ring { flex-direction: column; align-items: stretch; min-height: 0; }
     .cover--ring .cover-inner { padding-bottom: .5rem; }
     .pa-ring { position: relative; inset: auto; height: 470px; order: 2; }
-    .pa-ring::after { background: linear-gradient(180deg, var(--ring-bg) 0%, rgba(241, 234, 220, 0) 14%); }
-    [data-theme="dark"] .pa-ring::after { background: linear-gradient(180deg, var(--ring-bg) 0%, rgba(21, 17, 12, 0) 14%); }
+    .pa-ring canvas { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%); mask-image: linear-gradient(180deg, transparent 0, #000 12%); }
     .pr-label { left: 50%; top: auto; bottom: 1rem; width: min(20rem, 88%); margin-left: max(-10rem, -44%); padding: .75rem .95rem; transform: none !important; }
     .pr-y { font-size: 1.35rem; }
     .pr-t { font-size: .98rem; -webkit-line-clamp: 2; margin: .3rem 0 .25rem; }

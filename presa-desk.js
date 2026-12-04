@@ -81,17 +81,26 @@
     var p = geo.attributes.position, cx = (seed % 2 ? 1 : -1), cy = (seed % 3 ? 1 : -1);
     for (var i = 0; i < p.count; i++) {
       var x = p.getX(i) / (w / 2), y = p.getY(i) / (h / 2);
-      var z = 0.018 * w * x * x;                                  /* лагідний вигин уздовж */
-      var c = Math.max(0, (x * cx + y * cy - 1.3)); z += c * c * 0.22;    /* загнутий кут */
+      var z = 0.01 * w * x * x;                                   /* лагідний вигин уздовж */
+      var c = Math.max(0, (x * cx + y * cy - 1.35)); z += c * c * 0.12;   /* загнутий кут */
       p.setZ(i, z);
     }
     geo.computeVertexNormals();
   }
 
-  var LAYOUT = [ /* x, z, кут — розкладка на бюварі (у світових одиницях) */
-    [2.3, -1.7, -0.14], [5.4, -2.0, 0.09], [8.1, -1.2, -0.06], [3.6, 1.2, 0.07], [6.6, 1.0, -0.11],
-    [1.6, 3.0, 0.12], [4.9, 3.4, -0.04], [8.2, 2.9, 0.15], [9.6, -3.0, 0.05]
-  ];
+  /* розкладка: сітка комірок на бюварі, у кожній одна вирізка з легким поворотом і зсувом,
+     щоб вирізки не налазили одна на одну */
+  function cells(n) {
+    var sm = small.matches, cols = 3, rows = Math.ceil(n / cols);
+    var x0 = sm ? 1.6 : 2.7, x1 = sm ? 9.8 : 10.9, z0 = sm ? -2.6 : -3.9, z1 = sm ? 3.6 : 4.1;
+    var cw = (x1 - x0) / cols, ch = (z1 - z0) / rows, out = [];
+    for (var i = 0; i < n; i++) {
+      var r = Math.floor(i / cols), c = i % cols, sd = Math.sin(i * 12.9898 + 4.1) * 43758.5453, rnd = sd - Math.floor(sd), rnd2 = (rnd * 7.31) % 1;
+      var shift = r % 2 ? cw * 0.18 : -cw * 0.12;   /* ряди зсунуті, як розкладають на столі руками */
+      out.push({ x: x0 + cw * (c + 0.5) + shift + (rnd - 0.5) * 0.45, z: z0 + ch * (r + 0.5) + (rnd2 - 0.5) * 0.35, rot: (rnd2 - 0.5) * 0.36, cw: cw * 0.84, ch: ch * 0.84 });
+    }
+    return out;
+  }
 
   function init() {
     T = window.THREE;
@@ -145,18 +154,17 @@
 
   function build() {
     clips.forEach(function (c) { scene.remove(c.m); }); clips = [];
-    var lay = LAYOUT.slice(0, small.matches ? 6 : LIST.length);
-    LIST.slice(0, lay.length).forEach(function (d, i) {
+    var n = Math.min(LIST.length, small.matches ? 6 : 9), lay = cells(n);
+    LIST.slice(0, n).forEach(function (d, i) {
       var L = lay[i], c = { d: d, i: i, lift: 0, m: null, base: L };
       var mat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0, side: T.DoubleSide, transparent: true, alphaTest: 0.5 });
       var m = new T.Mesh(new T.PlaneGeometry(1, 1, 24, 24), mat);
-      m.rotation.x = -Math.PI / 2; m.rotation.z = L[2];
-      m.position.set(L[0], 0.02 + i * 0.012, L[1]);
+      m.rotation.x = -Math.PI / 2; m.rotation.z = L.rot;
+      m.position.set(L.x, 0.02 + i * 0.05, L.z);
       m.castShadow = true; m.receiveShadow = true; m.userData.i = i;
       c.m = m; scene.add(m); clips.push(c);
       function shape(ar, img) {
-        var long = small.matches ? 2.8 : 3.1, w = ar >= 1 ? long : long * ar, h = ar >= 1 ? long / ar : long;
-        if (h > 3.4) { h = 3.4; w = h * ar; }
+        var w = Math.min(L.cw, L.ch * ar), h = w / ar;   /* уміщаємо в комірку зі збереженням пропорцій */
         var geo = new T.PlaneGeometry(w, h, 24, 24); curl(geo, w, h, i + 1);
         m.geometry.dispose(); m.geometry = geo;
         var tex = new T.CanvasTexture(clipCanvas(img, ar)); tex.encoding = T.sRGBEncoding; tex.anisotropy = 8;
@@ -191,7 +199,7 @@
     clips.forEach(function (c) {
       var goal = c.i === hover ? 0.42 : 0;
       c.lift += (goal - c.lift) * Math.min(1, dt * 9);
-      c.m.position.y = 0.02 + c.i * 0.012 + c.lift;
+      c.m.position.y = 0.02 + c.i * 0.05 + c.lift;
       c.m.rotation.x = -Math.PI / 2 + c.lift * 0.12;
     });
     if (dust) {
