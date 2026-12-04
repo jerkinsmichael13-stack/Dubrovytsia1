@@ -58,6 +58,13 @@ def face(p, size='s'):
         return f'<img src="{p["photo"]}" alt="" loading="lazy" decoding="async">'
     return f'<span class="pv-mono" aria-hidden="true">{initials(p["name"])}</span>'
 
+def more_ph(p):
+    """Додаткові світлини під головним портретом: [(мініатюра, велика, підпис), ...]."""
+    if not p.get('more'): return ''
+    return '<div class="pv-por-more">' + ''.join(
+        f'<button type="button" data-lb={json.dumps(b)} data-cap={json.dumps(c, ensure_ascii=False)} aria-label="Інша світлина: {e(c)}"><img src="{t}" alt="" loading="lazy" decoding="async"></button>'
+        for t, b, c in p['more']) + '</div>'
+
 def soviet_only(p): return 'S' not in p['src']
 
 # ── плитки покажчика ──
@@ -72,7 +79,8 @@ def tile(p):
 # ── біографії ──
 def bio(p):
     so = ' data-sov="1"' if soviet_only(p) else ''
-    head = (f'<header class="pv-bio-h"><button type="button" class="pv-por" {"data-lb=%s data-cap=%s" % (json.dumps(p["big"]), json.dumps(p.get("cap",""), ensure_ascii=False)) if p.get("big") else "disabled"} aria-label="Портрет: {e(p["name"])}">{face(p)}</button>'
+    head = (f'<header class="pv-bio-h"><div class="pv-por-w"><button type="button" class="pv-por" {"data-lb=%s data-cap=%s" % (json.dumps(p["big"]), json.dumps(p.get("cap",""), ensure_ascii=False)) if p.get("big") else "disabled"} aria-label="Портрет: {e(p["name"])}">{face(p)}</button>'
+            + more_ph(p) + '</div>' +
             f'<div><p class="pv-bio-k">{ROMAN[p["tier"]]} · {e(p["role"])}</p><h3>{e(p["name"])}</h3>'
             + (f'<p class="pv-alt">{e(p["alt"])}</p>' if p.get('alt') else '')
             + f'<p class="pv-meta">{e(p.get("life") or "роки життя невідомі")} · {e(p["place"])}</p>'
