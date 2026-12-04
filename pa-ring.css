@@ -22,22 +22,7 @@ section.cover.cover--ring {
 .cover--ring .cover-facts dt { color: rgba(35, 27, 18, .58); }
 .cover--ring .pa-strip { display: none; }
 
-/* блякле тло: план Домбровиці 1855 року, як аркуш під склом */
-.pr-bg {
-    position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background: url(pa-bg-plan-1855.webp) no-repeat -2% 0% / min(1180px, 86%) auto;
-    opacity: .2;
-    -webkit-mask-image: radial-gradient(60% 75% at 30% 28%, #000 25%, transparent 75%); mask-image: radial-gradient(60% 75% at 30% 28%, #000 25%, transparent 75%);
-}
-[data-theme="dark"] .pr-bg { filter: invert(1) sepia(1) saturate(.7) brightness(1.05); opacity: .12; }
 .pr-label.is-intro { opacity: 0; }
-
-/* гравюра Орди в кутку, як на сторінці старого альбому */
-.pr-engr {
-    position: absolute; z-index: 1; left: -2%; top: -4%; width: min(46vw, 640px); height: auto; pointer-events: none;
-    filter: grayscale(1) sepia(.45) contrast(1.35) brightness(1.08); mix-blend-mode: multiply; opacity: .16;
-    -webkit-mask-image: radial-gradient(70% 70% at 45% 40%, #000 30%, transparent 75%); mask-image: radial-gradient(70% 70% at 45% 40%, #000 30%, transparent 75%);
-}
 
 .pa-ring { position: absolute; inset: 0; z-index: 2; outline: none; cursor: grab; opacity: 0; transition: opacity 1.4s ease .1s; touch-action: pan-y; }
 .has-ring .pa-ring { opacity: 1; }
@@ -74,7 +59,6 @@ section.cover.cover--ring {
 [data-theme="dark"] .cover--ring .cover-lede { color: rgba(245, 240, 232, .8); }
 [data-theme="dark"] .cover--ring .cover-facts { border-top-color: rgba(245, 240, 232, .16); }
 [data-theme="dark"] .cover--ring .cover-facts dt { color: rgba(245, 240, 232, .56); }
-[data-theme="dark"] .pr-engr { filter: grayscale(1) invert(1) sepia(.5) brightness(.9); mix-blend-mode: screen; opacity: .1; }
 [data-theme="dark"] .pr-label { background: #221c14; color: #f2ead8; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(217, 180, 74, .2); }
 [data-theme="dark"] .pr-t { color: #f7f1e6; }
 [data-theme="dark"] .pr-m { color: rgba(245, 240, 232, .55); }
@@ -92,6 +76,5 @@ section.cover.cover--ring {
     .pr-t { font-size: .98rem; -webkit-line-clamp: 2; margin: .3rem 0 .25rem; }
     .pr-o { margin-top: .5rem; }
     .pr-hint { display: none; }
-    .pr-engr { width: 90vw; opacity: .14; }
 }
 @media (prefers-reduced-motion: reduce) { .pa-ring, .pr-label { transition: none; } }

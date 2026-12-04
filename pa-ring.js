@@ -15,7 +15,7 @@
 
   function hasGL() { try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } }
   /* без WebGL повертаємо темний перший екран зі стрічкою відбитків */
-  function fallback() { cover.classList.remove('cover--ring'); ['.pr-engr', '.pr-bg'].forEach(function (q) { var e = cover.querySelector(q); if (e) e.remove(); }); host.remove(); }
+  function fallback() { cover.classList.remove('cover--ring'); ['.pr-engr'].forEach(function (q) { var e = cover.querySelector(q); if (e) e.remove(); }); host.remove(); }
   if (!hasGL()) { fallback(); return; }
 
   /* ── вибір світлин: рівно по хронології, без перекосу в один рік ── */
@@ -38,8 +38,18 @@
     s.onload = init; s.onerror = fallback; document.head.appendChild(s);
   }
 
-  var fontReady = (document.fonts && document.fonts.load) ? Promise.all([
-    document.fonts.load('italic 400 40px "Cormorant Garamond"'), document.fonts.load('500 40px "Cormorant Garamond"'), document.fonts.load('600 20px Manrope')
+  /* шрифти полотен: той самий, що й у заголовку сторінки */
+  var DISPLAY = (getComputedStyle(document.documentElement).getPropertyValue('--font-display') || '').trim() || 'Georgia, serif';
+  var FACE = {
+    year: function (px) { return 'italic 400 ' + px + 'px ' + DISPLAY; },
+    /* на зворотах — курсивні цифри Playfair Display (OFL), окремий маленький файл лише з латиницею й цифрами */
+    backYear: function (px) { return 'italic 400 ' + px + 'px "PA Ring Numerals", Georgia, serif'; },
+    dial: function (px, strong) { return (strong ? 'italic 500 ' : 'italic 400 ') + px + 'px ' + DISPLAY; }
+  };
+  var numerals = window.FontFace ? new FontFace('PA Ring Numerals', 'url(pa-ring-numerals.woff2) format("woff2")', { style: 'italic', weight: '400' }) : null;
+  var numeralsReady = numerals ? numerals.load().then(function (f) { document.fonts.add(f); }).catch(function () {}) : Promise.resolve();
+  var fontReady = (document.fonts && document.fonts.load) ? Promise.all([numeralsReady, 
+    document.fonts.load('italic 400 40px ' + DISPLAY), document.fonts.load('400 40px ' + DISPLAY), document.fonts.load('600 20px Manrope')
   ]).catch(function () {}) : Promise.resolve();
 
   /* ── палітри зворотів: кожна картка має свій колір, як картон старих ательє ── */
@@ -57,10 +67,15 @@
     ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.drawImage(c, 0, 0); ctx.restore();
   }
 
-  /* розмита копія для дальніх карток: маленьке полотно, яке відеокарта розтягує м'яко */
+  /* розмита копія для дальніх карток: зменшуємо вдвічі крок за кроком (так сусідні пікселі усереднюються,
+     без рябих крапок), а відеокарта потім м'яко розтягує маленьке полотно */
   function soft(src, px) {
-    var c = document.createElement('canvas'); c.width = px; c.height = Math.max(2, Math.round(px * src.height / src.width));
-    var x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c;
+    var cur = src;
+    while (cur.width / 2 >= px) {
+      var c = document.createElement('canvas'); c.width = Math.round(cur.width / 2); c.height = Math.max(2, Math.round(cur.height / 2));
+      var x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, c.width, c.height); cur = c;
+    }
+    return cur;
   }
 
   /* лице картки: паспарту, золотий кант, світлина в сепії, рік олівцем унизу */
@@ -80,38 +95,34 @@
       ctx.save(); ctx.globalCompositeOperation = 'multiply'; var vg = ctx.createRadialGradient(W / 2, m + ph / 2, Math.min(pw, ph) * 0.3, W / 2, m + ph / 2, Math.max(pw, ph) * 0.75); vg.addColorStop(0, 'rgba(255,255,255,1)'); vg.addColorStop(1, 'rgba(150,120,80,.9)'); ctx.fillStyle = vg; ctx.fillRect(m, m, pw, ph); ctx.restore();
     }
     ctx.fillStyle = 'rgba(70,52,26,.8)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = 'italic 400 ' + Math.round(bot * 0.5) + 'px "Cormorant Garamond", Georgia, serif';
+    ctx.font = FACE.year(Math.round(bot * 0.46));
     ctx.fillText(p.date, W / 2, H - bot * 0.5);
     grain(ctx, W, H, 18);
   }
 
-  /* зворот: вигадана картка-«реверс» з орнаментом і роком */
+  /* зворот: кольоровий картон із подвійною рамкою, віньєткою й роком; без дрібного тексту,
+     щоб і розмитий здалеку він лишався гарною кольоровою плямою */
   function drawBack(cv, p, k) {
     var W = cv.width, H = cv.height, ctx = cv.getContext('2d'), pal = BACKS[k % BACKS.length], bg = pal[0], ink = pal[1];
     rr(ctx, 0, 0, W, H, W * 0.03); ctx.fillStyle = bg; ctx.fill();
-    ctx.strokeStyle = ink; ctx.globalAlpha = 0.8;
-    ctx.lineWidth = 3; ctx.strokeRect(W * 0.07, W * 0.07, W * 0.86, H - W * 0.14);
-    ctx.lineWidth = 1; ctx.strokeRect(W * 0.095, W * 0.095, W * 0.81, H - W * 0.19);
-    /* кутові завитки */
-    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (c) {
-      var x = c[0] ? W * 0.905 : W * 0.095, y = c[1] ? H - W * 0.095 : W * 0.095, sx = c[0] ? -1 : 1, sy = c[1] ? -1 : 1;
-      ctx.beginPath(); ctx.moveTo(x, y + sy * W * 0.16); ctx.bezierCurveTo(x + sx * W * 0.02, y + sy * W * 0.06, x + sx * W * 0.06, y + sy * W * 0.02, x + sx * W * 0.16, y); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x + sx * W * 0.05, y + sy * W * 0.05, W * 0.018, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+    var sh = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.2, W / 2, H / 2, Math.max(W, H) * 0.75);
+    sh.addColorStop(0, 'rgba(255,255,255,.18)'); sh.addColorStop(1, 'rgba(0,0,0,.12)'); ctx.fillStyle = sh; rr(ctx, 0, 0, W, H, W * 0.03); ctx.fill();
+    ctx.strokeStyle = ink; ctx.globalAlpha = 0.55;
+    ctx.lineWidth = W * 0.008; ctx.strokeRect(W * 0.07, W * 0.07, W * 0.86, H - W * 0.14);
+    ctx.lineWidth = W * 0.003; ctx.strokeRect(W * 0.095, W * 0.095, W * 0.81, H - W * 0.19);
+    var cx = W / 2, cy = H / 2;
+    ctx.globalAlpha = 0.8; ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = FACE.backYear(Math.round(Math.min(W * 0.24, H * 0.3)));
+    ctx.fillText(String(p.year), cx, cy + H * 0.015);
+    /* віньєтка над і під роком */
+    ctx.globalAlpha = 0.5; ctx.lineWidth = W * 0.004;
+    [-1, 1].forEach(function (d) {
+      var y = cy + d * H * 0.2;
+      ctx.beginPath(); ctx.moveTo(cx - W * 0.2, y); ctx.lineTo(cx - W * 0.03, y); ctx.moveTo(cx + W * 0.03, y); ctx.lineTo(cx + W * 0.2, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, y - W * 0.022); ctx.lineTo(cx + W * 0.022, y); ctx.lineTo(cx, y + W * 0.022); ctx.lineTo(cx - W * 0.022, y); ctx.closePath(); ctx.fill();
     });
-    /* картуш */
-    var cx = W / 2, cy = H * 0.46, rx = W * 0.3, ry = H * 0.2;
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx - 7, ry - 7, 0, 0, Math.PI * 2); ctx.lineWidth = 0.8; ctx.stroke();
-    ctx.globalAlpha = 0.92; ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '600 ' + Math.round(W * 0.055) + 'px Manrope, sans-serif';
-    ctx.fillText('Д У Б Р О В И Ц Я', cx, cy - ry * 0.48);
-    ctx.font = 'italic 400 ' + Math.round(W * 0.2) + 'px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText(String(p.year), cx, cy + ry * 0.12);
-    ctx.font = 'italic 400 ' + Math.round(W * 0.06) + 'px "Cormorant Garamond", Georgia, serif';
-    var t = p.title.length > 34 ? p.title.slice(0, 33).replace(/\s+\S*$/, '') + '…' : p.title;
-    ctx.fillText(t, cx, H * 0.79);
     ctx.globalAlpha = 1;
-    grain(ctx, W, H, 22);
+    grain(ctx, W, H, 16);
   }
 
   /* ── сцена ── */
@@ -175,7 +186,7 @@
       ctx.save(); ctx.rotate(-a);
       var dec = i === 0 || Math.floor(p.year / 10) !== Math.floor(items[i - 1].year / 10);
       ctx.lineWidth = dec ? 2.2 : 1; ctx.beginPath(); ctx.moveTo(0, (R + 0.62) * sc); ctx.lineTo(0, (R + (dec ? 0.86 : 0.74)) * sc); ctx.stroke();
-      ctx.font = (dec ? 'italic 500 ' : 'italic 400 ') + Math.round(sc * (dec ? 0.3 : 0.24)) + 'px "Cormorant Garamond", Georgia, serif';
+      ctx.font = FACE.dial(Math.round(sc * (dec ? 0.3 : 0.24)), dec);
       ctx.fillText(String(p.year), 0, (R + 1.12) * sc);
       ctx.restore();
     });
@@ -232,7 +243,7 @@
           if (c.tx) c.tx.forEach(function (t) { t.dispose(); });
           /* три різкості: спереду чітко, збоку м'якше, позаду розмито, як на знімку з малою глибиною різкості */
           c.F = [tx(fc, 1), tx(soft(fc, 128)), tx(soft(fc, 40))];
-          c.B = [tx(bc, 1), tx(soft(bc, 128)), tx(soft(bc, 40))];
+          c.B = [tx(bc, 1), tx(soft(bc, 256))];
           c.tx = c.F.concat(c.B); c.lf = c.lb = -1;
           fm.map = rfm.map = c.F[0]; bm.map = rbm.map = c.B[0];
           fm.needsUpdate = bm.needsUpdate = rfm.needsUpdate = rbm.needsUpdate = true;
@@ -363,7 +374,7 @@
       }
       /* різкість за відстанню */
       if (c.F) {
-        var lf = cs > 0.62 ? 0 : cs > 0.05 ? 1 : 2, lb = cs < -0.62 ? 2 : cs < -0.05 ? 1 : 0;
+        var lf = cs > 0.62 ? 0 : cs > 0.05 ? 1 : 2, lb = cs < -0.55 ? 1 : 0;   /* звороти лише трохи м'якші, без сильного розмиття */
         if (lf !== c.lf) { c.lf = lf; c.fm.map = c.rfm.map = c.F[lf]; c.fm.needsUpdate = c.rfm.needsUpdate = true; }
         if (lb !== c.lb) { c.lb = lb; c.bm.map = c.rbm.map = c.B[lb]; c.bm.needsUpdate = c.rbm.needsUpdate = true; }
       }
