@@ -1,0 +1,90 @@
+/* ── Фотоархів: перший екран із кружалом часу ── */
+section.cover.cover--ring {
+    --ring-bg: #f1eadc;
+    --ring-fog: #ece4d4;
+    --ring-top: #f9f5ec;
+    --ring-side: #ddd0b6;
+    --ring-ink: rgba(96, 70, 30, .8);
+    min-height: clamp(660px, 92svh, 940px);
+    background:
+        radial-gradient(70% 60% at 68% 58%, #f7f2e8 0%, rgba(247, 242, 232, 0) 70%),
+        radial-gradient(120% 100% at 20% 0%, #efe6d4 0%, #ebe2cf 55%, #e4d9c3 100%);
+    color: #231b12;
+    border-bottom: 1px solid rgba(150, 115, 50, .28);
+}
+.cover--ring .cover-inner { position: relative; z-index: 3; pointer-events: none; padding-bottom: 4.2rem; }
+.cover--ring .cover-inner > * { pointer-events: auto; }
+.cover--ring .cover-kicker { color: #8a6420; }
+.cover--ring .cover-title { color: #1d160e; max-width: 11ch; }
+.cover--ring .cover-lede { color: rgba(35, 27, 18, .78); max-width: 30rem; }
+.cover--ring .cover-facts { border-top-color: rgba(35, 27, 18, .16); max-width: 32rem; }
+.cover--ring .cover-facts dd { color: #1d160e; }
+.cover--ring .cover-facts dt { color: rgba(35, 27, 18, .58); }
+.cover--ring .pa-strip { display: none; }
+
+/* гравюра Орди в кутку, як на сторінці старого альбому */
+.pr-engr {
+    position: absolute; z-index: 1; left: -2%; top: -4%; width: min(46vw, 640px); height: auto; pointer-events: none;
+    filter: grayscale(1) sepia(.45) contrast(1.35) brightness(1.08); mix-blend-mode: multiply; opacity: .2;
+    -webkit-mask-image: radial-gradient(70% 70% at 45% 40%, #000 30%, transparent 75%); mask-image: radial-gradient(70% 70% at 45% 40%, #000 30%, transparent 75%);
+}
+
+.pa-ring { position: absolute; inset: 0; z-index: 2; outline: none; cursor: grab; opacity: 0; transition: opacity 1.4s ease .1s; touch-action: pan-y; }
+.has-ring .pa-ring { opacity: 1; }
+.pa-ring.is-drag { cursor: grabbing; }
+.pa-ring.is-hot { cursor: pointer; }
+.pa-ring canvas { display: block; width: 100%; height: 100%; }
+.pa-ring::after { /* текст ліворуч завжди читається */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, var(--ring-bg) 0%, var(--ring-bg) 34%, rgba(241, 234, 220, 0) 57%);
+}
+.pa-ring:focus-visible .pr-label { outline: 2px solid #8a6420; outline-offset: 4px; }
+
+.pr-label {
+    position: absolute; left: 0; top: 0; z-index: 4; width: 14.5rem;
+    padding: 1rem 1.15rem 1.05rem; background: #fffdf8; color: #231b12;
+    box-shadow: 0 1px 0 rgba(150, 115, 50, .18), 0 24px 50px -24px rgba(60, 40, 10, .45);
+    transition: opacity .3s ease; will-change: transform;
+}
+.pr-label.is-swap { opacity: 0; }
+.pr-y { display: block; font: italic 400 1.75rem/1 var(--font-display); color: #8a6420; font-variant-numeric: lining-nums; }
+.pr-t { margin: .5rem 0 .4rem; font: 500 1.08rem/1.28 var(--font-display); color: #1d160e; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pr-m { display: block; font: 500 .7rem/1.4 var(--font-body); color: rgba(35, 27, 18, .55); }
+.pr-o { margin-top: .8rem; padding: 0; border: 0; background: none; cursor: pointer; font: 600 .76rem/1.2 var(--font-body); color: #231b12; text-decoration: underline; text-decoration-color: rgba(138, 100, 32, .5); text-underline-offset: 4px; }
+.pr-o:hover, .pr-o:focus-visible { color: #8a6420; outline: none; }
+.pr-hint { position: absolute; right: 2rem; bottom: 1.4rem; z-index: 4; margin: 0; font: 500 .72rem/1.3 var(--font-body); color: rgba(35, 27, 18, .5); transition: opacity .6s; pointer-events: none; }
+.pr-hint.is-gone { opacity: 0; }
+
+[data-theme="dark"] section.cover.cover--ring {
+    --ring-bg: #15110c; --ring-fog: #17130d; --ring-top: #2b241b; --ring-side: #1d1812; --ring-ink: rgba(217, 180, 74, .62);
+    background: radial-gradient(70% 60% at 68% 58%, #231c13 0%, rgba(35, 28, 19, 0) 70%), radial-gradient(120% 100% at 20% 0%, #1c160f 0%, #14100b 60%, #0f0c08 100%);
+    color: #f5f0e8; border-bottom-color: rgba(201, 162, 39, .3);
+}
+[data-theme="dark"] .cover--ring .cover-kicker { color: #d9b44a; }
+[data-theme="dark"] .cover--ring .cover-title, [data-theme="dark"] .cover--ring .cover-facts dd { color: #f7f1e6; }
+[data-theme="dark"] .cover--ring .cover-lede { color: rgba(245, 240, 232, .8); }
+[data-theme="dark"] .cover--ring .cover-facts { border-top-color: rgba(245, 240, 232, .16); }
+[data-theme="dark"] .cover--ring .cover-facts dt { color: rgba(245, 240, 232, .56); }
+[data-theme="dark"] .pr-engr { filter: grayscale(1) invert(1) sepia(.5) brightness(.9); mix-blend-mode: screen; opacity: .1; }
+[data-theme="dark"] .pa-ring::after { background: linear-gradient(90deg, var(--ring-bg) 0%, var(--ring-bg) 34%, rgba(21, 17, 12, 0) 57%); }
+[data-theme="dark"] .pr-label { background: #221c14; color: #f2ead8; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(217, 180, 74, .2); }
+[data-theme="dark"] .pr-t { color: #f7f1e6; }
+[data-theme="dark"] .pr-m { color: rgba(245, 240, 232, .55); }
+[data-theme="dark"] .pr-o { color: #f2ead8; }
+[data-theme="dark"] .pr-y { color: #d9b44a; }
+[data-theme="dark"] .pr-hint { color: rgba(245, 240, 232, .45); }
+
+@media (max-width: 760px) {
+    .cover--ring { flex-direction: column; align-items: stretch; min-height: 0; }
+    .cover--ring .cover-inner { padding-bottom: .5rem; }
+    .pa-ring { position: relative; inset: auto; height: 470px; order: 2; }
+    .pa-ring::after { background: linear-gradient(180deg, var(--ring-bg) 0%, rgba(241, 234, 220, 0) 14%); }
+    [data-theme="dark"] .pa-ring::after { background: linear-gradient(180deg, var(--ring-bg) 0%, rgba(21, 17, 12, 0) 14%); }
+    .pr-label { left: 50%; top: auto; bottom: 1rem; width: min(20rem, 88%); margin-left: max(-10rem, -44%); padding: .75rem .95rem; transform: none !important; }
+    .pr-y { font-size: 1.35rem; }
+    .pr-t { font-size: .98rem; -webkit-line-clamp: 2; margin: .3rem 0 .25rem; }
+    .pr-o { margin-top: .5rem; }
+    .pr-hint { display: none; }
+    .pr-engr { width: 90vw; opacity: .14; }
+}
+@media (prefers-reduced-motion: reduce) { .pa-ring, .pr-label { transition: none; } }

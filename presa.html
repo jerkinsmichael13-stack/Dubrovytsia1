@@ -23,6 +23,7 @@
     <link rel="canonical" href="https://dubrovytsia.site/presa.html">
 <script>!function(){var t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t)}()</script>
 <link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="presa-desk.css?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -449,6 +450,7 @@ mark.ps-hl{background:rgba(212,178,90,.42);color:inherit;border-radius:2px;paddi
 </header>
 
 <section class="px-hero" id="phHero" aria-label="Дубровиця у пресі">
+    <div class="ps-desk" id="psDesk" aria-hidden="true"><div class="ps-desk-tag" id="psDeskTag"><b></b><span></span><small>Клацніть, щоб прочитати переклад</small></div></div>
     <div class="pw px-grid">
         <div class="px-copy">
             <p class="px-kick">Газетний архів · 1823 — 1991</p>
@@ -770,6 +772,9 @@ document.addEventListener('click', function(e){
   if (!POOL.length) return;
   var P = 3 * 864e5, n = Math.floor(Date.now() / P), start = (n * 3) % POOL.length, pick = [];
   for (var i = 0; i < 3 && i < POOL.length; i++) pick.push(POOL[(start + i) % POOL.length]);
+  /* стіл архіваріуса (presa-desk.js) бере дев'ять вирізок тієї самої добірки */
+  var DESK = []; for (var q = 0; q < Math.min(9, POOL.length); q++) { var dd = ALL.filter(function(x){ return x.id === POOL[(start + q) % POOL.length]; })[0]; if (dd && imgs(dd).length) DESK.push(dd); }
+  window.psApi = { imgs: imgs, open: openId, fdate: fdate, desk: DESK };
   var next = new Date((n + 1) * P);
   $('pxNext').textContent = 'наступна добірка — ' + next.getDate() + ' ' + MONTHS[next.getMonth()];
   var POS = [['2%', '46px', '-6deg'], ['47%', '0px', '5deg'], ['24%', '170px', '-2deg']];
@@ -930,6 +935,7 @@ var er0 = new URLSearchParams(location.search).get('era'); if (er0 && ERAS.some(
 var id0 = new URLSearchParams(location.search).get('id'); if (id0) openId(id0);
 })();
 </script>
+<script src="presa-desk.js?v=1"></script>
 
 </body>
 </html>

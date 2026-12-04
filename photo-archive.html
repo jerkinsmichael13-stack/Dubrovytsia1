@@ -30,6 +30,7 @@
     <link rel="canonical" href="https://dubrovytsia.site/photo-archive.html">
     <script>!function(){var t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t)}()</script>
     <link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="pa-ring.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -885,7 +886,8 @@ html, body { touch-action: manipulation; }
 
 <main id="main">
 
-<section class="cover cover--strip" aria-labelledby="paTitle">
+<section class="cover cover--strip cover--ring" aria-labelledby="paTitle">
+    <img class="pr-engr" src="worobin-orda-1870.jpg" alt="" aria-hidden="true" decoding="async">
     <div class="cover-inner">
         <p class="cover-kicker">Фотоархів · 1884 — сьогодні</p>
         <h1 class="cover-title" id="paTitle">Дубровиця на&nbsp;світлинах</h1>
@@ -895,6 +897,10 @@ html, body { touch-action: manipulation; }
             <div><dt>рубрик</dt><dd>7</dd></div>
             <div><dt>найдавніший знімок</dt><dd>1884</dd></div>
         </dl>
+    </div>
+    <div class="pa-ring" id="paRing" tabindex="0" role="group" aria-roledescription="кружало світлин" aria-label="Світлини з відомим роком, розставлені колом за порядком років. Стрілки ліворуч і праворуч обертають коло, Enter відкриває світлину спереду.">
+        <div class="pr-label" id="paRingLabel"><span class="pr-y"></span><p class="pr-t"></p><span class="pr-m"></span><button type="button" class="pr-o">Відкрити світлину</button></div>
+        <p class="pr-hint" id="paRingHint">Потягніть коло, щоб гортати роки</p>
     </div>
     <div class="pa-strip" aria-label="Світлини з колекції, від 1884 року до 2002-го">
         <div class="pa-strip-track" id="paStrip">
@@ -1277,7 +1283,9 @@ function setPhotos(list) {
   });
   photos = out.map(normalize);
   var t = $('paTotal'); if (t) t.textContent = photos.length;
+  if (typeof window.paRingBuild === "function") window.paRingBuild(photos);
 }
+window.paApi = { thumb: thumb, open: function (arr, i) { openList(arr, i); }, cat: CAT, photos: function () { return photos; } };
 
 /* ── Стан у адресі сторінки ── */
 function readURL() {
@@ -1803,6 +1811,7 @@ fetchJSON('photos.json')
 
 </script>
 
+<script src="pa-ring.js?v=1"></script>
 <!-- ══════════════════════════════════════════════════════
      FAIR-USE TOAST — shows on PrintScreen + on download
      ══════════════════════════════════════════════════════ -->
