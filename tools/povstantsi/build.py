@@ -194,6 +194,8 @@ page = f'''{head_start}<meta name="description" content="{e(desc)}">
 {tier_index()}
 </section>
 
+<p class="pv-thanks">Дякуємо Сергію Якубовичу за цінні матеріали, якими він поділився: світлини й альбом газетних вирізок «Літа буремні, незабутні».</p>
+
 <section class="pv-bios" aria-label="Біографії">
   <div class="ds-sh"><b>§</b><h2>Біографії</h2><span>джерела окремо</span></div>
 {bios()}

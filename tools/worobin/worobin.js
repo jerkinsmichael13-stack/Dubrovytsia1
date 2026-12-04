@@ -333,7 +333,7 @@
     stage.classList.remove('is-hl'); cur = null;
   };
   var toCard = function(k){
-    var c = document.getElementById(k === 'dytyna' || k === 'nevidomyi' ? 'k25-x' : 'k25-' + k); if (!c) return;
+    var c = document.getElementById('k25-' + k); if (!c) return;
     c.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'center' });
     c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
     setTimeout(function(){ c.classList.remove('flash'); }, 2200);
