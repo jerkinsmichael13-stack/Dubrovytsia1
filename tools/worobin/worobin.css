@@ -122,24 +122,6 @@
 .w18-mem-foot .w18-src{color:rgba(239,230,210,.4)}
 .w18-mem-foot .w18-src a:hover{color:var(--w-gold-hi)}
 /* ── Двоє вижили ── */
-.w18-surv{margin:2.8rem 0 0;padding:2rem 2rem 1.8rem;border:1px solid rgba(217,180,74,.45);border-radius:var(--ds-r);background:linear-gradient(180deg,rgba(217,180,74,.10),rgba(217,180,74,.03))}
-.w18-surv-k{margin:0 0 .5rem;font:600 .66rem var(--ds-body);letter-spacing:.22em;text-transform:uppercase;color:rgba(217,180,74,.9)}
-.w18-surv h3{margin:0 0 .8rem;font:400 clamp(1.7rem,3vw,2.4rem)/1.1 var(--ds-display);color:#f7f1e6}
-.w18-surv h3 em{font-style:italic;color:var(--w-gold-hi)}
-.w18-surv-lead{max-width:62rem;margin:0 0 1.6rem;font:400 1.1rem/1.6 var(--ds-display);color:rgba(239,230,210,.85)}
-.w18-surv-q{margin:0 0 1.8rem;padding:0 0 0 1.2rem;border-left:2px solid var(--w-gold-hi)}
-.w18-surv-q blockquote{margin:0;font:italic 400 clamp(1.25rem,2.2vw,1.6rem)/1.4 var(--ds-display);color:#f7f1e6}
-.w18-surv-q figcaption{margin-top:.5rem;font:500 .74rem var(--ds-body);color:rgba(239,230,210,.55)}
-.w18-surv-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem}
-.w18-surv-p{padding:1.3rem 1.35rem;border-radius:calc(var(--ds-r) - 2px);background:rgba(0,0,0,.18);border:1px solid rgba(239,230,210,.1)}
-.w18-surv-p h4{margin:0 0 .2rem;font:400 1.45rem/1.2 var(--ds-display);color:#f7f1e6}
-.w18-surv-p .sub{margin:0 0 .8rem;font:500 .74rem var(--ds-body);letter-spacing:.04em;color:rgba(217,180,74,.85)}
-.w18-surv-p ul{margin:0;padding:0;list-style:none}
-.w18-surv-p li{position:relative;margin:0 0 .5rem;padding-left:1rem;font:400 .98rem/1.55 var(--ds-display);color:rgba(239,230,210,.8)}
-.w18-surv-p li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:rgba(217,180,74,.7)}
-.w18-surv-f{margin:1.4rem 0 0;font:400 .95rem/1.6 var(--ds-display);color:rgba(239,230,210,.7)}
-.w18-surv .w18-scanbtn{margin:.2rem .35rem .2rem 0}
-@media(max-width:860px){.w18-surv{padding:1.4rem 1.1rem}.w18-surv-g{grid-template-columns:1fr}}
 @media(max-width:860px){.w18-names{grid-template-columns:1fr}.w18-mem-foot{grid-template-columns:1fr;gap:1.4rem}.w18-ten{flex-direction:column;align-items:flex-start;gap:1rem}}
 
 /* ── § 4 Підсудні ── */
@@ -614,17 +596,8 @@
 .w18-ep>li.key{margin:0 -1.4rem;padding:2rem 1.4rem 1.8rem;border-radius:var(--ds-r-lg);background:var(--w-alt);border-top:0}
 .w18-ep>li.key>h3{font-size:clamp(1.7rem,3vw,2.3rem)}
 .w18-two[data-view="sv"] .w18-ep>li,.w18-two[data-view="pl"] .w18-ep>li{grid-template-columns:minmax(0,1fr);max-width:52rem}
-.w18-two[data-view="sv"] .w18-ep .pl,.w18-two[data-view="pl"] .w18-ep .sv,.w18-two[data-view="sv"] .w18-who .pl,.w18-two[data-view="pl"] .w18-who .sv{display:none}
+.w18-two[data-view="sv"] .w18-ep .pl,.w18-two[data-view="pl"] .w18-ep .sv{display:none}
 .w18-two[data-view="sv"] .w18-ep .vd,.w18-two[data-view="pl"] .w18-ep .vd{display:none}
-.w18-who-h{margin-top:2.6rem}
-.w18-who{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin:0;padding:0;list-style:none}
-.w18-who li{padding:1.1rem 1.15rem;border:1px solid var(--w-rule);border-radius:var(--ds-r);background:var(--w-card)}
-.w18-who h4{margin:0 0 .65rem;font:500 1.15rem/1.2 var(--ds-display);color:var(--w-ink)}
-.w18-who p{margin:0;padding:.45rem 0 .45rem .7rem;font-size:.8rem;line-height:1.5;color:var(--w-ink2)}
-.w18-who p+p{margin-top:.35rem}
-.w18-who .sv{border-left:2px solid var(--tw-sv)}.w18-who .pl{border-left:2px solid var(--tw-pl)}
-.w18-who b{display:block;margin-bottom:.1rem;font:600 .58rem var(--ds-body);letter-spacing:.12em;text-transform:uppercase}
-.w18-who .sv b{color:var(--tw-sv)}.w18-who .pl b{color:var(--tw-pl)}
 .w18-two-end{max-width:62rem;margin:2.4rem 0 0;padding:1.4rem 0 0;border-top:2px solid var(--w-ink)}
 .w18-two-end p{margin:0;font:400 1.12rem/1.7 var(--ds-display);color:var(--w-ink2)}
 .w18-two-end b{color:var(--w-ink);font-weight:600}
@@ -1047,11 +1020,8 @@
 .w18-wit-q{margin:1.6rem 0;padding:.2rem 0 .2rem 1.3rem;border-left:3px solid var(--w-ember)}
 .w18-wit-q p{margin:0;font:italic 400 clamp(1.25rem,1.9vw,1.5rem)/1.45 var(--ds-display);color:var(--w-ink)}
 .w18-wit-sig{margin-top:1.4rem !important;font:500 .8rem var(--ds-body) !important;color:var(--w-ink3)}
-.w18-wit-notes{max-width:46rem;margin:2.6rem 0 0 calc(17rem + clamp(1.6rem,4vw,3.6rem));padding:1.3rem 0 0;border-top:1px solid var(--w-rule2)}
-.w18-wit-notes p{margin:0 0 .9rem;font:400 .9rem/1.6 var(--ds-body);color:var(--w-ink2)}
-.w18-wit-notes b{color:var(--w-ink)}
 .w18-link-btn{padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
-@media(max-width:900px){.w18-wit-g{grid-template-columns:1fr}.w18-wit-side{position:static}.w18-wit-scans{grid-template-columns:repeat(5,minmax(0,1fr))}.w18-wit-notes{margin-left:0}.w18-wit-arc{float:none;display:block;width:auto;margin:0 0 .2rem;text-align:left}}
+@media(max-width:900px){.w18-wit-g{grid-template-columns:1fr}.w18-wit-side{position:static}.w18-wit-scans{grid-template-columns:repeat(5,minmax(0,1fr))}.w18-wit-arc{float:none;display:block;width:auto;margin:0 0 .2rem;text-align:left}}
 /* досьє Степана Лясковця */
 .w18-st-top{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:clamp(1.4rem,3.5vw,2.8rem);align-items:start;margin:2rem 0 0;padding:clamp(1.2rem,2.6vw,1.8rem);border:1px solid var(--w-rule);border-radius:var(--ds-r-lg,16px);background:var(--w-alt)}
 .w18-st-ph{margin:0}
@@ -1497,7 +1467,6 @@ a.w18-k25-a:hover .w18-k25-nm{color:var(--w-ember)}
 .w18-wit-side .w18-wit-scans{grid-column:2;grid-row:1;margin-top:1.4rem;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
 .w18-wit-text{max-width:42rem;margin:0 auto}
 .w18-wit-arc{float:none;display:inline-block;width:auto;margin:0 .55rem .1rem 0;padding:.12rem .42rem;border-radius:4px;background:var(--w-alt);border:1px solid var(--w-rule);font:600 .62rem/1.3 var(--ds-body);letter-spacing:.03em;color:var(--w-ink3);vertical-align:.18em;text-align:left}
-.w18-wit-notes{max-width:42rem;margin:2.6rem auto 0}
 @media(max-width:900px){.w18-wit-side{grid-template-columns:1fr}.w18-wit-side .w18-wit-sk,.w18-wit-side .w18-wit-scans{grid-column:1;grid-row:auto}.w18-wit-side .w18-wit-scans{margin-top:0}}
 @media(max-width:520px){.w18-wit-card{grid-template-columns:1fr}}
 .w18-hb-scans span{display:none}
@@ -1512,3 +1481,22 @@ a.w18-k25-a:hover .w18-k25-nm{color:var(--w-ember)}
 .w18-pre-fig figcaption{margin-top:.5rem;font:400 .72rem/1.45 var(--ds-body);color:var(--w-ink3)}
 .w18-pre-fig figcaption b{display:block;font:500 .95rem/1.3 var(--ds-display);color:var(--w-ink)}
 @media(max-width:520px){.w18-pre-fig{grid-template-columns:1fr 1fr;gap:.7rem}}
+/* §4: дві групи джерел поруч із вступом */
+.w18-why-top{display:grid;grid-template-columns:minmax(0,62ch) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:center}
+.w18-why-src{margin:0;padding:.6rem 0 0}
+.w18-why-pair{display:flex;justify-content:center;align-items:flex-start}
+.w18-why-doc{position:relative;display:block;flex:0 0 auto;padding:0;border:0;background:none;cursor:zoom-in}
+.w18-why-doc img{display:block;width:100%;height:auto;box-shadow:0 1px 0 rgba(0,0,0,.06),0 22px 40px -20px rgba(40,28,12,.55);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.w18-why-doc.is-sv{width:min(48%,15.5rem);margin-top:2.4rem;z-index:2}
+.w18-why-doc.is-sv img{transform:rotate(-4deg)}
+.w18-why-doc.is-pl{width:min(42%,13.5rem);margin-left:-7%;cursor:pointer}
+.w18-why-doc.is-pl img{transform:rotate(3deg);filter:sepia(.15)}
+.w18-why-doc:hover,.w18-why-doc:focus-visible{z-index:3;outline:none}
+.w18-why-doc.is-sv:hover img,.w18-why-doc.is-sv:focus-visible img{transform:rotate(-2deg) translateY(-.5rem) scale(1.02)}
+.w18-why-doc.is-pl:hover img,.w18-why-doc.is-pl:focus-visible img{transform:rotate(1.5deg) translateY(-.5rem) scale(1.02)}
+.w18-why-doc:focus-visible img{outline:2px solid var(--w-gold);outline-offset:3px}
+.w18-why-src figcaption{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;max-width:30rem;margin:1.6rem auto 0;font:400 .74rem/1.4 var(--ds-body);color:var(--w-ink3)}
+.w18-why-src figcaption b{display:block;font:500 .98rem/1.25 var(--ds-display);color:var(--w-ink)}
+.w18-why-src figcaption span:last-child{text-align:right}
+@media(max-width:900px){.w18-why-top{grid-template-columns:1fr}.w18-why-src{max-width:30rem;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.w18-why-doc img{transition:none}}
