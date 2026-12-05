@@ -37,6 +37,36 @@ for k, d in INV.items():
         inv_for[a if isinstance(a, str) else k] = k
 PLACES['nyvetsk']['alt'] += ['Грицьки', 'Йовтахи']
 
+# ── Дубровицьке повстання 1918: реєстр учасників (tools/povstantsi/people.py) і документи справи (w18-docs.json) ──
+import sys as _sys
+_sys.path.insert(0, os.path.join(ROOT, 'tools', 'povstantsi'))
+from people import P as W18P
+W18DOCS = J('w18-docs.json')
+def w18txt(s): return re.sub(r'\[\[(?:doc|p|sec):[^|\]]+\|([^\]]+)\]\]', r'\1', str(s or ''))
+def w18_places(p):
+    """Поселення з поля place реєстру: «Крупове — Орв'яниця», «латиш; служив у Дубровиці»; позначені «(?)» пропускаємо."""
+    out = []
+    for piece in re.split(r'\s+—\s+|;', p.get('place') or ''):
+        if '(?)' in piece: continue                       # непевне місце проживання до поселення не прив'язуємо
+        piece = re.sub(r'\(.*?\)', '', piece).strip()
+        if not piece: continue
+        k = 'dombrovytsia' if re.search('Дубровиц|Домбровиц', piece) else next((k for k, q in PLACES.items() if norm(piece) in [norm(q['name'])] + [norm(a) for a in q['alt'] if a]), '')
+        if k and k not in out: out.append(k)
+    return out
+W18_DOUBLE = {'Борко-Бруяка'}          # справжнє подвійне прізвище; решта через дефіс — прізвище й друге ім'я (Грицюк-Антонов, Москальчук-Нашора)
+def w18_surnames(p):
+    if p['id'] == 'slobeda': return ['Слобеда']
+    n = re.sub(r'\(.*?\)', ' ', p['name']).split()
+    if not n: return []
+    sn = n[-1]
+    return [sn] if sn in W18_DOUBLE or '-' not in sn else sn.split('-')
+def w18_life(p):
+    l = (p.get('life') or '').strip()
+    return '' if not l or l in ('? — ?', '—') else l
+W18_BY_PLACE = {}
+for _p in W18P:
+    for _k in w18_places(_p): W18_BY_PLACE.setdefault(_k, []).append(_p)
+
 # ── події зі Стецького (поділ 1558 р., застава 1645 р.) ──
 SISTER = {'Марія': ['dombrovytsia', 'vorobyn', 'selets', 'kryvytsia', 'krupove', 'kolky', 'berezhky', 'biliatychi', 'liubykovychi'],
           'Анна': ['dombrovytsia', 'berestia', 'strilsk', 'liutynsk', 'zolote', 'veliun', 'mochulyshche', 'zalishany', 'nyvetsk', 'sokhy'],
@@ -64,6 +94,18 @@ for pk, ik in inv_for.items():
     d = INV[ik]; hh = sum(1 for st in d['streets'] for sd in st['sides'] for it in sd['items'] if not it.get('lm'))
     fwn = FW.get(d.get('folwark'), {}).get('name', '')
     EV[pk].append([1800, 'Інвентар маєтку графа Плятера' + (' (' + fwn.lower() + ')' if fwn else '') + ': ' + d.get('title', d['name']) + ' — %d дворів поіменно.' % hh, 'Інвентар Плятера, бл. 1780–1820', 'inventar-naselennia.html?p=' + ik, 'бл. 1800'])
+
+for k, ps in W18_BY_PLACE.items():
+    if k not in EV: continue
+    if k == 'dombrovytsia':
+        _n = len(ps); _w = 'людина' if _n % 10 == 1 and _n % 100 != 11 else 'людини' if 2 <= _n % 10 <= 4 and not 12 <= _n % 100 <= 14 else 'людей'
+        EV[k].append([1918, 'Центр Дубровицького повстання. У реєстрі учасників %d %s звідси: члени ревкому, командири загонів, поранені під Воробином, засуджені й загиблі.' % (_n, _w),
+                      'Реєстр учасників повстання 1918', 'povstantsi-1918.html'])
+    else:
+        EV[k].append([1918, 'У реєстрі учасників Дубровицького повстання 1918 року з цього села: ' + ', '.join(p['name'] for p in ps) + '.',
+                      'Реєстр учасників повстання 1918', 'povstantsi-1918.html#p-' + ps[0]['id'] if len(ps) == 1 else 'povstantsi-1918.html'])
+EV['vorobyn'].append([1918, 'Увечері 21 листопада 1918 року загони селян із Дубровиці та навколишніх сіл оточили фільварок Плятерів. Оборонці трималися до наступного дня; коли будинок підпалили, вони склали зброю, і їх розстріляли на дорозі, а маєток розграбували.',
+                      'Справа Луцького окружного суду про напад на Воробин', 'worobin-1918.html#khronika'])
 
 # ── згадки в пресі й фото ──
 # Нестандартні основи назв (відмінки, давні форми) і слова, що лише схожі на назву села
@@ -145,6 +187,14 @@ for key, g in PPL.items():
     add('person', g['name'], 'У пресі · %d %s · %s' % (g['n'], 'згадка' if g['n'] == 1 else 'згадки' if g['n'] < 5 else 'згадок', yr), 'presa.html?q=' + g['name'], ' '.join(g['forms']))
 for p in PERS:
     add('person', p.get('name', ''), ' · '.join(x for x in [p.get('role', ''), p.get('years', '')] if x), p.get('sourceUrl') or 'doslidnyk.html?tab=people', p.get('description', '')[:200])
+# учасники Дубровицького повстання 1918: кожна біографія — окремий пункт; у ключі — інші імена, псевдоніми, поселення
+for p in W18P:
+    life = w18_life(p)
+    it = {'t': 'person', 'n': p['name'], 's': 'Повстання 1918' + (' · ' + life if life else '') + ' · ' + p['role'], 'u': 'povstantsi-1918.html#p-' + p['id'],
+          'k': norm(' '.join([p.get('alt', ''), p.get('place', '')] + w18_surnames(p)))[:400]}
+    if p.get('photo'): it['i'] = p['photo']
+    it['b'] = {1: 6, 2: 5, 3: 4, 4: 3, 5: 3, 6: 2}.get(p['tier'], 2) if p['full'] else 1   # керівники вище в однакових збігах
+    S.append(it)
 # прізвища з інвентаря
 SN = {}
 for k, d in INV.items():
@@ -159,6 +209,11 @@ for s, at in SN.items():
         'inventar-naselennia.html?p=%s&q=%s' % (ks[0], s))
 for d in DOCS:
     add('doc', d.get('title', ''), ' · '.join(str(x) for x in [d.get('year', ''), d.get('type', '')] if x), d.get('url', ''), d.get('summary', '')[:200])
+for d in W18DOCS:
+    add('doc', d['title'], ' · '.join(x for x in [d.get('date', ''), d.get('arch', ''), 'справа про напад на Воробин'] if x), 'worobin-1918.html#doc-' + d['id'], w18txt(d.get('note', ''))[:300])
+for n, sub, u, k in [('Донос на Якова Лясковця, 1904', 'Прохання до волинського губернатора від імені Тита Вентюка · переклад', 'lyaskovets-1904.html', 'вентюк безбожник консисторія благочинний коваль кузня'),
+                     ('Яків Лясковець проти псаломщика Скалицького, 1907–1909', 'Справа Волинської духовної консисторії · повний переклад', 'lyaskovets-1908.html', 'скалицький ощадно-позикове товариство консисторія псаломщик коваль')]:
+    add('doc', n, sub, u, k)
 for extra in [('Інвентар маєтку графа Плятера', 'Скани, переклад, аналітика', 'inventar-1780.html'), ('Атлас Волинської губернії 1798', 'Інтерактивна мапа', 'atlas-1798.html'),
               ('Аналітика атласу 1798', 'Стани, власники, млини', 'atlas-1798-analityka.html'), ('Поселення Дубровиччини', 'Усе про кожне село', 'poselennia.html'),
               ('Граф Плятер', 'Власник Дубровиці 1775–1832', 'plater.html'), ('Князь Радзивіл', 'Власник маєтку 1798', 'radzyvil.html'),
@@ -166,8 +221,25 @@ for extra in [('Інвентар маєтку графа Плятера', 'Ск�
               ('Церква Різдва Богородиці · 3D-модель', 'Обертайте й наближайте пам\'ятку', 'cerkva-3d.html'),
               ('«Бібліотека» Плятерів у Воробині · 3D-модель', '3D-модель за старими світлинами', 'worobin-3d.html'),
               ('Свято-Миколаївська церква · 3D-модель', 'Дерев\'яна церква 1872 року, модель за фото', 'mykolai-3d.html'),
-              ('Воробин, листопад 1918 · напад на маєток Плятерів', 'Справа Луцького окружного суду № 67/22, 1919–1925', 'worobin-1918.html')]:
+              ('Дубровицьке повстання 1918 року', 'Воробин і справа Луцького окружного суду № 67/22, 1919–1925', 'worobin-1918.html'),
+              ('Учасники Дубровицького повстання 1918', 'Реєстр: біографії, джерела окремо, долі після 1925 року', 'povstantsi-1918.html'),
+              ('Облога Воробина · 3D', 'Штурм 21–22 листопада 1918 року година за годиною', 'worobin-1918-3d.html'),
+              ('Прізвища Дубровиччини', 'Пошук предків у всіх джерелах архіву', 'prizvyshcha.html'),
+              ('Перша світова війна', 'Мешканці Дубровиччини в документах 1914–1918', 'persha-svitova.html'),
+              ('Мешканці Дубровиці за інвентарем Плятера', 'Вулиці, двори й родини бл. 1780–1820', 'inventar-naselennia.html'),
+              ('Дослідникам', 'Хронологія, іменний покажчик, інструменти', 'doslidnyk.html'),
+              ('Про проєкт', 'Команда, методологія, подяки, зворотний зв\'язок', 'contacts.html')]:
     add('page', extra[0], extra[1], extra[2])
+W18H = open(os.path.join(ROOT, 'worobin-1918.html'), encoding='utf-8').read()
+W18NAV = {m.group(1): re.sub(r'<[^>]+>', '', m.group(3)).strip() for m in re.finditer(r'<a[^>]*href="#([a-z0-9-]+)"[^>]*>\s*<b>(\d+)</b>(.*?)</a>', W18H, re.S)}
+W18SEC = []                                   # [id, назва в навігації, заголовок, текст розділу]
+_starts = [(m.start(), m.group(1)) for m in re.finditer(r'<section[^>]*\bid="([a-z0-9-]+)"', W18H) if m.group(1) in W18NAV]
+for i, (pos, sid) in enumerate(_starts):
+    body = W18H[pos:_starts[i + 1][0] if i + 1 < len(_starts) else W18H.find('<footer', pos)]
+    h2 = re.search(r'<h2[^>]*>(.*?)</h2>', body, re.S)
+    W18SEC.append([sid, W18NAV[sid], re.sub(r'<[^>]+>', '', h2.group(1)).strip() if h2 else W18NAV[sid], body])
+for sid, nav, h2, body in W18SEC:
+    add('page', nav, ('' if h2 == nav else h2 + ' · ') + 'Дубровицьке повстання 1918', 'worobin-1918.html#' + sid, h2)
 for sec in SITE:
     add('page', sec.get('section', ''), sec.get('summary', '')[:90], sec.get('url', ''))
     for tp in sec.get('topics', []) or []:
@@ -182,7 +254,7 @@ from surnames import key as skey
 VOT = J('voters.json')['voters']; WW = J('ww1.json')
 SR = {}
 def bucket(k, disp, script):
-    b = SR.setdefault(k, {'k': k, 'forms': {}, 'inv': [], 'ww': [], 'vot': [], 'press': [], 'met': [], 'akt': []})
+    b = SR.setdefault(k, {'k': k, 'forms': {}, 'inv': [], 'ww': [], 'vot': [], 'press': [], 'met': [], 'akt': [], 'w18': []})
     b['forms'][disp] = b['forms'].get(disp, 0) + (10 if script == 'ua' else 1)
     return b
 VILL = {r['mapName']: k for k, r in SELA.items()}
@@ -426,6 +498,17 @@ SUD1923 = [  # прізвище, як показати, як у документ
 ]
 for sur, shown, orig, vname, vslug, role, anc in SUD1923:
     akt_add(sur, shown, orig, '1918', SUD_T, SUD_U + '#' + anc, vname, vslug, role)
+# ── реєстр учасників повстання 1918: біографії з povstantsi-1918.html ──
+W18_N = 0
+for p in W18P:
+    sl = w18_places(p)
+    vname = PLACES[sl[0]]['name'] if sl else re.sub(r'\s*\(\?\)', '', p.get('place') or '').strip(' —')
+    for sur in w18_surnames(p):
+        k = skey(sur)
+        if len(k) < 3: continue
+        b = bucket(k, sur, 'ua')
+        b['w18'].append([p['name'], p.get('alt', ''), w18_life(p), p['role'], vname, sl[0] if sl else '', p['id'], p.get('photo', '')])
+        W18_N += 1
 # метричні книги: розшифровки додаються у metrics-records.csv (див. шаблон metrics-records-template.csv)
 import csv
 MBOOKS = {str(b['id']): b for b in J('metrychni-knyhy.json')}
@@ -474,7 +557,7 @@ def diff_soft(a, b):
     i = 0
     while i < len(sh) and sh[i] == l[i]: i += 1
     return l[i] in VOW
-def size(b): return len(b['inv']) + len(b['ww']) + len(b['vot']) + len(b['press']) + len(b['met']) + len(b['akt'])
+def size(b): return len(b['inv']) + len(b['ww']) + len(b['vot']) + len(b['press']) + len(b['met']) + len(b['akt']) + len(b['w18'])
 keys = sorted(SR, key=lambda k: -size(SR[k]))
 ALIAS = {}
 by3 = {}
@@ -490,7 +573,7 @@ for k in keys:
         iko = (k.endswith('ko') and o == k[:-2] + 'iko') or (o.endswith('ko') and k == o[:-2] + 'iko')   # Приходько / Приходико
         if iko or (lev1(k, o) and diff_soft(k, o) and cross and not ao and (len(k) == len(o) or ins_i) and size(SR[o]) <= size(SR[k])):
             t = SR[k]; f = SR.pop(o)
-            for fld in ('inv', 'ww', 'vot', 'press', 'met', 'akt'): t[fld] += f[fld]
+            for fld in ('inv', 'ww', 'vot', 'press', 'met', 'akt', 'w18'): t[fld] += f[fld]
             for fm, c in f['forms'].items(): t['forms'][fm] = t['forms'].get(fm, 0) + c
             ALIAS[o] = k
 by3 = None
@@ -503,7 +586,7 @@ for o in list(FIX):
     k = _res(o)
     if o == k or o not in SR or k not in SR: continue
     t = SR[k]; f = SR.pop(o)
-    for fld in ('inv', 'ww', 'vot', 'press', 'met', 'akt'): t[fld] += f[fld]
+    for fld in ('inv', 'ww', 'vot', 'press', 'met', 'akt', 'w18'): t[fld] += f[fld]
     for fm, c in f['forms'].items(): t['forms'][fm] = t['forms'].get(fm, 0) + c
     ALIAS[o] = k
 for a in list(ALIAS):
@@ -517,7 +600,9 @@ SUM, CH = [], {}
 for k, b in SR.items():
     b['name'] = disp(b); b['variants'] = sorted(b['forms'], key=lambda f: -b['forms'][f])
     del b['forms']
-    SUM.append([k, b['name'], len(b['inv']), len(b['ww']), len(b['vot']), len(b['press']), len(b['met']), len(b['akt'])])
+    a20 = sum(1 for x in b['akt'] if str(x[2]).isdigit() and int(x[2]) >= 1800)
+    # [ключ, прізвище, інвентар, 1914–17, 1938, преса, метрики, акти XVII ст., справа 1918, реєстр повстання 1918]
+    SUM.append([k, b['name'], len(b['inv']), len(b['ww']), len(b['vot']), len(b['press']), len(b['met']), len(b['akt']) - a20, a20, len(b['w18'])])
     CH.setdefault(k[0], {})[k] = b
 for c, part in CH.items():
     json.dump(part, open(os.path.join(ROOT, 'surnames-' + c + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
@@ -526,20 +611,20 @@ json.dump(ALIAS, open(os.path.join(ROOT, 'surnames-alias.json'), 'w', encoding='
 json.dump(SUM, open(os.path.join(ROOT, 'surnames-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # у пошуку: прізвища ведуть на сторінку прізвища
 S[:] = [x for x in S if x['t'] != 'surname']
-for k, nm, a, w, v, pr, mt, ak in SUM:
+for k, nm, a, w, v, pr, mt, ak, a20, w18 in SUM:
     parts = []
-    a20 = sum(1 for x in SR[k]['akt'] if str(x[2]).isdigit() and int(x[2]) >= 1800); ak -= a20
     if ak: parts.append('XVII ст.: %d' % ak)
     if a: parts.append('бл. 1800: %d %s' % (a, 'двір' if a == 1 else 'двори' if a < 5 else 'дворів'))
     if mt: parts.append('XIX ст.: %d' % mt)
     if w: parts.append('1914–1917: %d' % w)
-    if a20: parts.append('1918: %d' % a20)
+    if w18: parts.append('учасники повстання 1918: %d' % w18)
+    if a20: parts.append('справа 1918: %d' % a20)
     if v: parts.append('1938: %d' % v)
     if pr: parts.append('преса: %d' % pr)
-    if a + w + v + pr + mt + ak + a20 < 1: continue
+    if a + w + v + pr + mt + ak + a20 + w18 < 1: continue
     S.append({'t': 'surname', 'n': nm, 's': ' · '.join(parts), 'u': 'prizvyshcha.html?s=' + k, 'k': norm(' '.join(SR[k]['variants']))[:200], 'sk': k})
 json.dump(S, open(os.path.join(ROOT, 'search-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('akt persons:', AKT_N, '| metric records:', MET_N, '| merged variants:', len(ALIAS), '| surnames:', len(SUM), '| multi-source:', sum(1 for x in SUM if sum(1 for y in x[2:] if y) >= 2), '| search items:', len(S))
+print('akt persons:', AKT_N, '| w18 registry:', W18_N, '| metric records:', MET_N, '| merged variants:', len(ALIAS), '| surnames:', len(SUM), '| multi-source:', sum(1 for x in SUM if sum(1 for y in x[2:] if y) >= 2), '| search items:', len(S))
 
 # ═════════ ПОВНОТЕКСТОВИЙ ПОКАЖЧИК (search-text.json): слова з текстів статей, актів, реєстрів і сторінок ═════════
 # Для кожного тексту — набір основ слів (перші 8 літер), щоб пошук знаходив «бурштин» у «бурштину», «бурштиновий».
@@ -564,13 +649,30 @@ PAGES = [('karty.html', 'Карти й аерофото Дубровиці', 'а
          ('history.html', 'Історія Дубровиці', 'розділ сайту'), ('plater.html', 'Граф Юзеф Плятер', 'постать'), ('radzyvil.html', 'Князь Домінік Радзивіл', 'постать'),
          ('architecture.html', "Пам'ятки Дубровиці", 'розділ сайту'), ('jewish-history.html', 'Єврейська спадщина Дубровиці', 'розділ сайту'),
          ('atlas-1798.html', 'Атлас Волинської губернії 1798', 'розділ сайту'), ('atlas-1798-analityka.html', 'Аналітика атласу 1798', 'розділ сайту'),
-         ('metrychni-knyhy.html', 'Метричні книги', 'каталог'), ('worobin-3d.html', '«Бібліотека» Плятерів у Воробині', '3D-реконструкція'), ('worobin-1918.html', 'Воробин, листопад 1918', 'справа про напад на маєток Плятерів'), ('kostel-3d.html', 'Костел Іоанна Хрестителя', '3D-модель')]
+         ('metrychni-knyhy.html', 'Метричні книги', 'каталог'), ('worobin-3d.html', '«Бібліотека» Плятерів у Воробині', '3D-реконструкція'), ('kostel-3d.html', 'Костел Іоанна Хрестителя', '3D-модель'),
+         ('persha-svitova.html', 'Перша світова війна', 'мешканці Дубровиччини в документах 1914–1918'), ('contacts.html', 'Про проєкт', 'команда, методологія, подяки')]
 for f, title, sub in PAGES:
     pth = os.path.join(ROOT, f)
     if not os.path.exists(pth): continue
     h = open(pth, encoding='utf-8').read()
     h = re.sub(r'<script.*?</script>|<style.*?</style>|<header.*?</header>|<footer.*?</footer>|<nav.*?</nav>', ' ', h, flags=re.S)
     ft(title, sub, f, 'page', h)
+# Дубровицьке повстання: кожен розділ сторінки окремо, щоб знахідка вела до потрібного місця
+for sid, nav, h2, body in W18SEC:
+    ft(nav + (' · ' + h2 if h2 != nav else ''), 'Дубровицьке повстання 1918 · розділ', 'worobin-1918.html#' + sid, 'page', re.sub(r'<script.*?</script>|<style.*?</style>', ' ', body, flags=re.S))
+# документи справи: назва, анотація й повний переклад
+for d in W18DOCS:
+    ft(d['title'], ' · '.join(x for x in [d.get('date', ''), 'справа про напад на Воробин'] if x), 'worobin-1918.html#doc-' + d['id'], 'doc',
+       d['title'], w18txt(d.get('note')), ' '.join(str(x[1]) for x in d.get('tr') or [] if len(x) > 1 and x[0] != 'img'))
+# справи консисторії про Якова Лясковця
+for f, title, sub in [('lyaskovets-1904.html', 'Донос на Якова Лясковця, 1904', 'справа Волинської духовної консисторії'), ('lyaskovets-1908.html', 'Яків Лясковець проти псаломщика Скалицького, 1907–1909', 'справа Волинської духовної консисторії')]:
+    h = open(os.path.join(ROOT, f), encoding='utf-8').read()
+    ft(title, sub, f, 'doc', re.sub(r'<script.*?</script>|<style.*?</style>|<header.*?</header>|<footer.*?</footer>|<nav.*?</nav>', ' ', h, flags=re.S))
+# реєстр учасників: повний текст кожної біографії
+for p in W18P:
+    ft(p['name'], 'учасник повстання 1918 · біографія', 'povstantsi-1918.html#p-' + p['id'], 'person',
+       p['name'], p.get('alt'), p.get('role'), p.get('place'), p.get('cap'), w18txt(p.get('lead')),
+       *[w18txt(x) for k in ('S', 'T', 'G', 'R', 'D') for x in (p.get(k) or [])], w18txt(p.get('fate')), w18txt(p.get('diff')), ' '.join(c for _, _, c in p.get('more') or []))
 json.dump(FT, open(os.path.join(ROOT, 'search-text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('full-text docs:', len(FT), '| bytes:', os.path.getsize(os.path.join(ROOT, 'search-text.json')))
 # архівні справи — окремими пунктами в пошуку (скарги, реляції, маніфестації, присяги)
@@ -581,6 +683,6 @@ for a in AKTY:
 for n, s2, u, k in [('Реляція возного 1650 року', '5–13 квітня 1650 · спустошені села маєтку', 'zhaloba-1650.html', 'реляція возний сахновський пусті доми села'),
                     ('Маніфестація 1650 року', '22 вересня 1650 · скарга про татар і голод', 'zhaloba-1650.html', 'маніфестація скарга татари голод березецький'),
                     ('Атестація 1650 року: перепис димів', '14 квітня 1650 · присяга війтів', 'zhaloba-1650.html', 'атестація перепис дими присяга війти касіушич ранонович лукянович'),
-                    ('Справа про напад на маєток Плятерів у Воробині', '1918 · слідство 1919–1922, суд 1923', 'worobin-1918.html', 'воробин плятери напад розгром маєтку повстання 1918 ревком ревтрибунал книга хворих лікарня поранені слідство жандармерія польовий суд родзевич суд вирок апеляція перішко нашора шеремета дем\'янець харківець курач заєць лясковець будкевич конончук садовський кальтенберг мозоль петрушко мороз бердников полторацький вахштейнський мітлюх пельонка кузьмін биковець рабешко')]:
+                    ('Справа про напад на маєток Плятерів у Воробині', '1918 · слідство 1919–1922, суд 1923', 'worobin-1918.html', 'воробин плятери напад розгром маєтку повстання 1918 ревком ревтрибунал книга хворих лікарня поранені слідство жандармерія польовий суд родзевич суд вирок апеляція пирішко нашора шеремета дем\'янець харківець курач заєць лясковець будкевич конончук садовський кальтенберг мозоль петрушко мороз бердников полторацький вахштейнський мітлюх пальонка кузин боковець рабешко бовгиря модек')]:
     S.append({'t': 'doc', 'n': n, 's': s2, 'u': u, 'k': k})
 json.dump(S, open(os.path.join(ROOT, 'search-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

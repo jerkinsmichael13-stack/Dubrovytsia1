@@ -274,7 +274,7 @@
     </div>
 </footer>
 
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script src="sela_data_embed.js"></script>
 <script src="inventar-plater-data.js"></script>
 <script>
@@ -352,7 +352,7 @@ function renderPlace(k, P){
   ev.sort(function(a, b){ return a.y - b.y; });
   var LIM = 14;
   h += '<div class="pw"><section class="pv-sec" id="chas"><div class="pv-sh"><b>§ 1</b><h2>Стрічка часу</h2><span>' + ev.length + ' ' + plural(ev.length, 'подія', 'події', 'подій') + '</span></div>' +
-    '<p class="pv-note">Усе, що архів знає про поселення, в одній послідовності: поділ маєтностей 1558 року, атлас 1798 року, інвентар Плятера, газетні статті. Темна позначка — стаття в пресі.</p>' +
+    '<p class="pv-note">Усе, що архів знає про поселення, в одній послідовності: поділ маєтностей 1558 року, атлас 1798 року, інвентар Плятера, учасники повстання 1918 року, газетні статті. Темна позначка — стаття в пресі.</p>' +
     '<ol class="pv-tl" id="pvTl">' + ev.map(function(e, i){ return '<li class="' + e.cls + '"' + (i >= LIM ? ' hidden' : '') + '><div class="pv-tl-y">' + esc(e.label) + '</div><div class="pv-tl-t">' + e.t + '<span class="pv-tl-s">' + (e.u ? '<a href="' + esc(e.u) + '">' + esc(e.s) + '</a>' : esc(e.s)) + '</span></div></li>'; }).join('') + '</ol>' +
     (ev.length > LIM ? '<button type="button" class="pv-more" id="pvMore">Показати всі ' + ev.length + '</button>' : '') + '</section>';
 

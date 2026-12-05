@@ -43,6 +43,9 @@
 .sp-tbl td{padding:.6rem .6rem;border-bottom:1px dotted var(--ds-rule);vertical-align:top;color:var(--color-text-secondary)}
 .sp-tbl td:first-child{font:500 1.05rem var(--ds-display);color:var(--color-text)}
 .sp-tbl a{color:var(--ds-gold)}
+.sp-w18 td:first-child{display:flex;align-items:center;gap:.7rem}.sp-w18 td:first-child a{color:var(--color-text);text-decoration:none}.sp-w18 td:first-child a:hover{color:var(--ds-gold)}
+.sp-por{flex:0 0 auto;width:38px;height:48px;border-radius:3px;object-fit:cover;object-position:50% 20%;background:var(--ds-rule);filter:sepia(.1)}
+.sp-por--none{display:inline-block}
 .sp-scroll{overflow-x:auto}
 .sp-fam{display:block;margin-top:.15rem;font-size:.76rem;color:var(--color-text-light)}
 .sp-more{margin-top:.8rem}
@@ -212,7 +215,7 @@
     </div>
 </footer>
 
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script>
 (function(){
 'use strict';
@@ -226,10 +229,10 @@ if (K) fetch('surnames-alias.json').then(function(r){ return r.ok ? r.json() : {
 else catalog();
 
 function page(b){
-  b.met = b.met || []; b.akt = b.akt || []; var a17 = b.akt.filter(function(x){ return +x[2] < 1800; }), a20 = b.akt.filter(function(x){ return +x[2] >= 1800; });
-  var n = b.name, eras = [['XVII ст.', 'акти й реєстри', a17.length], ['бл. 1800', 'інвентар Плятера', b.inv.length]].concat(b.met.length ? [['XIX ст.', 'метричні книги', b.met.length]] : []).concat([['1914–1917', 'Перша світова', b.ww.length]].concat(a20.length ? [['1918–1925', 'справа про Воробин', a20.length]] : []).concat([['1938', 'список виборців', b.vot.length], ['1823–1991', 'преса', b.press.length]]));
+  b.met = b.met || []; b.akt = b.akt || []; b.w18 = b.w18 || []; var a17 = b.akt.filter(function(x){ return +x[2] < 1800; }), a20 = b.akt.filter(function(x){ return +x[2] >= 1800; });
+  var n = b.name, eras = [['XVII ст.', 'акти й реєстри', a17.length], ['бл. 1800', 'інвентар Плятера', b.inv.length]].concat(b.met.length ? [['XIX ст.', 'метричні книги', b.met.length]] : []).concat([['1914–1917', 'Перша світова', b.ww.length]].concat(b.w18.length ? [['1918', 'учасники повстання', b.w18.length]] : []).concat(a20.length ? [['1918–1925', 'справа про Воробин', a20.length]] : []).concat([['1938', 'список виборців', b.vot.length], ['1823–1991', 'преса', b.press.length]]));
   var mx = Math.max.apply(null, eras.map(function(e){ return e[2]; }).concat([1]));
-  var total = b.akt.length + b.inv.length + b.met.length + b.ww.length + b.vot.length + b.press.length;
+  var total = b.akt.length + b.inv.length + b.met.length + b.ww.length + b.vot.length + b.press.length + b.w18.length;
   /* прізвище так, як воно стоїть у записі; якщо писар помилився (Краско замість Красько) — правильне написання, а запис — у примітці */
   function who(orig, rest){ orig = String(orig || '').trim(); var wrong = orig && window.dxName && window.dxName.wrong(orig, n);
     var shown = !orig || wrong ? n : orig;
@@ -240,6 +243,7 @@ function page(b){
   b.vot.forEach(function(x){ if (!x[2]) return; var vn = x[3] === 'dombrovytsia' ? 'Дубровиця' : x[2]; var w = where[vn] = where[vn] || { n: 0, s: x[3] }; w.n++; if (!w.s) w.s = x[3]; });
   b.met.forEach(function(x){ if (!x[4]) return; var w = where[x[4]] = where[x[4]] || { n: 0, s: x[5] }; w.n++; if (!w.s) w.s = x[5]; });
   b.akt.forEach(function(x){ if (!x[5]) return; var w = where[x[5]] = where[x[5]] || { n: 0, s: x[6] }; w.n++; if (!w.s) w.s = x[6]; });
+  b.w18.forEach(function(x){ if (!x[5]) return; var w = where[x[4]] = where[x[4]] || { n: 0, s: x[5] }; w.n++; });
   b.ww.forEach(function(x){ if (!x[8]) return; var nm = x[8] === 'dombrovytsia' ? 'Дубровиця' : x[2]; var w = where[nm] = where[nm] || { n: 0, s: x[8] }; w.n++; });
   var wk = Object.keys(where).sort(function(a, c){ return where[c].n - where[a].n; });
   var srcs = eras.filter(function(e){ return e[2]; }).length;
@@ -286,6 +290,13 @@ function page(b){
       b.ww.map(function(x, i){ return '<tr' + (i >= LIM.ww ? ' hidden' : '') + '><td>' + who(x[9], [x[0], x[1]].filter(Boolean).join(' ')) + (x[5] ? '<span class="sp-fam">' + esc(x[5]) + '</span>' : '') + '</td><td>' + esc(x[2] || '—') + '</td><td>' + esc(x[3] || '—') + '</td><td>' + esc(x[4]) + (x[6] ? '<span class="sp-fam">' + esc(x[6]) + '</span>' : '') + (x[7] ? '<span class="sp-fam"><a href="' + esc(x[7]) + '" target="_blank" rel="noopener">скан ↗</a></span>' : '') + '</td></tr>'; }).join('') +
       '</tbody></table></div>' + more('tWw', b.ww.length, LIM.ww) + '<p class="ds-note" style="margin-top:1rem"><a href="persha-svitova.html">Увесь список мешканців у розділі «Перша світова» →</a></p></section>';
   }
+  if (b.w18.length) {
+    h += '<section class="ds-sec"><div class="ds-sh"><b>§ ' + (++sec) + '</b><h2>1918 · учасники Дубровицького повстання</h2><span>' + b.w18.length + ' ' + plural(b.w18.length, 'особа', 'особи', 'осіб') + '</span></div>' +
+      '<p class="ds-note">Люди з реєстру учасників повстання. У кожній біографії окремо подано, що про людину пишуть польська кримінальна справа, книжка Л. Степанова, газети, родинні папери й архівні довідки, зокрема про долю після 1925 року.</p>' +
+      '<div class="sp-scroll"><table class="sp-tbl sp-w18"><thead><tr><th>Особа</th><th>Роки життя</th><th>Поселення</th><th>Хто в повстанні</th></tr></thead><tbody>' +
+      b.w18.map(function(x){ var u = 'povstantsi-1918.html#p-' + x[6]; return '<tr><td>' + (x[7] ? '<img class="sp-por" src="' + esc(x[7]) + '" alt="" loading="lazy">' : '') + '<span><a href="' + u + '">' + esc(x[0]) + '</a>' + (x[1] ? '<span class="sp-fam">' + esc(x[1]) + '</span>' : '') + '</span></td><td>' + esc(x[2] || '—') + '</td><td>' + (x[5] ? '<a href="poselennia.html?p=' + x[5] + '">' + esc(x[4]) + '</a>' : esc(x[4] || '—')) + '</td><td>' + esc(x[3]) + ' · <a href="' + u + '">біографія →</a></td></tr>'; }).join('') +
+      '</tbody></table></div></section>';
+  }
   if (a20.length) {
     h += '<section class="ds-sec"><div class="ds-sh"><b>§ ' + (++sec) + '</b><h2>1918–1925 · справа про напад на Воробин</h2><span>' + a20.length + ' ' + plural(a20.length, 'згадка', 'згадки', 'згадок') + '</span></div>' +
       '<p class="ds-note">Підсудні, загиблі, свідки й розшукувані у справі Луцького окружного суду № 67/22 про напад на маєток Плятерів 21–22 листопада 1918 року.</p>' +
@@ -314,10 +325,10 @@ function page(b){
 function catalog(){
   document.title = 'Прізвища Дубровиччини — пошук предків';
   fetch('surnames-index.json').then(function(r){ return r.json(); }).then(function(L){
-    var tot = L.reduce(function(s, x){ return s + x[2] + x[3] + x[4] + (x[7] || 0); }, 0);
+    var tot = L.reduce(function(s, x){ return s + x[2] + x[3] + x[4] + (x[6] || 0) + (x[7] || 0) + (x[8] || 0) + (x[9] || 0); }, 0);
     var top = L.filter(function(x){ return [x[2], x[3], x[4]].filter(Boolean).length >= 2; }).sort(function(a, b){ return (b[2] + b[3] + b[4] + b[5]) - (a[2] + a[3] + a[4] + a[5]); }).slice(0, 12);
     var h = '<section class="ds-desk"><div class="ds-wrap"><p class="ds-crumbs"><a href="index.html">Головна</a> / Прізвища</p><p class="ds-kick">Пошук предків</p>' +
-      '<h1 class="ds-title">Прізвища Дубровиччини</h1><p class="ds-lede">П\'ять джерел, майже три століття: акти пінських гродських книг і реєстр збитків 1645–1665 років, інвентар графа Плятера близько 1800 року, документи Першої світової війни, справа про напад на Воробин 1918 року й список виборців 1938 року. Українське, російське й польське написання, а також помилки писарів зведено в одне прізвище.</p>' +
+      '<h1 class="ds-title">Прізвища Дубровиччини</h1><p class="ds-lede">Майже три століття джерел: акти пінських гродських книг і реєстр збитків 1645–1665 років, інвентар графа Плятера близько 1800 року, документи Першої світової війни, справа про напад на Воробин і реєстр учасників повстання 1918 року, список виборців 1938 року та преса. Українське, російське й польське написання, а також помилки писарів зведено в одне прізвище.</p>' +
       '<dl class="ds-facts"><div><dd>' + fmt(L.length) + '</dd><dt>прізвищ</dt></div><div><dd>' + fmt(tot) + '</dd><dt>іменних записів</dt></div><div><dd>XVII–XX</dd><dt>століття</dt></div></dl>' +
       '<div class="sc-tools"><input type="search" id="scQ" placeholder="Ваше прізвище — наприклад, Кулик або Kulik" autocomplete="off" aria-label="Знайти прізвище"></div></div></section>' +
       '<div class="ds-wrap"><section class="ds-sec" id="scTopSec"><div class="ds-sh"><b>§ 1</b><h2>Прізвища з кількох джерел</h2><span>є щонайменше у двох джерелах</span></div><div class="sc-top">' +
@@ -337,7 +348,7 @@ function catalog(){
         return x[1][0].toUpperCase() === letter;
       });
       $('scN').textContent = arr.length + ' ' + plural(arr.length, 'прізвище', 'прізвища', 'прізвищ');
-      $('scList').innerHTML = arr.slice(0, 600).map(function(x){ return '<a href="prizvyshcha.html?s=' + x[0] + '"><span>' + esc(x[1]) + '</span><small>' + [x[7] && '1665', x[2] && '1800', x[6] && '1830', x[3] && '1914', x[4] && '1938'].filter(Boolean).join(' · ') + '</small></a>'; }).join('') || '<p class="ds-note">Не знайдено. Спробуйте написання латиницею (як у польських документах) або лише початок прізвища.</p>';
+      $('scList').innerHTML = arr.slice(0, 600).map(function(x){ return '<a href="prizvyshcha.html?s=' + x[0] + '"><span>' + esc(x[1]) + '</span><small>' + [x[7] && '1665', x[2] && '1800', x[6] && '1830', x[3] && '1914', (x[8] || x[9]) && '1918', x[4] && '1938'].filter(Boolean).join(' · ') + '</small></a>'; }).join('') || '<p class="ds-note">Не знайдено. Спробуйте написання латиницею (як у польських документах) або лише початок прізвища.</p>';
       $('scTopSec').hidden = !!nq;
     }
     draw();

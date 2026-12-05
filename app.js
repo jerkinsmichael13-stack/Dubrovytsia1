@@ -1330,7 +1330,7 @@ window.addEventListener('error', e => console.error('❌', e.message));
     'use strict';
     if (window.__dxPalette) return; window.__dxPalette = true;
     window.dxOpenSearch = function () { show(); };
-    var IDX = null, loading = null, open = false, sel = 0, flat = [], FT = null, ftLoading = null, NM = null, FLT = 'all', PH = null, lastWords = [], lastQ = '';
+    var IMG = {}, IDX = null, loading = null, open = false, sel = 0, flat = [], FT = null, ftLoading = null, NM = null, FLT = 'all', PH = null, lastWords = [], lastQ = '';
     var TYPES = {
         place:   ['Поселення', '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>'],
         press:   ['Преса', '<path d="M5 5h11v14H6a1 1 0 0 1-1-1V5z"/><path d="M16 8h3v10a1 1 0 0 1-1 1h-2"/><path d="M8 9h5M8 12h5M8 15h3"/>'],
@@ -1343,7 +1343,8 @@ window.addEventListener('error', e => console.error('❌', e.message));
     };
     var ORDER = ['place', 'surname', 'person', 'doc', 'press', 'photo', 'page', 'text'];
     /* слова, які в джерелах пишуть по-різному */
-    var SYN = { 'бурштин': ['янтар', 'bursztyn'], 'янтар': ['бурштин'], 'жид': ['євре'], 'євре': ['жид', 'żyd'], 'костел': ['костьол', 'kości'], 'плятер': ['plater', 'платер'], 'радзивіл': ['radziwi', 'радивил'] };
+    var SYN = { 'бурштин': ['янтар', 'bursztyn'], 'янтар': ['бурштин'], 'жид': ['євре'], 'євре': ['жид', 'żyd'], 'костел': ['костьол', 'kości'], 'плятер': ['plater', 'платер'], 'радзивіл': ['radziwi', 'радивил'],
+        'дубровиц': ['домбровиц', 'dąbrowic', 'dombrowi'], 'домбровиц': ['дубровиц', 'dąbrowic'], 'воробин': ['worobin', 'воробін'], 'лясковец': ['лясківц', 'laskowie'], 'пирішк': ['пиришк', 'piryszk', 'perisz'] };
     function syn(w) { for (var k in SYN) if (w.indexOf(k) === 0 || k.indexOf(w) === 0 && w.length >= 4) return [w].concat(SYN[k]); return [w]; }
     function norm(s) { return String(s || '').toLowerCase().replace(/[’'ʼ`]/g, '').replace(/ї/g, 'і').replace(/є/g, 'е').replace(/ґ/g, 'г'); }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1381,6 +1382,8 @@ window.addEventListener('error', e => console.error('❌', e.message));
         '.dxk-pv-k{display:flex;align-items:center;gap:.4rem;font:700 .62rem var(--font-body,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent,#a9822f)}.dxk-pv-k svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}' +
         '.dxk-pv h3{margin:.45rem 0 .3rem;font:500 1.35rem/1.2 var(--font-display,serif);color:var(--color-text,#2b2418)}.dxk-pv p{margin:0 0 .8rem;font:400 .8rem/1.5 var(--font-body,sans-serif);color:var(--color-text-light,#8a7a5c)}' +
         '.dxk-pv-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;margin:.2rem 0 .9rem;background:rgba(90,74,46,.1);filter:sepia(.12)}' +
+        '.dxk-pv-por{display:block;width:132px;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;border-radius:6px;margin:.35rem 0 .9rem;background:rgba(90,74,46,.1);box-shadow:0 8px 20px rgba(28,22,12,.14)}' +
+        '.dxk-av{width:30px;height:30px;flex:0 0 auto;margin:-6px;border-radius:50%;object-fit:cover;object-position:50% 22%;background:rgba(90,74,46,.1);filter:sepia(.1)}' +
         '.dxk-pv-go{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:999px;background:var(--color-text,#2b2418);color:var(--color-bg,#faf6ec);font:600 .76rem var(--font-body,sans-serif);text-decoration:none}' +
         '.dxk-pv-hint{margin-top:1.1rem;font:400 .72rem/1.5 var(--font-body,sans-serif);color:var(--color-text-light,#8a7a5c)}' +
         '.dxk-ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;margin:.2rem .9rem .4rem}.dxk-ph a{position:relative;display:block;border-radius:6px;overflow:hidden;aspect-ratio:1;background:rgba(90,74,46,.1);outline-offset:2px}.dxk-ph a.on{outline:2px solid var(--color-accent,#a9822f)}' +
@@ -1419,7 +1422,7 @@ window.addEventListener('error', e => console.error('❌', e.message));
     }
     function load() {
         if (IDX) return Promise.resolve(IDX);
-        if (!loading) loading = fetch('search-index.json').then(function (r) { return r.json(); }).then(function (d) { IDX = d; d.forEach(function (x) { x._n = norm(x.n); x._s = norm(x.s); }); loadMore(); return d; });
+        if (!loading) loading = fetch('search-index.json').then(function (r) { return r.json(); }).then(function (d) { IDX = d; d.forEach(function (x) { x._n = norm(x.n); x._s = norm(x.s); if (x.i) IMG[x.u] = x.i; }); loadMore(); return d; });
         return loading;
     }
     /* повний текст статей і документів та зведені написання прізвищ — підвантажуються слідом, не затримуючи першого результату */
@@ -1432,7 +1435,7 @@ window.addEventListener('error', e => console.error('❌', e.message));
     function loadMore() {
         loadPh();
         if (window.dxName && !NM) window.dxName.load().then(function (m) { NM = m; rerender(); });
-        if (!ftLoading) ftLoading = fetch('search-text.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (d) { FT = d.map(function (x) { return { t: 'text', n: x[0], s: x[1], u: x[2], kind: x[3], w: ' ' + x[4] }; }); rerender(); }).catch(function () { FT = []; });
+        if (!ftLoading) ftLoading = fetch('search-text.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (d) { FT = d.map(function (x) { return { t: 'text', n: x[0], s: x[1], u: x[2], kind: x[3], w: ' ' + x[4], i: IMG[x[2]] }; }); rerender(); }).catch(function () { FT = []; });
     }
     function rerender() { var inp = document.getElementById('dxkQ'); if (open && inp && inp.value.trim()) render(inp.value); }
     function show() {
@@ -1461,9 +1464,11 @@ window.addEventListener('error', e => console.error('❌', e.message));
             else if (x.sk && words.length <= 2 && (ns = nameScore(w, x.sk))) sc += ns;
             else if (x.k && x.k.indexOf(w) >= 0) sc += 3;
             else return 0;
+            if (inN >= 0 && !/[a-zа-яіё]/.test(x._n.charAt(inN + w.length) || ' ')) sc += 8;   /* слово збіглося цілком, а не лише початком довшого */
             if (x.sk && inN !== 0 && words.length <= 2) { var ns2 = nameScore(w, x.sk); if (ns2 > 14) sc += ns2; }
         }
         if (x._n === q) sc += 50;
+        if (x.b) sc += x.b;
         if (x.t === 'place') sc += 8;
         return sc;
     }
@@ -1478,18 +1483,20 @@ window.addEventListener('error', e => console.error('❌', e.message));
     }
     function ftHits(words, seen) {
         if (!FT) return [];
-        var qs = words.filter(function (w) { return w.length >= 3; }).map(function (w) { return syn(w.slice(0, 8)); });
+        /* основа слова: для довгих слів відкидаємо закінчення, щоб «Корюківка» знаходила «Корюківці», а «Лясковець» — «Лясковця» */
+        var qs = words.filter(function (w) { return w.length >= 3; }).map(function (w) { return syn(w.slice(0, Math.min(8, w.length >= 7 ? w.length - 2 : w.length))); });
         if (!qs.length) return [];
         var out = [];
         FT.forEach(function (x) {
             if (seen[x.u]) return;
             for (var i = 0; i < qs.length; i++) { var ok = false; for (var j = 0; j < qs[i].length; j++) if (x.w.indexOf(' ' + qs[i][j]) >= 0) { ok = true; break; } if (!ok) return; }
-            out.push([x.kind === 'page' ? 2 : x.kind === 'doc' ? 3 : 1, x]);
+            out.push([x.kind === 'doc' || x.kind === 'person' ? 3 : x.kind === 'page' ? 2 : 1, x]);
         });
         return out;
     }
-    var SUGGEST = [['place', ['poselennia.html', 'Усі поселення Дубровиччини', 'Атлас 1798, інвентар, преса, фото']], ['page', ['presa.html', 'Преса', '163 статті 1823–1991']], ['page', ['inventar-naselennia.html', 'Люди Домбровиці', 'Поіменно за інвентарем Плятера']], ['page', ['atlas-1798.html', 'Атлас 1798', 'Інтерактивна мапа']], ['page', ['doslidnyk.html', 'Дослідникам', 'Хронологія й постаті']]];
-    var TRY = ['Плятер', 'Воробин', 'Кулик', 'костел', 'Велюнь', '1918', 'бурштин', 'синагога'];
+    var SUGGEST = [['place', ['poselennia.html', 'Усі поселення Дубровиччини', 'Атлас 1798, інвентар, преса, фото']], ['page', ['presa.html', 'Преса', 'Статті 1823–1991 в оригіналі й перекладі']],
+        ['page', ['povstantsi-1918.html', 'Учасники повстання 1918', 'Біографії, джерела окремо, долі після 1925 року']], ['page', ['prizvyshcha.html', 'Прізвища Дубровиччини', 'Пошук предків у всіх джерелах архіву']], ['page', ['inventar-naselennia.html', 'Люди Домбровиці', 'Поіменно за інвентарем Плятера']], ['page', ['atlas-1798.html', 'Атлас 1798', 'Інтерактивна мапа']], ['page', ['doslidnyk.html', 'Дослідникам', 'Хронологія й постаті']]];
+    var TRY = ['Плятер', 'Воробин', 'Лясковець', 'Кулик', 'костел', 'Велюнь', '1918', 'бурштин', 'синагога'];
     function chips(groups) {
         var all = 0; ORDER.forEach(function (t) { all += groups[t] ? groups[t].length : 0; });
         var h = '<button type="button" class="dxk-chip" data-t="all" aria-pressed="' + (FLT === 'all') + '">Усе' + (all ? ' <i>' + all + '</i>' : '') + '</button>';
@@ -1534,14 +1541,18 @@ window.addEventListener('error', e => console.error('❌', e.message));
         var x = flat[sel];
         if (!x) { pv.innerHTML = '<p class="dxk-pv-hint">Наведіть на результат, щоб побачити його тут. Фільтри вгорі показують усі знахідки одного виду.</p>'; return; }
         var t = TYPES[x.t] || TYPES.page, src = x.t === 'photo' ? phSrc(x.u).replace(/m\.(\w+)$/, 'l.$1') : '';
-        var hint = { place: 'Сторінка поселення: атлас 1798 року, інвентар, преса й світлини.', surname: 'Картка прізвища: усі джерела, де воно трапляється, і варіанти написання.', person: 'Усі згадки в газетному архіві.',
-            press: 'Стаття в оригіналі, перекладі й з коментарем.', photo: 'Відкриється у фотоархіві у повному розмірі.', doc: 'Документ зі сканами й перекладом.', page: 'Розділ сайту.', text: 'Слово трапляється в тексті цієї сторінки.' }[x.t] || '';
-        pv.innerHTML = '<div class="dxk-pv-k"><svg viewBox="0 0 24 24">' + t[1] + '</svg>' + t[0] + '</div>' + (src ? '<img class="dxk-pv-img" src="' + esc(src) + '" alt="">' : '') +
+        var w18 = /^povstantsi-1918\.html/.test(x.u);
+        var hint = { place: 'Сторінка поселення: атлас 1798 року, інвентар, преса й світлини.', surname: 'Картка прізвища: усі джерела, де воно трапляється, і варіанти написання.',
+            person: w18 ? 'Біографія в реєстрі учасників повстання: що пишуть про людину польська справа, Степанов, газети й архівні довідки.' : /^presa\.html/.test(x.u) ? 'Усі згадки в газетному архіві.' : 'Постать в архіві.',
+            press: 'Стаття в оригіналі, перекладі й з коментарем.', photo: 'Відкриється у фотоархіві у повному розмірі.', doc: /^worobin-1918\.html#doc-/.test(x.u) ? 'Документ справи про напад на Воробин: скани й переклад.' : 'Документ зі сканами й перекладом.',
+            page: 'Розділ сайту.', text: x.kind === 'person' ? 'Слово трапляється в біографії.' : 'Слово трапляється в тексті цієї сторінки.' }[x.t] || '';
+        pv.innerHTML = '<div class="dxk-pv-k"><svg viewBox="0 0 24 24">' + t[1] + '</svg>' + t[0] + '</div>' + (src ? '<img class="dxk-pv-img" src="' + esc(src) + '" alt="">' : x.i ? '<img class="dxk-pv-por" src="' + esc(x.i) + '" alt="">' : '') +
             '<h3>' + hl(x.n, lastWords) + '</h3><p>' + hl(x.s || '', lastWords) + '</p><a class="dxk-pv-go" href="' + esc(x.u) + '">Відкрити →</a><p class="dxk-pv-hint">' + hint + '</p>';
     }
     function item(words, x) {
         var sub = x.t === 'text' ? x.s + ' · слово є в тексті' : x.s;
-        return '<a class="dxk-i" href="' + esc(x.u) + '"' + (/^https?:/.test(x.u) ? ' target="_blank" rel="noopener"' : '') + '><svg viewBox="0 0 24 24">' + TYPES[x.t][1] + '</svg><span><b>' + hl(x.n, words) + '</b><small>' + hl(sub, words) + '</small></span></a>';
+        var ico = x.i ? '<img class="dxk-av" src="' + esc(x.i) + '" alt="" loading="lazy" decoding="async">' : '<svg viewBox="0 0 24 24">' + TYPES[x.t][1] + '</svg>';
+        return '<a class="dxk-i" href="' + esc(x.u) + '"' + (/^https?:/.test(x.u) ? ' target="_blank" rel="noopener"' : '') + '>' + ico + '<span><b>' + hl(x.n, words) + '</b><small>' + hl(sub, words) + '</small></span></a>';
     }
     function mark() {
         var els = document.querySelectorAll('#dxkRes .dxk-i');
