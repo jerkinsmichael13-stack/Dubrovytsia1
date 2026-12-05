@@ -24,7 +24,9 @@
 /* розділи */
 .hk-sec{padding:4rem 0 .5rem;scroll-margin-top:calc(var(--ds-hdr) + .8rem)}
 .hk-sec .ds-sh{margin-bottom:1.8rem}
-.hk-prose{max-width:44rem;hyphens:auto;-webkit-hyphens:auto}
+.hk-prose{hyphens:auto;-webkit-hyphens:auto}
+.hk-prose>*{max-width:44rem}
+.hk-prose>.hk-tw,.hk-prose>.hk-fig--wide,.hk-prose>.hk-alias{max-width:none}
 .hk-prose p{margin:0 0 1.15rem;font:400 clamp(1.1rem,1.35vw,1.21rem)/1.74 var(--ds-display);color:var(--hk-ink2);text-wrap:pretty}
 .hk-prose strong{font-weight:600;color:var(--hk-ink)}
 .hk-prose h3{margin:2.4rem 0 .9rem;font:500 1.5rem/1.2 var(--ds-display);color:var(--hk-ink)}
@@ -66,3 +68,44 @@
 @media(prefers-reduced-motion:reduce){.hk-toc a{transition:none}}
 .hk-sec .ds-sh b{white-space:nowrap}
 @media(max-width:640px){.hk-sec .ds-sh{flex-wrap:wrap;gap:.15rem .8rem}.hk-sec .ds-sh span{flex-basis:100%;order:3;margin-left:0}}
+
+/* три імені Сигала: «він же», як на обкладинці справи */
+.hk-alias{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:0 1.3rem;margin:2.2rem 0 2rem;padding:1.5rem 0 1.4rem;border-top:2px solid var(--hk-ink);border-bottom:1px solid var(--ds-rule)}
+.hk-alias-n b{display:block;font:400 clamp(1.55rem,2.5vw,2.2rem)/1.02 var(--ds-display);letter-spacing:-.01em;color:var(--hk-ink)}
+.hk-alias-n span{display:block;margin:.55rem 0 .35rem;font:600 .74rem var(--ds-body);color:var(--ds-gold);font-variant-numeric:tabular-nums lining-nums}
+.hk-alias-n small{display:block;font:400 .8rem/1.5 var(--ds-body);color:var(--hk-ink3)}
+.hk-alias>i{padding-top:.55rem;font:italic 400 1.1rem/1 var(--ds-display);color:var(--ds-gold);white-space:nowrap}
+
+/* аркуші й фото */
+.hk-fig{margin:2.2rem 0 2.4rem}
+.hk-fig--small{max-width:22rem!important}
+.hk-fig-i{display:flex;gap:1rem;align-items:flex-start}
+.hk-zoom{flex:var(--ar,1) 1 0;min-width:0;display:block;background:#efe6d0;box-shadow:0 0 0 1px rgba(60,45,20,.12),0 18px 34px -22px rgba(30,20,8,.55);cursor:zoom-in;transition:box-shadow .25s,transform .25s}
+.hk-zoom:hover{box-shadow:0 0 0 1px var(--ds-gold),0 22px 40px -22px rgba(30,20,8,.6)}
+.hk-zoom:focus-visible{outline:2px solid var(--ds-gold);outline-offset:3px}
+.hk-zoom img{display:block;width:100%;height:auto}
+.hk-fig figcaption{margin-top:.8rem;max-width:44rem;font:400 .8rem/1.6 var(--ds-body);color:var(--hk-ink3);hyphens:none}
+.hk-fig--dark{padding:clamp(1rem,2.6vw,2rem);background:radial-gradient(120% 100% at 80% 15%,#3a2f1d 0%,#211a10 55%,#15110a 100%)}
+.hk-fig--dark .hk-zoom{background:#2a2216;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.hk-fig--dark figcaption{color:rgba(244,233,200,.72)}
+.hk-fig--dark .hk-ref{color:rgba(244,233,200,.55)}
+
+/* переглядач */
+.hk-lb{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(14,11,6,.96);color:#f4e9c8}
+.hk-lb::backdrop{background:rgba(14,11,6,.6)}
+.hk-lb[open]{display:flex;flex-direction:column}
+.hk-lb-s{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:3.2rem 1.2rem .6rem;overflow:auto}
+.hk-lb-s img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;background:#efe6d0}
+.hk-lb-s.is-z{align-items:flex-start;justify-content:flex-start}
+.hk-lb-s.is-z img{max-width:none;max-height:none;cursor:zoom-out}
+.hk-lb-c{margin:0 auto;padding:.6rem 1.2rem 1.4rem;max-width:60rem;font:400 .82rem/1.55 var(--ds-body);color:rgba(244,233,200,.78)}
+.hk-lb-x{position:absolute;top:.6rem;right:.8rem;width:2.6rem;height:2.6rem;border:1px solid rgba(244,233,200,.3);border-radius:50%;background:none;color:#f4e9c8;font:300 1.6rem/1 var(--ds-body);cursor:pointer}
+.hk-lb-x:hover,.hk-lb-x:focus-visible{border-color:var(--ds-gold-hi);outline:none}
+
+@media(max-width:760px){
+  .hk-alias{grid-template-columns:1fr;gap:.2rem}
+  .hk-alias>i{padding:.4rem 0 .5rem}
+  .hk-fig-i{flex-wrap:wrap}
+  .hk-fig--n2 .hk-zoom,.hk-fig--n3 .hk-zoom{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){.hk-zoom{transition:none}}

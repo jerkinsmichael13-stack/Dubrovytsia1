@@ -12,7 +12,7 @@
 
 Після збірки: python3 build_index.py (пошук по сайту).
 """
-import glob, html, os, re, sys
+import glob, html, json, os, re, sys
 import markdown
 
 T = os.path.dirname(os.path.abspath(__file__)) + '/'
@@ -32,7 +32,35 @@ def ref(m):
     return f'<span class="hk-ref hk-ref--{kind}">({html.escape(s, quote=False)})</span>'
 
 
+SIZES = json.load(open(R + 'hk/sizes.json')) if os.path.exists(R + 'hk/sizes.json') else {}
+
+
+def inline(t):
+    """Підпис: посилання [[...]] і курсив *…* без повного markdown."""
+    t = html.escape(t.strip(), quote=False)
+    t = re.sub(r' ?\[\[(.+?)\]\]', lambda m: '\u00a0' + ref(m), t)
+    return re.sub(r'\*(.+?)\*', r'<i>\1</i>', t)
+
+
+def fig(m):
+    """::: fig [wide|dark] name1 name2 …\nпідпис\n:::  →  <figure> з мініатюрами, що відкриваються в переглядачі."""
+    words = m.group(1).split()
+    mods = [w for w in words if w in ('wide', 'dark', 'small')]
+    names = [w for w in words if w not in mods]
+    cap = inline(m.group(2))
+    alt = html.escape(re.sub(r'\s*\(.*?\)|\[\[.*?\]\]|\*', '', m.group(2)).split('. ')[0].strip(), quote=True)
+    plain = html.escape(re.sub(r'\[\[(.+?)\]\]', r'(\1)', m.group(2)).replace('*', '').strip(), quote=True)
+    items = []
+    for n in names:
+        w, h = SIZES.get(n, {}).get('thumb', (760, 760))
+        items.append(f'<a class="hk-zoom" href="hk/{n}.webp" data-cap="{plain}" style="--ar:{w / h:.3f}">'
+                     f'<img src="hk/{n}-t.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async"></a>')
+    cls = ' '.join(['hk-fig'] + [f'hk-fig--{x}' for x in mods] + ([f'hk-fig--n{len(names)}'] if len(names) > 1 else []))
+    return f'<figure class="{cls}"><div class="hk-fig-i">' + ''.join(items) + f'</div><figcaption>{cap}</figcaption></figure>'
+
+
 def md(src):
+    src = re.sub(r'^::: fig ([^\n]+)\n(.*?)\n:::$', fig, src, flags=re.M | re.S)
     src = re.sub(r' \[\[', '\u00a0[[', src)
     src = re.sub(r'\[\[(.+?)\]\]', ref, src)
     h = markdown.markdown(src, extensions=['tables'])
@@ -123,7 +151,29 @@ HERO = '''<section class="ds-desk hk-hero" aria-labelledby="hkTitle">
 </section>
 '''
 
+LB = '''<dialog class="hk-lb" id="hkLb" aria-label="Перегляд зображення">
+    <button type="button" class="hk-lb-x" aria-label="Закрити">×</button>
+    <div class="hk-lb-s"><img alt=""></div>
+    <p class="hk-lb-c"></p>
+</dialog>
+'''
+
 JS = '''<script>
+(function(){
+  var lb = document.getElementById('hkLb'); if (!lb || !lb.showModal) return;
+  var img = lb.querySelector('img'), cap = lb.querySelector('.hk-lb-c'), stage = lb.querySelector('.hk-lb-s');
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('.hk-zoom'); if (!a) return;
+    e.preventDefault();
+    img.src = a.getAttribute('href'); img.alt = a.querySelector('img').alt;
+    cap.textContent = a.getAttribute('data-cap') || '';
+    stage.classList.remove('is-z'); lb.showModal();
+  });
+  img.addEventListener('click', function(){ stage.classList.toggle('is-z'); });
+  lb.querySelector('.hk-lb-x').addEventListener('click', function(){ lb.close(); });
+  lb.addEventListener('click', function(e){ if (e.target === lb) lb.close(); });
+  lb.addEventListener('close', function(){ img.removeAttribute('src'); });
+})();
 (function(){
   var links = [].slice.call(document.querySelectorAll('.hk-toc a'));
   if (!('IntersectionObserver' in window) || !links.length) return;
@@ -157,7 +207,7 @@ def build():
     page = (HEAD.replace('@@CSS@@', rd(T + 'holokost.css'))
             + '<!-- Header -->\n' + header + '\n<main class="hk">\n' + HERO
             + '<div class="ds-wrap hk-body">\n' + '\n'.join(toc) + '\n<div class="hk-main">\n'
-            + '\n\n'.join(body) + '\n</div>\n</div>\n</main>\n<!-- Footer -->\n' + footer
+            + '\n\n'.join(body) + '\n</div>\n</div>\n' + LB + '</main>\n<!-- Footer -->\n' + footer
             + '\n<script src="app.js?v=18"></script>\n' + JS + '</body>\n</html>\n')
     return page
 
