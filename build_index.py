@@ -222,6 +222,7 @@ for extra in [('Інвентар маєтку графа Плятера', 'Ск�
               ('«Бібліотека» Плятерів у Воробині · 3D-модель', '3D-модель за старими світлинами', 'worobin-3d.html'),
               ('Свято-Миколаївська церква · 3D-модель', 'Дерев\'яна церква 1872 року, модель за фото', 'mykolai-3d.html'),
               ('Дубровицьке повстання 1918 року', 'Воробин і справа Луцького окружного суду № 67/22, 1919–1925', 'worobin-1918.html'),
+              ('Голокост у Дубровиці', "Книга пам'яті 1964 року і слідча справа 1963–1976", 'holokost.html'),
               ('Учасники Дубровицького повстання 1918', 'Реєстр: біографії, джерела окремо, долі після 1925 року', 'povstantsi-1918.html'),
               ('Облога Воробина · 3D', 'Штурм 21–22 листопада 1918 року година за годиною', 'worobin-1918-3d.html'),
               ('Прізвища Дубровиччини', 'Пошук предків у всіх джерелах архіву', 'prizvyshcha.html'),
@@ -240,6 +241,15 @@ for i, (pos, sid) in enumerate(_starts):
     W18SEC.append([sid, W18NAV[sid], re.sub(r'<[^>]+>', '', h2.group(1)).strip() if h2 else W18NAV[sid], body])
 for sid, nav, h2, body in W18SEC:
     add('page', nav, ('' if h2 == nav else h2 + ' · ') + 'Дубровицьке повстання 1918', 'worobin-1918.html#' + sid, h2)
+# «Голокост у Дубровиці»: кожен розділ окремо
+HKSEC = []                                    # [id, заголовок, текст розділу]
+if os.path.exists(os.path.join(ROOT, 'holokost.html')):
+    _hk = open(os.path.join(ROOT, 'holokost.html'), encoding='utf-8').read()
+    for m in re.finditer(r'<section class="hk-sec" id="([a-z0-9-]+)".*?</section>', _hk, re.S):
+        h2 = re.search(r'<h2[^>]*>(.*?)</h2>', m.group(0), re.S)
+        HKSEC.append([m.group(1), re.sub(r'<[^>]+>', '', h2.group(1)).strip(), m.group(0)])
+for sid, h2, body in HKSEC:
+    add('page', h2, 'Голокост у Дубровиці · розділ', 'holokost.html#' + sid, h2)
 for sec in SITE:
     add('page', sec.get('section', ''), sec.get('summary', '')[:90], sec.get('url', ''))
     for tp in sec.get('topics', []) or []:
@@ -660,6 +670,8 @@ for f, title, sub in PAGES:
 # Дубровицьке повстання: кожен розділ сторінки окремо, щоб знахідка вела до потрібного місця
 for sid, nav, h2, body in W18SEC:
     ft(nav + (' · ' + h2 if h2 != nav else ''), 'Дубровицьке повстання 1918 · розділ', 'worobin-1918.html#' + sid, 'page', re.sub(r'<script.*?</script>|<style.*?</style>', ' ', body, flags=re.S))
+for sid, h2, body in HKSEC:
+    ft(h2 + ' · Голокост у Дубровиці', 'Голокост у Дубровиці · розділ', 'holokost.html#' + sid, 'page', body)
 # документи справи: назва, анотація й повний переклад
 for d in W18DOCS:
     ft(d['title'], ' · '.join(x for x in [d.get('date', ''), 'справа про напад на Воробин'] if x), 'worobin-1918.html#doc-' + d['id'], 'doc',
