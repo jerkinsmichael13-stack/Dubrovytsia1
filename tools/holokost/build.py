@@ -27,7 +27,7 @@ def rd(p):
 
 def ref(m):
     s = m.group(1).strip()
-    kind = 'sp' if s.startswith('Справа') else 'kp'
+    kind = 'kp' if s.startswith('КП') else 'sp'
     s = re.sub(r'(с\.|т\.|арк\.) ', lambda m: m.group(1) + '\u00a0', s)
     return f'<span class="hk-ref hk-ref--{kind}">({html.escape(s, quote=False)})</span>'
 
@@ -119,7 +119,9 @@ HEAD = '''<!DOCTYPE html>
     <meta property="og:description" content="Книга пам'яті 1964 року і західнонімецька слідча справа — поруч, з посиланнями на сторінки й аркуші.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://dubrovytsia.site/holokost.html">
+    <meta property="og:image" content="https://dubrovytsia.site/hk/og.jpg">
     <meta property="og:site_name" content="Дубровиця · цифровий архів">
+    <meta name="twitter:card" content="summary_large_image">
     <meta property="og:locale" content="uk_UA">
     <link rel="canonical" href="https://dubrovytsia.site/holokost.html">
 <script>!function(){var t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t)}()</script>
@@ -136,7 +138,8 @@ HEAD = '''<!DOCTYPE html>
 '''
 
 HERO = '''<section class="ds-desk hk-hero" aria-labelledby="hkTitle">
-    <div class="ds-wrap">
+    <div class="ds-wrap hk-hero-g">
+    <div>
         <p class="ds-crumbs"><a href="index.html">Головна</a> / <a href="jewish-history.html">Єврейська спадщина</a> / Голокост</p>
         <p class="ds-kick">Дубровиця, 1941–1944</p>
         <h1 class="ds-title" id="hkTitle">Голокост у Дубровиці</h1>
@@ -148,11 +151,19 @@ HERO = '''<section class="ds-desk hk-hero" aria-labelledby="hkTitle">
             <div><dt>тривало західнонімецьке слідство</dt><dd>1963–1976</dd></div>
         </dl>
     </div>
+    <figure class="hk-exhibit" aria-label="З матеріалів справи">
+        <img class="hk-ex-doc" src="hk/felske-t.webp" alt="" width="760" height="547" decoding="async">
+        <a class="hk-ex-p hk-ex-p1" href="#okupatsiia"><img src="hk/huala-1941-det-t.webp" alt="Йозеф Гуала, 1941" width="760" height="727" decoding="async"><span>Йозеф Гуала<small>гебітскомісар Сарн · фото 1941</small></span></a>
+        <a class="hk-ex-p hk-ex-p2" href="#syhal"><img src="hk/syhal-1941-t.webp" alt="Хаїм Сигал під іменем Кирила Сиголенка, 1941" width="742" height="1000" decoding="async"><span>Хаїм Сигал<small>«Кирило Сиголенко» · Сарни, 1941</small></span></a>
+        <figcaption>Гебітскомісар Сарн і майбутній комендант поліції в Дубровиці. Під знімками — ескіз місця розстрілу під Сарнами із західнонімецької справи.</figcaption>
+    </figure>
+    </div>
 </section>
 '''
 
 LB = '''<dialog class="hk-lb" id="hkLb" aria-label="Перегляд зображення">
     <button type="button" class="hk-lb-x" aria-label="Закрити">×</button>
+    <button type="button" class="hk-lb-r" aria-label="Повернути на 90°" title="Повернути">⟳</button>
     <div class="hk-lb-s"><img alt=""></div>
     <p class="hk-lb-c"></p>
 </dialog>
@@ -169,7 +180,17 @@ JS = '''<script>
     cap.textContent = a.getAttribute('data-cap') || '';
     stage.classList.remove('is-z'); lb.showModal();
   });
-  img.addEventListener('click', function(){ stage.classList.toggle('is-z'); });
+  var deg = 0;
+  function fit(){
+    var q = deg % 180 !== 0;
+    img.style.transform = deg ? 'rotate(' + deg + 'deg)' : '';
+    img.style.maxWidth = q ? (stage.clientHeight - 24) + 'px' : '';
+    img.style.maxHeight = q ? (stage.clientWidth - 24) + 'px' : '';
+  }
+  lb.querySelector('.hk-lb-r').addEventListener('click', function(){ stage.classList.remove('is-z'); deg = (deg + 90) % 360; fit(); });
+  lb.addEventListener('close', function(){ deg = 0; fit(); });
+  window.addEventListener('resize', function(){ if (lb.open) fit(); });
+  img.addEventListener('click', function(){ if (deg) return; stage.classList.toggle('is-z'); });
   lb.querySelector('.hk-lb-x').addEventListener('click', function(){ lb.close(); });
   lb.addEventListener('click', function(e){ if (e.target === lb) lb.close(); });
   lb.addEventListener('close', function(){ img.removeAttribute('src'); });
