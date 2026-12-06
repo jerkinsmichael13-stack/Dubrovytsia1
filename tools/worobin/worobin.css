@@ -44,6 +44,15 @@
 .w18-toc a:hover{color:var(--w-ink)}
 .w18-toc a.is-on{background:var(--w-ink);color:var(--color-bg)}
 .w18-toc a.is-on b{color:var(--w-gold-hi)}
+.w18-toc-b{position:absolute;top:0;bottom:1px;z-index:2;display:flex;align-items:center;width:3.6rem;padding:0 .55rem;border:0;color:var(--w-ink);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.w18-toc-b svg{width:1.9rem;height:1.9rem;padding:.35rem;border:1px solid var(--w-rule2);border-radius:50%;background:var(--color-bg);box-shadow:0 4px 12px rgba(28,22,12,.12);transition:border-color .2s,color .2s}
+.w18-toc-b:hover svg{border-color:var(--w-gold);color:var(--w-gold)}
+.w18-toc-b--l{left:max(0px,calc(50% - 660px));justify-content:flex-start;background:linear-gradient(90deg,var(--color-bg) 55%,transparent)}
+.w18-toc-b--r{right:max(0px,calc(50% - 660px));justify-content:flex-end;background:linear-gradient(270deg,var(--color-bg) 55%,transparent)}
+.w18-toc.is-l .w18-toc-b--l,.w18-toc.is-r .w18-toc-b--r{opacity:1;pointer-events:auto}
+.w18-toc.is-drag ol{scroll-behavior:auto;cursor:grabbing;user-select:none}
+.w18-toc.is-drag a{pointer-events:none}
+@media(hover:none){.w18-toc-b{display:none}}
 @media(max-width:900px){.w18-toc ol{padding:.45rem 1.1rem}}
 
 /* ── § 1 Справа ── */

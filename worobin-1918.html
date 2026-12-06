@@ -80,6 +80,15 @@
 .w18-toc a:hover{color:var(--w-ink)}
 .w18-toc a.is-on{background:var(--w-ink);color:var(--color-bg)}
 .w18-toc a.is-on b{color:var(--w-gold-hi)}
+.w18-toc-b{position:absolute;top:0;bottom:1px;z-index:2;display:flex;align-items:center;width:3.6rem;padding:0 .55rem;border:0;color:var(--w-ink);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.w18-toc-b svg{width:1.9rem;height:1.9rem;padding:.35rem;border:1px solid var(--w-rule2);border-radius:50%;background:var(--color-bg);box-shadow:0 4px 12px rgba(28,22,12,.12);transition:border-color .2s,color .2s}
+.w18-toc-b:hover svg{border-color:var(--w-gold);color:var(--w-gold)}
+.w18-toc-b--l{left:max(0px,calc(50% - 660px));justify-content:flex-start;background:linear-gradient(90deg,var(--color-bg) 55%,transparent)}
+.w18-toc-b--r{right:max(0px,calc(50% - 660px));justify-content:flex-end;background:linear-gradient(270deg,var(--color-bg) 55%,transparent)}
+.w18-toc.is-l .w18-toc-b--l,.w18-toc.is-r .w18-toc-b--r{opacity:1;pointer-events:auto}
+.w18-toc.is-drag ol{scroll-behavior:auto;cursor:grabbing;user-select:none}
+.w18-toc.is-drag a{pointer-events:none}
+@media(hover:none){.w18-toc-b{display:none}}
 @media(max-width:900px){.w18-toc ol{padding:.45rem 1.1rem}}
 
 /* ── § 1 Справа ── */
@@ -3358,6 +3367,38 @@ a.w18-k25-a:hover .w18-k25-nm{color:var(--w-ember)}
     var hero = document.querySelector('.w18-hero');
     if (hero) new IntersectionObserver(function(es){ if (es[0].isIntersecting) set(null); }, { rootMargin: '0px 0px -60% 0px' }).observe(hero);
   }
+  /* зміст гортається й мишкою: стрілки по краях, коліщатко, перетягування */
+  if (toc) (function(ol){
+    var mk = function(dir, label){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'w18-toc-b w18-toc-b--' + dir; b.setAttribute('aria-label', label); b.tabIndex = -1;
+      b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="' + (dir === 'l' ? 'M12.5 4.5 7 10l5.5 5.5' : 'M7.5 4.5 13 10l-5.5 5.5') + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      toc.appendChild(b); return b;
+    };
+    var bl = mk('l', 'Гортати розділи вліво'), br = mk('r', 'Гортати розділи вправо');
+    var max = function(){ return ol.scrollWidth - ol.clientWidth; };
+    var upd = function(){ var m = max(); toc.classList.toggle('is-l', ol.scrollLeft > 2); toc.classList.toggle('is-r', ol.scrollLeft < m - 2); };
+    ol.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
+    bl.addEventListener('click', function(){ ol.scrollBy({ left: -ol.clientWidth * 0.7, behavior: 'smooth' }); });
+    br.addEventListener('click', function(){ ol.scrollBy({ left: ol.clientWidth * 0.7, behavior: 'smooth' }); });
+    ol.addEventListener('wheel', function(e){
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      var m = max(); if (m <= 0) return;
+      if ((e.deltaY < 0 && ol.scrollLeft <= 0) || (e.deltaY > 0 && ol.scrollLeft >= m - 1)) return;
+      e.preventDefault(); ol.scrollBy({ left: e.deltaY * (e.deltaMode === 1 ? 32 : 1), behavior: 'instant' });
+    }, { passive: false });
+    var sx = 0, sl = 0, down = false, moved = false;
+    ol.addEventListener('pointerdown', function(e){ if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = ol.scrollLeft; });
+    window.addEventListener('pointermove', function(e){
+      if (!down) return;
+      var dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 5) { moved = true; toc.classList.add('is-drag'); }
+      if (moved) ol.scrollLeft = sl - dx;
+    });
+    window.addEventListener('pointerup', function(){ if (!down) return; down = false; toc.classList.remove('is-drag'); });
+    ol.addEventListener('click', function(e){ if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    ol.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  })(toc.querySelector('ol'));
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var els = document.querySelectorAll('.w18-p, .w18-q, .w18-qhero, .w18-court, .w18-after li, .w18-bio, .w18-names li, .w18-tl > li:not(.grp), .w18-inn article, .w18-bios article, .w18-waves article, .w18-why-c, .w18-rep-tl li, .w18-pre-b');
     var ro = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });

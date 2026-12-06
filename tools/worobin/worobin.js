@@ -14,6 +14,38 @@
     var hero = document.querySelector('.w18-hero');
     if (hero) new IntersectionObserver(function(es){ if (es[0].isIntersecting) set(null); }, { rootMargin: '0px 0px -60% 0px' }).observe(hero);
   }
+  /* зміст гортається й мишкою: стрілки по краях, коліщатко, перетягування */
+  if (toc) (function(ol){
+    var mk = function(dir, label){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'w18-toc-b w18-toc-b--' + dir; b.setAttribute('aria-label', label); b.tabIndex = -1;
+      b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="' + (dir === 'l' ? 'M12.5 4.5 7 10l5.5 5.5' : 'M7.5 4.5 13 10l-5.5 5.5') + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      toc.appendChild(b); return b;
+    };
+    var bl = mk('l', 'Гортати розділи вліво'), br = mk('r', 'Гортати розділи вправо');
+    var max = function(){ return ol.scrollWidth - ol.clientWidth; };
+    var upd = function(){ var m = max(); toc.classList.toggle('is-l', ol.scrollLeft > 2); toc.classList.toggle('is-r', ol.scrollLeft < m - 2); };
+    ol.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
+    bl.addEventListener('click', function(){ ol.scrollBy({ left: -ol.clientWidth * 0.7, behavior: 'smooth' }); });
+    br.addEventListener('click', function(){ ol.scrollBy({ left: ol.clientWidth * 0.7, behavior: 'smooth' }); });
+    ol.addEventListener('wheel', function(e){
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      var m = max(); if (m <= 0) return;
+      if ((e.deltaY < 0 && ol.scrollLeft <= 0) || (e.deltaY > 0 && ol.scrollLeft >= m - 1)) return;
+      e.preventDefault(); ol.scrollBy({ left: e.deltaY * (e.deltaMode === 1 ? 32 : 1), behavior: 'instant' });
+    }, { passive: false });
+    var sx = 0, sl = 0, down = false, moved = false;
+    ol.addEventListener('pointerdown', function(e){ if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = ol.scrollLeft; });
+    window.addEventListener('pointermove', function(e){
+      if (!down) return;
+      var dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 5) { moved = true; toc.classList.add('is-drag'); }
+      if (moved) ol.scrollLeft = sl - dx;
+    });
+    window.addEventListener('pointerup', function(){ if (!down) return; down = false; toc.classList.remove('is-drag'); });
+    ol.addEventListener('click', function(e){ if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    ol.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  })(toc.querySelector('ol'));
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var els = document.querySelectorAll('.w18-p, .w18-q, .w18-qhero, .w18-court, .w18-after li, .w18-bio, .w18-names li, .w18-tl > li:not(.grp), .w18-inn article, .w18-bios article, .w18-waves article, .w18-why-c, .w18-rep-tl li, .w18-pre-b');
     var ro = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
