@@ -1725,6 +1725,7 @@ window.addEventListener('error', e => console.error('❌', e.message));
         }, { passive: false });
         el.addEventListener('pointerdown', function (e) {
             if (e.pointerType !== 'mouse' || e.button !== 0 || !over(el)) return;
+            if (e.target.closest && e.target.closest('input,select,textarea,[contenteditable]')) return;
             cur = el; sx = e.clientX; sl = el.scrollLeft; moved = false;
         });
         el.addEventListener('click', function (e) {
