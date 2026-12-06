@@ -19,6 +19,27 @@ SRC = {'S': ('Справа', 'польська кримінальна справ
 BLOCKS = [('S', 'Польська справа'), ('T', 'Степанов, «Безсмертя батьків»'), ('G', 'Газети й спогади'), ('R', 'Робота Є. Афанасьєва й музейна добірка'), ('D', 'Архівні довідки й дослідження')]
 byid = {p['id']: p for p in P}
 
+# ── біографії одним текстом: bios/*.md, блоки «=== id» ──
+import glob
+BIO = {}
+for _f in sorted(glob.glob(os.path.join(HERE, 'bios', '*.md'))):
+    for _m in re.finditer(r'^=== (\S+)\n(.*?)(?=^=== |\Z)', open(_f, encoding='utf-8').read(), re.S | re.M):
+        BIO[_m.group(1)] = _m.group(2).strip()
+missing = [p['id'] for p in P if p['id'] not in BIO]
+assert not missing, missing
+SRC_LONG = {'S': 'польська кримінальна справа 1919–1923 років',
+            'T': 'книжка Л. Степанова «Безсмертя батьків» (1968)',
+            'G': 'радянські газети й спогади 1927–1985 років',
+            'R': 'учнівська робота Є. Афанасьєва «Доля учасника Домбровицького повстання 1918–1919 рр. за родинним архівом» і музейна добірка',
+            'D': 'архівні довідки про репресованих, біографічні довідники й пізніші дослідження',
+            'F': 'світлина учасників повстання, Харків, 1925'}
+
+# ── обличчя на світлині 1925 року (координати з worobin-1918.html) ──
+K25 = []
+for _k, _l, _t, _r, _n, _name in re.findall(r'<button type="button" class="w18-k25-f" data-k="([^"]+)" style="left:([\d.]+)%;top:([\d.]+)%;--r:([\d.]+)%" aria-label="(\d+)\. ([^"]+)">', W):
+    _a = re.search(r'<li id="k25-' + re.escape(_k) + r'" class="w18-k25-t[^"]*" data-k="[^"]+"><a class="w18-k25-a" href="povstantsi-1918\.html#p-([^"]+)"', W)
+    K25.append((_l, _t, _r, _n, _name, _a.group(1) if _a else None))
+
 # ── зв'язки з пресою ──
 import sys; sys.path.insert(0, HERE)
 from press_links import links as _press_links
@@ -33,8 +54,8 @@ def pdate(a):
 def press_block(p):
     ids = PL.get(p['id'])
     if not ids: return ''
-    li = ''.join(f'<li><a href="presa.html?id={i}"><time>{pdate(PRESS[i])}</time> <b>«{e(PRESS[i]["source"])}»</b> — {e(PRESS[i]["headline"])}</a></li>' for i in ids)
-    return f'<section class="pv-blk pv-press"><h4>У пресі</h4><ul>{li}</ul></section>'
+    li = ''.join(f'<li><a href="presa.html?id={i}"><time>{pdate(PRESS[i])}</time> <b>«{e(PRESS[i]["source"])}»</b>. {e(PRESS[i]["headline"])}</a></li>' for i in ids)
+    return f'<div class="pv-press"><p><b>У пресі</b></p><ul>{li}</ul></div>'
 
 def links(s):
     s = e(s)
@@ -74,33 +95,44 @@ def tile(p):
     full = ''
     return (f'<li data-name="{e(p["name"].lower())} {e(p.get("alt","").lower())}" data-tier="{p["tier"]}"{so}>'
             f'<a href="#p-{p["id"]}" class="pv-tile"><span class="pv-face">{face(p)}</span>'
-            f'<span class="pv-tile-tx"><b>{e(p["name"])}{full}</b><small>{e(p["place"])} · {e(p["role"])}</small>'
-            f'<span class="pv-tags">{tags(p["src"])}</span></span></a></li>')
+            f'<span class="pv-tile-tx"><b>{e(p["name"])}{full}</b><small>{e(p["role"])}</small>'
+            f'<span class="pv-tile-m">{e(life_short(p))}</span></span></a></li>')
+
+def life_short(p):
+    l = (p.get('life') or '').strip()
+    parts = [x for x in (p.get('place') if p.get('place') not in (None, '', '—') else '', '' if (not l or l in ('? — ?', '—')) else l) if x]
+    return ', '.join(parts)
 
 # ── біографії ──
+def paras(t):
+    out = []
+    for blk in re.split(r'\n\s*\n', t.strip()):
+        blk = blk.strip()
+        if blk.startswith('### '):
+            out.append(f'<h4>{e(blk[4:])}</h4>')
+        else:
+            out.append(f'<p>{links(blk)}</p>')
+    return ''.join(out)
+
 def bio(p):
     so = ' data-sov="1"' if soviet_only(p) else ''
-    head = (f'<header class="pv-bio-h"><div class="pv-por-w"><button type="button" class="pv-por" {"data-lb=%s data-cap=%s" % (json.dumps(p["big"]), json.dumps(p.get("cap",""), ensure_ascii=False)) if p.get("big") else "disabled"} aria-label="Портрет: {e(p["name"])}">{face(p)}</button>'
-            + more_ph(p) + '</div>' +
-            f'<div><p class="pv-bio-k">{ROMAN[p["tier"]]} · {e(p["role"])}</p><h3>{e(p["name"])}</h3>'
-            + (f'<p class="pv-alt">{e(p["alt"])}</p>' if p.get('alt') else '')
-            + f'<p class="pv-meta">{e(p.get("life") or "роки життя невідомі")} · {e(p["place"])}</p>'
-            f'<p class="pv-tags">{tags(p["src"])}</p></div></header>')
-    body = f'<p class="pv-lead">{links(p["lead"])}</p>'
-    if p['full']:
-        for k, title in BLOCKS:
-            items = p.get(k) or []
-            if items:
-                body += f'<section class="pv-blk pv-blk-{k}"><h4><i class="pv-dot pv-t-{k}"></i>{title}</h4><ul>' + ''.join(f'<li>{links(x)}</li>' for x in items) + '</ul></section>'
-        if p.get('fate'): body += f'<section class="pv-blk pv-fate"><h4>Доля</h4><p>{links(p["fate"])}</p></section>'
-        if p.get('diff'): body += f'<section class="pv-blk pv-diff"><h4>Що розходиться</h4><p>{links(p["diff"])}</p></section>'
-    body += press_block(p)
+    por = (f'<button type="button" class="pv-por" {"data-lb=%s data-cap=%s" % (json.dumps(p["big"]), json.dumps(p.get("cap",""), ensure_ascii=False)) if p.get("big") else "disabled"} aria-label="Портрет: {e(p["name"])}">{face(p)}</button>')
+    life = (p.get('life') or '').strip()
+    life = '' if (not life or life in ('? — ?', '—')) else life
+    place = p.get('place') if p.get('place') not in (None, '', '—') else ''
+    meta = ', '.join(x for x in (life, place) if x)
+    head = (f'<header class="pv-bio-h"><div class="pv-por-w">{por}{more_ph(p)}</div>'
+            f'<div class="pv-bio-id"><p class="pv-bio-k">{e(p["role"])}</p><h3>{e(p["name"])}</h3>'
+            + (f'<p class="pv-meta">{e(meta)}</p>' if meta else '')
+            + (f'<p class="pv-alt">{e(p["alt"])}</p>' if p.get('alt') else '') + '</div></header>')
+    body = f'<div class="pv-text">{paras(BIO[p["id"]])}</div>'
+    srcs = '; '.join(SRC_LONG[k] for k in p['src'])
+    foot = f'<p class="pv-src"><b>Джерела.</b> {e(srcs[0].upper() + srcs[1:])}.</p>'
+    foot += press_block(p)
     if p.get('links'):
-        body += '<p class="pv-more">' + ' '.join(f'<a href="{h}">{e(t)} →</a>' for t, h in p['links']) + '</p>'
-    if not p['full']:
-        body += '<p class="pv-wip">Коротка довідка: інших відомостей про цю людину в джерелах немає.</p>'
-    cls = 'pv-bio' + ('' if p['full'] else ' pv-bio--short')
-    return f'<article class="{cls}" id="p-{p["id"]}" data-tier="{p["tier"]}" data-name="{e(p["name"].lower())} {e(p.get("alt","").lower())}"{so}>{head}<div class="pv-bio-b">{body}</div></article>'
+        foot += '<p class="pv-more"><b>Докладніше:</b> ' + ', '.join(f'<a href="{h}">{e(t)}</a>' for t, h in p['links']) + '</p>'
+    cls = 'pv-bio' + ('' if len(BIO[p['id']]) > 600 else ' pv-bio--short')
+    return f'<article class="{cls}" id="p-{p["id"]}" data-tier="{p["tier"]}" data-name="{e(p["name"].lower())} {e(p.get("alt","").lower())}"{so}>{head}<div class="pv-bio-b">{body}<footer class="pv-bio-f">{foot}</footer></div></article>'
 
 def tier_index():
     out = []
@@ -113,12 +145,25 @@ def tier_index():
 def bios():
     out = []
     for t, title, desc in TIERS:
-        ps = sorted([p for p in P if p['tier'] == t], key=lambda p: (not p['full']))
-        out.append(f'<div class="pv-bios-t" data-tier="{t}"><h3 class="pv-bios-th"><b>{ROMAN[t]}</b> {title}</h3>' + ''.join(bio(p) for p in ps) + '</div>')
+        ps = [p for p in P if p['tier'] == t]
+        out.append(f'<div class="pv-bios-t" data-tier="{t}"><div class="ds-sh pv-bios-th"><b>{ROMAN[t]}</b><h2>{title}</h2><span>{len(ps)}</span></div>' + ''.join(bio(p) for p in ps) + '</div>')
     return '\n'.join(out)
 
 n_all = len(P); n_full = sum(p['full'] for p in P)
 n_case = sum('S' in p['src'] for p in P); n_sov = n_all - n_case
+REP = ['stepan-lyaskovets','mykola-lyaskovets','viacheslav-lyaskovets','oleksandr-kononchuk','mykola-hrytsiuk','hnat-nashora','hryhorii-nashora','fedir-rokka','mykola-yefimov','ivan-los','yeremiia-sheremeta','serhii-lyaskovets']
+assert all(i in byid for i in REP)
+n_rep = len(REP)
+def k25_html():
+    out = []
+    for l, t, r, n, name, pid in K25:
+        st = f'left:{l}%;top:{t}%;--r:{r}%'
+        if pid:
+            out.append(f'<a class="pv-k25-f" href="#p-{pid}" style="{st}"><span>{e(name)}</span></a>')
+        else:
+            out.append(f'<span class="pv-k25-f is-fam" style="{st}" tabindex="0"><span>{e(name)}</span></span>')
+    return ''.join(out)
+k25_spots = k25_html()
 mosaic_ids = ['stepan-lyaskovets','mykola-lyaskovets','viacheslav-lyaskovets','oleksandr-kononchuk','fedir-rabeshko','oleksandr-sadovskyi',
               'mykola-hrytsiuk','hryhorii-bovhyria','oleksandr-modek','pylyp-borko-bruiaka','hnat-nashora','havrylo-kurach']
 mosaic = ''.join(f'<a href="#p-{i}" style="--i:{k}"><img src="{byid[i]["photo"]}" alt="{e(byid[i]["name"])}" decoding="async"></a>' for k, i in enumerate(mosaic_ids))
@@ -130,8 +175,8 @@ fonts_css = re.search(r'<link rel="stylesheet" href="app\.css[^>]*>.*?<link rel=
 header = W[W.find('<body>'):W.find('</header>') + len('</header>')]
 header = header.replace('class="nav-doc is-current" aria-current="page"', 'class="nav-doc is-current"')
 footer = W[W.find('<footer'):W.find('</footer>') + len('</footer>')]
-desc = ('Реєстр учасників Дубровицького повстання 1918 року й нападу на Воробин: від керівників ревкому до санітарок. '
-        'Кожна біографія показує окремо, що пишуть польська кримінальна справа 1919–1923 років, книжка Л. Степанова, газети й родинні архіви.')
+desc = ('Біографії учасників Дубровицького повстання 1918 року й нападу на Воробин: від керівників ревкому до санітарок. '
+        'Кожну зведено в одну розповідь із польської кримінальної справи 1919–1923 років, книжки Л. Степанова, газет, родинних архівів і довідок про репресованих.')
 
 CSS = open(os.path.join(HERE, 'page.css'), encoding='utf-8').read()
 JS = open(os.path.join(HERE, 'page.js'), encoding='utf-8').read()
@@ -156,33 +201,40 @@ page = f'''{head_start}<meta name="description" content="{e(desc)}">
 {header}
 
 <main class="pv">
-<section class="pv-hero" aria-label="Учасники повстання">
+<section class="pv-hero" aria-labelledby="pvTitle">
   <div class="pv-hero-in">
-    <div>
+    <div class="pv-hero-t">
       <nav class="cover-crumbs" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><a href="plater.html">Плятери</a><span>/</span><a href="worobin-1918.html">Дубровицьке повстання</a><span>/</span>Учасники</nav>
-      <p class="cover-kicker">Дубровицьке повстання · листопад 1918 — січень 1919</p>
-      <h1 class="cover-title">Учасники <em>повстання</em></h1>
-      <p class="cover-lede">Хто готував повстання в Дубровиці, хто вів загони на Воробин, хто лежав пораненим у шпиталі й кого потім судили. Про кожного окремо зібрано, що каже польська кримінальна справа, що пише Лев Степанов, що писали газети, що відомо з родинних переказів і що кажуть архівні довідки про репресованих.</p>
+      <p class="cover-kicker">Дубровицьке повстання, листопад 1918 — січень 1919</p>
+      <h1 class="cover-title" id="pvTitle">Учасники <em>повстання</em></h1>
+    </div>
+    <div class="pv-hero-r">
+      <p class="cover-lede">Біографії людей, які готували повстання в Дубровиці, вели загони на Воробин, лежали пораненими в лікарні, сиділи під судом, доглядали поранених. Про кожного зібрано все, що відомо, і розказано по порядку — від народження до смерті.</p>
       <dl class="cover-facts">
         <div><dt>людей у реєстрі</dt><dd>{n_all}</dd></div>
         <div><dt>згадані в польській справі</dt><dd>{n_case}</dd></div>
-        <div><dt>лише в радянських джерелах</dt><dd>{n_sov}</dd></div>
+        <div><dt>загинули в репресіях</dt><dd>{n_rep}</dd></div>
       </dl>
-      <p class="pv-hero-back"><a href="worobin-1918.html">← Воробин, листопад 1918</a></p>
     </div>
-    <div class="pv-mosaic" aria-label="Портрети учасників">{mosaic}</div>
   </div>
+  <figure class="pv-k25">
+    <div class="pv-k25-st">
+      <img src="w18-port/kh25.webp" srcset="w18-port/kh25-1200.webp 1200w, w18-port/kh25.webp 2400w" sizes="(max-width: 1400px) 100vw, 1400px" alt="Колишні учасники Дубровицького повстання з родинами, Харків, 1925 рік" width="2400" height="1427" decoding="async" fetchpriority="high">
+      {k25_spots}
+    </div>
+    <figcaption><span>Харків, 1925. Колишні учасники повстання з родинами. <i class="pv-k25-d">Наведіть на обличчя, щоб побачити ім'я; натисніть, щоб відкрити біографію.</i><i class="pv-k25-m">Гортайте світлину вбік.</i></span><a href="worobin-1918.html#kharkiv-1925">Усі 28 людей на світлині</a></figcaption>
+  </figure>
 </section>
 
 <div class="pv-wrap">
 <section class="pv-intro">
-  <p class="pv-lead-big">Реєстр зведено з кількох груп джерел, які майже ніколи не говорять про тих самих людей однаково. Польська справа знає нападників з лікарняної книги, доносів і допитів, але майже нічого не знає про ревком. Степанов і газети знають ревком і загони, але мовчать про розстріл полонених і про тих, кого засудили. Мовчать вони й про те, що сталося з багатьма керівниками повстання потім: Степанов 1968 року пише про Миколу Лясковця як про інженера, а про Олександра Конончука — як про працівника Генштабу, хоча обох розстріляли 1937 року. Це видно з пізніших архівних довідок про репресованих. Тому в кожній біографії джерела подано окремими блоками, і позначки біля імені показують, звідки відома людина.</p>
-  <ul class="pv-legend">{''.join(f'<li><i class="pv-tag pv-t-{k}">{v[0]}</i><span>{v[1]}</span></li>' for k, v in SRC.items())}</ul>
-  <p class="pv-note">Люди, яких знають тільки радянські тексти, у реєстрі є, але без позначки «Справа». Радянські автори писали ювілейну історію: ранні дати в них зсунуто на 13 днів, а нападників на Воробин подано як учасників бою з «карателями». <a href="worobin-1918.html#dvi-pamiati">Дві версії однієї ночі →</a></p>
+  <p class="pv-lead-big">Про учасників повстання розповідають джерела, які писали люди з протилежних боків. Польська кримінальна справа 1919–1923 років знає нападників на Воробин із лікарняної книги, доносів і допитів. Книжка Лева Степанова «Безсмертя батьків» (1968) і радянські газети знають ревком і загони, але мовчать про розстріл полонених, про суд і про те, що багатьох керівників повстання 1937–1938 років розстріляли. Родинні архіви й архівні довідки про репресованих заповнюють ці прогалини.</p>
+  <p class="pv-lead-big">Кожну біографію зведено з усіх цих джерел в одну розповідь. Де джерела розходяться — у датах, ролі людини, обставинах смерті, — у тексті сказано, хто що пише. Посилання на аркуші польської справи відкривають документ, сторінки в дужках — це сторінки книжки Степанова.</p>
+  <p class="pv-note">Радянські автори ведуть дати повстання на 13 днів пізніше: напад на Воробин, який польські документи датують 21–22 листопада 1918 року, у Степанова відбувається 4–5 грудня. <a href="worobin-1918.html#dvi-pamiati">Дві версії однієї ночі</a></p>
 </section>
 
 <div class="pv-bar" role="search">
-  <label class="pv-search"><span class="sr-only">Пошук за ім'ям</span><input type="search" id="pvQ" placeholder="Знайти за ім'ям або прізвищем…" autocomplete="off"></label>
+  <label class="pv-search"><span class="sr-only">Пошук за ім'ям</span><input type="search" id="pvQ" placeholder="Знайти за ім'ям або прізвищем" autocomplete="off"></label>
   <div class="pv-chips" role="group" aria-label="Фільтр">
     <button type="button" class="pv-chip is-on" data-f="all">Усі</button>
     <button type="button" class="pv-chip" data-f="case">Є в польській справі</button>
@@ -198,7 +250,6 @@ page = f'''{head_start}<meta name="description" content="{e(desc)}">
 <p class="pv-thanks">Дякуємо Сергію Якубовичу за цінні матеріали, якими він поділився: світлини й альбом газетних вирізок «Літа буремні, незабутні».</p>
 
 <section class="pv-bios" aria-label="Біографії">
-  <div class="ds-sh"><b>§</b><h2>Біографії</h2><span>джерела окремо</span></div>
 {bios()}
 </section>
 

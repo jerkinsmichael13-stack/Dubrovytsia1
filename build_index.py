@@ -3,7 +3,7 @@
    places-index.json — усе про кожне поселення (події, преса, фото) для poselennia.html
    search-index.json — пошук на весь сайт (Ctrl+K)
    Запуск з кореня репозиторію або з tools/:  python3 build_index.py"""
-import json, os, re, subprocess
+import glob, json, os, re, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = HERE if os.path.exists(os.path.join(HERE, 'press-data.json')) else os.path.dirname(HERE)
 J = lambda f: json.load(open(os.path.join(ROOT, f), encoding='utf-8'))
@@ -681,10 +681,14 @@ for d in W18DOCS:
 for f, title, sub in [('lyaskovets-1904.html', 'Донос на Якова Лясковця, 1904', 'справа Волинської духовної консисторії'), ('lyaskovets-1908.html', 'Яків Лясковець проти псаломщика Скалицького, 1907–1909', 'справа Волинської духовної консисторії')]:
     h = open(os.path.join(ROOT, f), encoding='utf-8').read()
     ft(title, sub, f, 'doc', re.sub(r'<script.*?</script>|<style.*?</style>|<header.*?</header>|<footer.*?</footer>|<nav.*?</nav>', ' ', h, flags=re.S))
-# реєстр учасників: повний текст кожної біографії
+# реєстр учасників: повний текст кожної біографії (зведений текст із tools/povstantsi/bios/*.md і вихідні нотатки)
+W18BIO = {}
+for _f in sorted(glob.glob(os.path.join(ROOT, 'tools', 'povstantsi', 'bios', '*.md'))):
+    for _m in re.finditer(r'^=== (\S+)\n(.*?)(?=^=== |\Z)', open(_f, encoding='utf-8').read(), re.S | re.M):
+        W18BIO[_m.group(1)] = _m.group(2)
 for p in W18P:
     ft(p['name'], 'учасник повстання 1918 · біографія', 'povstantsi-1918.html#p-' + p['id'], 'person',
-       p['name'], p.get('alt'), p.get('role'), p.get('place'), p.get('cap'), w18txt(p.get('lead')),
+       p['name'], p.get('alt'), p.get('role'), p.get('place'), p.get('cap'), w18txt(W18BIO.get(p['id'], '')), w18txt(p.get('lead')),
        *[w18txt(x) for k in ('S', 'T', 'G', 'R', 'D') for x in (p.get(k) or [])], w18txt(p.get('fate')), w18txt(p.get('diff')), ' '.join(c for _, _, c in p.get('more') or []))
 json.dump(FT, open(os.path.join(ROOT, 'search-text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('full-text docs:', len(FT), '| bytes:', os.path.getsize(os.path.join(ROOT, 'search-text.json')))
