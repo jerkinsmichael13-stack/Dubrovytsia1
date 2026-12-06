@@ -229,7 +229,7 @@ def build():
             + '<!-- Header -->\n' + header + '\n<main class="hk">\n' + HERO
             + '<div class="ds-wrap hk-body">\n' + '\n'.join(toc) + '\n<div class="hk-main">\n'
             + '\n\n'.join(body) + '\n</div>\n</div>\n' + LB + '</main>\n<!-- Footer -->\n' + footer
-            + '\n<script src="app.js?v=19"></script>\n' + JS + '</body>\n</html>\n')
+            + '\n<script src="app.js?v=20"></script>\n' + JS + '</body>\n</html>\n')
     return page
 
 
