@@ -245,7 +245,8 @@ for sid, nav, h2, body in W18SEC:
 HKSEC = []                                    # [id, заголовок, текст розділу]
 if os.path.exists(os.path.join(ROOT, 'holokost.html')):
     _hk = open(os.path.join(ROOT, 'holokost.html'), encoding='utf-8').read()
-    for m in re.finditer(r'<section class="hk-sec" id="([a-z0-9-]+)".*?</section>', _hk, re.S):
+    # розділ триває до наступного розділу, титулу частини або переглядача зображень
+    for m in re.finditer(r'<section class="hk-sec[^"]*" id="([a-z0-9-]+)".*?(?=<section class="hk-(?:sec|part)\b|<dialog)', _hk, re.S):
         h2 = re.search(r'<h2[^>]*>(.*?)</h2>', m.group(0), re.S)
         HKSEC.append([m.group(1), re.sub(r'<[^>]+>', '', h2.group(1)).strip(), m.group(0)])
 for sid, h2, body in HKSEC:
