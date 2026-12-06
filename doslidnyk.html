@@ -1141,7 +1141,7 @@ function openPhoto(idx){
     var p=PHOTOS[idx];if(!p)return;
     var yr=photoYear(p);
     var body=document.getElementById('dhModalBody');
-    body.innerHTML='<img class="dh-modal-img" src="'+p.imageUrl+'" alt="'+esc(p.title)+'" onclick="lbOpen(\''+p.imageUrl+'\')" style="cursor:zoom-in"><h3 style="font-size:1.25rem">'+esc(p.title)+'</h3><div class="dh-modal-meta">'+(yr?'<span class="acc">'+esc(yr)+'</span> \u00b7 ':'')+'Фотоархів</div><div class="dh-modal-actions"><a class="dh-btn dh-btn-p" href="photo-archive.html">Відкрити Фотоархів &rarr;</a><button class="dh-btn dh-btn-g" onclick="closeDhModal()">Закрити</button></div>';
+    body.innerHTML='<img class="dh-modal-img" src="'+p.imageUrl+'" alt="'+esc(p.title)+'" onclick="lbOpen(\''+p.imageUrl+'\')" style="cursor:zoom-in"><h3 style="font-size:1.25rem">'+esc(p.title)+'</h3><div class="dh-modal-meta">'+(yr?'<span class="acc">'+esc(yr)+'</span> \u00b7 ':'')+(p.source?esc(p.source):'Фотоархів')+'</div><div class="dh-modal-actions"><a class="dh-btn dh-btn-p" href="photo-archive.html">Відкрити Фотоархів &rarr;</a><button class="dh-btn dh-btn-g" onclick="closeDhModal()">Закрити</button></div>';
     document.getElementById('dhBack').classList.add('open');
     document.body.style.overflow='hidden';
 }

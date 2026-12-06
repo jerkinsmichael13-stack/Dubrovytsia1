@@ -1271,6 +1271,7 @@ function normalize(p, i) {
     exact: !!known,
     year: ym ? +ym[1] : (PER_MID[p.period] || 0),
     orig: p.originalUrl || '',
+    source: p.source || '',
     trap: !!p.trap,
     id: photoId(p.imageUrl),
     order: i
@@ -1556,7 +1557,7 @@ function load(i) {
   if (p.date) meta += '<dt>Датування</dt><dd>' + esc(p.date) + (p.exact ? '' : ' <span style="opacity:.5">(орієнтовно)</span>') + '</dd>';
   if (cat) meta += '<dt>Рубрика</dt><dd>' + cat + '</dd>';
   if (per) meta += '<dt>Епоха</dt><dd>' + per + '</dd>';
-  meta += '<dt>Джерело</dt><dd>Фотоархів dubrovytsia.site</dd>';
+  meta += '<dt>Джерело</dt><dd>' + (p.source ? esc(p.source) : 'Фотоархів dubrovytsia.site') + '</dd>';
   $('LB-META').innerHTML = meta;
   var o = $('LB-ORIG');
   if (p.orig) { o.hidden = false; o.href = p.orig; } else o.hidden = true;
