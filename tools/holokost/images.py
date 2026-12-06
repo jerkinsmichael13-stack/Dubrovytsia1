@@ -120,62 +120,38 @@ def build():
 
 
 def og():
-    """Картинка для соцмереж (og:image): титул сторінки — траурна рамка, назва, стіна імен."""
-    import json, io
-    from PIL import ImageDraw, ImageFont
-    from fontTools.ttLib import TTFont
+    """Картинка для соцмереж (og:image): два знімки на тлі ескізу, назва сторінки."""
+    from PIL import ImageDraw, ImageFont, ImageFilter
     F = '/home/claude/book/fonts/merged/'
     W, H = 1200, 630
-    PAPER, INK, INK3 = (240, 239, 234), (29, 28, 26), (109, 105, 97)
-    im = Image.new('RGB', (W, H), PAPER)
-    d = ImageDraw.Draw(im)
-    d.rectangle((22, 22, W - 23, H - 23), outline=INK, width=4)
-    d.rectangle((31, 31, W - 32, H - 32), outline=INK, width=1)
-    # змінний Literata (тонкий, оптичний розмір 72) для назви
-    buf = io.BytesIO(); t = TTFont(os.path.dirname(OUT.rstrip('/')) + '/hk/fonts/literata-cyr.woff2'); t.flavor = None; t.save(buf)
-    big = ImageFont.truetype(io.BytesIO(buf.getvalue()), 96)
-    try:
-        big.set_variation_by_axes([72, 300])
-    except Exception:
-        pass
-    d.text((76, 215), 'Голокост', font=big, fill=INK)
-    d.text((76, 310), 'у Дубровиці', font=big, fill=INK)
-    he = ImageFont.truetype(F + 'NotoSerifHebrew-400.ttf', 30)
-    d.text((80, 462), '26 серпня 1942 року', font=ImageFont.truetype(F + 'Literata-400-normal.ttf', 28), fill=INK)
-    small = ImageFont.truetype(F + 'PTSansNarrow-400.ttf', 23)
-    d.text((80, 520), "Книга пам'яті «Сефер Домбровіца» і західнонімецька слідча справа", font=small, fill=INK3)
-    d.text((80, 80), 'dubrovytsia.site', font=small, fill=INK3)
-    # стіна імен праворуч
-    G = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/names.json', encoding='utf-8'))
-    reg = ImageFont.truetype(F + 'Literata-400-normal.ttf', 17)
-    bold = ImageFont.truetype(F + 'Literata-600-normal.ttf', 17)
-    x0, x1, y, lh = 690, 1140, 72, 26
-    wall = Image.new('RGB', (W, H), PAPER); dw = ImageDraw.Draw(wall)
-    x = x0
-    words = []
-    for g in G:
-        for it in g['items']:
-            if not it['s']:
-                continue
-            words.append((it['s'], bold, INK))
-            words += [(w, reg, INK3) for w in it['r'].split()]
-            words.append(('', reg, INK3))
-    for w, f, c in words:
-        if not w:
-            x += 10; continue
-        ww = dw.textlength(w + ' ', font=f)
-        if x + dw.textlength(w, font=f) > x1:
-            x, y = x0, y + lh
-            if y > H - 70: break
-        dw.text((x, y), w, font=f, fill=c)
-        x += ww
-    # згасання донизу
-    mask = Image.new('L', (W, H), 0); dm = ImageDraw.Draw(mask)
-    for yy in range(50, H - 50):
-        v = 255 if yy < 330 else max(0, int(255 * (1 - (yy - 330) / 230)))
-        dm.line((x0 - 5, yy, x1 + 10, yy), fill=v)
-    im.paste(wall, (0, 0), mask)
-    im.save(OUT + 'og.jpg', quality=88)
+    bg = Image.new('RGB', (W, H), (27, 21, 13))
+    g = Image.new('L', (W, H)); d = ImageDraw.Draw(g)
+    for r in range(900, 0, -6):
+        d.ellipse((960 - r, 120 - r, 960 + r, 120 + r), fill=int(60 * (1 - r / 900)))
+    bg = Image.composite(Image.new('RGB', (W, H), (58, 47, 29)), bg, g)
+    doc = Image.open(OUT + 'felske.webp').convert('RGB'); doc.thumbnail((560, 560))
+    doc = doc.rotate(5, expand=True, fillcolor=(27, 21, 13))
+    bg.paste(Image.blend(Image.new('RGB', doc.size, (27, 21, 13)), doc, .38), (640, 60))
+
+    def print_(src, w, rot):
+        im = Image.open(OUT + src).convert('RGB'); im.thumbnail((w, 2000))
+        card = Image.new('RGB', (im.width + 16, im.height + 16), (242, 233, 212)); card.paste(im, (8, 8))
+        sh = Image.new('RGBA', (card.width + 60, card.height + 60), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle((30, 40, card.width + 30, card.height + 40), fill=(0, 0, 0, 170))
+        sh = sh.filter(ImageFilter.GaussianBlur(16)); sh.paste(card, (30, 30))
+        return sh.rotate(rot, expand=True, resample=Image.BICUBIC)
+    p2 = print_('syhal-1941.webp', 230, -3.5); bg.paste(p2, (900, 40), p2)
+    p1 = print_('huala-1941-det.webp', 300, 3); bg.paste(p1, (640, 200), p1)
+    d = ImageDraw.Draw(bg)
+    d.text((70, 120), 'Дубровиця, 1941–1944', font=ImageFont.truetype(F + 'PTSansNarrow-700.ttf', 30), fill=(212, 178, 90))
+    big = ImageFont.truetype(F + 'Literata-400-normal.ttf', 78)
+    d.text((66, 170), 'Голокост', font=big, fill=(244, 233, 200)); d.text((66, 260), 'у Дубровиці', font=big, fill=(244, 233, 200))
+    d.text((70, 385), '26 серпня 1942 року', font=ImageFont.truetype(F + 'Literata-400-normal.ttf', 34), fill=(212, 178, 90))
+    small = ImageFont.truetype(F + 'PTSansNarrow-400.ttf', 26)
+    d.text((70, 455), 'Книга пам\'яті «Сефер Домбровіца» (1964)', font=small, fill=(220, 208, 178))
+    d.text((70, 490), 'і західнонімецька слідча справа (1963–1976)', font=small, fill=(220, 208, 178))
+    d.text((70, 560), 'dubrovytsia.site', font=ImageFont.truetype(F + 'PTSansNarrow-400.ttf', 22), fill=(160, 145, 110))
+    bg.save(OUT + 'og.jpg', quality=86)
 
 
 if __name__ == '__main__':
