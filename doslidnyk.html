@@ -1009,8 +1009,8 @@ document.getElementById('dhQ').addEventListener('input',function(e){clearTimeout
 document.getElementById('dhQClear').addEventListener('click',function(){document.getElementById('dhQ').value='';doSearch('');document.getElementById('dhQ').focus();});
 
 /* ═══ Хронологія за періодами ═══ */
-var DH_ERAS=[['empire','Російська імперія','до 1917'],['revolution','Революція й війни','1917–1920'],['poland','Польська доба','1921–1939'],['ww2','Друга світова','1939–1944'],['soviet','Радянська доба','1944–1991']];
-function eraOf(e){ if(e.era)return e.era; var y=e.year; return y<1917?'empire':y<=1920?'revolution':y<1939?'poland':y<1945?'ww2':'soviet'; }
+var DH_ERAS=[['rp','Річ Посполита','до 1793'],['empire','Російська імперія','1793–1917'],['revolution','Революція й війни','1917–1920'],['poland','Польська доба','1921–1939'],['ww2','Друга світова','1939–1944'],['soviet','Радянська доба','1944–1991']];
+function eraOf(e){ if(e.era)return e.era; var y=e.year; return y<1793?'rp':y<1917?'empire':y<=1920?'revolution':y<1939?'poland':y<1945?'ww2':'soviet'; }
 var TL_ERA='';
 function buildTimeline(){
     var el=document.getElementById('dhTl');
