@@ -1702,3 +1702,57 @@ window.addEventListener('error', e => console.error('❌', e.message));
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// ================================================
+// Горизонтальні смуги (вкладки, фільтри, зміст) гортаються й мишкою:
+// коліщатко гортає смугу вбік, поки є куди, а смугу можна перетягнути.
+// На сенсорних екранах нічого не змінюється.
+// ================================================
+(function () {
+    'use strict';
+    if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var SEL = '.an-nav .an-wrap,.tl-rail,.px-cats,.px-eras,.px-periods,.lb-strip,.ps-seg,.ps-row2,.dh-tabs,.dx-chips,.ivn-in,.sn-list,.iv-filt,.ar-jump-inner,.rj-tabs,.rj-part-nav,.smr-tabs,.vbr-tabs,.filter-group,[data-hscroll]';
+    function over(el) { var s = getComputedStyle(el).overflowX; return (s === 'auto' || s === 'scroll') && el.scrollWidth > el.clientWidth + 2; }
+    var cur = null, sx = 0, sl = 0, moved = false;
+    function bind(el) {
+        if (el.__hs) return; el.__hs = 1;
+        el.addEventListener('wheel', function (e) {
+            if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || !over(el)) return;
+            var m = el.scrollWidth - el.clientWidth;
+            if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= m - 1)) return;
+            e.preventDefault();
+            el.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+        }, { passive: false });
+        el.addEventListener('pointerdown', function (e) {
+            if (e.pointerType !== 'mouse' || e.button !== 0 || !over(el)) return;
+            cur = el; sx = e.clientX; sl = el.scrollLeft; moved = false;
+        });
+        el.addEventListener('click', function (e) {
+            if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+        }, true);
+        el.addEventListener('dragstart', function (e) { if (over(el)) e.preventDefault(); });
+        el.addEventListener('mouseenter', function () { el.classList.toggle('hs-on', over(el)); });
+    }
+    window.addEventListener('pointermove', function (e) {
+        if (!cur) return;
+        var dx = e.clientX - sx;
+        if (!moved && Math.abs(dx) > 5) { moved = true; cur.classList.add('hs-drag'); }
+        if (moved) cur.scrollLeft = sl - dx;
+    });
+    window.addEventListener('pointerup', function () {
+        if (!cur) return;
+        cur.classList.remove('hs-drag'); cur = null;
+        setTimeout(function () { moved = false; }, 0);
+    });
+    function scan(root) { (root || document).querySelectorAll(SEL).forEach(bind); }
+    var st = document.createElement('style');
+    st.textContent = '.hs-on{cursor:grab}.hs-drag{cursor:grabbing!important;user-select:none;scroll-behavior:auto!important;scroll-snap-type:none!important}.hs-drag *{pointer-events:none}';
+    function start() {
+        document.head.appendChild(st); scan();
+        if ('MutationObserver' in window) {
+            var t = 0;
+            new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 300); }).observe(document.body, { childList: true, subtree: true });
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
