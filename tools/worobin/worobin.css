@@ -29,6 +29,24 @@
 .w18-folder figcaption{margin-top:1.3rem;transform:rotate(-2deg);font-size:.74rem;line-height:1.55;color:rgba(245,240,232,.58)}
 .w18-folder figcaption b{display:block;margin-bottom:.15rem;font-size:.62rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,240,232,.42)}
 .w18-folder figcaption i{font-family:var(--ds-display);font-size:.95rem;color:rgba(245,240,232,.78)}
+/* шапка: справа й прапор полку на столі */
+.w18-desk{position:relative;justify-self:center;width:min(100%,470px);margin:0}
+.w18-desk-st{position:relative;aspect-ratio:10/12.4}
+.w18-desk-st::before{content:'';position:absolute;inset:2% -18% 4% -18%;border-radius:50%;background:radial-gradient(closest-side,rgba(214,96,44,.42),rgba(214,96,44,0));filter:blur(30px);pointer-events:none}
+.w18-desk-i{position:absolute;display:block;padding:0;border:0;background:none;cursor:zoom-in;transform:rotate(var(--r));transition:transform .55s cubic-bezier(.16,1,.3,1);animation:w18Lay 1.25s cubic-bezier(.16,1,.3,1) var(--dl) backwards}
+.w18-desk-i img{display:block;width:100%;height:auto;box-shadow:0 1px 0 rgba(255,255,255,.05),0 34px 70px rgba(0,0,0,.62),0 10px 22px rgba(0,0,0,.42)}
+.w18-desk-i:hover,.w18-desk-i:focus-visible{z-index:6;transform:rotate(var(--r)) translateY(-8px) scale(1.025)}
+.w18-desk-i:focus-visible{outline:2px solid #d9b44a;outline-offset:5px}
+.w18-desk-case{--r:2.5deg;--dl:.1s;left:28%;top:0;width:60%;z-index:2}
+.w18-desk-case img{border-radius:3px}
+.w18-desk-flag{--r:-4.5deg;--dl:.35s;left:-2%;top:56%;width:68%;z-index:3;padding:.5rem .5rem 1.5rem;background:#ebe3d2;border-radius:2px;box-shadow:0 30px 60px rgba(0,0,0,.58),0 8px 18px rgba(0,0,0,.42)}
+.w18-desk-flag img{box-shadow:none}
+.w18-desk figcaption{position:relative;margin-top:1.4rem;max-width:34rem;font-size:.74rem;line-height:1.55;color:rgba(245,240,232,.58)}
+.w18-desk figcaption b{display:block;margin-bottom:.15rem;font-size:.62rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,240,232,.42)}
+.w18-desk figcaption i{font-family:var(--ds-display);font-size:.95rem;color:rgba(245,240,232,.78)}
+@keyframes w18Lay{from{opacity:0;transform:translateY(36px) rotate(calc(var(--r) * 2.2))}to{opacity:1;transform:rotate(var(--r))}}
+@media(max-width:860px){.w18-desk{width:min(86vw,380px);justify-self:start;margin-left:.6rem}}
+@media(prefers-reduced-motion:reduce){.w18-desk-i{animation:none;transition:none}}
 @keyframes w18Folder{from{opacity:0;transform:translateY(30px) rotate(5deg)}to{opacity:1;transform:rotate(2deg)}}
 @media(max-width:860px){
   .w18-hero-in{grid-template-columns:1fr;min-height:0;padding:6.4rem 1.25rem 2.4rem;gap:2.4rem}
