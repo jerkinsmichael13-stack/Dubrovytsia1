@@ -434,9 +434,9 @@
                     </div>
 
                     <div class="field">
-                        <label>Місцевість — лише якщо не Дубровиця й не Воробин</label>
+                        <label>Місцевість — лише для сіл і міст поза Дубровицею та Воробином</label>
                         <input type="text" id="newPhotoPlace" placeholder="Хиночі">
-                        <div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.35rem;">💡 Порожнє поле — фото потрапить у вкладку «Дубровиця й Воробин». Назва села чи міста — у вкладку «Інші місцевості».</div>
+                        <div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.35rem;">💡 Порожнє поле — фото потрапить у вкладку «Дубровиця» (туди ж ідуть і знімки Воробина). Назва села чи міста — у вкладку «Інші місцевості».</div>
                     </div>
 
                     <button class="btn btn-green" id="publishPhotoBtn">🚀 Опублікувати фото</button>
@@ -2186,7 +2186,7 @@ async function renderPhotoList(wrap) {
                 </select></div>
             </div>
             <div class="field"><label>Рік</label><input id="ef_date" type="text" value="${esc(p.date||'')}"></div>
-            <div class="field"><label>Місцевість (порожньо — Дубровиця й Воробин)</label><input id="ef_place" type="text" value="${esc(p.place||'')}" placeholder="Хиночі"></div>
+            <div class="field"><label>Місцевість (порожньо — вкладка «Дубровиця», разом із Воробином)</label><input id="ef_place" type="text" value="${esc(p.place||'')}" placeholder="Хиночі"></div>
         `, async () => {
             const title = document.getElementById('ef_title').value.trim();
             const url   = document.getElementById('ef_url').value.trim();

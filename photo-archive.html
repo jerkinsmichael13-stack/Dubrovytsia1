@@ -89,7 +89,7 @@
     text-align: right;
 }
 
-/* ── Вкладки колекції: Дубровиця й Воробин / інші місцевості ── */
+/* ── Вкладки колекції: Дубровиця / інші місцевості ── */
 .px-areas { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .4rem 2.2rem; }
 .px-head > div:has(.px-areas) { flex: 1 1 auto; min-width: 0; }
 .px-area {
@@ -434,6 +434,7 @@
 .px-empty p:first-child { font-family: var(--font-display); font-size: 1.8rem; color: var(--px-ink); margin-bottom: .5rem; }
 
 .px-more-wrap { display: flex; flex-direction: column; align-items: center; gap: .9rem; margin-top: 3.5rem; }
+.px-more-wrap[hidden] { display: none; }
 .px-more {
     display: inline-flex;
     align-items: center;
@@ -1015,7 +1016,7 @@ html, body { touch-action: manipulation; }
             <div>
                 <h2 class="px-kicker" id="colTitle">Колекція</h2>
                 <div class="px-areas" id="pxAreas" role="tablist" aria-label="Місцевість">
-                    <button type="button" class="px-area" role="tab" id="pxTabMain" data-area="main" aria-selected="true" aria-controls="pxGrid">Дубровиця й Воробин<b id="pxAreaMain"></b></button>
+                    <button type="button" class="px-area" role="tab" id="pxTabMain" data-area="main" aria-selected="true" aria-controls="pxGrid">Дубровиця<b id="pxAreaMain"></b></button>
                     <button type="button" class="px-area" role="tab" id="pxTabOther" data-area="other" aria-selected="false" aria-controls="pxGrid" tabindex="-1">Інші місцевості<b id="pxAreaOther"></b></button>
                 </div>
             </div>
@@ -1418,7 +1419,7 @@ function renderFacets() {
   }
 }
 
-/* ── Вкладки: Дубровиця й Воробин / інші місцевості ── */
+/* ── Вкладки: Дубровиця / інші місцевості ── */
 var NOTE = {
   main: 'Оберіть рубрику й епоху або знайдіть знімок за підписом — наприклад, «костел», «Горинь» чи «1929».',
   other: 'Села й містечка довкола Дубровиці. Оберіть місцевість, рубрику чи епоху або знайдіть знімок за підписом.'
@@ -1467,7 +1468,7 @@ function elsewhere() {
   var other = state.area === 'main' ? 'other' : 'main', c = 0;
   photos.forEach(function (p) { if (matches(p, null, other)) c++; });
   if (!c) return '';
-  return ' <button type="button" class="px-reset" data-goarea="' + other + '">Ще ' + c + ' у вкладці «' + (other === 'main' ? 'Дубровиця й Воробин' : 'Інші місцевості') + '»</button>';
+  return ' <button type="button" class="px-reset" data-goarea="' + other + '">Ще ' + c + ' у вкладці «' + (other === 'main' ? 'Дубровиця' : 'Інші місцевості') + '»</button>';
 }
 function renderStatus() {
   var tags = [];
