@@ -628,7 +628,7 @@ for k, nm, a, w, v, pr, mt, ak, a20, w18 in SUM:
     if a: parts.append('бл. 1800: %d %s' % (a, 'двір' if a == 1 else 'двори' if a < 5 else 'дворів'))
     if mt: parts.append('XIX ст.: %d' % mt)
     if w: parts.append('1914–1917: %d' % w)
-    if w18: parts.append('учасники повстання 1918: %d' % w18)
+    if w18: parts.append('повстання 1918: %d' % w18)
     if a20: parts.append('справа 1918: %d' % a20)
     if v: parts.append('1938: %d' % v)
     if pr: parts.append('преса: %d' % pr)

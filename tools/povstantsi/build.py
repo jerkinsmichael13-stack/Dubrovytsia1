@@ -9,7 +9,7 @@ g = {}; exec(open(os.path.join(HERE, 'people.py'), encoding='utf-8').read(), g)
 P, TIERS, SUSPECTS = g['P'], g['TIERS'], g['SUSPECTS']
 W = open(os.path.join(ROOT, 'worobin-1918.html'), encoding='utf-8').read()
 e = lambda s: html.escape(s, quote=False)
-ROMAN = {1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI'}
+ROMAN = {1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII'}
 SRC = {'S': ('Справа', 'польська кримінальна справа 1919–1923 років'),
        'T': ('Степанов', 'книжка Л. Степанова «Безсмертя батьків», 1968'),
        'G': ('Газети', 'радянські газети й спогади 1927–1985 років'),
@@ -151,7 +151,7 @@ def bios():
 
 n_all = len(P); n_full = sum(p['full'] for p in P)
 n_case = sum('S' in p['src'] for p in P); n_sov = n_all - n_case
-REP = ['stepan-lyaskovets','mykola-lyaskovets','viacheslav-lyaskovets','oleksandr-kononchuk','mykola-hrytsiuk','hnat-nashora','hryhorii-nashora','fedir-rokka','mykola-yefimov','ivan-los','yeremiia-sheremeta','serhii-lyaskovets']
+REP = ['stepan-lyaskovets','mykola-lyaskovets','viacheslav-lyaskovets','oleksandr-kononchuk','mykola-hrytsiuk','hnat-nashora','hryhorii-nashora','fedir-rokka','mykola-yefimov','ivan-los','yeremiia-sheremeta','serhii-lyaskovets','fedir-kozubovskyi']
 assert all(i in byid for i in REP)
 n_rep = len(REP)
 def k25_html():

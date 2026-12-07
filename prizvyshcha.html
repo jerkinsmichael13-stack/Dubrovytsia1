@@ -293,7 +293,7 @@ function page(b){
       '</tbody></table></div>' + more('tWw', b.ww.length, LIM.ww) + '<p class="ds-note" style="margin-top:1rem"><a href="persha-svitova.html">Увесь список мешканців у розділі «Перша світова» →</a></p></section>';
   }
   if (b.w18.length) {
-    h += '<section class="ds-sec"><div class="ds-sh"><b>§ ' + (++sec) + '</b><h2>1918 · учасники Дубровицького повстання</h2><span>' + b.w18.length + ' ' + plural(b.w18.length, 'особа', 'особи', 'осіб') + '</span></div>' +
+    h += '<section class="ds-sec"><div class="ds-sh"><b>§ ' + (++sec) + '</b><h2>1918 · Дубровицьке повстання: учасники й розшукувані</h2><span>' + b.w18.length + ' ' + plural(b.w18.length, 'особа', 'особи', 'осіб') + '</span></div>' +
       '<p class="ds-note">Люди з реєстру учасників повстання. У кожній біографії окремо подано, що про людину пишуть польська кримінальна справа, книжка Л. Степанова, газети, родинні папери й архівні довідки, зокрема про долю після 1925 року.</p>' +
       '<div class="sp-scroll"><table class="sp-tbl sp-w18"><thead><tr><th>Особа</th><th>Роки життя</th><th>Поселення</th><th>Хто в повстанні</th></tr></thead><tbody>' +
       b.w18.map(function(x){ var u = 'povstantsi-1918.html#p-' + x[6]; return '<tr><td>' + (x[7] ? '<img class="sp-por" src="' + esc(x[7]) + '" alt="" loading="lazy">' : '') + '<span><a href="' + u + '">' + esc(x[0]) + '</a>' + (x[1] ? '<span class="sp-fam">' + esc(x[1]) + '</span>' : '') + '</span></td><td>' + esc(x[2] || '—') + '</td><td>' + (x[5] ? '<a href="poselennia.html?p=' + x[5] + '">' + esc(x[4]) + '</a>' : esc(x[4] || '—')) + '</td><td>' + esc(x[3]) + ' · <a href="' + u + '">біографія →</a></td></tr>'; }).join('') +
