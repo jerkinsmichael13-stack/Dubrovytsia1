@@ -168,7 +168,7 @@ seen = set()
 for ph in PHOTOS:
     u = ph.get('imageUrl')
     if not u or u in seen: continue
-    seen.add(u); add('photo', ph.get('title', 'Світлина'), 'Фотоархів' + (' · ' + str(ph['date']) if ph.get('date') and str(ph['date']) != '2026' else ''), 'photo-archive.html?photo=' + pid(u))
+    seen.add(u); add('photo', ph.get('title', 'Світлина'), 'Фотоархів' + (' · ' + ph['place'] if ph.get('place') else '') + (' · ' + str(ph['date']) if ph.get('date') and str(ph['date']) != '2026' else ''), 'photo-archive.html?photo=' + pid(u), ph.get('place', ''))
 # люди з газет: зводимо варіанти одного прізвища
 def surname(n):
     n = re.sub(r'\(.*?\)', ' ', n); n = re.sub(r'^(граф|графиня|пан|пані|князь|ксьондз|поручник|майор|полковник|губернатор|о\.|прот\.)\s+', '', n.strip(), flags=re.I)

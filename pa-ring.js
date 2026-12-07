@@ -20,7 +20,7 @@
 
   /* ── вибір світлин: рівно по хронології, без перекосу в один рік ── */
   function pick(all, n) {
-    var ok = all.filter(function (p) { return p.exact && !p.trap && p.year >= 1800 && p.year < 2025 && /i\.imgur\.com\//.test(p.src) && p.cat !== 'aerial'; });
+    var ok = all.filter(function (p) { return p.exact && !p.trap && p.year >= 1800 && p.year < 2025 && /i\.imgur\.com\//.test(p.src) && p.cat !== 'aerial' && !p.place; });
     ok.sort(function (a, b) { return a.year - b.year || a.order - b.order; });
     var per = {}, cand = [];
     ok.forEach(function (p) { var k = p.year; if ((per[k] || 0) < 2) { per[k] = (per[k] || 0) + 1; cand.push(p); } });
