@@ -272,6 +272,7 @@
   var vl = document.getElementById('vlada');
   if (vl) {
     var rows = {}; [].forEach.call(vl.querySelectorAll('.w18-vl-list li'), function(li){ rows[li.getAttribute('data-e')] = li; });
+    var vlList = vl.querySelector('.w18-vl-list'); if (vlList) vlList.style.setProperty('--vl-rows', Math.ceil(vlList.children.length / 2));
     var segs = vl.querySelectorAll('[data-e]');
     var pick = function(e, scroll){
       [].forEach.call(segs, function(s){ s.classList.toggle('on', s.getAttribute('data-e') === e && s.tagName !== 'LI'); });
