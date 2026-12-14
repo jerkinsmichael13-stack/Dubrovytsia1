@@ -124,12 +124,20 @@ a, button, [role="button"], input, select, textarea,
 .hx-full{display:inline-flex;align-items:center;gap:.5rem;flex:0 0 auto;padding:.65rem 1.05rem;border-radius:999px;border:1px solid rgba(244,233,200,.24);background:rgba(23,18,11,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 .76rem var(--ds-body);color:#f4e9c8;text-decoration:none;transition:border-color .2s,background .2s}
 .hx-full:hover{border-color:var(--ds-gold-hi);background:rgba(23,18,11,.75)}
 .hx-full svg{width:15px;height:15px}
+.hx-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;flex:0 0 auto}
+.hx-tg{display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.05rem;border-radius:999px;border:1px solid rgba(212,178,90,.5);background:rgba(23,18,11,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#f4e9c8;font:500 .8rem var(--ds-body);cursor:pointer;transition:border-color .2s,background .2s}
+.hx-tg:hover{border-color:var(--ds-gold-hi);background:rgba(23,18,11,.75)}
+.hx-tg:focus-visible{outline:2px solid var(--ds-gold-hi);outline-offset:2px}
+.hx-tg svg{width:15px;height:15px;color:var(--ds-gold-hi)}
+.hx-tg[aria-pressed="true"] svg{color:currentColor}
+.hx-stage.nogl .hx-tg{display:none}
+.hx-stage.off .hx-3d{display:none}.hx-stage.off .hx-poster{opacity:1}.hx-stage.off .hx-hint{opacity:0}
 .hx-hint{position:absolute;right:3%;top:3%;height:2.1rem;display:flex;align-items:center;gap:.45rem;margin:0;font:400 .74rem var(--ds-body);color:rgba(244,233,200,.85);text-shadow:0 1px 8px rgba(10,8,4,.75);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .6s}
 .hx-hint svg{width:16px;height:16px}
 .hx-stage.live .hx-hint{opacity:1}.hx-stage.touched .hx-hint{opacity:0}
 .hx-stage.nogl .hx-hint{display:none}
 @media(max-width:980px){.hx-stage{height:calc(min(108vw,600px) + 6.5rem);min-height:440px;margin:0 -1rem}.hx-3d,.hx-poster{height:calc(100% - 6.5rem)}.hx-stage::after{display:none}.hx-cap{bottom:.4rem;left:1rem;right:1rem}}
-@media(max-width:600px){.hx-cap{flex-direction:column;align-items:flex-start;gap:.7rem}.hx-hint{top:3.4rem;left:3%;right:auto}}
+@media(max-width:600px){.hx-cap{flex-direction:column;align-items:flex-start;gap:.7rem}.hx-btns{justify-content:flex-start}.hx-hint{top:3.4rem;left:3%;right:auto}}
 @media(prefers-reduced-motion:reduce){.hx-new i{animation:none}}
 .wn-lens{position:relative;display:block;width:clamp(150px,30%,250px);margin:-.4rem -.4rem 0 0}
 .wn-lens .ds-lens{width:100%}
@@ -333,8 +341,8 @@ a, button, [role="button"], input, select, textarea,
                 <span class="hx-new"><i></i>3D-реконструкція</span>
                 <p class="hx-hint" id="hxHint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10c0-2 3-3.5 7-3.5s7 1.5 7 3.5-3 3.5-7 3.5"/><path d="M12 11.4 10 13.5l2 2.1"/></svg>Потягніть, щоб обернути</p>
                 <div class="hx-cap">
-                    <div><b id="hxTitle">«Бібліотека» Плятерів у Воробині</b><small id="hxSub">знищена в Другу світову · 3D за старими світлинами</small></div>
-                    <a class="hx-full" id="hxFull" href="worobin-3d.html">Розглянути зблизька <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10"/></svg></a>
+                    <div><b id="hxTitle">«Бібліотека» Плятерів у Воробині</b><small id="hxSub">3D за старими світлинами</small></div>
+                    <div class="hx-btns"><button type="button" class="hx-tg" id="hx3dTg" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></svg><span>Увімкнути 3D</span></button><a class="hx-full" id="hxFull" href="worobin-3d.html">Розглянути зблизька <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10"/></svg></a></div>
                 </div>
             </div>
             <script src="x3d-loader.js" defer></script>
@@ -350,7 +358,7 @@ a, button, [role="button"], input, select, textarea,
                          sub: "збудована 1861 · пам'ятка національного значення", alt: 'Церква Різдва Пресвятої Богородиці в Дубровиці — 3D-модель',
                          aria: '3D-модель церкви Різдва Богородиці. Потягніть убік, щоб обернути.', opts: {view: [-50, 14, 46], targetY: 13.2, fit: innerWidth < 980 ? 1.04 : 1.0}},
                 worobin: {js: 'worobin-3d.js', g: 'Worobin3D', poster: 'worobin-3d-poster.webp', href: 'worobin-3d.html', title: '«Бібліотека» Плятерів у Воробині',
-                         sub: 'знищена в Другу світову · 3D за старими світлинами', alt: '«Бібліотека» Плятерів у Воробині — 3D-модель',
+                         sub: '3D за старими світлинами', alt: '«Бібліотека» Плятерів у Воробині — 3D-модель',
                          aria: '3D-модель «Бібліотеки» у Воробині серед краєвиду над Горинню. Потягніть убік, щоб обернути.', land: 'hero-worobin.js', landM: true, landPoster: (function(){                         // a still of the same scene: the hour and the season over Dubrovytsia, a wide or a tall frame
                            var h = 12, mo = 7; try { h = +new Date().toLocaleString('en-GB', {timeZone: 'Europe/Kyiv', hour: '2-digit', hour12: false}) % 24; mo = +new Date().toLocaleString('en-GB', {timeZone: 'Europe/Kyiv', month: 'numeric'}); } catch (e){}
                            var se = mo === 12 || mo <= 2 ? 'winter' : mo >= 9 ? 'autumn' : 'summer', E = {summer: [5, 19, 21], autumn: [6, 17, 19], winter: [7, 15, 17]}[se];
@@ -1163,7 +1171,8 @@ g.ULB={open:open,close:close,nav:nav,
   if (box) { for (var n = 1; n <= 5; n++) { var i = document.createElement('i'); box.appendChild(i); lens(i, n); } }
   var WL = document.getElementById('wnLens');
   if (WL) { if ('IntersectionObserver' in window) { var wo = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { WL.classList.add('in'); wo.disconnect(); } }, { threshold: .35 }); wo.observe(WL); } else WL.classList.add('in'); }
-  /* 3D-модель костелу в обкладинці: підвантажується після першого показу сторінки */
+  /* 3D-модель в обкладинці: за замовчуванням вимкнена (на слабких комп'ютерах вона гальмує), показуємо світлину сцени.
+     Кнопка «Увімкнути 3D» вантажить модель; вибір запам'ятовується в браузері. «Вимкнути 3D» ховає полотно, і модель перестає малюватися. */
   var st = document.getElementById('hxStage'), cv = document.getElementById('hx3d');
   function idle(f){ (window.requestIdleCallback || function(g){ setTimeout(g, 250); })(f, { timeout: 1200 }); }
   function mount3d(){
@@ -1206,7 +1215,19 @@ g.ULB={open:open,close:close,nav:nav,
     addEventListener('pageshow', function(ev){ var v = document.getElementById('hxVeil'); if (ev.persisted && v) v.remove(); });
   }
   var nc = navigator.connection; if (nc && (nc.saveData || /(^|-)2g$/.test(nc.effectiveType || ''))) { st.classList.add('nogl'); cv = null; }
-  if (st && cv) { if (document.readyState === 'complete') idle(mount3d); else addEventListener('load', function(){ idle(mount3d); }); }
+  var tg = document.getElementById('hx3dTg'), mounted = false;
+  function pref(v){ try { if (v === undefined) return localStorage.getItem('hx3d'); localStorage.setItem('hx3d', v); } catch (e){} }
+  function set3d(on){
+    st.classList.toggle('off', !on);
+    if (tg){ tg.setAttribute('aria-pressed', on ? 'true' : 'false'); tg.querySelector('span').textContent = on ? 'Вимкнути 3D' : 'Увімкнути 3D'; }
+    if (on && !mounted){ mounted = true; mount3d(); }
+  }
+  if (st && cv){
+    var want = pref() === 'on';
+    set3d(false);
+    if (want){ var go = function(){ idle(function(){ set3d(true); }); }; if (document.readyState === 'complete') go(); else addEventListener('load', go); }
+    if (tg) tg.addEventListener('click', function(){ var on = st.classList.contains('off'); pref(on ? 'on' : 'off'); set3d(on); });
+  }
   var f = document.getElementById('hxSearch'), q = document.getElementById('hxQ');
   function run(v){ if (window.dxSearch) window.dxSearch(v); }
   if (f) f.addEventListener('submit', function(e){ e.preventDefault(); run(q.value); });
