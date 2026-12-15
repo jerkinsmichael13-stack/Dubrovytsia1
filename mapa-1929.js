@@ -69,7 +69,7 @@ L.marker(ll(byId.vysotsk.x, -36), {
 /* ── Позначки з підписами ── */
 var TOWNS = { dubrovytsia: 1, vysotsk: 1, berezhnytsia: 1 };
 function rank(p){ return TOWNS[p.id] ? 0 : (p.st === 'entry' ? 1 : (p.st === 'mention' ? 2 : 3)); }
-function prio(p){ return rank(p) * 100000 - (p.pop || p.h || 0); }
+function prio(p){ return rank(p) * 100000 - (p.pop || 0); }
 function dotClass(p){ return 'pl-dot st-' + p.st + (TOWNS[p.id] ? ' town' : ''); }
 
 var markers = {};
@@ -100,7 +100,6 @@ function plEl(id){ var m = markers[id], e = m && m.getElement(); return e && e.q
 function peek(p){
     var line = [];
     if (p.pop) line.push(fmt(p.pop) + ' ' + plural(p.pop, 'мешканець', 'мешканці', 'мешканців'));
-    if (p.h) line.push(fmt(p.h) + ' ' + plural(p.h, 'будинок', 'будинки', 'будинків') + ' на мапі');
     var gs = placeGroups(p);
     var rows = gs.map(function(g){ return '<li class="g-' + g + '">' + icon(g) + '<span>' + esc(gById[g].uk) + '</span><b>' + p.c[g] + '</b></li>'; }).join('');
     var st = p.st === 'entry' ? '' : (p.st === 'mention' ? '<p class="pk-st">Згадано в записі гміни</p>' : '<p class="pk-st">У адресних книгах немає</p>');
@@ -338,7 +337,7 @@ function renderList(){
         items.forEach(function(p){
             shown++;
             var dim = filt && !(p.c && p.c[filt]);
-            var meta = p.off ? 'поза мапою' : (p.st === 'entry' ? (p.pop ? fmt(p.pop) : '') : (p.st === 'mention' ? 'згадано' : (p.h ? p.h + ' буд.' : '')));
+            var meta = p.off ? 'поза мапою' : (p.st === 'entry' ? (p.pop ? fmt(p.pop) : '') : (p.st === 'mention' ? 'згадано' : ''));
             html += '<button type="button" class="m-row st-' + p.st + (dim ? ' is-dim' : '') + (cur === p.id ? ' is-active' : '') + '" data-pid="' + p.id + '">' +
                 '<span class="' + dotClass(p) + '"></span><span class="m-row-n">' + esc(p.uk) + '</span>' +
                 '<span class="m-row-ic">' + miniIcons(p) + '</span><span class="m-row-m">' + esc(meta) + '</span></button>';
@@ -372,7 +371,6 @@ var drawer = $('mDrawer'), body = $('dBody'), orig = false;
 function figs(p){
     var f = [];
     if (p.pop) f.push([fmt(p.pop), plural(p.pop, 'мешканець', 'мешканці', 'мешканців') + ' за адресною книгою']);
-    if (p.h) f.push([fmt(p.h), plural(p.h, 'будинок', 'будинки', 'будинків') + ' на мапі']);
     if (p.km != null && p.stn) f.push([km(p.km), 'км до станції ' + p.stn]);
     if (!f.length) return '';
     return '<dl class="d-figs" style="--n:' + f.length + '">' + f.map(function(x){ return '<div><dd>' + x[0] + '</dd><dt>' + esc(x[1]) + '</dt></div>'; }).join('') + '</dl>';
@@ -397,7 +395,6 @@ function then(p){
     if (a.dvory) t1.push(a.dvory + ' ' + plural(a.dvory, 'двір', 'двори', 'дворів'));
     if (a.people) t1.push(fmt(a.people) + ' ' + plural(a.people, 'особа', 'особи', 'осіб'));
     var t2 = [];
-    if (p.h) t2.push(fmt(p.h) + ' буд.');
     if (p.pop) t2.push(fmt(p.pop) + ' ' + plural(p.pop, 'мешканець', 'мешканці', 'мешканців'));
     return '<div class="d-then"><p class="d-h">Тоді й тепер: 1798 і 1920-ті</p>' +
         row('1798', people1798, t1.join(', ') || 'є на атласі', 'y1') +
@@ -484,7 +481,7 @@ function card(p){
     } else {
         h += '<p class="d-adm">У адресних книгах 1929–1930 років цього села немає.</p>';
         h += figs(p);
-        h += '<p class="d-lead">Книга записувала лише села, де були ремісники, крамниці, млини чи великі маєтки. Про це село в ній нічого немає, але на мапі воно є' + (p.h ? ': ' + p.h + ' ' + plural(p.h, 'будинок', 'будинки', 'будинків') + '.' : '.') + '</p>';
+        h += '<p class="d-lead">Книга записувала лише села, де були ремісники, крамниці, млини чи великі маєтки. Про це село в ній нічого немає, але на мапі воно є.</p>';
         h += then(p);
     }
     return h;
