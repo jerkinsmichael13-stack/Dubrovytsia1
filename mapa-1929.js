@@ -9,13 +9,22 @@ P.forEach(function(p){ byId[p.id] = p; });
 G.forEach(function(g){ gById[g.id] = g; });
 
 var $ = function(id){ return document.getElementById(id); };
+var NB = ' ';
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB); }
 function plural(n, a, b, c){ var x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : (x >= 2 && x <= 4 && (y < 12 || y > 14)) ? b : c; }
 function km(v){ return String(v).replace('.', ','); }
-function villages(n){ return n + ' ' + plural(n, 'село', 'села', 'сіл'); }
+function villages(n){ return n + NB + plural(n, 'село', 'села', 'сіл'); }
+function records(n){ return fmt(n) + NB + plural(n, 'запис', 'записи', 'записів'); }
+function people(n){ return fmt(n) + NB + plural(n, 'мешканець', 'мешканці', 'мешканців'); }
+function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function norm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[’'ʼ]/g, ''); }
+var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var COARSE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+var collator = window.Intl && Intl.Collator ? new Intl.Collator('uk') : null;
+function cmp(a, b){ return collator ? collator.compare(a, b) : a.localeCompare(b, 'uk'); }
 
-/* ── Значки підприємств ── */
+/* ── Значки занять ── */
 var ICON = {
     land:  '<path d="M3.5 10.5 12 4.5l8.5 6"/><path d="M5.8 10.5v8.5M9.6 10.5v8.5M14.4 10.5v8.5M18.2 10.5v8.5"/><path d="M3.5 19.5h17"/>',
     mill:  '<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="1.8"/><path d="M12 4.4v5.8M12 13.8v5.8M4.4 12h5.8M13.8 12h5.8M6.6 6.6l4.1 4.1M13.3 13.3l4.1 4.1M17.4 6.6l-4.1 4.1M10.7 13.3l-4.1 4.1"/>',
@@ -31,8 +40,11 @@ var ICON = {
     serv:  '<rect x="4.4" y="4.4" width="15.2" height="15.2" rx="3.2"/><path d="M12 8.2v7.6M8.2 12h7.6"/>'
 };
 function icon(g, cls){ return '<svg class="' + (cls || 'ic') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[g] + '</svg>'; }
+var ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 var ORDER_G = G.map(function(g){ return g.id; });
 function placeGroups(p){ return ORDER_G.filter(function(g){ return p.c && p.c[g]; }); }
+function byCount(p){ return placeGroups(p).sort(function(a, b){ return p.c[b] - p.c[a] || ORDER_G.indexOf(a) - ORDER_G.indexOf(b); }); }
+function popYear(p){ var e = (p.src || []).map(function(s){ return s.ed; }); return e.indexOf(1929) !== -1 || !e.length ? 1929 : 1930; }
 
 var root = document.querySelector('.m');
 var isMobile = function(){ return window.matchMedia('(max-width: 900px)').matches; };
@@ -57,75 +69,127 @@ D.sheets.forEach(function(s){
 });
 var ms = M.missing;
 L.rectangle(L.latLngBounds(ll(ms.x0, ms.y1), ll(ms.x1, ms.y0)), { className: 'm-missing', interactive: false }).addTo(map);
-L.marker(ll((ms.x0 + ms.x1) / 2, (ms.y0 + ms.y1) / 2), {
-    icon: L.divIcon({ className: 'm-note-l', html: '<b>Аркуш «' + esc(ms.uk) + '»</b>' + esc(ms.code) + '. Скану цього аркуша в нас немає.', iconSize: [240, 70], iconAnchor: [120, 35] }),
+L.marker(ll(ms.x0 + 60, ms.y0 + 60), {
+    icon: L.divIcon({ className: 'm-note-l tl', html: '<b>Аркуш «' + esc(ms.uk) + '»</b>' + esc(ms.code) + '. Скану цього аркуша в нас немає.', iconSize: [230, 70], iconAnchor: [0, 0] }),
     interactive: false, keyboard: false
 }).addTo(map);
 L.marker(ll(byId.vysotsk.x, -36), {
-    icon: L.divIcon({ className: 'm-note-l', html: '<b>Вище — аркуш «Городно»</b>Його в нас немає: Тумень і Городище поза мапою.', iconSize: [380, 46], iconAnchor: [190, 46] }),
+    icon: L.divIcon({ className: 'm-note-l ct', html: '<b>Вище — аркуш «Городно»</b>Його в нас немає: Тумень і Городище поза мапою.', iconSize: [380, 46], iconAnchor: [190, 46] }),
     interactive: false, keyboard: false
 }).addTo(map);
 
 /* ── Позначки з підписами ── */
 var TOWNS = { dubrovytsia: 1, vysotsk: 1, berezhnytsia: 1 };
 function rank(p){ return TOWNS[p.id] ? 0 : (p.st === 'entry' ? 1 : (p.st === 'mention' ? 2 : 3)); }
-function prio(p){ return rank(p) * 100000 - (p.pop || 0); }
+function prio(p){ return rank(p) * 100000 - (p.n || 0) * 10 - (p.pop || 0) / 1000; }
 function dotClass(p){ return 'pl-dot st-' + p.st + (TOWNS[p.id] ? ' town' : ''); }
+/* розмір позначки залежить від кількості записів у книзі */
+function dotSize(p){
+    if (p.st === 'absent') return 7;
+    var s = 5 + 1.7 * Math.log2((p.n || 0) + 1);
+    if (p.st === 'mention') s = Math.max(9, s);
+    if (TOWNS[p.id]) s = Math.max(15, s);
+    return Math.round(Math.max(7, s));
+}
+function stWord(p){ return TOWNS[p.id] ? 'містечко' : (p.st === 'entry' ? 'село' : (p.st === 'mention' ? 'згадане в записі гміни' : 'немає в адресних книгах')); }
 
 var markers = {};
 P.forEach(function(p){
     if (p.x == null) return;
-    var gs = placeGroups(p);
+    var gs = byCount(p);
     var CAP = 6, shown = gs.length > CAP ? gs.slice(0, CAP - 1) : gs;
     var ics = shown.map(function(g){ return '<i class="g-' + g + '">' + icon(g) + '</i>'; }).join('') +
         (gs.length > shown.length ? '<i class="pl-more">+' + (gs.length - shown.length) + '</i>' : '');
-    var html = '<div class="pl r' + rank(p) + '" data-id="' + p.id + '">' +
-        '<span class="' + dotClass(p) + '"></span>' +
-        '<span class="pl-txt"><b class="pl-n">' + esc(p.id === 'rudnia-berezhnytsia' ? 'Рудня' : p.uk) + '</b>' +
+    var s = dotSize(p);
+    var html = '<div class="pl r' + rank(p) + '" data-id="' + p.id + '" style="--r:' + (s / 2) + 'px">' +
+        '<span class="' + dotClass(p) + '" style="--s:' + s + 'px"></span>' +
+        '<span class="pl-txt"><b class="pl-n">' + esc(p.uk) + '</b>' +
         (ics ? '<span class="pl-ic">' + ics + '</span>' : '') +
         '<span class="pl-badge"></span></span></div>';
     var m = L.marker(ll(p.x, p.y), {
         icon: L.divIcon({ className: 'm-pl', html: html, iconSize: [0, 0], iconAnchor: [0, 0] }),
-        keyboard: true, title: p.uk, riseOnHover: true, zIndexOffset: (4 - rank(p)) * 100
+        keyboard: false, riseOnHover: true, zIndexOffset: (4 - rank(p)) * 100
     }).addTo(map);
+    var el = m.getElement();
+    if (el) el.setAttribute('aria-label', p.uk + ', ' + stWord(p) + (p.n ? ', ' + records(p.n) : ''));
     m.bindTooltip(function(){ return peek(p); }, { direction: 'top', offset: [0, -14], className: 'm-peek', opacity: 1 });
     m.on('click', function(){ select(p.id, { from: 'map' }); });
-    m.on('mouseover', function(){ hot(p.id, true); });
+    m.on('mouseover', function(){ aimTip(p.id); hot(p.id, true); });
     m.on('mouseout', function(){ hot(p.id, false); });
-    m.on('keypress', function(e){ if (e.originalEvent.key === 'Enter') select(p.id, { from: 'map' }); });
     markers[p.id] = m;
 });
 function plEl(id){ var m = markers[id], e = m && m.getElement(); return e && e.querySelector('.pl'); }
+function onTop(id, on){ var m = markers[id], e = m && m.getElement(); if (e) e.classList.toggle('on-top', on); }
 
+/* підказка не повинна ховатися за верхнім краєм мапи */
+function aimTip(id){
+    var m = markers[id]; if (!m) return;
+    var t = m.getTooltip(), pt = map.latLngToContainerPoint(m.getLatLng());
+    var right = Math.min(drawerLeft(), map.getSize().x) - (isMobile() ? 0 : 170);
+    if (pt.x > right - 150) { t.options.direction = 'left'; t.options.offset = [-14, 0]; }
+    else if (pt.x < panelRight() + 150) { t.options.direction = 'right'; t.options.offset = [14, 0]; }
+    else if (pt.y < 300) { t.options.direction = 'bottom'; t.options.offset = [0, 14]; }
+    else { t.options.direction = 'top'; t.options.offset = [0, -14]; }
+    if (m.isTooltipOpen()) t.update();
+}
+
+function landHa(p){ return p.ha ? fmt(p.ha) + NB + 'га' : ''; }
 function peek(p){
-    var line = [];
-    if (p.pop) line.push(fmt(p.pop) + ' ' + plural(p.pop, 'мешканець', 'мешканці', 'мешканців'));
-    var gs = placeGroups(p);
-    var rows = gs.map(function(g){ return '<li class="g-' + g + '">' + icon(g) + '<span>' + esc(gById[g].uk) + '</span><b>' + p.c[g] + '</b></li>'; }).join('');
-    var st = p.st === 'entry' ? '' : (p.st === 'mention' ? '<p class="pk-st">Згадано в записі гміни</p>' : '<p class="pk-st">У адресних книгах немає</p>');
-    return '<div class="pk"><p class="pk-n">' + esc(p.uk) + '</p>' + (line.length ? '<p class="pk-l">' + line.join(', ') + '</p>' : '') + st +
-        (rows ? '<ul class="pk-g">' + rows + '</ul>' : '') + '<p class="pk-h">Натисніть, щоб відкрити картку</p></div>';
+    var lines = [];
+    if (p.pop) lines.push(people(p.pop) + ', ' + popYear(p));
+    var st = p.st === 'entry' ? '' : (p.st === 'mention' ? '<p class="pk-st">Згадано в записі гміни</p>' : '<p class="pk-st">В адресних книгах немає</p>');
+    var gs = byCount(p), top = gs.slice(0, 5);
+    var rows = top.map(function(g){
+        var v = g === 'land' && p.ha ? landHa(p) : p.c[g];
+        return '<li class="g-' + g + '">' + icon(g) + '<span>' + esc(gById[g].uk) + '</span><b>' + v + '</b></li>';
+    }).join('');
+    var more = gs.length > top.length ? '<p class="pk-more">ще ' + (gs.length - top.length) + NB + plural(gs.length - top.length, 'група', 'групи', 'груп') + ' — у картці</p>' : '';
+    var a = p.atlas;
+    if (p.st === 'absent' && a && a.people) lines.push('1798: ' + people(a.people));
+    var hint = p.st === 'absent' ? 'Натисніть, щоб побачити 1798 рік' : 'Натисніть, щоб відкрити картку';
+    return '<div class="pk"><p class="pk-n">' + esc(p.uk) + '</p>' + (lines.length ? '<p class="pk-l">' + lines.join('<br>') + '</p>' : '') + st +
+        (rows ? '<p class="pk-k">Записів у книзі</p><ul class="pk-g">' + rows + '</ul>' + more : '') + '<p class="pk-h">' + hint + '</p></div>';
 }
 
 /* межі району */
 var raionPts = P.filter(function(p){ return p.x != null && p.raion !== false; }).map(function(p){ return ll(p.x, p.y); });
 var RAION = L.latLngBounds(raionPts);
-function padFor(){
-    if (isMobile()) return { tl: [20, 20], br: [20, 20] };
+function panelRight(){
+    if (isMobile()) return 0;
     var r = root.getBoundingClientRect(), pl = root.querySelector('.m-panel').getBoundingClientRect();
-    var left = pl.right - r.left + 24;
-    var right = root.classList.contains('has-drawer') ? 430 : 80;
-    return { tl: [left, 40], br: [right, 40] };
+    return pl.right - r.left;
+}
+function drawerLeft(){
+    var r = root.getBoundingClientRect();
+    if (isMobile() || !root.classList.contains('has-drawer')) return r.width;
+    return $('mDrawer').getBoundingClientRect().left - r.left;
+}
+function padFor(){
+    if (isMobile()) {
+        var sheet = root.classList.contains('has-drawer') ? Math.min($('mDrawer').getBoundingClientRect().height, map.getSize().y * .6) : 0;
+        return { tl: [12, 12], br: [12, 12 + sheet] };
+    }
+    var r = root.getBoundingClientRect();
+    return { tl: [panelRight() + 24, 40], br: [r.width - drawerLeft() + 70, 40] };
 }
 function fit(b, opts){
     var pd = padFor();
-    map.fitBounds(b, Object.assign({ paddingTopLeft: pd.tl, paddingBottomRight: pd.br, animate: !!(opts && opts.animate) }, opts || {}));
+    map.fitBounds(b, Object.assign({ paddingTopLeft: pd.tl, paddingBottomRight: pd.br, animate: !RM && !!(opts && opts.animate) }, opts || {}, RM ? { animate: false } : {}));
 }
 var fitZ = 0;
 function setFitZoom(){
     var pd = padFor();
     fitZ = map.getBoundsZoom(RAION, false, L.point(pd.tl[0] + pd.br[0], pd.tl[1] + pd.br[1]));
-    map.setMinZoom(Math.max(0, map.getBoundsZoom(FULL, false, L.point(40, 40)) - .5));
+    if (isMobile()) {
+        /* на телефоні мапа заповнює екран без темних полів */
+        map.setMaxBounds(FULL);
+        map.options.maxBoundsViscosity = 1;
+        map.setMinZoom(Math.max(0, map.getBoundsZoom(FULL, true)));
+    } else {
+        map.setMaxBounds(FULL.pad(0.18));
+        map.options.maxBoundsViscosity = 0;
+        map.setMinZoom(Math.max(0, map.getBoundsZoom(FULL, false, L.point(40, 40)) - .5));
+    }
 }
 
 /* ── Розміщення підписів: без накладань ── */
@@ -136,11 +200,13 @@ function zoomLevel(){
     root.classList.remove('zl-0', 'zl-1', 'zl-2');
     root.classList.add('zl-' + zl);
 }
-var raf = 0;
+var raf = 0, labelsOn = true;
 function schedulePlace(){ if (!raf) raf = requestAnimationFrame(function(){ raf = 0; placeLabels(); }); }
+function isMatch(p){ return !!(filt && p.c && p.c[filt]); }
 function wants(p){
     if (cur === p.id) return true;
-    if (filt) return !!(p.c && p.c[filt]);
+    if (!labelsOn) return false;
+    if (filt) return isMatch(p);
     if (zl === 0 && isMobile() && rank(p) === 3) return false;
     return true;
 }
@@ -150,85 +216,123 @@ function placeLabels(){
         var pt = map.latLngToContainerPoint(ll(p.x, p.y));
         return { p: p, pt: pt, el: plEl(p.id) };
     }).filter(function(o){ return o.el && o.pt.x > -200 && o.pt.y > -80 && o.pt.x < size.x + 200 && o.pt.y < size.y + 80; });
-    list_.forEach(function(o){ var r = o.p.st === 'absent' ? 4 : 7; dots.push({ x0: o.pt.x - r, y0: o.pt.y - r, x1: o.pt.x + r, y1: o.pt.y + r, id: o.p.id, rk: rank(o.p), dim: !!filt && !(o.p.c && o.p.c[filt]) }); });
+    list_.forEach(function(o){
+        var r = dotSize(o.p) / 2 + 2;
+        dots.push({ x: o.pt.x, y: o.pt.y, r: r, id: o.p.id, rk: rank(o.p), dim: !!filt && !isMatch(o.p) });
+    });
     list_.sort(function(a, b){
-        var sa = (cur === a.p.id ? -1e9 : 0) + (filt && a.p.c[filt] ? -1e6 - a.p.c[filt] * 1000 : 0) + prio(a.p);
-        var sb = (cur === b.p.id ? -1e9 : 0) + (filt && b.p.c[filt] ? -1e6 - b.p.c[filt] * 1000 : 0) + prio(b.p);
+        var sa = (cur === a.p.id ? -1e9 : 0) + (isMatch(a.p) ? -1e6 - a.p.c[filt] * 1000 : 0) + prio(a.p);
+        var sb = (cur === b.p.id ? -1e9 : 0) + (isMatch(b.p) ? -1e6 - b.p.c[filt] * 1000 : 0) + prio(b.p);
         return sa - sb;
     });
     function hit(r, own, rk){
         for (var i = 0; i < placed.length; i++) { var q = placed[i]; if (r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0) return true; }
         for (var j = 0; j < dots.length; j++) {
             var d = dots[j];
-            if (d.id === own || d.dim || (d.rk > rk && rk < 2)) continue;
-            if (r.x0 < d.x1 && r.x1 > d.x0 && r.y0 < d.y1 && r.y1 > d.y0) return true;
+            if (d.id === own || d.dim) continue;
+            /* позначки сіл із записом не перекриваємо ніколи; малі — тільки назвою містечка й так, щоб центр лишався відкритим */
+            var rr = d.rk <= 1 ? d.r : (rk === 0 ? 3 : d.r);
+            if (r.x0 < d.x + rr && r.x1 > d.x - rr && r.y0 < d.y + rr && r.y1 > d.y - rr) return true;
         }
         return false;
     }
     var cr = map.getContainer().getBoundingClientRect();
-    map.getContainer().querySelectorAll('.m-note-l').forEach(function(n){
+    /* підписи не заходять під примітки, кнопки й панелі поверх мапи */
+    var obst = [].slice.call(map.getContainer().querySelectorAll('.m-note-l'))
+        .concat([].slice.call(root.querySelectorAll('.m-tools > .m-zoom, .m-tools > .m-pill, .m-scale, .m-filter.is-on, .m-off:not([hidden]) > *')));
+    if (!isMobile()) { obst.push(root.querySelector('.m-panel')); if (root.classList.contains('has-drawer')) obst.push($('mDrawer')); }
+    obst.forEach(function(n){
         var r = n.getBoundingClientRect();
-        if (r.width) placed.push({ x0: r.left - cr.left, y0: r.top - cr.top, x1: r.right - cr.left, y1: r.bottom - cr.top });
+        if (r.width) placed.push({ x0: r.left - cr.left - 4, y0: r.top - cr.top - 4, x1: r.right - cr.left + 4, y1: r.bottom - cr.top + 4 });
     });
     var TRY = [[1, 0], [-1, 0], [1, -7], [1, 7], [-1, -7], [-1, 7], [1, -13], [1, 13], [-1, -13], [-1, 13]];
-    list_.forEach(function(o){
-        var el = o.el, txt = el.querySelector('.pl-txt');
-        el.classList.remove('lh', 'left');
-        txt.style.marginTop = '';
-        if (!wants(o.p)) { el.classList.add('lh'); return; }
-        var rk = rank(o.p), w = txt.offsetWidth, h = txt.offsetHeight, gap = 10, top = o.pt.y + txt.offsetTop;
+    function attempt(o, txt, rk){
+        var w = txt.offsetWidth, h = txt.offsetHeight, gap = Math.max(10, dotSize(o.p) / 2 + 5), top = o.pt.y + txt.offsetTop;
         for (var i = 0; i < TRY.length; i++) {
             var side = TRY[i][0], dy = TRY[i][1];
             var box = side > 0
                 ? { x0: o.pt.x + gap - 3, y0: top + dy - 2, x1: o.pt.x + gap + w + 3, y1: top + dy + h + 2 }
                 : { x0: o.pt.x - gap - w - 3, y0: top + dy - 2, x1: o.pt.x - gap + 3, y1: top + dy + h + 2 };
-            if (!hit(box, o.p.id, rk)) {
+            if (box.x0 >= 2 && box.x1 <= size.x - 2 && !hit(box, o.p.id, rk)) {
                 placed.push(box);
-                if (side < 0) el.classList.add('left');
+                if (side < 0) o.el.classList.add('left');
                 if (dy) txt.style.marginTop = dy + 'px';
-                return;
+                return true;
             }
         }
-        if (cur === o.p.id || rk === 0) placed.push({ x0: o.pt.x + gap - 3, y0: top - 2, x1: o.pt.x + gap + w + 3, y1: top + h + 2 });
-        else el.classList.add('lh');
+        return false;
+    }
+    list_.forEach(function(o){
+        var el = o.el, txt = el.querySelector('.pl-txt'), rk = rank(o.p), match = isMatch(o.p);
+        el.classList.remove('lh', 'left', 'sm', 'bo');
+        txt.style.marginTop = '';
+        if (!wants(o.p)) { el.classList.add('lh'); return; }
+        if (attempt(o, txt, rk)) return;
+        /* спершу зменшуємо назву, а не ховаємо її */
+        if (rk <= 1 || match) { el.classList.add('sm'); if (attempt(o, txt, rk)) return; }
+        if (match && rk > 0 && cur !== o.p.id) {
+            /* у режимі фільтра село без місця лишається з самим числом */
+            el.classList.remove('sm'); el.classList.add('bo');
+            if (attempt(o, txt, rk)) return;
+            var w = txt.offsetWidth, h = txt.offsetHeight, top = o.pt.y + txt.offsetTop;
+            placed.push({ x0: o.pt.x + 7, y0: top - 2, x1: o.pt.x + 13 + w, y1: top + h + 2 });
+            return;
+        }
+        el.classList.remove('sm');
+        if (cur === o.p.id || rk === 0) {
+            var w2 = txt.offsetWidth, h2 = txt.offsetHeight, top2 = o.pt.y + txt.offsetTop;
+            placed.push({ x0: o.pt.x + 7, y0: top2 - 2, x1: o.pt.x + 13 + w2, y1: top2 + h2 + 2 });
+        } else el.classList.add('lh');
     });
 }
 
 function hot(id, on, fromList){
     var e = plEl(id), row = document.querySelectorAll('[data-pid="' + id + '"]');
     if (e) e.classList.toggle('is-hot', on);
+    onTop(id, on || cur === id);
     row.forEach(function(r){ r.classList.toggle('is-hot', on); });
     if (on) $('mHint').classList.add('is-off');
-    if (fromList && markers[id] && cur !== id) { if (on) markers[id].openTooltip(); else markers[id].closeTooltip(); }
+    if (fromList && markers[id] && cur !== id) { if (on) { aimTip(id); markers[id].openTooltip(); } else markers[id].closeTooltip(); }
 }
 
-/* ── Стара мапа: приглушена / оригінал ── */
+/* ── Інструменти: приглушення, підписи, аркуші ── */
 var soft = true;
+function pill(act){ return root.querySelector('.m-pill[data-act="' + act + '"]'); }
 function setSoft(v){
     soft = v; root.classList.toggle('soft', soft);
-    var b = root.querySelector('[data-zoom="soft"]');
-    if (b) { b.setAttribute('aria-pressed', String(!soft)); b.title = soft ? 'Показати мапу яскравіше' : 'Приглушити мапу'; }
+    var b = pill('soft');
+    if (b) b.setAttribute('aria-pressed', String(soft));
 }
 setSoft(true);
+function setLabels(v){
+    labelsOn = v; root.classList.toggle('no-lbl', !v);
+    var b = pill('labels'); if (b) b.setAttribute('aria-pressed', String(v));
+    schedulePlace();
+}
+function toggleSheets(force){
+    var box = $('mSheets'), b = pill('sheets'), on = force != null ? force : box.hidden;
+    box.hidden = !on; b.setAttribute('aria-expanded', String(on));
+    if (on) { box.style.top = (b.offsetTop + b.offsetHeight + 8) + 'px'; updIndex(); }
+}
 
 /* ── Схема аркушів і масштаб ── */
 var svg = $('mIndexSvg'), SC = 300 / M.W, NS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function showSheet(s){ fit(L.latLngBounds(ll(s.x0, s.y1), ll(s.x1, s.y0)), { animate: true }); }
 D.sheets.forEach(function(s){
     var g = el('g', { 'class': 'mi-cell', tabindex: '0', role: 'button', 'aria-label': 'Аркуш «' + s.uk + '», ' + s.year }, svg);
     var x = s.x0 * SC, y = s.y0 * SC, w = (s.x1 - s.x0) * SC, h = (s.y1 - s.y0) * SC;
     el('rect', { x: x + .5, y: y + .5, width: w - 1, height: h - 1, rx: 3 }, g);
-    var t = el('text', { x: x + 7, y: y + 20 }, g); t.textContent = s.uk;
-    var t2 = el('text', { x: x + 7, y: y + 33, 'class': 'y' }, g); t2.textContent = s.year;
-    var go = function(){ fit(L.latLngBounds(ll(s.x0, s.y1), ll(s.x1, s.y0)), { animate: true }); };
-    g.addEventListener('click', go);
-    g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    var t = el('text', { x: x + 8, y: y + 25 }, g); t.textContent = s.uk;
+    var t2 = el('text', { x: x + 8, y: y + 43, 'class': 'y' }, g); t2.textContent = s.year;
+    g.addEventListener('click', function(){ showSheet(s); });
+    g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showSheet(s); } });
 });
 (function(){
     var g = el('g', { 'class': 'mi-miss' }, svg);
     el('rect', { x: ms.x0 * SC + .5, y: ms.y0 * SC + .5, width: (ms.x1 - ms.x0) * SC - 1, height: (ms.y1 - ms.y0) * SC - 1, rx: 3 }, g);
-    var t = el('text', { x: ms.x0 * SC + 7, y: ms.y0 * SC + 20 }, g); t.textContent = ms.uk;
-    var t2 = el('text', { x: ms.x0 * SC + 7, y: ms.y0 * SC + 33 }, g); t2.textContent = 'скану немає';
+    var t = el('text', { x: ms.x0 * SC + 8, y: ms.y0 * SC + 25 }, g); t.textContent = ms.uk;
+    var t2 = el('text', { x: ms.x0 * SC + 8, y: ms.y0 * SC + 43 }, g); t2.textContent = 'скану немає';
 })();
 var view = el('rect', { 'class': 'mi-view', rx: 2 }, svg);
 function updIndex(){
@@ -237,48 +341,63 @@ function updIndex(){
     view.setAttribute('x', x); view.setAttribute('y', y);
     view.setAttribute('width', Math.max(2, x2 - x)); view.setAttribute('height', Math.max(2, y2 - y));
     var pxKm = (M.K / 111.2) * Math.pow(2, map.getZoom() - M.zmax);
+    var maxBar = isMobile() ? 70 : 110;
     var steps = [.25, .5, 1, 2, 5, 10, 20], k = steps[0];
-    for (var i = 0; i < steps.length; i++) { if (steps[i] * pxKm <= 110) k = steps[i]; }
+    for (var i = 0; i < steps.length; i++) { if (steps[i] * pxKm <= maxBar) k = steps[i]; }
     var bar = $('mScale');
     bar.querySelector('i').style.width = Math.round(k * pxKm) + 'px';
-    bar.querySelector('span').textContent = (k < 1 ? fmt(k * 1000) + ' м' : k + ' км');
+    bar.querySelector('span').textContent = (k < 1 ? fmt(k * 1000) + NB + 'м' : String(k).replace('.', ',') + NB + 'км');
 }
 
 /* ── Панель: «Що де було» ── */
 var filt = null, cur = null;
 var gl = $('mGroups');
 function groupStats(g){
-    var vs = P.filter(function(p){ return p.c && p.c[g]; }).sort(function(a, b){ return b.c[g] - a.c[g] || a.uk.localeCompare(b.uk, 'uk'); });
+    var vs = P.filter(function(p){ return p.c && p.c[g]; }).sort(function(a, b){ return b.c[g] - a.c[g] || cmp(a.uk, b.uk); });
     var total = vs.reduce(function(s, p){ return s + p.c[g]; }, 0);
     return { vs: vs, total: total };
 }
-function renderGroups(){
+function badgeText(p, g){
+    if (g === 'land' && p.village && (p.village.own || []).length) {
+        var a = (p.own || []).length, b = p.village.own.length;
+        return (a ? a + ' + ' : '') + b + ' у гміні';
+    }
+    return String(p.c[g]);
+}
+function renderGroups(focusG){
     gl.innerHTML = G.map(function(g){
         var s = groupStats(g.id), on = filt === g.id;
         var h = '<div class="gr g-' + g.id + (on ? ' is-on' : '') + '">' +
             '<button type="button" class="gr-b" data-g="' + g.id + '" aria-expanded="' + on + '">' +
             '<span class="gr-ic">' + icon(g.id) + '</span>' +
-            '<span class="gr-t"><b>' + esc(g.uk) + '</b><small>' + esc(g.sub) + '</small></span>' +
+            '<span class="gr-t"><b>' + esc(g.uk) + '</b>' + (g.sub ? '<small>' + esc(g.sub) + '</small>' : '') + '</span>' +
             '<span class="gr-n">' + villages(s.vs.length) + '</span></button>';
         if (on) {
             var max = s.vs.length ? s.vs[0].c[g.id] : 1;
             h += '<div class="gr-list">' + s.vs.map(function(p){
                 return '<button type="button" class="gr-v" data-pid="' + p.id + '"><span class="gr-vn">' + esc(p.uk) + (p.off ? ' <em>поза мапою</em>' : '') + '</span>' +
-                    '<span class="gr-bar"><i style="width:' + Math.max(6, Math.round(p.c[g.id] / max * 100)) + '%"></i></span><b>' + p.c[g.id] + '</b></button>';
+                    '<span class="gr-bar"><i style="width:' + Math.max(6, Math.round(p.c[g.id] / max * 100)) + '%"></i></span><b>' + esc(badgeText(p, g.id)) + '</b></button>';
             }).join('') + '</div>';
         }
         return h + '</div>';
     }).join('');
+    if (focusG) { var b = gl.querySelector('[data-g="' + focusG + '"]'); if (b) b.focus({ preventScroll: true }); }
 }
 gl.addEventListener('click', function(e){
     var v = e.target.closest('.gr-v'); if (v) { select(v.getAttribute('data-pid'), { from: 'list' }); return; }
-    var b = e.target.closest('.gr-b'); if (b) setFilter(b.getAttribute('data-g'));
+    var b = e.target.closest('.gr-b'); if (b) { setFilter(b.getAttribute('data-g'), { focus: true }); if (isMobile() && filt) scrollToMap(); }
 });
 gl.addEventListener('mouseover', function(e){ var v = e.target.closest('.gr-v'); if (v) hot(v.getAttribute('data-pid'), true, true); });
 gl.addEventListener('mouseout', function(e){ var v = e.target.closest('.gr-v'); if (v) hot(v.getAttribute('data-pid'), false, true); });
 
+function scrollToMap(){
+    var top = root.querySelector('.m-mapwrap').getBoundingClientRect().top + window.pageYOffset - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ds-hdr'), 10) || 68);
+    window.scrollTo({ top: Math.max(0, top), behavior: RM ? 'auto' : 'smooth' });
+}
+
 function setFilter(id, opts){
-    filt = (filt === id && !(opts && opts.force)) ? null : id;
+    opts = opts || {};
+    filt = (filt === id && !opts.force) ? null : id;
     root.classList.toggle('has-filter', !!filt);
     root.setAttribute('data-filter', filt || '');
     var bounds = [];
@@ -288,34 +407,41 @@ function setFilter(id, opts){
         e.classList.toggle('is-match', !!n);
         e.classList.toggle('is-dim', !!filt && !n);
         var bd = e.querySelector('.pl-badge');
-        bd.innerHTML = n ? icon(filt) + '<b>' + n + '</b>' : '';
+        bd.innerHTML = n ? icon(filt) + '<b>' + esc(badgeText(p, filt)) + '</b>' : '';
         bd.className = 'pl-badge' + (n ? ' g-' + filt : '');
         if (n && p.x != null) bounds.push(ll(p.x, p.y));
     });
-    var bar = $('mFilter');
+    var bar = $('mFilter'), off = $('mOff');
     if (filt) {
         $('mHint').classList.add('is-off');
         var s = groupStats(filt);
         $('mFilterIc').innerHTML = icon(filt);
         $('mFilterIc').className = 'mf-ic g-' + filt;
         $('mFilterName').textContent = gById[filt].uk;
-        $('mFilterCount').textContent = villages(s.vs.length) + ', ' + s.total + ' ' + plural(s.total, 'запис', 'записи', 'записів');
+        $('mFilterCount').textContent = villages(s.vs.length) + ', ' + records(s.total);
         bar.classList.add('is-on');
-        if (bounds.length > 1 && !(opts && opts.noFit)) fit(L.latLngBounds(bounds), { animate: true, maxZoom: fitZ + 1.25 });
+        var outs = s.vs.filter(function(p){ return p.off; });
+        off.hidden = !outs.length;
+        off.innerHTML = outs.length ? '<span>Поза аркушами:</span>' + outs.map(function(p){
+            return '<button type="button" class="g-' + filt + '" data-pid="' + p.id + '">' + esc(p.uk) + ' <b>' + esc(badgeText(p, filt)) + '</b></button>';
+        }).join('') : '';
+        if (bounds.length > 1 && !opts.noFit) fit(L.latLngBounds(bounds), { animate: true, maxZoom: fitZ + 1.25 });
         if (tab !== 'what') setTab('what');
-    } else bar.classList.remove('is-on');
-    renderGroups(); renderList();
+    } else { bar.classList.remove('is-on'); off.hidden = true; off.innerHTML = ''; }
+    renderGroups(opts.focus ? id : null); renderList();
+    if (!cur && history.replaceState) history.replaceState(null, '', filt ? '#f=' + filt : location.pathname + location.search);
     schedulePlace();
 }
 $('mFilterOff').addEventListener('click', function(){ if (filt) setFilter(filt); });
+$('mOff').addEventListener('click', function(e){ var b = e.target.closest('[data-pid]'); if (b) select(b.getAttribute('data-pid'), { from: 'list' }); });
 
-/* ── Панель: «Усі села» ── */
+/* ── Панель: «Усі села» і пошук ── */
 var LIST_GROUPS = [
     { id: 'Дубровиця', t: 'Гміна Дубровиця, Сарненський повіт' },
     { id: 'Висоцьк', t: 'Гміна Висоцьк, Столинський повіт' },
     { id: 'Любиковичі', t: 'Гміна Любиковичі, Сарненський повіт' },
     { id: 'other', t: 'Гміни Столин і Вичівка' },
-    { id: 'absent', t: 'Яких у книгах немає' }
+    { id: 'absent', t: 'Немає в адресних книгах' }
 ];
 function groupOf(p){
     if (p.st === 'absent') return 'absent';
@@ -323,105 +449,165 @@ function groupOf(p){
     return p.gm;
 }
 var ORDER = { entry: 0, mention: 1, absent: 2 };
-var list = $('mList'), query = '';
-function miniIcons(p){
-    return placeGroups(p).map(function(g){ return '<i class="g-' + g + '">' + icon(g) + '</i>'; }).join('');
-}
-function renderList(){
-    var q = query.trim().toLowerCase(), html = '', shown = 0;
+function listOrder(){
+    var out = [];
     LIST_GROUPS.forEach(function(g){
-        var items = P.filter(function(p){ return groupOf(p) === g.id && (!q || p.uk.toLowerCase().indexOf(q) !== -1); });
+        P.filter(function(p){ return groupOf(p) === g.id; })
+            .sort(function(a, b){ return (ORDER[a.st] - ORDER[b.st]) || ((TOWNS[b.id] ? 1 : 0) - (TOWNS[a.id] ? 1 : 0)) || cmp(a.uk, b.uk); })
+            .forEach(function(p){ out.push(p); });
+    });
+    return out;
+}
+/* усі люди й фірми для пошуку за прізвищем */
+var PEOPLE = [];
+P.forEach(function(p){
+    function add(it, d){ PEOPLE.push({ pid: p.id, n: it.n, o: it.o, d: d, k: norm(it.n) + ' ' + norm(it.o) }); }
+    (p.own || []).forEach(function(o){ add(o, 'маєток' + (o.ha ? ', ' + fmt(o.ha) + NB + 'га' : '')); });
+    (p.biz || []).forEach(function(b){ b.it.forEach(function(it){ add(it, it.d); }); });
+    var v = p.village || {};
+    (v.own || []).forEach(function(o){ add(o, 'маєток' + (o.ha ? ', ' + fmt(o.ha) + NB + 'га' : '')); });
+    (v.biz || []).forEach(function(b){ b.it.forEach(function(it){ add(it, it.d); }); });
+});
+var list = $('mList'), query = '';
+function placeMatch(p, q){ return norm(p.uk).indexOf(q) !== -1 || norm(p.pl).indexOf(q) !== -1; }
+function renderList(){
+    var q = norm(query.trim()), html = '', shown = 0;
+    if (!q) html += '<p class="m-colh"><span>Село</span><span>мешканців</span></p>';
+    LIST_GROUPS.forEach(function(g){
+        var items = listOrder().filter(function(p){ return groupOf(p) === g.id && (!q || placeMatch(p, q)); });
         if (!items.length) return;
-        items.sort(function(a, b){ return (ORDER[a.st] - ORDER[b.st]) || ((TOWNS[b.id] ? 1 : 0) - (TOWNS[a.id] ? 1 : 0)) || a.uk.localeCompare(b.uk, 'uk'); });
         html += '<p class="m-group">' + esc(g.t) + '</p>';
         items.forEach(function(p){
             shown++;
-            var dim = filt && !(p.c && p.c[filt]);
-            var meta = p.off ? 'поза мапою' : (p.st === 'entry' ? (p.pop ? fmt(p.pop) : '') : (p.st === 'mention' ? 'згадано' : ''));
+            var dim = filt && !isMatch(p);
+            var meta = p.st === 'entry' ? (p.pop ? fmt(p.pop) : '—') : (p.st === 'mention' ? 'у записі гміни' : '—');
+            var plHit = q && norm(p.uk).indexOf(q) === -1 && p.pl ? ' <em>' + esc(p.pl) + '</em>' : '';
             html += '<button type="button" class="m-row st-' + p.st + (dim ? ' is-dim' : '') + (cur === p.id ? ' is-active' : '') + '" data-pid="' + p.id + '">' +
-                '<span class="' + dotClass(p) + '"></span><span class="m-row-n">' + esc(p.uk) + '</span>' +
-                '<span class="m-row-ic">' + miniIcons(p) + '</span><span class="m-row-m">' + esc(meta) + '</span></button>';
+                '<span class="' + dotClass(p) + '"></span><span class="m-row-n">' + esc(p.uk) + (p.off ? ' <em>поза мапою</em>' : '') + plHit + '</span>' +
+                '<span class="m-row-m">' + esc(meta) + '</span></button>';
         });
     });
-    list.innerHTML = shown ? html : '<p class="m-empty">Такого села в списку немає.</p>';
+    if (q.length >= 3) {
+        var ppl = PEOPLE.filter(function(x){ return x.k.indexOf(q) !== -1; });
+        if (ppl.length) {
+            html += '<p class="m-group">Люди й фірми · ' + ppl.length + '</p>';
+            ppl.sort(function(a, b){ return cmp(a.n, b.n); }).slice(0, 80).forEach(function(x){
+                shown++;
+                html += '<button type="button" class="m-ppl" data-pid="' + x.pid + '" data-who="' + esc(x.o) + '"><b>' + esc(x.n) + '</b>' +
+                    '<span>' + esc(byId[x.pid].uk) + ': ' + esc(x.d) + (norm(x.n).indexOf(q) === -1 ? ' · у книзі: ' + esc(x.o) : '') + '</span></button>';
+            });
+        }
+    }
+    list.innerHTML = shown ? html : '<p class="m-empty">Нічого не знайдено. Спробуйте польську назву або прізвище.</p>';
 }
-list.addEventListener('click', function(e){ var b = e.target.closest('.m-row'); if (b) select(b.getAttribute('data-pid'), { from: 'list' }); });
+list.addEventListener('click', function(e){
+    var b = e.target.closest('[data-pid]'); if (!b) return;
+    select(b.getAttribute('data-pid'), { from: 'list', who: b.getAttribute('data-who') });
+});
 list.addEventListener('mouseover', function(e){ var b = e.target.closest('.m-row'); if (b) hot(b.getAttribute('data-pid'), true, true); });
 list.addEventListener('mouseout', function(e){ var b = e.target.closest('.m-row'); if (b) hot(b.getAttribute('data-pid'), false, true); });
 $('mQuery').addEventListener('input', function(){ query = this.value; if (tab !== 'all') setTab('all'); renderList(); });
 document.addEventListener('keydown', function(e){
     if (e.key === '/' && document.activeElement && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); $('mQuery').focus(); }
-    if (e.key === 'Escape') { if (cur) close(); else if (filt) setFilter(filt); }
+    if (e.key === 'Escape') { if (cur) close(); else if (!$('mSheets').hidden) toggleSheets(false); else if (filt) setFilter(filt); }
 });
 
 /* вкладки */
 var tab = 'what';
-function setTab(t){
+var tabs = [].slice.call(root.querySelectorAll('.m-tabs [role="tab"]'));
+function setTab(t, focus){
     tab = t;
-    root.querySelectorAll('.m-tabs button').forEach(function(b){ b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === t)); });
-    $('mGroups').hidden = t !== 'what';
-    $('mWhatHint').hidden = t !== 'what';
-    $('mList').hidden = t !== 'all';
-    $('mLegend').hidden = t !== 'all';
+    tabs.forEach(function(b){
+        var on = b.getAttribute('data-tab') === t;
+        b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+        if (on && focus) b.focus();
+    });
+    $('pWhat').hidden = t !== 'what';
+    $('pAll').hidden = t !== 'all';
 }
-root.querySelector('.m-tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) setTab(b.getAttribute('data-tab')); });
+root.querySelector('.m-tabs').addEventListener('click', function(e){ var b = e.target.closest('[role="tab"]'); if (b) setTab(b.getAttribute('data-tab')); });
+root.querySelector('.m-tabs').addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    setTab(tab === 'what' ? 'all' : 'what', true);
+});
+$('mSkip').addEventListener('click', function(e){ e.preventDefault(); setTab('all'); $('mList').focus(); });
 
 /* ── Картка ── */
-var drawer = $('mDrawer'), body = $('dBody'), orig = false;
+var drawer = $('mDrawer'), body = $('dBody'), orig = false, opener = null;
 function figs(p){
     var f = [];
-    if (p.pop) f.push([fmt(p.pop), plural(p.pop, 'мешканець', 'мешканці', 'мешканців') + ' за адресною книгою']);
+    if (p.pop) f.push([fmt(p.pop), plural(p.pop, 'мешканець', 'мешканці', 'мешканців') + ', ' + popYear(p)]);
     if (p.km != null && p.stn) f.push([km(p.km), 'км до станції ' + p.stn]);
     if (!f.length) return '';
     return '<dl class="d-figs" style="--n:' + f.length + '">' + f.map(function(x){ return '<div><dd>' + x[0] + '</dd><dt>' + esc(x[1]) + '</dt></div>'; }).join('') + '</dl>';
 }
-function tiles(p, c){
+function chips(c){
     var gs = ORDER_G.filter(function(g){ return c[g]; });
     if (!gs.length) return '';
-    return '<p class="d-h">Що тут було</p><div class="d-tiles">' + gs.map(function(g){
-        return '<button type="button" class="d-tile g-' + g + (filt === g ? ' is-on' : '') + '" data-tile="' + g + '" title="Показати на мапі всі села, де є: ' + esc(gById[g].uk.toLowerCase()) + '">' +
-            '<span class="d-tile-ic">' + icon(g) + '</span><b>' + c[g] + '</b><span>' + esc(gById[g].short || gById[g].uk) + '</span></button>';
+    return '<p class="d-h">Що тут було</p><div class="d-chips">' + gs.map(function(g){
+        return '<button type="button" class="d-chip g-' + g + '" data-jump="' + g + '"><i>' + icon(g) + '</i>' + esc(gById[g].uk) + ' <b>' + c[g] + '</b></button>';
     }).join('') + '</div>';
 }
 function then(p){
     var a = p.atlas;
     if (!a) return '';
-    var people1798 = a.people || 0, people1929 = p.pop || 0, max = Math.max(people1798, people1929, 1);
+    var y = popYear(p), p1 = a.people || 0, p2 = p.pop || 0, max = Math.max(p1, p2, 1);
     var row = function(year, val, txt, cls){
         return '<div class="d-then-r ' + cls + '"><b>' + year + '</b><span class="d-then-bar"><i style="width:' + (val ? Math.max(4, Math.round(val / max * 100)) : 0) + '%"></i></span><span class="d-then-t">' + txt + '</span></div>';
     };
-    var t1 = [];
-    if (a.kind === 'folwark' && !a.dvory) t1.push('фільварок');
-    if (a.dvory) t1.push(a.dvory + ' ' + plural(a.dvory, 'двір', 'двори', 'дворів'));
-    if (a.people) t1.push(fmt(a.people) + ' ' + plural(a.people, 'особа', 'особи', 'осіб'));
-    var t2 = [];
-    if (p.pop) t2.push(fmt(p.pop) + ' ' + plural(p.pop, 'мешканець', 'мешканці', 'мешканців'));
-    return '<div class="d-then"><p class="d-h">Тоді й тепер: 1798 і 1920-ті</p>' +
-        row('1798', people1798, t1.join(', ') || 'є на атласі', 'y1') +
-        (t2.length ? row('1929', people1929, t2.join(', '), 'y2') : '') +
+    var t1 = a.people ? people(a.people) : (a.kind === 'folwark' ? 'фільварок, без чисел' : 'на атласі, без чисел');
+    return '<div class="d-then"><p class="d-h">' + (p2 ? '1798 і ' + y : 'Село на атласі 1798 року') + '</p>' +
+        row('1798', p1, t1, 'y1') +
+        (p2 ? row(String(y), p2, people(p2), 'y2') : '') +
         '<div class="d-then-a"><a href="atlas-1798.html#' + esc(a.slug) + '">Атлас 1798 року' + ARROW + '</a>' +
         '<a href="poselennia.html?p=' + esc(a.slug) + '">Сторінка села' + ARROW + '</a></div></div>';
 }
-var ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
-function nm(it){ return '<span class="pn" data-uk="' + esc(it.n) + '" data-o="' + esc(it.o) + '" title="' + esc(orig ? it.n : 'У книзі: ' + it.o) + '">' + esc(orig ? it.o : it.n) + '</span>'; }
-function owners(list){
-    if (!list || !list.length) return '';
-    var max = Math.max.apply(null, list.map(function(o){ return o.ha || 0; }).concat([1]));
-    return '<section class="d-sec g-land" id="sec-land"><h3 class="d-sec-h"><span class="d-sec-ic">' + icon('land') + '</span>Землевласники<small>' + list.length + '</small></h3>' +
-        '<ul class="d-land">' + list.map(function(o){
-            var parts = (o.parts || []).filter(function(x){ return x.w; }).map(function(x){ return esc(x.w) + ' — ' + fmt(x.ha); }).join(', ');
-            return '<li><div class="d-land-t">' + nm(o) + '<b>' + (o.ha ? fmt(o.ha) + ' га' : '') + '</b></div>' +
-                '<span class="d-land-bar"><i style="width:' + (o.ha ? Math.max(2, Math.round(o.ha / max * 100)) : 0) + '%"></i></span>' +
-                (parts && (o.parts.length > 1 || o.parts[0].w !== '') ? '<small>' + parts + ' га</small>' : '') + '</li>';
-        }).join('') + '</ul></section>';
+function shown(it){ return orig ? it.o : it.n; }
+function nmText(s){ return esc(s).replace(/…/g, '[…]'); }
+function nm(it){
+    var gap = /…/.test(it.n) ? ' Частину слова в скані не прочитано.' : '';
+    return '<span class="pn"' + (orig ? ' lang="pl"' : '') + ' data-uk="' + esc(it.n) + '" data-o="' + esc(it.o) + '" title="' + esc((orig ? it.n : 'У книзі: ' + it.o) + gap) + '">' + nmText(shown(it)) + '</span>' +
+        (it.t ? '<sup class="d-ed" title="Цей рядок є лише у виданні ' + it.t + ' року">' + it.t + '</sup>' : '');
+}
+function owners(list_, mention){
+    if (!list_ || !list_.length) return '';
+    var max = Math.max.apply(null, list_.map(function(o){ return o.ha || 0; }).concat([1]));
+    return '<ul class="d-land">' + list_.map(function(o){
+        var parts = (o.parts || []).filter(function(x){ return x.w; }).map(function(x){ return esc(x.w) + ' — ' + fmt(x.ha); }).join(', ');
+        var sub = '';
+        if (parts && (o.parts.length > 1 || o.parts[0].w !== '')) sub = '<small>' + parts + NB + 'га</small>';
+        if (mention && o.of && o.of !== o.ha) sub = '<small>частина маєтку площею ' + fmt(o.of) + NB + 'га</small>';
+        return '<li><div class="d-land-t">' + nm(o) + '<b>' + (o.ha ? fmt(o.ha) + NB + 'га' : '') + '</b></div>' +
+            '<span class="d-land-bar"><i style="width:' + (o.ha ? Math.max(2, Math.round(o.ha / max * 100)) : 0) + '%"></i></span>' + sub + '</li>';
+    }).join('') + '</ul>';
+}
+function secHead(g, n){
+    return '<h3 class="d-sec-h"><span class="d-sec-ic">' + icon(g) + '</span>' + esc(gById[g].uk) + '<small>' + n + '</small>' +
+        '<button type="button" class="d-show" data-show="' + g + '" title="Показати на мапі всі села, де є: ' + esc(gById[g].uk.toLowerCase()) + '">на мапі' + ARROW + '</button></h3>';
+}
+var DEFAULT_D = { 'млин': 1, 'вітряк': 1, 'коваль': 1 };
+var SHOP_KIND = { 'продукти': 'Продуктові', 'тютюн': 'Тютюнові вироби', 'хліб': 'Хлібні', 'книгарня': 'Книгарні' };
+function kindLabel(d, g){ return g === 'shop' && SHOP_KIND[d] ? SHOP_KIND[d] : cap(d); }
+function landSec(list_, id, note, mention){
+    if (!list_ || !list_.length) return '';
+    return '<section class="d-sec g-land" id="' + id + '">' + secHead('land', list_.length) + (note ? '<p class="d-land-n">' + esc(note) + '</p>' : '') + owners(list_, mention) + '</section>';
 }
 function sections(biz, prefix){
     return (biz || []).map(function(b){
-        var g = gById[b.g];
-        return '<section class="d-sec g-' + b.g + '" id="' + prefix + b.g + '"><h3 class="d-sec-h"><span class="d-sec-ic">' + icon(b.g) + '</span>' + esc(g.uk) + '<small>' + b.it.length + '</small></h3>' +
-            '<ul class="d-ppl">' + b.it.map(function(it){
-                return '<li>' + nm(it) + '<span class="d-what">' + esc(it.d) + (it.t ? '<em title="Цей рядок є лише у виданні ' + it.t + ' року">лише ' + it.t + '</em>' : '') + '</span></li>';
-            }).join('') + '</ul></section>';
+        var by = {}, order = [];
+        b.it.forEach(function(it){ if (!by[it.d]) { by[it.d] = []; order.push(it.d); } by[it.d].push(it); });
+        order.sort(function(x, y){ return by[y].length - by[x].length || cmp(x, y); });
+        var single = order.length === 1 && DEFAULT_D[order[0]];
+        var LIM = 3, html = '';
+        order.forEach(function(d, i){
+            var its = by[d].slice().sort(function(x, y){ return cmp(x.n, y.n); });
+            html += '<div class="d-kind"' + (i >= LIM && order.length > LIM + 1 ? ' hidden' : '') + '>' +
+                (single ? '' : '<h4>' + esc(kindLabel(d, b.g)) + ' <span>' + its.length + '</span></h4>') +
+                '<p>' + its.map(nm).join(', ') + '</p></div>';
+        });
+        if (order.length > LIM + 1) html += '<button type="button" class="d-more" data-more="1">Усі ' + records(b.it.length) + '</button>';
+        return '<section class="d-sec g-' + b.g + '" id="' + prefix + b.g + '">' + secHead(b.g, b.it.length) + html + '</section>';
     }).join('');
 }
 function counts(biz, own){
@@ -433,7 +619,7 @@ function counts(biz, own){
 function sources(p){
     if (!p.src || !p.src.length) return '';
     return '<p class="d-src">Джерело: ' + p.src.map(function(s){
-        return 'Адресна книга Польщі ' + s.ed + (s.page ? ', с. ' + s.page : '') + ' (<a href="' + esc(s.url) + '" target="_blank" rel="noopener">скан ' + s.scan + '</a>)';
+        return 'Адресна книга Польщі ' + s.ed + (s.page ? ', с.' + NB + s.page : '') + ' (<a href="' + esc(s.url) + '" target="_blank" rel="noopener">скан ' + s.scan + '</a>)';
     }).join('; ') + '.</p>';
 }
 function edLabel(p){
@@ -447,8 +633,13 @@ function namesSwitch(){
         '<button type="button" data-orig="0" aria-pressed="' + !orig + '">українською</button>' +
         '<button type="button" data-orig="1" aria-pressed="' + orig + '">як у книзі</button></div>';
 }
+var GM_NOTE = {
+    dubrovytsia: 'Частину цих ділянок показано й окремо на мапі: Воробин, Мочулище, Нивецьк, Адольфів.',
+    vysotsk: 'Маєтки записано для всієї сільської гміни; до окремих сіл на мапі вони не прив’язані, крім Заморочення.'
+};
 function card(p){
     var h = '<h2 class="d-name" tabindex="-1">' + esc(p.uk) + '</h2>';
+    var allC = p.c || {};
     var hasPeople = (p.biz && p.biz.length) || (p.own && p.own.length) || (p.village && ((p.village.biz || []).length || (p.village.own || []).length));
     if (p.st === 'entry') {
         h += '<p class="d-adm">' + esc(p.adm) + '</p>';
@@ -457,150 +648,275 @@ function card(p){
             : 'Село лежить на північ від краю наших аркушів, на аркуші «Городно», якого в нас немає.') + '</p>';
         h += figs(p);
         if (p.extra) h += '<p class="d-extra">' + esc(p.extra) + '</p>';
-        h += tiles(p, p.c);
+        h += chips(allC);
         h += then(p);
         if (hasPeople) h += namesSwitch();
-        h += owners(p.own) + sections(p.biz, 'sec-');
+        h += landSec(p.own, 'sec-land') + sections(p.biz, 'sec-');
         if (p.village) {
             var v = p.village;
             h += '<div class="d-village"><h3 class="d-sub">' + esc(v.t) + '</h3>' +
-                '<p class="d-subp">' + esc(v.note) + (v.pop ? ' ' + fmt(v.pop) + ' ' + plural(v.pop, 'мешканець', 'мешканці', 'мешканців') + '.' : '') + '</p>' +
-                owners(v.own) + sections(v.biz, 'secv-') + '</div>';
+                '<p class="d-subp">' + esc(v.note) + (v.pop ? ' ' + people(v.pop) + '.' : '') + '</p>' +
+                landSec(v.own, (p.own && p.own.length) ? 'secv-land' : 'sec-land', GM_NOTE[p.id]) + sections(v.biz, 'secv-') + '</div>';
         }
         if (p.note) h += '<p class="d-note">' + esc(p.note) + '</p>';
         h += sources(p);
-    } else if (p.st === 'mention') {
+    } else {
         h += '<p class="d-adm">Гміна ' + esc(p.gm) + '. Окремого запису в адресних книгах немає.</p>';
         h += figs(p);
-        h += '<p class="d-lead">' + esc(p.note) + '</p>';
-        h += tiles(p, counts(p.biz));
+        if (p.note) h += '<p class="d-lead">' + esc(p.note) + '</p>';
+        h += chips(counts(p.biz, p.own));
         h += then(p);
-        if (p.biz && p.biz.length) h += namesSwitch() + sections(p.biz, 'sec-');
+        if (hasPeople) h += namesSwitch();
+        h += landSec(p.own, 'sec-land', '', true) + sections(p.biz, 'sec-');
         var parent = byId[p.gm === 'Висоцьк' ? 'vysotsk' : 'dubrovytsia'];
         h += '<p class="d-src">Джерело: запис ' + (p.gm === 'Висоцьк' ? 'гміни Висоцьк' : 'села й гміни Дубровиця') + ' в адресній книзі 1929 року. <a href="#' + parent.id + '" data-go="' + parent.id + '">Відкрити картку: ' + esc(parent.uk) + '</a></p>';
-    } else {
-        h += '<p class="d-adm">У адресних книгах 1929–1930 років цього села немає.</p>';
-        h += figs(p);
-        h += '<p class="d-lead">Книга записувала лише села, де були ремісники, крамниці, млини чи великі маєтки. Про це село в ній нічого немає, але на мапі воно є.</p>';
-        h += then(p);
     }
     return h;
 }
 function whereLine(p){
-    var t = p.st === 'entry' ? edLabel(p) : (p.st === 'mention' ? 'Згадано в записі гміни' : 'Немає в адресних книгах');
-    return '<span class="' + dotClass(p) + '"></span>' + esc(t);
+    var t = p.st === 'entry' ? edLabel(p) : 'Згадано в записі гміни';
+    return '<span class="' + dotClass(p) + '"></span><span>' + esc(t) + '</span>';
+}
+function bodyScrollTo(sec){
+    var scroller = body;
+    var top = sec.offsetTop - 8;
+    if (scroller.scrollTo) scroller.scrollTo({ top: top, behavior: RM ? 'auto' : 'smooth' }); else scroller.scrollTop = top;
 }
 body.addEventListener('click', function(e){
-    var t = e.target.closest('[data-tile]');
-    if (t) {
-        var g = t.getAttribute('data-tile');
+    var j = e.target.closest('[data-jump]');
+    if (j) {
+        var g = j.getAttribute('data-jump');
         var sec = body.querySelector('#sec-' + g) || body.querySelector('#secv-' + g);
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setFilter(g, { force: true, noFit: true });
-        body.querySelectorAll('.d-tile').forEach(function(x){ x.classList.toggle('is-on', x === t); });
+        if (sec) bodyScrollTo(sec);
+        if (isMobile() && !drawer.classList.contains('is-full')) setSheet(true);
         return;
     }
+    var s = e.target.closest('[data-show]');
+    if (s) { setFilter(s.getAttribute('data-show'), { force: true }); return; }
+    var mo = e.target.closest('[data-more]');
+    if (mo) { var secm = mo.closest('.d-sec'); secm.querySelectorAll('.d-kind[hidden]').forEach(function(k){ k.hidden = false; }); mo.remove(); return; }
     var o = e.target.closest('[data-orig]');
     if (o) {
         orig = o.getAttribute('data-orig') === '1';
         body.querySelectorAll('.d-names button').forEach(function(b){ b.setAttribute('aria-pressed', String((b.getAttribute('data-orig') === '1') === orig)); });
-        body.querySelectorAll('.pn').forEach(function(s){ s.textContent = orig ? s.getAttribute('data-o') : s.getAttribute('data-uk'); s.title = orig ? s.getAttribute('data-uk') : 'У книзі: ' + s.getAttribute('data-o'); });
+        body.querySelectorAll('.pn').forEach(function(sp){
+            var uk = sp.getAttribute('data-uk'), ob = sp.getAttribute('data-o');
+            sp.innerHTML = nmText(orig ? ob : uk);
+            sp.title = (orig ? uk : 'У книзі: ' + ob) + (/…/.test(uk) ? ' Частину слова в скані не прочитано.' : '');
+            if (orig) sp.setAttribute('lang', 'pl'); else sp.removeAttribute('lang');
+        });
         return;
     }
     var g2 = e.target.closest('[data-go]');
     if (g2) { e.preventDefault(); select(g2.getAttribute('data-go'), { from: 'card' }); }
 });
 
+/* навігація «попереднє / наступне» в межах поточного списку */
+function sequence(){
+    var seq = filt ? groupStats(filt).vs : listOrder();
+    return seq.filter(function(p){ return p.st !== 'absent'; });
+}
+function step(d){
+    var seq = sequence(), i = seq.map(function(p){ return p.id; }).indexOf(cur);
+    var n = seq[i + d]; if (n) select(n.id, { from: 'nav' });
+}
+function updNav(){
+    var seq = sequence(), i = seq.map(function(p){ return p.id; }).indexOf(cur);
+    $('dPrev').disabled = i <= 0; $('dNext').disabled = i === -1 || i >= seq.length - 1;
+}
+$('dPrev').addEventListener('click', function(){ step(-1); });
+$('dNext').addEventListener('click', function(){ step(1); });
+
+/* ── Спливна картка для сіл, яких немає в книгах ── */
+var popup = L.popup({ className: 'm-pop', maxWidth: 260, minWidth: 250, autoPanPadding: [30, 30], closeButton: true });
+function openAbsent(p){
+    var a = p.atlas;
+    var h = '<div class="pp"><h3>' + esc(p.uk) + '</h3><p>В адресних книгах 1929–1930 років цього села немає. До книги потрапляли лише села, де були ремісники, крамниці, млини або великі маєтки.</p>';
+    if (a) h += '<p>1798: ' + (a.people ? people(a.people) : 'на атласі, без чисел') + '.</p><div class="pp-a"><a href="atlas-1798.html#' + esc(a.slug) + '">Атлас 1798 року' + ARROW + '</a><a href="poselennia.html?p=' + esc(a.slug) + '">Сторінка села' + ARROW + '</a></div>';
+    h += '</div>';
+    Object.keys(markers).forEach(function(k){ markers[k].closeTooltip(); });
+    popup.setLatLng(ll(p.x, p.y)).setContent(h).openOn(map);
+}
+
+function setSheet(full){ drawer.classList.toggle('is-full', !!full); }
 function flyTo(p){
     if (p.x == null) return;
     var z = Math.max(map.getZoom(), Math.min(fitZ + 1.75, M.zmax - .5));
     var target = map.project(ll(p.x, p.y), z);
+    var size = map.getSize();
     if (!isMobile()) {
-        var r = root.getBoundingClientRect(), pl = root.querySelector('.m-panel').getBoundingClientRect();
-        var leftEdge = pl.right - r.left, rightEdge = r.width - 430;
-        target = target.subtract([(leftEdge + rightEdge) / 2 - r.width / 2, 0]);
+        var leftEdge = panelRight(), rightEdge = root.getBoundingClientRect().width - ($('mDrawer').getBoundingClientRect().width + 36);
+        target = target.subtract([(leftEdge + rightEdge) / 2 - size.x / 2, 0]);
+    } else {
+        /* село має бути видно над шторкою */
+        var visible = size.y - Math.min(drawer.getBoundingClientRect().height, size.y * .6);
+        target = target.add([0, size.y / 2 - visible / 2]);
     }
-    map.flyTo(map.unproject(target, z), z, { duration: .7 });
+    var c = map.unproject(target, z);
+    if (RM) map.setView(c, z, { animate: false }); else map.flyTo(c, z, { duration: .7 });
 }
+function updRail(){
+    var narrow = !isMobile() && window.innerWidth < 1440;
+    root.classList.toggle('rail', narrow && root.classList.contains('has-drawer') && !railOpen);
+}
+var railOpen = false;
+$('mRail').addEventListener('click', function(){ railOpen = true; updRail(); var q = $('mQuery'); if (q) q.focus({ preventScroll: true }); });
 function select(id, opts){
+    opts = opts || {};
     var p = byId[id];
     if (!p) return;
-    if (cur && cur !== id) { var pe = plEl(cur); if (pe) pe.classList.remove('is-sel'); }
+    if (p.st === 'absent') {
+        if (cur) close(true);
+        if (!opts.noFly) flyTo(p);
+        setTimeout(function(){ openAbsent(p); }, opts.noFly || RM ? 0 : 500);
+        if (history.replaceState) history.replaceState(null, '', '#' + id);
+        return;
+    }
+    map.closePopup();
+    if (!cur) opener = document.activeElement;
+    if (cur && cur !== id) { var pe = plEl(cur); if (pe) pe.classList.remove('is-sel'); onTop(cur, false); }
     cur = id;
     $('mHint').classList.add('is-off');
     $('dWhere').innerHTML = whereLine(p);
     body.innerHTML = card(p);
     body.scrollTop = 0;
-    body.classList.remove('is-in'); void body.offsetWidth; body.classList.add('is-in');
+    if (!RM) { body.classList.remove('is-in'); void body.offsetWidth; body.classList.add('is-in'); }
+    var wasOpen = root.classList.contains('has-drawer');
     root.classList.add('has-drawer');
+    if (opts.from !== 'rail-keep') railOpen = false;
+    updRail();
+    if (isMobile() && !wasOpen) setSheet(false);
     var e = plEl(id); if (e) e.classList.add('is-sel');
+    onTop(id, true);
     document.querySelectorAll('[data-pid].is-active').forEach(function(r){ r.classList.remove('is-active'); });
-    document.querySelectorAll('[data-pid="' + id + '"]').forEach(function(r){ r.classList.add('is-active'); if (opts && opts.from === 'map') r.scrollIntoView({ block: 'nearest' }); });
+    document.querySelectorAll('.m-row[data-pid="' + id + '"], .gr-v[data-pid="' + id + '"]').forEach(function(r){ r.classList.add('is-active'); if (opts.from === 'map') r.scrollIntoView({ block: 'nearest' }); });
     Object.keys(markers).forEach(function(k){ markers[k].closeTooltip(); });
-    if (!(opts && opts.noFly)) flyTo(p);
+    updNav();
     if (history.replaceState) history.replaceState(null, '', '#' + id);
-    if (isMobile() && opts && opts.from !== 'hash') drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    else if (opts && opts.from === 'list') { var n = body.querySelector('.d-name'); if (n) n.focus({ preventScroll: true }); }
+    if (isMobile() && opts.from !== 'hash' && opts.from !== 'nav') scrollToMap();
+    if (!opts.noFly) setTimeout(function(){ flyTo(p); }, isMobile() ? 60 : 0);
+    if (opts.who) {
+        var hitEl = [].slice.call(body.querySelectorAll('.pn')).filter(function(sp){ return sp.getAttribute('data-o') === opts.who; })[0];
+        if (hitEl) { hitEl.classList.add('is-flash'); setTimeout(function(){ var sec = hitEl.closest('.d-sec'); if (sec) bodyScrollTo(sec); if (isMobile()) setSheet(true); }, 80); }
+    } else if (opts.from === 'list' || opts.from === 'nav') { var n = body.querySelector('.d-name'); if (n) n.focus({ preventScroll: true }); }
     schedulePlace();
 }
-function close(){
+function close(keepHash){
     if (!cur) return;
     var e = plEl(cur); if (e) e.classList.remove('is-sel');
+    onTop(cur, false);
     document.querySelectorAll('[data-pid].is-active').forEach(function(r){ r.classList.remove('is-active'); });
     cur = null;
     root.classList.remove('has-drawer');
-    if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    railOpen = false; updRail(); setSheet(false);
+    if (!keepHash && history.replaceState) history.replaceState(null, '', filt ? '#f=' + filt : location.pathname + location.search);
+    if (opener && document.body.contains(opener) && opener.focus) opener.focus({ preventScroll: true });
+    opener = null;
     schedulePlace();
 }
-$('dClose').addEventListener('click', close);
+$('dClose').addEventListener('click', function(){ close(); });
+
+/* шторка на телефоні: тягнути за ручку або натиснути на неї */
+(function(){
+    var h = $('dHandle'), y0 = null, moved = 0;
+    h.addEventListener('click', function(){ if (Math.abs(moved) < 6) setSheet(!drawer.classList.contains('is-full')); moved = 0; });
+    h.addEventListener('pointerdown', function(e){ y0 = e.clientY; moved = 0; h.setPointerCapture && h.setPointerCapture(e.pointerId); });
+    h.addEventListener('pointermove', function(e){ if (y0 != null) moved = e.clientY - y0; });
+    h.addEventListener('pointerup', function(){
+        if (y0 == null) return;
+        if (moved < -40) setSheet(true);
+        else if (moved > 60) { if (drawer.classList.contains('is-full')) setSheet(false); else close(); }
+        y0 = null;
+    });
+})();
 
 /* ── Інструменти ── */
+function zoomBy(d){
+    var size = map.getSize(), left = panelRight(), right = drawerLeft();
+    var cx = isMobile() ? size.x / 2 : (left + Math.min(right, size.x)) / 2;
+    var z = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), map.getZoom() + d));
+    map.setZoomAround(L.point(cx, size.y / 2), z, { animate: !RM });
+}
 root.querySelector('.m-zoom').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
-    var z = b.getAttribute('data-zoom');
-    if (z === 'in') map.zoomIn();
-    else if (z === 'out') map.zoomOut();
-    else if (z === 'raion') fit(RAION, { animate: true });
-    else if (z === 'all') fit(FULL, { animate: true });
-    else if (z === 'soft') setSoft(!soft);
+    zoomBy(b.getAttribute('data-zoom') === 'in' ? .5 : -.5);
+});
+root.querySelector('.m-tools').addEventListener('click', function(e){
+    var b = e.target.closest('.m-pill'); if (!b) return;
+    var a = b.getAttribute('data-act');
+    if (a === 'raion') fit(RAION, { animate: true });
+    else if (a === 'all') fit(FULL, { animate: true });
+    else if (a === 'soft') setSoft(!soft);
+    else if (a === 'labels') setLabels(!labelsOn);
+    else if (a === 'sheets') toggleSheets();
 });
 map.on('movestart', function(){ root.classList.add('is-moving'); });
 map.on('moveend', function(){ root.classList.remove('is-moving'); updIndex(); schedulePlace(); });
 map.on('zoomend', function(){ zoomLevel(); updIndex(); schedulePlace(); });
 
+/* на сенсорному телефоні мапу пересувають двома пальцями, а одним гортають сторінку */
+if (COARSE && isMobile()) {
+    map.dragging.disable();
+    var tip = $('m2f'), tt = 0;
+    map.getContainer().addEventListener('touchmove', function(e){
+        if (e.touches.length === 1) { tip.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(function(){ tip.classList.remove('is-on'); }, 1100); }
+    }, { passive: true });
+}
+
 /* ── Аркуші в розділі § 1 ── */
 var cs = $('cSheets');
 if (cs) {
     cs.innerHTML = D.sheets.map(function(s){
-        return '<button type="button" class="c-sheet" data-sheet="' + s.id + '"><img src="mapa-1929-arkush-' + s.id + '.jpg" alt="" width="400" height="321" loading="lazy" decoding="async">' +
-            '<b>' + esc(s.uk) + '</b><span>' + esc(s.pl) + ', ' + esc(s.code) + '. Видання ' + s.year + ' року.</span></button>';
+        return '<button type="button" class="c-sheet" data-sheet="' + s.id + '"><img src="mapa-1929-arkush-' + s.id + '.webp" alt="" width="480" height="300" loading="lazy" decoding="async">' +
+            '<b>' + esc(s.uk) + '</b><span>' + esc(s.pl) + ', ' + esc(s.code) + '. Видання ' + s.year + NB + 'року.</span></button>';
     }).join('');
     cs.addEventListener('click', function(e){
         var b = e.target.closest('.c-sheet'); if (!b) return;
         var s = D.sheets.filter(function(x){ return x.id === b.getAttribute('data-sheet'); })[0];
-        document.getElementById('mapa').scrollIntoView({ behavior: 'smooth' });
-        setTimeout(function(){ fit(L.latLngBounds(ll(s.x0, s.y1), ll(s.x1, s.y0)), { animate: true }); }, 400);
+        document.getElementById('mapa').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+        setTimeout(function(){ showSheet(s); }, RM ? 0 : 400);
     });
 }
 
 /* ── Ключ значків у § 3 ── */
 var ck = $('cKeys');
-if (ck) ck.innerHTML = G.map(function(g){ return '<div class="c-key g-' + g.id + '"><i>' + icon(g.id) + '</i><div><b>' + esc(g.uk) + '</b><span>' + esc(g.sub) + '</span></div></div>'; }).join('');
+if (ck) ck.innerHTML = G.map(function(g){ return '<div class="c-key g-' + g.id + '"><i>' + icon(g.id) + '</i><div><b>' + esc(g.uk) + '</b>' + (g.sub ? '<span>' + esc(g.sub) + '</span>' : '') + '</div></div>'; }).join('');
 
-/* ── Лічильники ── */
+/* ── Лічильники й тексти ── */
 var entries = P.filter(function(p){ return p.st === 'entry'; });
+var onMap = P.filter(function(p){ return p.x != null; }).length;
 $('cEntries').textContent = entries.length;
-$('cOnMap').textContent = P.filter(function(p){ return p.x != null; }).length;
+$('cEntriesW').textContent = plural(entries.length, 'село', 'села', 'сіл') + ' із записом у книзі';
+$('cOnMap').textContent = onMap;
+$('cOnMapW').textContent = plural(onMap, 'місце', 'місця', 'місць') + ' на мапі';
 var fE = $('fEntries'); if (fE) fE.textContent = entries.length;
-var fP = $('fPeople');
-if (fP) {
-    var n = 0;
-    entries.forEach(function(p){
-        n += (p.own || []).length + ((p.village || {}).own || []).length;
-        (p.biz || []).concat((p.village || {}).biz || []).forEach(function(b){ n += b.it.length; });
-    });
-    fP.textContent = fmt(n);
+/* ділянки маєтків у згаданих селах — це ті самі рядки, що в записі гміни, тому їх не рахуємо вдруге */
+var rows = PEOPLE.filter(function(x){ var p = byId[x.pid]; return !(p.st === 'mention' && /^маєток/.test(x.d)); }).length;
+var fP = $('fPeople'); if (fP) fP.textContent = fmt(rows);
+var how = $('cHow');
+if (how) {
+    var only30 = entries.filter(function(p){ var e = (p.src || []).map(function(s){ return s.ed; }); return e.length && e.indexOf(1929) === -1 && p.id !== 'kolky'; }).map(function(p){ return p.uk; });
+    how.textContent += ' Запис про Колки взято з видання 1930 року, бо в цифровій копії книги 1929 року бракує сторінок 1083–1086.' +
+        (only30.length ? ' З видання 1930 року взято також записи про ' + only30.join(', ').replace(/, ([^,]*)$/, ' і $1') + '.' : '');
 }
+
+/* ── На телефоні заголовок стоїть над мапою, а опис — під нею ── */
+(function(){
+    var t = root.querySelector('.m-title'), mw = root.querySelector('.m-mapwrap'), pnl = root.querySelector('.m-panel'),
+        ab = $('mAbout'), abm = $('mAboutM');
+    function place(){
+        if (isMobile()) {
+            if (t.parentNode !== root) root.insertBefore(t, pnl);
+            if (ab.parentNode !== abm) abm.appendChild(ab);
+        } else {
+            if (t.parentNode !== pnl) pnl.insertBefore(t, $('mAboutM'));
+            if (ab.parentNode !== t) t.appendChild(ab);
+        }
+    }
+    place();
+    var mq = window.matchMedia('(max-width: 900px)');
+    if (mq.addEventListener) mq.addEventListener('change', function(){ place(); setTimeout(function(){ map.invalidateSize(); onResize(); }, 50); });
+})();
 
 /* ── Старт ── */
 renderGroups();
@@ -611,12 +927,15 @@ fit(RAION);
 zoomLevel();
 updIndex();
 setTimeout(placeLabels, 60);
-window.addEventListener('resize', function(){ setFitZoom(); zoomLevel(); schedulePlace(); });
-var h0 = decodeURIComponent(location.hash.replace('#', ''));
-if (h0 && byId[h0]) setTimeout(function(){ select(h0, { from: 'hash' }); }, 200);
-window.addEventListener('hashchange', function(){
-    var k = decodeURIComponent(location.hash.replace('#', ''));
-    if (k && byId[k] && k !== cur) select(k, { from: 'hash' });
-});
+function onResize(){ setFitZoom(); zoomLevel(); updRail(); updIndex(); schedulePlace(); }
+window.addEventListener('resize', onResize);
+function fromHash(){
+    var h = decodeURIComponent(location.hash.replace('#', ''));
+    if (!h) return;
+    if (h.indexOf('f=') === 0) { var g = h.slice(2); if (gById[g] && filt !== g) setFilter(g, { force: true }); return; }
+    if (byId[h] && h !== cur) select(h, { from: 'hash' });
+}
+setTimeout(fromHash, 200);
+window.addEventListener('hashchange', fromHash);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedulePlace);
 })();

@@ -16,7 +16,7 @@
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Мапа 1929 року: Дубровиця й села колишнього району на зшитій польській військовій мапі 1:100 000 (1924–1931) і в адресних книгах 1929–1930 років — мешканці, землевласники, ремесла й крамниці.">
+<meta name="description" content="Мапа 1929 року: Дубровиця й села колишнього району на зшитій польській військовій мапі 1:100 000 (1924–1931) і в адресних книгах 1929–1930 років — землевласники, ремісники, крамарі, млини.">
 <title>Мапа 1929 року — Дубровиця</title>
     <meta property="og:title" content="Мапа 1929 року — Дубровиця">
     <meta property="og:description" content="Дубровиця й села колишнього району на польській мапі 1924–1931 років і в адресних книгах 1929–1930 років">
@@ -31,539 +31,10 @@
 <link rel="stylesheet" href="app.css?v=15">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
-
-<style>
-/* ═════════════════════════════════════════════════════════
-   МАПА 1929
-   П'ять аркушів WIG 1:100 000, зшитих в одну мапу, і записи
-   адресних книг 1929–1930 років. Сусідня сторінка — атлас 1798.
-═════════════════════════════════════════════════════════ */
-:root {
-    --hdr: 76px;
-    --ink: #2b2418;
-    --ink-2: #5a4a2e;
-    --ink-3: #8a7a5c;
-    --paper: #f8f3e6;
-    --paper-2: #efe7d3;
-    --desk: #17120b;
-    --gold: #86661b;
-    --gold-hi: #d4b25a;
-    --rule: rgba(90,74,46,.18);
-    --rule-2: rgba(90,74,46,.1);
-    --shadow: 0 24px 60px rgba(10,7,3,.36), 0 2px 8px rgba(10,7,3,.18);
-    /* кольори груп: однакові на мапі, в панелі й у картці */
-    --g-land: #8a6514;
-    --g-mill: #2c6a8c;
-    --g-wind: #557f90;
-    --g-smith: #8f3a1f;
-    --g-craft: #74593a;
-    --g-shop: #b0730f;
-    --g-inn: #7b2f4c;
-    --g-wood: #3c6a33;
-    --g-works: #5b5280;
-    --g-cattle: #9a5d33;
-    --g-fish: #22706a;
-    --g-serv: #a23838;
-    /* мапа завжди світла, тож підписи на ній мають сталі кольори */
-    --lbl-ink: #21180b;
-    --lbl-ink-2: #4c3d22;
-    --lbl-halo: #f7f0dc;
-}
-[data-theme="dark"] {
-    --ink: #efe4c6;
-    --ink-2: #cdbb92;
-    --ink-3: #93825f;
-    --paper: #1c170f;
-    --paper-2: #262015;
-    --rule: rgba(212,178,90,.2);
-    --rule-2: rgba(212,178,90,.1);
-    --gold: #d4b25a;
-}
-.g-land{--g:var(--g-land)}.g-mill{--g:var(--g-mill)}.g-wind{--g:var(--g-wind)}.g-smith{--g:var(--g-smith)}
-.g-craft{--g:var(--g-craft)}.g-shop{--g:var(--g-shop)}.g-inn{--g:var(--g-inn)}.g-wood{--g:var(--g-wood)}
-.g-works{--g:var(--g-works)}.g-cattle{--g:var(--g-cattle)}.g-fish{--g:var(--g-fish)}.g-serv{--g:var(--g-serv)}
-[data-theme="dark"] .m-panel .g-land, [data-theme="dark"] .m-drawer .g-land { --g: #c39a3a; }
-[data-theme="dark"] .m-panel .g-mill, [data-theme="dark"] .m-drawer .g-mill { --g: #5a9cc0; }
-[data-theme="dark"] .m-panel .g-wind, [data-theme="dark"] .m-drawer .g-wind { --g: #7fa9b8; }
-[data-theme="dark"] .m-panel .g-smith, [data-theme="dark"] .m-drawer .g-smith { --g: #cf6a48; }
-[data-theme="dark"] .m-panel .g-craft, [data-theme="dark"] .m-drawer .g-craft { --g: #a98a62; }
-[data-theme="dark"] .m-panel .g-shop, [data-theme="dark"] .m-drawer .g-shop { --g: #d89a32; }
-[data-theme="dark"] .m-panel .g-inn, [data-theme="dark"] .m-drawer .g-inn { --g: #c0668a; }
-[data-theme="dark"] .m-panel .g-wood, [data-theme="dark"] .m-drawer .g-wood { --g: #6fa362; }
-[data-theme="dark"] .m-panel .g-works, [data-theme="dark"] .m-drawer .g-works { --g: #9890c4; }
-[data-theme="dark"] .m-panel .g-cattle, [data-theme="dark"] .m-drawer .g-cattle { --g: #c88a5c; }
-[data-theme="dark"] .m-panel .g-fish, [data-theme="dark"] .m-drawer .g-fish { --g: #4fa59e; }
-[data-theme="dark"] .m-panel .g-serv, [data-theme="dark"] .m-drawer .g-serv { --g: #d86a6a; }
-.ic { display: block; width: 100%; height: 100%; }
-.m-page { background: var(--color-bg); }
-
-/* ══ ПЕРЕГЛЯДАЧ ══════════════════════════════════════════ */
-.m {
-    position: relative; isolation: isolate; overflow: hidden;
-    height: calc(100svh - var(--hdr)); min-height: 660px; max-height: 1100px;
-    background: var(--desk);
-}
-.m::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(ellipse 80% 70% at 55% 45%, #2a2014 0%, var(--desk) 70%);
-}
-#m-map { position: absolute; inset: 0; background: transparent; z-index: 0; outline: none; }
-#m-map .leaflet-control-container { display: none; }
-#m-map:focus-visible { box-shadow: inset 0 0 0 2px var(--gold-hi); }
-.leaflet-container { font: inherit; }
-.m .leaflet-tile-pane { transition: filter .5s ease; }
-.m.soft .leaflet-tile-pane { filter: sepia(.22) saturate(.72) contrast(.84) brightness(1.05); }
-[data-theme="dark"] .m .leaflet-tile-pane { filter: brightness(.9); }
-[data-theme="dark"] .m.soft .leaflet-tile-pane { filter: sepia(.22) saturate(.72) contrast(.84) brightness(.96); }
-.m-seam { stroke: #2b2418; stroke-opacity: .22; stroke-width: 1; stroke-dasharray: 3 6; fill: none; }
-.m-missing { stroke: #d4b25a; stroke-opacity: .45; stroke-width: 1.2; stroke-dasharray: 6 6; fill: rgba(212,178,90,.04); }
-.m-note-l { color: #e9dcb8; text-align: center; font-family: var(--font-body); font-size: .74rem; line-height: 1.45; pointer-events: none; }
-.m-note-l b { display: block; font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; font-style: italic; color: #f4e9c8; }
-
-/* ── Підписи сіл ── */
-.m-pl { background: none; border: 0; }
-.pl { position: absolute; left: 0; top: 0; cursor: pointer; }
-.pl-dot {
-    position: absolute; left: 0; top: 0; transform: translate(-50%,-50%);
-    width: 11px; height: 11px; border-radius: 50%;
-    background: var(--lbl-ink); box-shadow: 0 0 0 2px var(--lbl-halo), 0 1px 4px rgba(20,14,6,.45);
-    transition: transform .2s ease, opacity .3s ease, box-shadow .2s ease;
-}
-.pl-dot.town { width: 15px; height: 15px; background: radial-gradient(circle at 35% 32%, #f0d68a, #a5801c 70%); box-shadow: 0 0 0 2px var(--lbl-ink), 0 0 0 4px var(--lbl-halo), 0 2px 6px rgba(20,14,6,.45); }
-.pl-dot.st-mention { width: 10px; height: 10px; background: var(--lbl-halo); box-shadow: inset 0 0 0 2.5px var(--lbl-ink), 0 0 0 1.5px var(--lbl-halo), 0 1px 3px rgba(20,14,6,.35); }
-.pl-dot.st-absent { width: 7px; height: 7px; background: var(--lbl-halo); box-shadow: inset 0 0 0 1.5px var(--lbl-ink-2), 0 0 0 1.5px rgba(247,240,220,.8); }
-
-.pl-txt {
-    position: absolute; left: 10px; top: -12px;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
-    white-space: nowrap; transition: opacity .25s ease, visibility .25s;
-}
-.pl.left .pl-txt { left: auto; right: 10px; align-items: flex-end; }
-.pl-n {
-    font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.05; letter-spacing: .005em;
-    color: var(--lbl-ink);
-    text-shadow: 0 0 1px var(--lbl-halo), 0 0 2px var(--lbl-halo), 0 0 3px var(--lbl-halo), 0 0 5px var(--lbl-halo), 0 0 8px var(--lbl-halo);
-}
-.pl.r0 .pl-txt { top: -15px; }
-.pl.r0 .pl-n { font-size: 22px; letter-spacing: .02em; }
-.pl.r2 .pl-n { font-weight: 600; font-style: italic; font-size: 16px; color: var(--lbl-ink-2); }
-.pl.r3 .pl-txt { top: -10px; }
-.pl.r3 .pl-n { font-weight: 600; font-size: 14.5px; color: var(--lbl-ink-2); }
-.pl-ic { display: flex; gap: 2px; }
-.zl-0 .pl-ic { display: none; }
-.pl-ic i, .pl-badge {
-    display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
-    background: var(--g); color: #fff8e8; box-shadow: 0 0 0 1.5px var(--lbl-halo), 0 1px 2px rgba(20,14,6,.3);
-}
-.pl-ic i .ic { width: 11px; height: 11px; stroke-width: 2; }
-.pl-ic i.pl-more { width: auto; padding: 0 5px; border-radius: 100px; background: var(--lbl-halo); color: var(--lbl-ink); box-shadow: 0 0 0 1.5px rgba(33,24,11,.35); font: 700 10px/17px var(--font-body); font-style: normal; }
-.pl.left .pl-ic { flex-direction: row-reverse; }
-.pl-badge { display: none; }
-.pl.lh .pl-txt { opacity: 0; visibility: hidden; }
-.pl.lh.is-hot .pl-txt, .pl.lh.is-sel .pl-txt { opacity: 1; visibility: visible; }
-.pl:hover .pl-dot, .pl.is-hot .pl-dot { transform: translate(-50%,-50%) scale(1.3); }
-.pl:hover .pl-n, .pl.is-hot .pl-n { color: #000; }
-.m-pl:has(.is-hot), .m-pl:has(.is-sel) { z-index: 5000 !important; }
-.pl.is-sel .pl-dot { transform: translate(-50%,-50%) scale(1.35); box-shadow: 0 0 0 2px var(--lbl-halo), 0 0 0 5px var(--lbl-ink), 0 0 0 11px rgba(212,178,90,.45); }
-.pl.is-sel .pl-txt { left: 17px; }
-.pl.left.is-sel .pl-txt { left: auto; right: 17px; }
-.pl.is-sel .pl-n { background: var(--lbl-ink); color: var(--lbl-halo); text-shadow: none; padding: 2px 8px 3px; margin-top: -3px; border-radius: 5px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
-.pl.is-sel .pl-ic { padding-left: 4px; }
-/* режим «Що де було» */
-.has-filter .pl-ic { display: none; }
-.has-filter .pl.is-match .pl-badge {
-    display: inline-flex; align-items: center; gap: 3px; width: auto; height: 20px; padding: 0 7px 0 3px; border-radius: 100px;
-    font-family: var(--font-body); font-size: 11.5px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
-}
-.has-filter .pl.is-match .pl-badge .ic { width: 14px; height: 14px; padding: 1px; stroke-width: 2; }
-.pl.is-dim .pl-dot { opacity: .45; transform: translate(-50%,-50%) scale(.7); }
-.pl.is-dim .pl-txt { opacity: 0; visibility: hidden; }
-.pl.is-dim.is-hot .pl-txt, .pl.is-dim.is-sel .pl-txt { opacity: 1; visibility: visible; }
-.has-filter .pl.is-match .pl-dot { transform: translate(-50%,-50%) scale(1.15); }
-
-/* ── Підказка при наведенні ── */
-.m-peek.leaflet-tooltip {
-    padding: 0; border: 0; border-radius: 11px; background: var(--paper); color: var(--ink);
-    box-shadow: 0 14px 34px rgba(10,7,3,.32), 0 1px 4px rgba(10,7,3,.2); white-space: normal;
-}
-.m-peek.leaflet-tooltip-top::before { border-top-color: var(--paper); }
-.pk { width: 232px; padding: .75rem .9rem .65rem; }
-.pk-n { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.05; }
-.pk-l { margin: .25rem 0 0; font-family: var(--font-body); font-size: .74rem; line-height: 1.4; color: var(--ink-2); }
-.pk-st { margin: .25rem 0 0; font-family: var(--font-body); font-size: .72rem; font-style: italic; color: var(--ink-3); }
-.pk-g { list-style: none; margin: .6rem 0 0; padding: .55rem 0 0; border-top: 1px solid var(--rule-2); display: grid; gap: .28rem; }
-.pk-g li { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: .5rem; font-family: var(--font-body); font-size: .78rem; color: var(--ink); }
-.pk-g .ic { width: 18px; height: 18px; padding: 3px; border-radius: 50%; background: var(--g); color: #fff8e8; stroke-width: 2; box-sizing: border-box; }
-.pk-g b { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--g); }
-.pk-h { margin: .6rem 0 0; font-family: var(--font-body); font-size: .68rem; color: var(--ink-3); }
-
-/* ── Ліва панель ── */
-.m-panel {
-    position: absolute; z-index: 700; top: 18px; bottom: 18px; left: 18px; width: 376px;
-    display: flex; flex-direction: column; min-height: 0;
-    background: var(--paper); color: var(--ink);
-    border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
-}
-.m-title { padding: 1.3rem 1.4rem 1rem; }
-.m-crumbs { font-family: var(--font-body); font-size: .72rem; color: var(--ink-3); margin-bottom: .7rem; }
-.m-crumbs a { color: var(--ink-3); text-decoration: none; }
-.m-crumbs a:hover { color: var(--gold); }
-.m-crumbs span { margin: 0 .35rem; opacity: .6; }
-.m-title h1 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1; letter-spacing: -.02em; margin: 0 0 .45rem; color: var(--ink); }
-.m-title p { margin: 0; font-family: var(--font-display); font-size: 1.02rem; line-height: 1.45; color: var(--ink-2); }
-.m-count { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .8rem; font-family: var(--font-body); font-size: .74rem; color: var(--ink-3); }
-.m-count b { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; color: var(--ink); margin-right: .25rem; font-variant-numeric: lining-nums; }
-
-.m-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0 1.4rem; padding: 3px; border-radius: 10px; background: var(--paper-2); }
-.m-tabs button {
-    font: inherit; font-family: var(--font-body); font-size: .8rem; font-weight: 600; padding: .52rem .5rem; border: 0; border-radius: 8px;
-    background: none; color: var(--ink-2); cursor: pointer; transition: background .2s, color .2s, box-shadow .2s;
-}
-.m-tabs button[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(43,36,24,.16); }
-.m-tabs button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 1px; }
-
-.m-search { position: relative; margin: .7rem 1.4rem .2rem; }
-.m-search svg { position: absolute; left: .75rem; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
-.m-search input {
-    width: 100%; font: inherit; font-family: var(--font-body); font-size: .88rem;
-    padding: .58rem 2rem .58rem 2.2rem; border-radius: 9px;
-    border: 1px solid var(--rule); background: transparent; color: var(--ink);
-}
-.m-search input::placeholder { color: var(--ink-3); }
-.m-search input:focus { outline: none; border-color: var(--gold-hi); box-shadow: 0 0 0 3px rgba(212,178,90,.2); }
-.m-search kbd { position: absolute; right: .6rem; top: 50%; transform: translateY(-50%); font-family: var(--font-body); font-size: .66rem; color: var(--ink-3); border: 1px solid var(--rule); border-radius: 4px; padding: .05rem .35rem; }
-.m-search input:focus + kbd { display: none; }
-
-.m-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .3rem 0 1rem; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
-.m-what-hint { margin: .5rem 1.4rem .5rem; font-family: var(--font-body); font-size: .76rem; line-height: 1.5; color: var(--ink-3); }
-
-/* групи «Що де було» */
-.gr { border-top: 1px solid var(--rule-2); }
-.gr:first-child { border-top: 0; }
-.gr-b {
-    width: 100%; display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: .8rem;
-    padding: .55rem 1.4rem; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--ink);
-    transition: background .15s;
-}
-.gr-b:hover { background: color-mix(in srgb, var(--g) 7%, transparent); }
-.gr-b:focus-visible { outline: none; box-shadow: inset 3px 0 0 var(--g); background: color-mix(in srgb, var(--g) 8%, transparent); }
-.gr-ic { width: 34px; height: 34px; border-radius: 50%; padding: 7px; background: color-mix(in srgb, var(--g) 14%, transparent); color: var(--g); transition: background .2s, color .2s; }
-.gr-ic .ic { stroke-width: 1.8; }
-.gr-t { min-width: 0; }
-.gr-t b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.14rem; line-height: 1.15; }
-.gr-t small { display: block; font-family: var(--font-body); font-size: .72rem; line-height: 1.35; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gr-n { font-family: var(--font-body); font-size: .72rem; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.gr.is-on .gr-b { background: color-mix(in srgb, var(--g) 9%, transparent); }
-.gr.is-on .gr-ic { background: var(--g); color: #fff8e8; }
-.gr.is-on .gr-n { color: var(--g); font-weight: 700; }
-.gr-list { padding: .15rem 0 .7rem; background: color-mix(in srgb, var(--g) 4%, transparent); animation: grIn .35s cubic-bezier(.16,1,.3,1); }
-@keyframes grIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.gr-v {
-    width: 100%; display: grid; grid-template-columns: minmax(0,1fr) 92px 2.2rem; align-items: center; gap: .7rem;
-    padding: .32rem 1.4rem .32rem calc(1.4rem + 34px + .8rem); border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--ink);
-}
-.gr-v:hover, .gr-v.is-hot, .gr-v.is-active { background: color-mix(in srgb, var(--g) 10%, transparent); }
-.gr-v:focus-visible { outline: none; background: color-mix(in srgb, var(--g) 12%, transparent); }
-.gr-vn { font-family: var(--font-display); font-weight: 500; font-size: 1.06rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gr-vn em { font-family: var(--font-body); font-style: normal; font-size: .66rem; color: var(--ink-3); }
-.gr-bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--g) 12%, transparent); overflow: hidden; }
-.gr-bar i { display: block; height: 100%; border-radius: 3px; background: var(--g); }
-.gr-v b { text-align: right; font-family: var(--font-body); font-size: .8rem; font-weight: 700; color: var(--g); font-variant-numeric: tabular-nums; }
-
-/* список «Усі села» */
-.m-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .7rem 1.4rem .1rem; font-family: var(--font-body); font-size: .7rem; color: var(--ink-3); }
-.m-legend span { display: inline-flex; align-items: center; gap: .4rem; }
-.m-legend .pl-dot, .m-row .pl-dot, .d-where .pl-dot { position: static; transform: none; flex: 0 0 auto; }
-.m-group { margin: 1rem 1.4rem .3rem; font-family: var(--font-body); font-size: .7rem; font-weight: 600; color: var(--ink-3); }
-.m-row {
-    width: 100%; display: grid; grid-template-columns: 16px minmax(0,1fr) auto auto; align-items: center; gap: .65rem;
-    padding: .42rem 1.4rem; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--ink);
-    transition: background .15s, opacity .2s;
-}
-.m-row .pl-dot { justify-self: center; }
-.m-row:hover, .m-row.is-hot { background: rgba(169,130,47,.1); }
-.m-row:focus-visible { outline: none; background: rgba(169,130,47,.14); box-shadow: inset 2px 0 0 var(--gold-hi); }
-.m-row.is-active { background: rgba(169,130,47,.16); box-shadow: inset 3px 0 0 var(--gold-hi); }
-.m-row.is-dim { opacity: .35; }
-.m-row-n { font-family: var(--font-display); font-weight: 500; font-size: 1.1rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.m-row-ic { display: flex; gap: 2px; }
-.m-row-ic i { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--g); }
-.m-row-ic i .ic { display: none; }
-.m-row-m { font-family: var(--font-body); font-size: .72rem; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 2.6rem; text-align: right; }
-.m-row.st-absent .m-row-n, .m-row.st-mention .m-row-n { color: var(--ink-2); }
-.m-row.st-mention .m-row-n { font-style: italic; }
-.m-empty { padding: 1.2rem 1.4rem; font-family: var(--font-display); font-size: 1.05rem; line-height: 1.5; color: var(--ink-2); }
-[data-theme="dark"] .m-legend .pl-dot:not(.town), [data-theme="dark"] .m-row .pl-dot:not(.town), [data-theme="dark"] .d-where .pl-dot:not(.town) { --lbl-ink: #efe4c6; --lbl-halo: #1c170f; --lbl-ink-2: #cdbb92; }
-
-/* ── Інструменти ── */
-.m-tools { position: absolute; z-index: 690; top: 18px; right: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: .7rem; transition: right .45s cubic-bezier(.16,1,.3,1); }
-.m.has-drawer .m-tools { right: 438px; }
-.m-zoom { display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: var(--paper); box-shadow: var(--shadow); }
-.m-zoom button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--ink); cursor: pointer; }
-.m-zoom button + button { border-top: 1px solid var(--rule); }
-.m-zoom button:hover { background: rgba(169,130,47,.14); }
-.m-zoom button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -2px; }
-.m-zoom button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.m-zoom svg { width: 16px; height: 16px; }
-
-/* схема аркушів і масштаб */
-.m-index {
-    position: absolute; z-index: 680; right: 18px; bottom: 18px; width: 236px;
-    padding: .65rem .7rem .55rem; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow);
-    transition: right .45s cubic-bezier(.16,1,.3,1);
-}
-.m.has-drawer .m-index { right: 438px; }
-.m-index svg { display: block; width: 100%; height: auto; }
-.mi-cell { cursor: pointer; }
-.mi-cell rect { fill: var(--paper-2); stroke: var(--rule); stroke-width: 1; transition: fill .15s; }
-.mi-cell:hover rect, .mi-cell:focus-visible rect { fill: rgba(169,130,47,.18); }
-.mi-cell:focus { outline: none; }
-.mi-cell text { fill: var(--ink); font-family: var(--font-display); font-size: 13px; }
-.mi-cell text.y { fill: var(--ink-3); font-family: var(--font-body); font-size: 9.5px; }
-.mi-miss rect { fill: none; stroke: var(--rule); stroke-dasharray: 4 4; }
-.mi-miss text { fill: var(--ink-3); font-family: var(--font-body); font-size: 9.5px; }
-.mi-view { fill: rgba(212,178,90,.16); stroke: var(--gold); stroke-width: 1.5; pointer-events: none; }
-.m-scale { display: flex; align-items: center; gap: .55rem; margin-top: .5rem; font-family: var(--font-body); font-size: .7rem; color: var(--ink-3); }
-.m-scale i { display: block; height: 6px; border: 1.5px solid var(--ink-2); border-top: 0; }
-
-/* плашка активного фільтра */
-.m-filter {
-    position: absolute; z-index: 690; top: 18px; left: 412px;
-    display: flex; align-items: center; gap: .65rem; max-width: calc(100% - 412px - 90px);
-    padding: .38rem .4rem .38rem .4rem; border-radius: 100px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow);
-    font-family: var(--font-body); font-size: .8rem;
-    opacity: 0; transform: translateY(-12px); pointer-events: none;
-    transition: opacity .3s, transform .45s cubic-bezier(.16,1,.3,1);
-}
-.m.has-drawer .m-filter { max-width: calc(100% - 412px - 510px); }
-.m-filter.is-on { opacity: 1; transform: none; pointer-events: auto; }
-.mf-ic { flex: 0 0 auto; width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: var(--g); color: #fff8e8; }
-.mf-ic .ic { stroke-width: 2; }
-.m-filter b { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; white-space: nowrap; }
-.m-filter em { color: var(--ink-3); white-space: nowrap; font-style: normal; overflow: hidden; text-overflow: ellipsis; }
-.m-filter button { flex: 0 0 auto; border: 0; cursor: pointer; font: inherit; font-size: .74rem; font-weight: 600; padding: .45rem .85rem; border-radius: 100px; background: var(--paper-2); color: var(--ink); }
-.m-filter button:hover { background: var(--ink); color: var(--paper); }
-
-.m-hint {
-    position: absolute; z-index: 670; left: calc(50% + 197px); bottom: 26px; transform: translateX(-50%);
-    display: flex; align-items: center; gap: .55rem; padding: .55rem 1rem; border-radius: 100px;
-    background: rgba(23,18,11,.88); color: #f4e9c8; font-family: var(--font-body); font-size: .8rem; white-space: nowrap;
-    transition: opacity .4s; pointer-events: none;
-}
-.m-hint i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-hi); }
-.m-hint.is-off { opacity: 0; }
-
-/* ── Права шухляда: картка села ── */
-.m-drawer {
-    position: absolute; z-index: 710; top: 18px; bottom: 18px; right: 18px; width: 404px;
-    display: flex; flex-direction: column; min-height: 0;
-    background: var(--paper); color: var(--ink); border-radius: 14px; box-shadow: var(--shadow);
-    transform: translateX(calc(100% + 30px)); visibility: hidden;
-    transition: transform .5s cubic-bezier(.16,1,.3,1), visibility 0s linear .5s;
-}
-.m.has-drawer .m-drawer { transform: none; visibility: visible; transition: transform .5s cubic-bezier(.16,1,.3,1), visibility 0s; }
-.d-top { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .75rem .9rem .55rem 1.5rem; border-bottom: 1px solid var(--rule-2); }
-.d-where { font-family: var(--font-body); font-size: .74rem; color: var(--ink-3); display: flex; align-items: center; gap: .55rem; min-width: 0; }
-.d-x { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; border: 0; background: none; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
-.d-x:hover { background: rgba(169,130,47,.14); color: var(--ink); }
-.d-x:focus-visible { outline: 2px solid var(--gold-hi); }
-.d-x svg { width: 16px; height: 16px; }
-.d-body { flex: 1 1 auto; overflow-y: auto; min-height: 0; padding: 1.2rem 1.5rem 1.8rem; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; scroll-padding-top: .5rem; }
-.d-body.is-in { animation: dIn .4s cubic-bezier(.16,1,.3,1); }
-@keyframes dIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.d-name { font-family: var(--font-display); font-weight: 500; font-size: 2.6rem; line-height: .98; letter-spacing: -.02em; margin: 0 0 .4rem; color: var(--ink); }
-.d-name:focus { outline: none; }
-.d-adm { font-family: var(--font-display); font-style: italic; font-size: 1.08rem; line-height: 1.4; color: var(--ink-2); margin: 0 0 1.1rem; }
-
-.d-figs { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0,1fr)); margin: 0 0 1rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.d-figs div { padding: .75rem 0 .65rem; min-width: 0; }
-.d-figs div + div { padding-left: .9rem; border-left: 1px solid var(--rule-2); }
-.d-figs dd { margin: 0 0 .25rem; font-family: var(--font-display); font-weight: 500; font-size: 1.85rem; line-height: 1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-.d-figs dt { font-family: var(--font-body); font-size: .7rem; line-height: 1.35; color: var(--ink-3); }
-
-.d-extra { margin: 0 0 1.1rem; font-family: var(--font-display); font-size: 1.08rem; line-height: 1.55; color: var(--ink); }
-.d-lead { margin: 0 0 1.2rem; font-family: var(--font-display); font-size: 1.12rem; line-height: 1.55; color: var(--ink); }
-.d-h { margin: 1.4rem 0 .6rem; font-family: var(--font-body); font-size: .74rem; font-weight: 600; color: var(--ink-3); }
-
-/* плитки «Що тут було» */
-.d-tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .4rem; margin: 0 0 .4rem; }
-.d-tile {
-    display: grid; grid-template-columns: 26px minmax(0,1fr); grid-template-rows: auto auto; column-gap: .5rem; row-gap: .3rem; align-items: center; text-align: left;
-    padding: .55rem .6rem .5rem; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--g) 22%, transparent);
-    background: color-mix(in srgb, var(--g) 6%, var(--paper)); color: var(--ink); cursor: pointer; font: inherit;
-    transition: background .15s, border-color .15s, transform .15s;
-}
-.d-tile:hover { border-color: var(--g); background: color-mix(in srgb, var(--g) 12%, var(--paper)); }
-.d-tile:focus-visible { outline: 2px solid var(--g); outline-offset: 1px; }
-.d-tile.is-on { background: var(--g); border-color: var(--g); color: #fff8e8; }
-.d-tile-ic { width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: var(--g); color: #fff8e8; }
-.d-tile.is-on .d-tile-ic { background: rgba(255,248,232,.2); }
-.d-tile-ic .ic { stroke-width: 2; }
-.d-tile b { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
-.d-tile span:last-child { grid-column: 1 / 3; font-family: var(--font-body); font-size: .7rem; font-weight: 500; line-height: 1.2; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.d-tile.is-on span:last-child { color: rgba(255,248,232,.85); }
-
-/* 1798 і 1929 поруч */
-.d-then { margin: 1.3rem 0 .4rem; padding: .85rem 1rem .9rem; border-radius: 12px; background: var(--paper-2); }
-.d-then .d-h { margin: 0 0 .55rem; }
-.d-then-r { display: grid; grid-template-columns: 2.9rem minmax(0,1fr); grid-template-rows: auto auto; column-gap: .7rem; align-items: center; padding: .2rem 0; }
-.d-then-r b { grid-row: 1 / 3; font-family: var(--font-display); font-weight: 600; font-style: italic; font-size: 1.2rem; color: var(--gold); }
-.d-then-bar { height: 7px; border-radius: 4px; background: rgba(169,130,47,.14); overflow: hidden; }
-.d-then-bar i { display: block; height: 100%; border-radius: 4px; background: var(--ink-3); }
-.d-then-r.y2 .d-then-bar i { background: var(--ink); }
-.d-then-t { font-family: var(--font-body); font-size: .76rem; line-height: 1.45; color: var(--ink-2); margin-top: .2rem; }
-.d-then-a { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
-.d-then-a a {
-    display: inline-flex; align-items: center; gap: .35rem; padding: .38rem .75rem; border-radius: 100px;
-    font-family: var(--font-body); font-size: .74rem; font-weight: 500; text-decoration: none;
-    border: 1px solid var(--rule); background: var(--paper); color: var(--ink); transition: border-color .15s, background .15s;
-}
-.d-then-a a:hover { border-color: var(--gold); background: rgba(169,130,47,.08); }
-.d-then-a svg { width: 12px; height: 12px; }
-
-/* перемикач імен */
-.d-names { display: flex; align-items: center; gap: .5rem; margin: 1.5rem 0 .2rem; font-family: var(--font-body); font-size: .72rem; color: var(--ink-3); }
-.d-names button { font: inherit; font-size: .72rem; font-weight: 600; padding: .3rem .7rem; border-radius: 100px; border: 1px solid var(--rule); background: none; color: var(--ink-2); cursor: pointer; }
-.d-names button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.d-names button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 1px; }
-
-/* розділи з людьми */
-.d-sec { margin: 1.1rem 0 0; scroll-margin-top: .5rem; }
-.d-sec-h { display: flex; align-items: center; gap: .6rem; margin: 0 0 .35rem; padding-bottom: .45rem; border-bottom: 2px solid var(--g); font-family: var(--font-display); font-weight: 600; font-size: 1.28rem; line-height: 1.1; color: var(--ink); }
-.d-sec-ic { flex: 0 0 auto; width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: var(--g); color: #fff8e8; }
-.d-sec-ic .ic { stroke-width: 2; }
-.d-sec-h small { margin-left: auto; font-family: var(--font-body); font-size: .74rem; font-weight: 700; color: var(--g); font-variant-numeric: tabular-nums; }
-.d-ppl { list-style: none; margin: 0; padding: 0; }
-.d-ppl li { display: flex; justify-content: space-between; align-items: baseline; gap: .9rem; padding: .36rem 0; border-bottom: 1px solid var(--rule-2); }
-.d-ppl li:last-child { border-bottom: 0; }
-.pn { font-family: var(--font-body); font-size: .88rem; font-weight: 500; line-height: 1.35; color: var(--ink); min-width: 0; }
-.d-what { flex: 0 1 auto; text-align: right; font-family: var(--font-body); font-size: .74rem; line-height: 1.35; color: var(--ink-3); }
-.d-what em { display: inline-block; margin-left: .35rem; padding: 0 .35rem; border-radius: 4px; font-style: normal; font-size: .64rem; background: var(--paper-2); color: var(--ink-2); }
-.d-land { list-style: none; margin: 0; padding: 0; }
-.d-land li { padding: .45rem 0 .5rem; border-bottom: 1px solid var(--rule-2); }
-.d-land li:last-child { border-bottom: 0; }
-.d-land-t { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.d-land-t b { font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; color: var(--g); white-space: nowrap; font-variant-numeric: lining-nums; }
-.d-land-bar { display: block; height: 5px; margin-top: .35rem; border-radius: 3px; background: color-mix(in srgb, var(--g) 12%, transparent); overflow: hidden; }
-.d-land-bar i { display: block; height: 100%; border-radius: 3px; background: var(--g); }
-.d-land small { display: block; margin-top: .3rem; font-family: var(--font-body); font-size: .72rem; line-height: 1.45; color: var(--ink-3); }
-
-.d-village { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
-.d-sub { margin: 0 0 .4rem; font-family: var(--font-display); font-weight: 500; font-size: 1.55rem; line-height: 1.1; color: var(--ink); }
-.d-subp { margin: 0 0 .4rem; font-family: var(--font-display); font-size: 1.02rem; line-height: 1.5; color: var(--ink-2); }
-.d-note { margin: 1.4rem 0 0; padding-left: .9rem; border-left: 2px solid var(--rule); font-family: var(--font-body); font-size: .8rem; line-height: 1.6; color: var(--ink-2); }
-.d-src { margin: 1.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--rule); font-family: var(--font-body); font-size: .74rem; line-height: 1.6; color: var(--ink-3); }
-.d-src a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; }
-.d-src a:hover { color: var(--gold); text-decoration-color: currentColor; }
-.d-off { margin: 0 0 1.2rem; padding: .7rem .9rem; border-radius: 10px; background: rgba(154,74,38,.08); font-family: var(--font-body); font-size: .78rem; line-height: 1.5; color: var(--ink-2); }
-
-/* ══ ТЕКСТ ПІД МАПОЮ ═════════════════════════════════════ */
-.c-sec { padding: 5.5rem 0; border-top: 1px solid var(--color-border-light); scroll-margin-top: calc(var(--hdr) + 10px); }
-.c-sec:first-of-type { border-top: 0; }
-.c-wrap { max-width: 1240px; margin: 0 auto; padding: 0 2rem; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 3.5rem; }
-.c-mark { position: sticky; top: calc(var(--hdr) + 28px); align-self: start; }
-.c-mark b { display: block; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 3.4rem; line-height: .9; color: var(--gold); }
-.c-mark span { display: block; margin-top: .6rem; font-family: var(--font-body); font-size: .78rem; color: var(--color-text-light); max-width: 16ch; line-height: 1.45; }
-.c-h2 { font-family: var(--font-display); font-weight: 300; font-size: clamp(2.2rem, 4.4vw, 3.6rem); line-height: 1; letter-spacing: -.025em; color: var(--color-text); margin: 0 0 1.4rem; max-width: 18ch; }
-.c-lede { font-family: var(--font-display); font-size: clamp(1.12rem, 1.6vw, 1.32rem); line-height: 1.6; color: var(--color-text-secondary); max-width: 60ch; margin: 0 0 2.4rem; }
-.c-facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 0 0 2.6rem; border-top: 1px solid var(--color-border); }
-.c-facts div { padding: 1.3rem 1.4rem 1.2rem 0; }
-.c-facts div + div { padding-left: 1.4rem; border-left: 1px solid var(--color-border-light); }
-.c-facts dd { margin: 0 0 .35rem; font-family: var(--font-display); font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1; color: var(--color-text); font-variant-numeric: lining-nums; }
-.c-facts dt { font-family: var(--font-body); font-size: .82rem; line-height: 1.45; color: var(--color-text-light); }
-.c-cols { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2.2rem; }
-.c-col h3 { margin: 0 0 .6rem; font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; line-height: 1.2; color: var(--color-text); }
-.c-col p { margin: 0; font-family: var(--font-body); font-size: .92rem; line-height: 1.7; color: var(--color-text-secondary); }
-.c-sheets { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: .8rem; margin: 0 0 2.8rem; }
-.c-sheet { display: block; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--color-text); }
-.c-sheet img { display: block; width: 100%; aspect-ratio: 1.245; object-fit: cover; border-radius: 6px; box-shadow: 0 8px 22px rgba(0,0,0,.18); transition: transform .25s ease; }
-.c-sheet:hover img { transform: translateY(-3px); }
-.c-sheet b { display: block; margin-top: .6rem; font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; }
-.c-sheet span { display: block; font-family: var(--font-body); font-size: .74rem; line-height: 1.45; color: var(--color-text-light); }
-.c-sheet:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 4px; border-radius: 6px; }
-.c-abbr { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0 2.2rem; margin: 0; max-width: 820px; border-top: 1px solid var(--color-border); }
-.c-abbr div { display: grid; grid-template-columns: 3.2rem minmax(0,1fr); gap: .8rem; align-items: baseline; padding: .75rem 0; border-bottom: 1px solid var(--color-border-light); }
-.c-abbr dt { font-family: var(--font-display); font-style: italic; font-size: 1.2rem; color: var(--gold); }
-.c-abbr dd { margin: 0; font-family: var(--font-body); font-size: .9rem; color: var(--color-text-secondary); }
-.c-keys { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .9rem 2.2rem; margin: 2.4rem 0 0; max-width: 900px; }
-.c-key { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: .75rem; align-items: center; }
-.c-key i { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--g); color: #fff8e8; }
-.c-key i .ic { stroke-width: 2; }
-.c-key b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; line-height: 1.15; color: var(--color-text); }
-.c-key span { display: block; font-family: var(--font-body); font-size: .76rem; line-height: 1.4; color: var(--color-text-light); }
-
-/* ══ АДАПТИВ ═════════════════════════════════════════════ */
-@media (max-width: 1180px) {
-    .m-panel { width: 336px; }
-    .m-filter { left: 370px; max-width: calc(100% - 370px - 90px); }
-    .m.has-drawer .m-filter { max-width: calc(100% - 370px - 460px); }
-    .m-drawer { width: 364px; }
-    .m.has-drawer .m-tools, .m.has-drawer .m-index { right: 398px; }
-    .m-index { width: 200px; }
-    .m-hint { left: calc(50% + 177px); }
-    .c-sheets { grid-template-columns: repeat(3, minmax(0,1fr)); }
-}
-@media (min-width: 901px) { .m-mapwrap { position: absolute; inset: 0; } }
-@media (max-width: 900px) {
-    .m > .m-title { background: var(--paper); color: var(--ink); }
-    .m { height: auto; min-height: 0; max-height: none; display: flex; flex-direction: column; overflow: visible; }
-    .m-mapwrap { position: relative; height: 64svh; min-height: 420px; overflow: hidden; }
-    .m-panel, .m-drawer { position: relative; inset: auto; width: auto; margin: 0; border-radius: 0; box-shadow: none; }
-    .m.has-drawer .m-panel { display: none; }
-    .m-panel { padding-top: .9rem; }
-    .m-panel .m-scroll { max-height: 62svh; }
-    .m-title { padding: 1.1rem 1rem .9rem; }
-    .m-title h1 { font-size: 1.75rem; }
-    .m-tabs, .m-search, .m-legend, .m-what-hint { margin-left: 1rem; margin-right: 1rem; }
-    .gr-b, .m-row { padding-left: 1rem; padding-right: 1rem; }
-    .gr-v { padding-left: calc(1rem + 34px + .8rem); padding-right: 1rem; }
-    .m-group { margin-left: 1rem; margin-right: 1rem; }
-    .m-search kbd { display: none; }
-    .m-drawer { display: none; transform: none; visibility: visible; transition: none; }
-    .m.has-drawer .m-drawer { display: flex; }
-    .d-body { overflow: visible; padding: 1.1rem 1rem 1.3rem; }
-    .d-top { padding-left: 1rem; }
-    .m-tools, .m.has-drawer .m-tools { top: 12px; right: 12px; }
-    .m-index, .m.has-drawer .m-index { right: 10px; bottom: 10px; width: 150px; padding: .45rem .5rem .4rem; }
-    .m-filter, .m.has-drawer .m-filter { left: 12px; top: 12px; max-width: calc(100% - 76px); }
-    .m-filter em { display: none; }
-    .m-hint { display: none; }
-    .pl-n { font-size: 15px; }
-    .pl.r0 .pl-n { font-size: 19px; }
-    .pl.r2 .pl-n { font-size: 14px; }
-    .pl.r3 .pl-n { font-size: 13px; }
-    .pl-dot { width: 9px; height: 9px; }
-    .pl-dot.town { width: 13px; height: 13px; }
-    .pl-dot.st-mention { width: 8px; height: 8px; box-shadow: inset 0 0 0 2px var(--lbl-ink), 0 0 0 1.5px var(--lbl-halo); }
-    .pl-dot.st-absent { width: 6px; height: 6px; }
-    .pl-ic i { width: 15px; height: 15px; }
-    .pl-ic i .ic { width: 10px; height: 10px; }
-    .c-wrap { grid-template-columns: 1fr; gap: 1.2rem; padding: 0 1.1rem; }
-    .c-sec { padding: 3.8rem 0; }
-    .c-mark { position: static; display: flex; align-items: baseline; gap: .8rem; }
-    .c-mark b { font-size: 2.4rem; }
-    .c-mark span { margin: 0; max-width: none; }
-    .c-cols { grid-template-columns: 1fr; gap: 1.4rem; }
-    .c-sheets { grid-template-columns: repeat(2, minmax(0,1fr)); }
-    .c-abbr, .c-keys { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 640px) {
-    .c-facts { grid-template-columns: 1fr; }
-    .c-facts div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--color-border-light); }
-    .c-abbr, .c-keys { grid-template-columns: 1fr; }
-    .d-ppl li { flex-direction: column; gap: .05rem; }
-    .d-what { text-align: left; }
-}
-@media (max-width: 400px) { .d-tiles { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-@media (prefers-reduced-motion: reduce) {
-    .m-drawer, .m-tools, .m-index, .m-filter, .d-body.is-in, .gr-list, .pl-txt, .pl-dot, .m .leaflet-tile-pane { transition: none !important; animation: none !important; }
-}
-a, button, [role="button"], input, select, textarea, .nav-link, .logo,
-.mobile-toggle, .theme-toggle, .scroll-top-btn { touch-action: manipulation; }
-</style>
 <link rel="stylesheet" href="ds.css?v=8">
+<link rel="stylesheet" href="mapa-1929.css?v=10">
 </head>
 <body>
 
@@ -647,65 +118,83 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
 
 <!-- ═══ МАПА ═══ -->
 <section class="m soft" id="mapa" aria-label="Мапа 1929 року">
-    <div class="m-mapwrap">
-        <div id="m-map" role="application" aria-label="Зшита польська мапа 1924–1931 років" tabindex="0"></div>
+    <aside class="m-panel" aria-label="Села на мапі">
+        <a class="m-skip" href="#mList" id="mSkip">До списку сіл</a>
+        <button type="button" class="m-rail" id="mRail" aria-label="Показати панель із селами"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Села й заняття</span></button>
+        <div class="m-title">
+            <div class="m-crumbs"><a href="index.html">Головна</a><span>/</span><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span>Мапа 1929</div>
+            <h1>Мапа <i>1929</i> року</h1>
+            <div class="m-about" id="mAbout">
+                <p>Дубровиця й села колишнього району на польській військовій мапі та в адресних книгах 1929–1930 років.</p>
+                <div class="m-count"><span><b id="cEntries">—</b><span id="cEntriesW">сіл із записом у книзі</span></span><span><b id="cOnMap">—</b><span id="cOnMapW">місць на мапі</span></span></div>
+            </div>
+        </div>
+        <div class="m-about-m" id="mAboutM"></div>
+        <div class="m-tabs" role="tablist" aria-label="Як показати села">
+            <button type="button" role="tab" id="tabWhat" data-tab="what" aria-selected="true" aria-controls="pWhat">Що де було</button>
+            <button type="button" role="tab" id="tabAll" data-tab="all" aria-selected="false" aria-controls="pAll" tabindex="-1">Усі села</button>
+        </div>
+        <div class="m-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="mQuery" type="search" autocomplete="off" placeholder="Село або прізвище" aria-label="Пошук села або прізвища">
+            <kbd aria-hidden="true">/</kbd>
+        </div>
+        <div class="m-scroll">
+            <div role="tabpanel" id="pWhat" aria-labelledby="tabWhat">
+                <p class="m-what-hint" id="mWhatHint">Виберіть заняття — на мапі залишаться тільки села, де воно є в книзі, з числом записів.</p>
+                <div id="mGroups"></div>
+            </div>
+            <div role="tabpanel" id="pAll" aria-labelledby="tabAll" hidden>
+                <div class="m-legend" id="mLegend">
+                    <span><i class="pl-dot town"></i>містечко</span>
+                    <span><i class="pl-dot st-entry"></i>має запис у книзі</span>
+                    <span><i class="pl-dot st-mention"></i>згадано в записі гміни</span>
+                    <span><i class="pl-dot st-absent"></i>немає в книгах</span>
+                </div>
+                <div class="m-list" id="mList" tabindex="-1" aria-live="polite"></div>
+            </div>
+        </div>
+    </aside>
 
-        <div class="m-tools">
+    <div class="m-mapwrap">
+        <div id="m-map" role="region" aria-label="Зшита польська мапа 1924–1931 років" tabindex="0"></div>
+
+        <div class="m-tools" role="toolbar" aria-label="Інструменти мапи">
             <div class="m-zoom">
-                <button type="button" data-zoom="in" aria-label="Наблизити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
-                <button type="button" data-zoom="out" aria-label="Віддалити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
-                <button type="button" data-zoom="raion" aria-label="Показати колишній Дубровицький район" title="Дубровицький район"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
-                <button type="button" data-zoom="all" aria-label="Показати всі аркуші" title="Усі аркуші"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-                <button type="button" data-zoom="soft" aria-label="Яскравість старої мапи" aria-pressed="false" title="Показати мапу яскравіше"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg></button>
+                <button type="button" data-zoom="in" aria-label="Наблизити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                <button type="button" data-zoom="out" aria-label="Віддалити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            </div>
+            <button type="button" class="m-pill" data-act="raion" aria-label="Показати колишній Дубровицький район"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Район</span></button>
+            <button type="button" class="m-pill" data-act="all" aria-label="Показати всі аркуші"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Усі аркуші</span></button>
+            <button type="button" class="m-pill" data-act="sheets" aria-expanded="false" aria-controls="mSheets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6v6H3zM9 6h6v6H9zM15 6h6v6h-6zM3 12h6v6H3zM9 12h6v6H9z"/></svg><span>Аркуші</span></button>
+            <button type="button" class="m-pill" data-act="labels" aria-pressed="true" aria-label="Наші підписи сіл"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 9 6l5 12M5.8 14h6.4M15.5 18v-5.2a2.4 2.4 0 0 1 4.5-1.2M15.5 14.5c0 1.9 1.1 3.5 2.6 3.5 1.2 0 1.9-.8 1.9-2"/></svg><span>Підписи</span></button>
+            <button type="button" class="m-pill" data-act="soft" aria-pressed="true" aria-label="Приглушити кольори мапи"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span>Приглушити</span></button>
+            <div class="m-sheets" id="mSheets" hidden>
+                <p>Аркуші мапи</p>
+                <svg id="mIndexSvg" viewBox="0 0 300 161" role="group" aria-label="Схема аркушів: натисніть, щоб показати аркуш"></svg>
             </div>
         </div>
 
-        <div class="m-index" id="mIndex" aria-label="Аркуші мапи">
-            <svg id="mIndexSvg" viewBox="0 0 300 161" role="group" aria-label="Схема аркушів"></svg>
-            <div class="m-scale" id="mScale" aria-hidden="true"><i></i><span></span></div>
-        </div>
+        <div class="m-scale" id="mScale" aria-hidden="true"><i></i><span></span></div>
 
         <div class="m-filter" id="mFilter" aria-live="polite">
             <span class="mf-ic" id="mFilterIc"></span><b id="mFilterName"></b><em id="mFilterCount"></em>
             <button type="button" id="mFilterOff">Показати всі села</button>
         </div>
+        <div class="m-off" id="mOff" hidden></div>
 
         <div class="m-hint" id="mHint"><i></i>Наведіть на село, щоб побачити, що там було</div>
+        <div class="m-2f" id="m2f" aria-hidden="true">Пересувайте мапу двома пальцями</div>
     </div>
-
-    <aside class="m-panel" aria-label="Села на мапі">
-        <div class="m-title">
-            <div class="m-crumbs"><a href="index.html">Головна</a><span>/</span><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span>Мапа 1929</div>
-            <h1>Мапа 1929 року</h1>
-            <p>Дубровиця й села колишнього району на польській військовій мапі та в адресних книгах 1929–1930 років.</p>
-            <div class="m-count"><span><b id="cEntries">—</b>записів у книгах</span><span><b id="cOnMap">—</b>місць на мапі</span><span><b>5</b>аркушів</span></div>
-        </div>
-        <div class="m-tabs" role="tablist" aria-label="Як показати села">
-            <button type="button" role="tab" data-tab="what" aria-selected="true">Що де було</button>
-            <button type="button" role="tab" data-tab="all" aria-selected="false">Усі села</button>
-        </div>
-        <div class="m-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input id="mQuery" type="search" autocomplete="off" placeholder="Знайти село" aria-label="Пошук села">
-            <kbd aria-hidden="true">/</kbd>
-        </div>
-        <div class="m-scroll">
-            <p class="m-what-hint" id="mWhatHint">Оберіть, що шукати. На мапі лишаться села, де це було, з кількістю записів у книзі.</p>
-            <div id="mGroups"></div>
-            <div class="m-legend" id="mLegend" hidden>
-                <span><i class="pl-dot town"></i>містечко</span>
-                <span><i class="pl-dot st-entry"></i>має запис у книзі</span>
-                <span><i class="pl-dot st-mention"></i>згадано в записі гміни</span>
-                <span><i class="pl-dot st-absent"></i>у книгах немає</span>
-            </div>
-            <div class="m-list" id="mList" aria-live="polite" hidden></div>
-        </div>
-    </aside>
+    <p class="m-touch">Торкніться села, щоб побачити, хто там працював і торгував.</p>
 
     <aside class="m-drawer" id="mDrawer" aria-label="Картка села">
+        <button type="button" class="d-handle" id="dHandle" aria-label="Розгорнути або згорнути картку"></button>
         <div class="d-top">
             <div class="d-where" id="dWhere"></div>
-            <button type="button" class="d-x" id="dClose" aria-label="Закрити картку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <button type="button" class="d-nav" id="dPrev" aria-label="Попереднє село"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="d-nav" id="dNext" aria-label="Наступне село"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button type="button" class="d-x" id="dClose" aria-label="Закрити картку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="d-body" id="dBody"></div>
     </aside>
@@ -716,18 +205,18 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
     <div class="c-wrap">
         <div class="c-mark"><b>§ 1</b><span>Про мапу</span></div>
         <div>
-            <h2 class="c-h2">П'ять аркушів в одній мапі</h2>
-            <p class="c-lede">Мапу зшито з п'яти аркушів польської тактичної мапи масштабу 1:100&nbsp;000, яку видавав Військовий географічний інститут у Варшаві. Кожен аркуш охоплює 30′ довготи й 15′ широти, тож їх поставлено на місце за градусною рамкою. Дороги й річки на стиках сходяться з точністю до кількох десятків метрів.</p>
+            <h2 class="c-h2">П’ять аркушів, зшитих в одну мапу</h2>
+            <p class="c-lede">Мапу зшито з п’яти аркушів польської тактичної мапи масштабу 1:100&nbsp;000, яку видавав Військовий географічний інститут у Варшаві. Кожен аркуш охоплює 30′ довготи й 15′ широти, тому аркуші зведено за градусною рамкою. Дороги й річки на стиках сходяться з точністю до кількох десятків метрів.</p>
             <dl class="c-facts">
                 <div><dd>1:100&nbsp;000</dd><dt>масштаб: 1&nbsp;см на мапі — 1&nbsp;км на місцевості</dt></div>
                 <div><dd>1924–1931</dd><dt>роки видання аркушів</dt></div>
-                <div><dd>≈ 4&nbsp;800</dd><dt>квадратних кілометрів на п'яти аркушах</dt></div>
+                <div><dd>≈ 4&nbsp;800</dd><dt>квадратних кілометрів на п’яти аркушах</dt></div>
             </dl>
             <div class="c-sheets" id="cSheets"></div>
             <div class="c-cols">
                 <div class="c-col">
                     <h3>Що змінено</h3>
-                    <p>Аркуші друкували в різні роки на різному папері, тому їхній колір вирівняно, щоб стики не різали око. Поля з рамками, легендою й підписами відрізано. Більше на мапі нічого не змінено: назви, цифри й позначки — такі, як надруковано.</p>
+                    <p>Аркуші друкували в різні роки на різному папері, тому їхній колір вирівняно, щоб стиків не було помітно. Поля з рамками, легендою й підписами відрізано. Більше на мапі нічого не змінено: назви, цифри й позначки — такі, як надруковано.</p>
                 </div>
                 <div class="c-col">
                     <h3>Чого бракує</h3>
@@ -735,7 +224,7 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
                 </div>
                 <div class="c-col">
                     <h3>Позначки на мапі</h3>
-                    <p>Позначки сіл поставлено на забудову, а не на підпис. Темна позначка — село, що має окремий запис в адресній книзі, золота — містечко. Світле кільце — село, згадане лише в записі гміни, мала світла позначка — село, якого в книгах немає. Кольорові значки під назвою показують, що в селі було за книгою.</p>
+                    <p>Позначки сіл поставлено на забудову, а не на підпис. Темна позначка — село з окремим записом в адресній книзі, золота — містечко; що більша позначка, то більше записів має село. Світле кільце — село, згадане лише в записі гміни, мала світла позначка — село, якого в книгах немає. Наведіть на село, щоб побачити, які заняття книга записала для нього.</p>
                 </div>
             </div>
         </div>
@@ -751,7 +240,7 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
             <p class="c-lede">Дані в картках сіл узято з «Księga Adresowa Polski» 1929 року і «Księga Adresowa Polski i Wolnego Miasta Gdańska» 1930 року — довідників для торгівлі, промислу, ремесла й сільського господарства. Скани книг зберігає Воєводська публічна бібліотека в Любліні; ми читали їх через портал «Źródła cyfrowe».</p>
             <dl class="c-facts">
                 <div><dd id="fEntries">—</dd><dt>сіл і містечок мають окремий запис</dt></div>
-                <div><dd id="fPeople">—</dd><dt>людей і фірм названо в цих записах</dt></div>
+                <div><dd id="fPeople">—</dd><dt>рядків з іменами людей і назвами фірм</dt></div>
                 <div><dd id="fGminas">5</dd><dt>гмін, до яких належали ці села між війнами</dt></div>
             </dl>
             <div class="c-cols">
@@ -761,11 +250,11 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
                 </div>
                 <div class="c-col">
                     <h3>Кого в книгах немає</h3>
-                    <p>Книга подає не всі села, а лише ті, де було кого записати. Малі села без ремісників і крамниць у ній відсутні. Якщо село входило до іншого як частина гміни, те, що про нього відомо, показано в його картці з приміткою.</p>
+                    <p>Книга подає не всі села, а лише ті, де було кого записати. Малі села без ремісників і крамниць у ній відсутні. Якщо село не мало власного запису, а його згадано в записі гміни, ці рядки показано в картці села з приміткою.</p>
                 </div>
                 <div class="c-col">
                     <h3>Як читали</h3>
-                    <p>Записи прочитано з розпізнаного тексту книг і частково звірено зі сканами. Імена в картках подано українськими літерами; перемикач «як у книзі» показує їх так, як надруковано. Біля кожного запису є посилання на скан сторінки. У цифровій копії книги 1929 року бракує сторінок 1083–1086, тому запис про Колки взято з видання 1930 року.</p>
+                    <p id="cHow">Записи прочитано з розпізнаного тексту книг і частково звірено зі сканами. Імена в картках подано українськими літерами; перемикач «як у книзі» показує їх так, як надруковано. Де частину слова в скані прочитати не вдалося, стоїть позначка […]. Біля кожного запису є посилання на скан сторінки.</p>
                 </div>
             </div>
         </div>
@@ -777,20 +266,24 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
     <div class="c-wrap">
         <div class="c-mark"><b>§ 3</b><span>Як читати мапу</span></div>
         <div>
-            <h2 class="c-h2">Скорочення на аркушах і значки</h2>
-            <p class="c-lede">Біля назв на аркушах трапляються польські скорочення. Нижче — значки, якими ми позначили, що було в селах за адресними книгами.</p>
+            <h2 class="c-h2">Скорочення й значки</h2>
+            <p class="c-lede">Біля назв на аркушах трапляються польські скорочення, а заняття з адресних книг ми позначили значками.</p>
+            <h3 class="c-h3">Скорочення на аркушах</h3>
             <dl class="c-abbr">
                 <div><dt>Gm.</dt><dd>осідок гміни</dd></div>
                 <div><dt>Dw.</dt><dd>двір, панська садиба</dd></div>
                 <div><dt>Fw.</dt><dd>фільварок</dd></div>
                 <div><dt>Fut.</dt><dd>хутір</dd></div>
+                <div><dt>Kol.</dt><dd>колонія</dd></div>
                 <div><dt>St.</dt><dd>залізнична станція</dd></div>
                 <div><dt>Cg.</dt><dd>цегельня</dd></div>
+                <div><dt>Sm.</dt><dd>смолярня</dd></div>
                 <div><dt>Ur.</dt><dd>урочище</dd></div>
                 <div><dt>Bł.</dt><dd>болото</dd></div>
                 <div><dt>Jez.</dt><dd>озеро</dd></div>
             </dl>
-            <div class="c-keys" id="cKeys" aria-label="Значки під назвами сіл"></div>
+            <h3 class="c-h3">Значки занять</h3>
+            <div class="c-keys" id="cKeys" aria-label="Значки занять"></div>
         </div>
     </div>
 </section>
@@ -879,21 +372,8 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 
 <script src="app.js?v=20"></script>
 <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
-<script src="mapa-1929-data.js?v=9"></script>
-<script src="mapa-1929.js?v=9"></script>
-<script>
-/* На телефоні заголовок сторінки стоїть над мапою, на комп'ютері — у бічній панелі */
-(function(){
-    var mq = window.matchMedia('(max-width: 900px)'), v = document.querySelector('.m'),
-        t = document.querySelector('.m-title'), mw = document.querySelector('.m-mapwrap'), pnl = document.querySelector('.m-panel');
-    if (!v || !t || !mw || !pnl) return;
-    function place(){
-        if (mq.matches) { if (t.parentNode !== v) v.insertBefore(t, mw); }
-        else if (t.parentNode !== pnl) pnl.insertBefore(t, pnl.firstChild);
-    }
-    place();
-    if (mq.addEventListener) mq.addEventListener('change', function(){ place(); window.dispatchEvent(new Event('resize')); });
-})();
-</script>
+<script src="mapa-1929-data.js?v=10"></script>
+<script src="mapa-1929.js?v=10"></script>
+
 </body>
 </html>
