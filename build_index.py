@@ -124,6 +124,30 @@ _rn = sum(1 for r in RADY['rows'] if r['u'] in ('dubrovytsia', 'dubrovytsia-mist
 if 'dombrovytsia' in EV:
     EV['dombrovytsia'].append([1938, 'Склад гмінної ради, управи й працівників гміни Дубровиця, міської ради й магістрату на 1 січня 1938 року: %s %s поіменно.' % (_n(_rn), _pl(_rn, 'особа', 'особи', 'осіб')),
                                'Гмінні ради й управи 1938 (ДАРО, ф. 357, оп. 2, спр. 146)', 'rady-1938.html?gmina=dubrovytsia'])
+# ── ситуаційні рапорти 1930 і 1935 (tools/raporty → raporty-data.js): скільки повідомлень про поселення ──
+RAP = load_js('raporty-data.js', ['RAPORTY'])['RAPORTY'] if os.path.exists(os.path.join(ROOT, 'raporty-data.js')) else {'items': [], 'places': {}, 'docs': [], 'srcs': []}
+_M2A = {p['id']: (p.get('atlas') or {}).get('slug') for p in M29['places']}
+_N2A = {}
+for _k, _p in PLACES.items(): _N2A.setdefault(norm(_p['name']), []).append(_k)
+def rap_slug(key):
+    """id поселення сайту для місця з рапортів: через мапу 1929, інакше за однозначною назвою"""
+    P = RAP['places'].get(key) or {}
+    if P.get('m') and _M2A.get(P['m']): return _M2A[P['m']]
+    c = _N2A.get(norm(P.get('uk', '')), [])
+    return c[0] if len(c) == 1 else ''
+def rap_date(e):
+    d = RAP['docs'][e['d']]; x = e.get('dt') or d.get('d') or d.get('f') or ''
+    return '.'.join(reversed(x.split('-'))) if re.match(r'^\d{4}-\d\d-\d\d$', x) else x
+_RAPN = {}
+for e in RAP['items']:
+    _d = RAP['docs'][e['d']]; _yr = int((_d.get('d') or _d.get('f') or '1935')[:4])
+    for key in e['p']:
+        _s = rap_slug(key)
+        if not _s or _s not in EV: continue
+        r_ = _RAPN.setdefault(_s, [key, 0, _yr]); r_[1] += 1; r_[2] = min(r_[2], _yr)
+for _s, (key, n, yr) in _RAPN.items():
+    EV[_s].append([yr, 'Ситуаційні рапорти повітового староства й поліції: %s %s.' % (_n(n), _pl(n, 'повідомлення', 'повідомлення', 'повідомлень')),
+                   'Ситуаційні рапорти 1930 і 1935 (ДАРО, ф. 357; ДАВО, ф. 1)', 'raporty.html?place=' + key])
 for pk, ik in inv_for.items():
     if pk not in EV: continue
     d = INV[ik]; hh = sum(1 for st in d['streets'] for sd in st['sides'] for it in sd['items'] if not it.get('lm'))
@@ -239,6 +263,11 @@ for r in RADY['rows']:
     su = re.sub(r'[\[\]…]', '', r['su'])
     add('person', (r['su'] + ' ' + r.get('gu', '')).strip(), '1938 · %s · %s, %s' % (pos, u['uk'], body),
         'rady-1938.html?gmina=%s&q=%s' % (u['id'], su), ' '.join([r.get('no', ''), r.get('sp', ''), r.get('occ', ''), u['pl']]))
+# ситуаційні рапорти 1930 і 1935: кожне повідомлення — окремий пункт; у ключі — місця (й польські назви), люди, категорія
+for e in RAP['items']:
+    _pls = [RAP['places'][k]['uk'] for k in e['p'] if k in RAP['places']]
+    add('doc', e['t'], ' · '.join(x for x in [rap_date(e), ', '.join(_pls[:3]), 'ситуаційні рапорти'] if x), 'raporty.html#' + e['i'],
+        ' '.join(_pls + [' '.join(RAP['places'][k]['pl']) for k in e['p'] if k in RAP['places']] + [p[0] + ' ' + p[1] for p in e['pp']] + [e.get('rb', '')]))
 # прізвища з інвентаря
 SN = {}
 for k, d in INV.items():
@@ -269,6 +298,7 @@ for extra in [('Інвентар маєтку графа Плятера', 'Ск�
               ('Голокост у Дубровиці', "Книга пам'яті 1964 року і слідча справа 1963–1976", 'holokost.html'),
               ('Гмінні ради й управи Сарненського повіту, 1938', 'Радні, війти, бургомістри й працівники управ поіменно · ДАРО, ф. 357', 'rady-1938.html'),
               ('Вибори громадських рад у Сарненському повіті', 'Зведення з фонду воєводського управління · ДАВО, ф. 46, оп. 9, спр. 4912', 'rady-1938.html#vybory-hromad'),
+              ('Ситуаційні рапорти Сарненського повіту, 1930 і 1935', 'Звіти староства й денні рапорти поліції повністю · ДАРО, ф. 357; ДАВО, ф. 1', 'raporty.html'),
               ('Учасники Дубровицького повстання 1918', 'Реєстр: біографії, джерела окремо, долі після 1925 року', 'povstantsi-1918.html'),
               ('Облога Воробина · 3D', 'Штурм 21–22 листопада 1918 року в 3D за свідченнями зі справи', 'worobin-1918-3d.html'),
               ('Прізвища Дубровиччини', 'Пошук предків у всіх джерелах архіву', 'prizvyshcha.html'),
@@ -779,6 +809,16 @@ for p in W18P:
 ft('Гмінні ради й управи Сарненського повіту, 1938', '1 січня 1938 · ДАРО, ф. 357, оп. 2, спр. 146', 'rady-1938.html', 'doc',
    ' '.join(' '.join(str(r.get(k, '')) for k in ('su', 'gu', 'sp', 'gp', 'pos', 'occ', 'res', 'resP', 'edu')) for r in RADY['rows']),
    ' '.join(u['uk'] + ' ' + u['pl'] for u in RADY['units']), 'гміна рада управа війт підвійт лавник бургомістр магістрат вибори громадські ради громада')
+# ситуаційні рапорти: повний переклад кожного документа (рапорту чи звіту), посилання на перше повідомлення
+_RAPD = {}
+for e in RAP['items']: _RAPD.setdefault(e['d'], []).append(e)
+_DT = {'raport dzienny': 'Денний рапорт', 'sprawozdanie tygodniowe': 'Тижневий звіт', 'sprawozdanie sytuacyjne': 'Ситуаційний звіт'}
+_ARCH = {x['id']: x['arch'] for x in RAP['srcs']}
+for di, es in sorted(_RAPD.items()):
+    d = RAP['docs'][di]; dd = d.get('d') or d.get('f') or ''
+    ft('%s%s%s' % (_DT.get(d.get('ty'), 'Документ'), (' № ' + d['no']) if re.search(r'\d', d.get('no') or '') else '', (', ' + '.'.join(reversed(dd.split('-')))) if dd else ''),
+       'ситуаційні рапорти · ' + _ARCH.get(d['s'], d['s']), 'raporty.html#' + es[0]['i'], 'doc',
+       ' '.join(e['t'] + ' ' + e['x'] + ' ' + ' '.join(p[0] + ' ' + p[1] for p in e['pp']) + ' ' + ' '.join(RAP['places'][k]['uk'] for k in e['p'] if k in RAP['places']) for e in es))
 json.dump(FT, open(os.path.join(ROOT, 'search-text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('full-text docs:', len(FT), '| bytes:', os.path.getsize(os.path.join(ROOT, 'search-text.json')))
 # архівні справи — окремими пунктами в пошуку (скарги, реляції, маніфестації, присяги)

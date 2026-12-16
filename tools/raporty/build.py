@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Ситуаційні рапорти Сарненського повіту, 1930 і 1935: tools/raporty/data/*.jsonl (+ <src>-docs.json) → raporty-data.js і raporty-pl.json.
+Запуск з кореня репозиторію: python3 tools/raporty/build.py
+Бере ВСІ файли tools/raporty/data/*.jsonl, тож дані нових джерел з'являються на сторінці після повторної збірки."""
+import glob, json, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+DATA = os.path.join(HERE, 'data')
+
+# ── джерела: порядок на сторінці, шифр, опис ──
+SRCS = [
+    {'id': '357-1-1', 'short': 'січень — червень 1930', 'year': 1930, 'arch': 'ДАРО, ф. 357, оп. 1, спр. 1', 'archive': 'Державний архів Рівненської області', 'fond': 'Сарненське повітове староство',
+     'title': 'Звіти повітового староства, 1 січня — 15 червня 1930', 'kind': 'тижневі звіти старости', 'scans_dir': '357-1-1'},
+    {'id': '357-1-2', 'short': 'червень — грудень 1930', 'year': 1930, 'arch': 'ДАРО, ф. 357, оп. 1, спр. 2', 'archive': 'Державний архів Рівненської області', 'fond': 'Сарненське повітове староство',
+     'title': 'Звіти повітового староства, 23 червня — 31 грудня 1930', 'kind': 'тижневі звіти старости', 'scans_dir': '357-1-2'},
+    {'id': '1-2-5196', 'short': 'липень 1935', 'year': 1935, 'arch': 'ДАВО, ф. 1, оп. 2, спр. 5196', 'archive': 'Державний архів Волинської області', 'fond': 'Волинське воєводське управління Державної поліції',
+     'title': 'Денні рапорти повітової команди поліції, липень 1935', 'kind': 'денні рапорти поліції'},
+    {'id': '1-2-5197', 'short': 'серпень 1935', 'year': 1935, 'arch': 'ДАВО, ф. 1, оп. 2, спр. 5197', 'archive': 'Державний архів Волинської області', 'fond': 'Волинське воєводське управління Державної поліції',
+     'title': 'Денні рапорти повітової команди поліції, серпень 1935', 'kind': 'денні рапорти поліції'},
+    {'id': '1-2-5198', 'short': 'вересень 1935', 'year': 1935, 'arch': 'ДАВО, ф. 1, оп. 2, спр. 5198', 'archive': 'Державний архів Волинської області', 'fond': 'Волинське воєводське управління Державної поліції',
+     'title': 'Денні рапорти повітової команди поліції, вересень 1935', 'kind': 'денні рапорти поліції'},
+    {'id': '1-2-5199', 'short': 'жовтень 1935', 'year': 1935, 'arch': 'ДАВО, ф. 1, оп. 2, спр. 5199', 'archive': 'Державний архів Волинської області', 'fond': 'Волинське воєводське управління Державної поліції',
+     'title': 'Ситуаційні денні рапорти поліції, жовтень 1935', 'kind': 'денні рапорти поліції'},
+    {'id': '1-2-5200', 'short': 'грудень 1935', 'year': 1935, 'arch': 'ДАВО, ф. 1, оп. 2, спр. 5200', 'archive': 'Державний архів Волинської області', 'fond': 'Волинське воєводське управління Державної поліції',
+     'title': 'Ситуаційні денні рапорти поліції, грудень 1935', 'kind': 'денні рапорти поліції'},
+]
+SRC_ORDER = {s['id']: i for i, s in enumerate(SRCS)}
+CATS = [('krym', 'Кримінальні злочини'), ('vbyv', 'Вбивства'), ('pozh', 'Пожежі'), ('neshch', 'Нещасні випадки'), ('polit', 'Політичне життя'),
+        ('komun', 'Комуністичний рух'), ('prof', 'Профспілки й страйки'), ('gosp', 'Господарство'), ('nastr', 'Настрої й чутки'), ('kord', 'Кордон'),
+        ('rel', 'Релігія'), ('osv', 'Освіта й товариства'), ('admin', 'Адміністрація'), ('zdor', "Здоров'я"), ('inne', 'Інше')]
+CATK = [c[0] for c in CATS]
+ROLES = {'poszkodowany': 'потерпілий', 'sprawca': 'виконавець (за документом)', 'podejrzany': 'підозрюваний', 'zatrzymany': 'затриманий', 'zabity': 'загиблий',
+         'ranny': 'поранений', 'świadek': 'свідок', 'funkcjonariusz': 'посадова особа', 'działacz': 'діяч', 'inne': 'інше'}
+GM = {  # гміна в документі → українська назва
+    'antonówka': 'Антонівка', 'bielska wola': 'Більська Воля', 'bielska-wola': 'Більська Воля', 'dąbrowica': 'Дубровиця', 'dąbrowica (miasto)': 'Дубровиця (місто)',
+    'kisorycze': 'Кисоричі', 'klesów': 'Клесів', 'lubikowicze': 'Любиковичі', 'niemowicze': 'Немовичі', 'rafałówka': 'Рафалівка', 'włodzimierzec': 'Володимирець',
+    'sarny': 'Сарни (місто)', 'sarny (miasto)': 'Сарни (місто)', 'tomaszgród': 'Томашгород', 'wysock': 'Висоцьк', 'wysock (pow. stoliński)': 'Висоцьк (Столинський повіт)',
+    'bereźne': 'Березне', 'rokitno': 'Рокитне', 'stepań': 'Степань', 'wiczówka (pow. piński)': 'Вичівка (Пінський повіт)', 'stolin (pow. stoliński)': 'Столин (Столинський повіт)',
+    'dąbrowica (wiejska)': 'Дубровиця', 'sarny (wiejska)': 'Сарни'}
+UA = {'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'ie', 'ж': 'zh', 'з': 'z', 'и': 'y', 'і': 'i', 'ї': 'i', 'й': 'i', 'к': 'k',
+      'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
+      'ь': '', 'ю': 'iu', 'я': 'ia', "'": '', '’': '', 'ʼ': ''}
+PLL = {'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z'}
+
+def slug(s):
+    s = re.sub(r'\[.*?\]|\(.*?\)', '', str(s or '')).strip().lower()
+    out = ''.join(UA.get(ch, PLL.get(ch, ch)) for ch in s)
+    return re.sub(r'[^a-z0-9]+', '-', out).strip('-')
+
+def clean_uk(s): return re.sub(r'\s*\[\?\]', '', str(s or '')).strip()
+
+def gm_uk(g):
+    if not g: return ''
+    k = str(g).strip().lower()
+    if k in GM: return GM[k]
+    k2 = re.sub(r'^gm(\.|ina)\s+', '', k)
+    return GM.get(k2, str(g).strip())
+
+def cats_of(c):
+    c = c if isinstance(c, list) else [c]
+    out = [x for x in c if x in CATK]
+    return out or ['inne']
+
+def load():
+    items, docs = [], {}
+    for f in sorted(glob.glob(os.path.join(DATA, '*.jsonl'))):
+        for ln, line in enumerate(open(f, encoding='utf-8'), 1):
+            line = line.strip()
+            if not line: continue
+            try: items.append(json.loads(line))
+            except Exception as e: print('!! JSON error', os.path.basename(f), ln, e, file=sys.stderr)
+    for f in sorted(glob.glob(os.path.join(DATA, '*-docs.json'))):
+        src = os.path.basename(f)[:-len('-docs.json')]
+        try: arr = json.load(open(f, encoding='utf-8'))
+        except Exception as e: print('!! docs JSON error', f, e, file=sys.stderr); continue
+        for d in arr:
+            d.setdefault('src', src)
+            docs[(d['src'], str(d.get('no') or ''), d.get('date') or '')] = d
+    return items, docs
+
+def main():
+    items, docsmap = load()
+    # ── документи: з <src>-docs.json, а якщо їх немає — з полів doc у пунктах ──
+    DOCS, DIDX = [], {}
+    def doc_key(src, d): return (src, str(d.get('no') or ''), d.get('date') or '')
+    def add_doc(src, d, from_docs):
+        k = doc_key(src, d)
+        if k in DIDX: return DIDX[k]
+        e = {'s': src, 'no': str(d.get('no') or ''), 'd': d.get('date') or '', 'f': d.get('from') or '', 't': d.get('to') or '',
+             'ty': d.get('type') or '', 'sc': d.get('scans') or [], 'h': d.get('header_uk') or '', 'hp': d.get('header_pl') or '',
+             'sg': d.get('signed') or d.get('author') or '', 'ds': d.get('dist') or [], 'n': d.get('notes') or '', 'x': 1 if from_docs else 0}
+        if d.get('copies'): e['cp'] = d['copies']
+        if d.get('folios'): e['fo'] = d['folios']
+        if d.get('neg'): e['ng'] = [x if isinstance(x, list) else [x] for x in d['neg']]
+        DIDX[k] = len(DOCS); DOCS.append(e); return DIDX[k]
+    DOCID = {}
+    for k, d in docsmap.items():
+        i = add_doc(d['src'], d, True)
+        if d.get('id'): DOCID[d['id']] = i
+    PLACES, PL_TEXT, OUT = {}, {}, []
+    seen = set()
+    for it in items:
+        src = it.get('src') or it['id'].rsplit('-', 2)[0]
+        if it['id'] in seen: print('!! duplicate id', it['id'], file=sys.stderr); continue
+        seen.add(it['id'])
+        d = it.get('doc') or {}
+        k = doc_key(src, d)
+        if k in DIDX: di = DIDX[k]
+        else:   # документ без точного збігу: за id документа (id пункту без номера), за датою, за номером
+            did = it['id'].rsplit('-', 1)[0]
+            cand = [DOCID[did]] if did in DOCID else []
+            if not cand and d.get('date'): cand = [i for (s, no, dt), i in DIDX.items() if s == src and dt == d.get('date') and DOCS[i]['ty'] != 'inne']
+            if not cand and d.get('no'): cand = [i for (s, no, dt), i in DIDX.items() if s == src and no == str(d.get('no'))]
+            di = cand[0] if len(cand) == 1 else add_doc(src, d, False)
+        doc = DOCS[di]
+        for sc in it.get('scan') or []:
+            if sc not in doc['sc'] and not doc['x']: doc['sc'].append(sc)
+        pk = []
+        for p in it.get('places') or []:
+            uk = clean_uk(p.get('uk')) or p.get('pl') or ''
+            if not uk: continue
+            key = p.get('map') or slug(uk)
+            g = gm_uk(p.get('gmina_pl'))
+            P = PLACES.get(key)
+            if P is None:
+                P = PLACES[key] = {'uk': uk, 'pl': [], 'g': g, 'k': p.get('kind') or '', 'm': p.get('map') or '', 'n': 0, 'q': 1 if '[?]' in str(p.get('uk')) else 0}
+            if not P['g'] and g: P['g'] = g
+            if p.get('pl') and p['pl'] not in P['pl']: P['pl'].append(p['pl'])
+            if key not in pk: pk.append(key); P['n'] += 1
+        pp = [[x.get('uk') or '', x.get('pl') or '', x.get('role') or ''] for x in it.get('people') or []]
+        e = {'i': it['id'], 's': src, 'd': di, 'sc': it.get('scan') or doc['sc'], 'se': it.get('sec_uk') or '', 'c': cats_of(it.get('cat')),
+             'dt': it.get('date') or '', 'p': pk, 'pp': pp, 't': it.get('title_uk') or '', 'x': it.get('text_uk') or '',
+             'n': it.get('notes') or '', 'r': it.get('ref') or ''}
+        mg = it.get('margin') or it.get('rubr_pl')
+        if mg: e['rb'] = re.sub(r'[\s.\-–]+$', '', str(mg)).strip()
+        if it.get('margin_uk') or it.get('rubr_uk'): e['rbu'] = it.get('margin_uk') or it.get('rubr_uk')
+        if it.get('copy_scan'): e['cs'] = it['copy_scan']
+        if it.get('sensitive'): e['sv'] = 1
+        PL_TEXT[it['id']] = it.get('text_pl') or ''
+        OUT.append(e)
+    # ── порядок: дата документа, номер, номер пункту ──
+    def nkey(s):
+        m = re.match(r'\d+', s or ''); return int(m.group()) if m else 0
+    def idx_key(e):
+        dd = DOCS[e['d']]
+        m = re.search(r'-(\d+)$', e['i'])
+        return (dd['d'] or dd['f'] or '9999', SRC_ORDER.get(e['s'], 99), nkey(dd['no']), int(m.group(1)) if m else 0)
+    OUT.sort(key=idx_key)
+    # ── гміни ──
+    GMS = {}
+    for key, P in PLACES.items():
+        g = P['g'] or 'інші місця'
+        GMS.setdefault(g, {'uk': g, 'pl': [], 'n': 0, 'k': slug(g) or 'inshi'})
+    for e in OUT:
+        gs = {PLACES[k]['g'] or 'інші місця' for k in e['p']}
+        for g in gs: GMS[g]['n'] += 1
+    srcs = []
+    for s in SRCS:
+        n = sum(1 for e in OUT if e['s'] == s['id'])
+        nd = sum(1 for d in DOCS if d['s'] == s['id'])
+        d = dict(s); d['n'] = n; d['nd'] = nd
+        d['scans'] = sorted({sc for doc in DOCS if doc['s'] == s['id'] for sc in doc['sc'] + doc.get('cp', [])} | {sc for e in OUT if e['s'] == s['id'] for sc in e['sc'] + e.get('cs', [])})
+        srcs.append(d)
+    data = {'srcs': srcs, 'cats': CATS, 'roles': ROLES, 'docs': DOCS, 'items': OUT, 'places': PLACES, 'gminas': list(GMS.values())}
+    js = '/* Ситуаційні рапорти Сарненського повіту, 1930 і 1935. Згенеровано tools/raporty/build.py з tools/raporty/data/*.jsonl — не редагувати вручну */\nwindow.RAPORTY = ' + \
+         json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    open(os.path.join(ROOT, 'raporty-data.js'), 'w', encoding='utf-8').write(js)
+    json.dump(PL_TEXT, open(os.path.join(ROOT, 'raporty-pl.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # числа на сторінці й у каталозі (без JavaScript видно ті самі, що й після завантаження)
+    nums = {'docs': sum(1 for d in DOCS if d['ty'] != 'inne'), 'items': len(OUT), 'places': len(PLACES), 'people': sum(len(e['pp']) for e in OUT)}
+    fmt = lambda n: format(n, ',').replace(',', '\u00a0')
+    for fn, attr in (('raporty.html', 'data-n'), ('metrychni-knyhy.html', 'data-rp')):
+        p = os.path.join(ROOT, fn)
+        if not os.path.exists(p): continue
+        h = open(p, encoding='utf-8').read(); h0 = h
+        for k, v in nums.items():
+            h = re.sub(r'(<dd %s="%s">)[^<]*(</dd>)' % (attr, k), lambda m: m.group(1) + fmt(v) + m.group(2), h)
+        if h != h0: open(p, 'w', encoding='utf-8').write(h)
+    by = {}
+    for e in OUT: by[e['s']] = by.get(e['s'], 0) + 1
+    print('raporty: %d items, %d docs, %d places, %d gminas | %s | %d KB js' % (len(OUT), len(DOCS), len(PLACES), len(GMS),
+          ', '.join('%s=%d' % kv for kv in sorted(by.items())), os.path.getsize(os.path.join(ROOT, 'raporty-data.js')) // 1024))
+
+if __name__ == '__main__':
+    main()

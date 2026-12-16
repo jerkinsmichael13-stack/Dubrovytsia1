@@ -491,6 +491,18 @@ GUIDE['dubrovytsia'] += [
     {'t': 'Склад міської ради, магістрату й працівників магістрату міста Дубровиці на 1 січня 1938 року.',
      's': 'Міська рада й магістрат 1938 →', 'u': 'rady-1938.html?gmina=dubrovytsia-misto'}]
 
+# ─── Ситуаційні рапорти 1930 і 1935 (raporty.html): скільки повідомлень про місце, з tools/raporty/data/*.jsonl ───
+import glob as _glob
+_RAP = collections.Counter()
+for _f in sorted(_glob.glob(rp('tools', 'raporty', 'data', '*.jsonl'))):
+    for _ln in open(_f, encoding='utf-8'):
+        try: _it = json.loads(_ln) if _ln.strip() else {}
+        except ValueError: continue
+        for _m in {p.get('map') for p in _it.get('places') or [] if p.get('map') in PL}: _RAP[_m] += 1
+for _pid, _n in sorted(_RAP.items()):
+    GUIDE.setdefault(_pid, []).append({'t': 'У ситуаційних рапортах 1930 і 1935 років — %d %s.' % (_n, 'повідомлень' if _n % 10 not in (1, 2, 3, 4) or 11 <= _n % 100 <= 14 else 'повідомлення'),
+                                       's': 'Ситуаційні рапорти 1930 і 1935 →', 'u': 'raporty.html?place=' + _pid})
+
 # ─── Парафії 1932, бібліотеки 1929, церкви (книга 1933) ─────────
 EL = ('Elenchus … Dioecesis Luceoriensis, 1932', polona('8749c2cd-2999-4e3a-a1de-6a7c75d9b792', 82))
 EL1 = ('Elenchus … Dioecesis Luceoriensis, 1932', polona('8749c2cd-2999-4e3a-a1de-6a7c75d9b792', 81))
