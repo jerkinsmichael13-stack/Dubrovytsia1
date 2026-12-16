@@ -16,10 +16,10 @@
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Мапа 1929 року: Дубровиця й села колишнього району на зшитій польській військовій мапі 1:100 000 (1924–1931) і в адресних книгах 1929–1930 років — землевласники, ремісники, крамарі, млини.">
-<title>Мапа 1929 року — Дубровиця</title>
-    <meta property="og:title" content="Мапа 1929 року — Дубровиця">
-    <meta property="og:description" content="Дубровиця й села колишнього району на польській мапі 1924–1931 років і в адресних книгах 1929–1930 років">
+<meta name="description" content="Міжвоєнний період: Дубровиця й села колишнього району на польській мапі 1:100 000 — перепис 1921 року, школи, вибори 1928 року, адресні книги, торговельний реєстр, списки виборців 1938 року, преса й фото.">
+<title>Міжвоєнний період — Дубровиця</title>
+    <meta property="og:title" content="Міжвоєнний період — Дубровиця">
+    <meta property="og:description" content="Дубровиця й села між двома війнами: перепис, школи, вибори, фірми, виборці, преса на польській мапі 1924–1931 років">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://dubrovytsia.site/mapa-1929.html">
     <meta property="og:image" content="https://dubrovytsia.site/mapa-1929-preview.jpg">
@@ -34,7 +34,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
 <link rel="stylesheet" href="ds.css?v=8">
-<link rel="stylesheet" href="mapa-1929.css?v=10">
+<link rel="stylesheet" href="mapa-1929.css?v=11">
 </head>
 <body>
 
@@ -73,7 +73,7 @@
                                     <a href="atlas-1798-analityka.html" class="nav-doc"><span class="nav-doc-year">1798</span><span class="nav-doc-name">Край у цифрах</span><span class="nav-doc-note">Аналітика атласу</span></a>
                                     <a href="persha-svitova.html" class="nav-doc"><span class="nav-doc-year">1914</span><span class="nav-doc-name">Перша світова війна</span><span class="nav-doc-note">Мобілізовані мешканці</span></a>
                                     <a href="worobin-1918.html" class="nav-doc"><span class="nav-doc-year">1918</span><span class="nav-doc-name">Дубровицьке повстання</span><span class="nav-doc-note">Воробин і справа Луцького суду</span></a>
-                                    <a href="mapa-1929.html" class="nav-doc is-current" aria-current="page"><span class="nav-doc-year">1929</span><span class="nav-doc-name">Мапа й адресні книги</span><span class="nav-doc-note">Села, господарі, ремесла</span></a>
+                                    <a href="mapa-1929.html" class="nav-doc is-current" aria-current="page"><span class="nav-doc-year">1921</span><span class="nav-doc-name">Міжвоєнний період</span><span class="nav-doc-note">Мапа: перепис, виборці, фірми</span></a>
                                     <a href="vyborchi-1938.html" class="nav-doc"><span class="nav-doc-year">1938</span><span class="nav-doc-name">Список виборців</span><span class="nav-doc-note">8 619 записів</span></a>
                                     <a href="holokost.html" class="nav-doc"><span class="nav-doc-year">1942</span><span class="nav-doc-name">Голокост у Дубровиці</span><span class="nav-doc-note">Книга пам'яті і слідча справа</span></a>
                                 </div>
@@ -93,7 +93,7 @@
                     </div>
                 </li>
                 <li class="nav-item" style="--i:5"><a href="atlas-1798.html" class="nav-link">Атлас 1798</a></li>
-                <li class="nav-item" style="--i:6"><a href="mapa-1929.html" class="nav-link active" aria-current="page">Мапа 1929</a></li>
+                <li class="nav-item" style="--i:6"><a href="mapa-1929.html" class="nav-link active" aria-current="page">Міжвоєння</a></li>
                 <li class="nav-item" style="--i:7"><a href="presa.html" class="nav-link">Преса</a></li>
                 <li class="nav-item" style="--i:8"><a href="doslidnyk.html" class="nav-link">Дослідникам</a></li>
                 <li class="nav-item" style="--i:9"><a href="contacts.html" class="nav-link">Про проєкт</a></li>
@@ -118,32 +118,33 @@
 <main class="m-page">
 
 <!-- ═══ МАПА ═══ -->
-<section class="m soft" id="mapa" aria-label="Мапа 1929 року">
+<section class="m soft" id="mapa" aria-label="Мапа міжвоєнного періоду">
     <aside class="m-panel" aria-label="Села на мапі">
         <a class="m-skip" href="#mList" id="mSkip">До списку сіл</a>
-        <button type="button" class="m-rail" id="mRail" aria-label="Показати панель із селами"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Села й заняття</span></button>
+        <button type="button" class="m-rail" id="mRail" aria-label="Показати панель із джерелами й селами"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Джерела й села</span></button>
         <div class="m-title">
-            <div class="m-crumbs"><a href="index.html">Головна</a><span>/</span><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span>Мапа 1929</div>
-            <h1>Мапа <i>1929</i> року</h1>
+            <div class="m-crumbs"><a href="index.html">Головна</a><span>/</span><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span>Міжвоєння</div>
+            <h1>Міжвоєнний період<span class="m-yrs">1921–1939</span></h1>
             <div class="m-about" id="mAbout">
-                <p>Дубровиця й села колишнього району на польській військовій мапі та в адресних книгах 1929–1930 років.</p>
-                <div class="m-count"><span><b id="cEntries">—</b><span id="cEntriesW">сіл із записом у книзі</span></span><span><b id="cOnMap">—</b><span id="cOnMapW">місць на мапі</span></span></div>
+                <p>Дубровиця й села колишнього району, коли вони належали Польщі: перепис, школи, вибори, фірми, виборці й газети на польській військовій мапі.</p>
+                <div class="m-count"><span><b id="cEntries">—</b><span id="cEntriesW">джерел</span></span><span><b id="cOnMap">—</b><span id="cOnMapW">місць на мапі</span></span></div>
             </div>
         </div>
         <div class="m-about-m" id="mAboutM"></div>
-        <div class="m-tabs" role="tablist" aria-label="Як показати села">
-            <button type="button" role="tab" id="tabWhat" data-tab="what" aria-selected="true" aria-controls="pWhat">Що де було</button>
+        <div class="m-tabs" role="tablist" aria-label="Що показати в панелі">
+            <button type="button" role="tab" id="tabWhat" data-tab="what" aria-selected="true" aria-controls="pWhat">Джерела</button>
             <button type="button" role="tab" id="tabAll" data-tab="all" aria-selected="false" aria-controls="pAll" tabindex="-1">Усі села</button>
         </div>
         <div class="m-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input id="mQuery" type="search" autocomplete="off" placeholder="Село або прізвище" aria-label="Пошук села або прізвища">
+            <input id="mQuery" type="search" autocomplete="off" placeholder="Село або прізвище" aria-label="Пошук села, людини чи прізвища">
             <kbd aria-hidden="true">/</kbd>
         </div>
         <div class="m-scroll">
             <div role="tabpanel" id="pWhat" aria-labelledby="tabWhat">
-                <p class="m-what-hint" id="mWhatHint">Виберіть заняття — на мапі залишаться тільки села, де воно є в книзі, з числом записів.</p>
-                <div id="mGroups"></div>
+                <div class="ly-grid" id="mLayers" role="radiogroup" aria-label="Джерело на мапі"></div>
+                <div id="mLyBody" aria-live="polite"></div>
+                <div id="mGroups" hidden></div>
             </div>
             <div role="tabpanel" id="pAll" aria-labelledby="tabAll" hidden>
                 <div class="m-legend" id="mLegend">
@@ -184,10 +185,12 @@
         </div>
         <div class="m-off" id="mOff" hidden></div>
 
-        <div class="m-hint" id="mHint"><i></i>Наведіть на село, щоб побачити, що там було</div>
+        <div class="m-hint" id="mHint"><i></i>Наведіть на село, щоб побачити дані</div>
         <div class="m-2f" id="m2f" aria-hidden="true">Пересувайте мапу двома пальцями</div>
     </div>
-    <p class="m-touch">Торкніться села, щоб побачити, хто там працював і торгував.</p>
+    <div class="m-time" id="mTime" aria-label="Шкала 1921–1939 років"></div>
+    <div class="m-evc" id="mEvc" role="dialog" aria-label="Подія" hidden></div>
+    <p class="m-touch">Торкніться села, щоб відкрити його картку з усіма джерелами.</p>
 
     <aside class="m-drawer" id="mDrawer" aria-label="Картка села">
         <button type="button" class="d-handle" id="dHandle" aria-label="Розгорнути або згорнути картку"></button>
@@ -225,17 +228,38 @@
                 </div>
                 <div class="c-col">
                     <h3>Позначки на мапі</h3>
-                    <p>Позначки сіл поставлено на забудову, а не на підпис. Темна позначка — село з окремим записом в адресній книзі, золота — містечко; що більша позначка, то більше записів має село. Світле кільце — село, згадане лише в записі гміни, мала світла позначка — село, якого в книгах немає. Наведіть на село, щоб побачити, які заняття книга записала для нього.</p>
+                    <p>Позначки сіл поставлено на забудову, а не на підпис. Їхній вигляд залежить від джерела, вибраного в панелі. Для перепису кільце поділено за вірою мешканців; для шкіл, реєстру, виборців і преси розмір кола показує кількість. В адресних книгах темна позначка — село з окремим записом, золота — містечко, світле кільце — село, згадане лише в записі гміни.</p>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ═══ § 2 АДРЕСНІ КНИГИ ═══ -->
+<!-- ═══ § 2 ДЖЕРЕЛА ═══ -->
+<section class="c-sec" id="dzherela">
+    <div class="c-wrap">
+        <div class="c-mark"><b>§ 2</b><span>Джерела</span></div>
+        <div>
+            <h2 class="c-h2">Що відомо про кожне село</h2>
+            <p class="c-lede">Між 1921 і 1939 роками Дубровиця й навколишні села належали Польщі. На мапі зведено сім джерел тих років. Кожне показує село з іншого боку: скільки там жило людей, чи була школа, де голосували, хто тримав крамницю і хто стояв у списку виборців.</p>
+            <ol class="c-src">
+                <li><b>1921</b><div><h3>Перепис населення</h3><p>Перший загальний перепис у Польщі. Для кожного села записано мешканців, чоловіків і жінок, віру й національність. Числа подано так, як їх надрукував «Skorowidz miejscowości» 1924 року. Кількість мешканців в адресних книгах 1929–1930 років збігається з переписом до однієї людини.</p><a href="https://polona.pl/item-view/33bc9d9c-79f4-43db-b37d-de0392b76861?page=77" target="_blank" rel="noopener">Скан у бібліотеці Polona</a></div></li>
+                <li><b>1925</b><div><h3>Загальні школи</h3><p>Головний статистичний уряд описав усі загальні школи країни станом на 1 грудня 1925 року. Для кожної школи є число записаних дітей, для частини — і число вчителів.</p><a href="https://polona.pl/item-view/57566861-a888-42e8-a21e-d64af1b670f9?page=507" target="_blank" rel="noopener">Скан у бібліотеці Polona</a></div></li>
+                <li><b>1926–1939</b><div><h3>Торговельний реєстр</h3><p>Окружні суди в Рівному й Пінську друкували в «Obwieszczenia Publiczne» оголошення про вписані фірми, а «Monitor Polski» — про викреслені. У 1926–1927 роках до реєстру вписували навіть дрібних крамарів, тому записів за ці роки найбільше.</p></div></li>
+                <li><b>1928</b><div><h3>Вибори до Сейму</h3><p>Перед виборами до Сейму й Сенату в березні 1928 року Сарненський повіт поділили на виборчі обводи й назвали, де саме голосувати, — здебільшого в школах. Для сіл Висоцької гміни Столинського повіту такого оголошення ми не знайшли.</p><a href="https://polona.pl/item-view/e0347f9d-351b-40e6-b40e-417431e23213?page=0" target="_blank" rel="noopener">Скан у бібліотеці Polona</a></div></li>
+                <li><b>1929–1930</b><div><h3>Адресні книги</h3><p>Довідники для торгівлі й ремесла: великі землевласники, ремісники, крамниці, млини. Докладніше — у наступному розділі.</p><a href="#knyhy">Про адресні книги</a></div></li>
+                <li><b>1938</b><div><h3>Списки виборців</h3><p>Поіменні списки з Державного архіву Рівненської області: рік народження, заняття, адреса й рік, відколи людина живе в селі. Збереглися не для всіх сіл.</p><a href="vyborchi-1938.html">Список виборців 1938 року</a></div></li>
+                <li><b>1921–1939</b><div><h3>Преса й фото</h3><p>Статті з газет тих років, які ми переклали, і світлини з нашого фотоархіву. Більшість стосується самої Дубровиці.</p><a href="presa.html">Усі статті</a></div></li>
+            </ol>
+            <p class="c-after">На шкалі під мапою позначено події, про які ми знаємо з оголошень і газет: земельну реформу, катастрофу на залізниці, пожежу млина в Ремчицях та інші. Натисніть на позначку, щоб прочитати, звідки це відомо.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ § 3 АДРЕСНІ КНИГИ ═══ -->
 <section class="c-sec" id="knyhy">
     <div class="c-wrap">
-        <div class="c-mark"><b>§ 2</b><span>Адресні книги</span></div>
+        <div class="c-mark"><b>§ 3</b><span>Адресні книги</span></div>
         <div>
             <h2 class="c-h2">Хто працював і торгував у селах</h2>
             <p class="c-lede">Дані в картках сіл узято з «Księga Adresowa Polski» 1929 року і «Księga Adresowa Polski i Wolnego Miasta Gdańska» 1930 року — довідників для торгівлі, промислу, ремесла й сільського господарства. Скани книг зберігає Воєводська публічна бібліотека в Любліні; ми читали їх через портал «Źródła cyfrowe».</p>
@@ -262,10 +286,10 @@
     </div>
 </section>
 
-<!-- ═══ § 3 ЯК ЧИТАТИ МАПУ ═══ -->
+<!-- ═══ § 4 ЯК ЧИТАТИ МАПУ ═══ -->
 <section class="c-sec" id="legenda">
     <div class="c-wrap">
-        <div class="c-mark"><b>§ 3</b><span>Як читати мапу</span></div>
+        <div class="c-mark"><b>§ 4</b><span>Як читати мапу</span></div>
         <div>
             <h2 class="c-h2">Скорочення й значки</h2>
             <p class="c-lede">Біля назв на аркушах трапляються польські скорочення, а заняття з адресних книг ми позначили значками.</p>
@@ -295,7 +319,7 @@
 <section class="cite-sec" aria-label="Як цитувати цю сторінку">
 <div class="cite-box">
 <p class="cite-k">Як цитувати</p>
-<p class="cite-t">Мапа 1929 року: Дубровиця й села колишнього району на польській мапі та в адресних книгах. Цифровий архів Дубровиці : вебсайт. URL: https://dubrovytsia.site/mapa-1929.html (дата звернення: <span data-cite-date>17.11.2026</span>).</p>
+<p class="cite-t">Міжвоєнний період: Дубровиця й села колишнього району на польській мапі 1921–1939 років. Цифровий архів Дубровиці : вебсайт. URL: https://dubrovytsia.site/mapa-1929.html (дата звернення: <span data-cite-date>17.11.2026</span>).</p>
 <button type="button" class="cite-copy">Скопіювати</button>
 </div>
 </section>
@@ -352,7 +376,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
                 <a href="atlas-1798-analityka.html"><span class="ft-year">1798</span>Край у цифрах</a>
                 <a href="persha-svitova.html"><span class="ft-year">1914</span>Перша світова війна</a>
                 <a href="worobin-1918.html"><span class="ft-year">1918</span>Дубровицьке повстання</a>
-                <a href="mapa-1929.html"><span class="ft-year">1929</span>Мапа й адресні книги</a>
+                <a href="mapa-1929.html"><span class="ft-year">1921</span>Міжвоєнний період</a>
                 <a href="vyborchi-1938.html"><span class="ft-year">1938</span>Список виборців</a>
                 <a href="holokost.html"><span class="ft-year">1942</span>Голокост у Дубровиці</a>
             </nav>
@@ -374,7 +398,8 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 <script src="app.js?v=20"></script>
 <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
 <script src="mapa-1929-data.js?v=10"></script>
-<script src="mapa-1929.js?v=10"></script>
+<script src="mapa-1929-layers.js?v=1"></script>
+<script src="mapa-1929.js?v=11"></script>
 
 </body>
 </html>
