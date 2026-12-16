@@ -47,14 +47,17 @@
 - Hały → Гали [?]
 - Horna → Горна [?]
 - Jadzin → Ядзин [?] (гміна Klesów)
+- Karasin → Карасин [?] (гміна Lubikowicze)
 - Konińsk → Конінськ [?]
 - Peczki → Печки [?] (гміна Kisorycze)
 - Połonne → Полонне [?]
 - Pożoga → Пожога [?] (гміна Niemowicze)
 - Radyżów → Радижів [?] (гміна Włodzimierzec)
+- Straszów → Страшів [?] (гміна Niemowicze)
 - Sługocice → Слугоцице [?]
-- Tryskinie → Трискині [?] (гміна Dąbrowica)
+- Tryskinie → Тріскині [?] (гміна Antonówka)
 - Woniacze → Воняче [?]
+- Zamość (pow. kowelski) → Замостя [?] (гміна Maniewicze)
 - Zarzeczyce → Заречиці [?] (гміна Dąbrowica)
 - Łuko → Луко [?] (гміна Włodzimierzec)
 <!-- 357-1-2 end -->
