@@ -38,8 +38,8 @@ ROLES = {'poszkodowany': 'потерпілий', 'sprawca': 'виконавец�
 GM = {  # гміна в документі → українська назва
     'antonówka': 'Антонівка', 'bielska wola': 'Більська Воля', 'bielska-wola': 'Більська Воля', 'dąbrowica': 'Дубровиця', 'dąbrowica (miasto)': 'Дубровиця',
     'kisorycze': 'Кисоричі', 'klesów': 'Клесів', 'lubikowicze': 'Любиковичі', 'niemowicze': 'Немовичі', 'rafałówka': 'Рафалівка', 'włodzimierzec': 'Володимирець',
-    'sarny': 'Сарни', 'sarny (miasto)': 'Сарни', 'tomaszgród': 'Томашгород', 'wysock': 'Висоцьк', 'wysock (pow. stoliński)': 'Висоцьк (Столинський повіт)',
-    'bereźne': 'Березне', 'rokitno': 'Рокитне', 'stepań': 'Степань', 'wiczówka (pow. piński)': 'Вичівка (Пінський повіт)', 'stolin (pow. stoliński)': 'Столин (Столинський повіт)',
+    'sarny': 'Сарни', 'sarny (miasto)': 'Сарни', 'tomaszgród': 'Томашгород', 'wysock': 'Висоцьк', 'wysock (pow. stoliński)': 'Висоцьк (Столінський повіт)',
+    'bereźne': 'Березне', 'rokitno': 'Рокитне', 'stepań': 'Степань', 'wiczówka (pow. piński)': 'Вичівка (Пінський повіт)', 'stolin (pow. stoliński)': 'Столін (Столінський повіт)',
     'dąbrowica (wiejska)': 'Дубровиця', 'sarny (wiejska)': 'Сарни', 'moroczno': 'Морочне', 'dukszty': 'Dukszty', 'kuchocka wola': 'Кухоцька Воля', 'ludwipol': 'Людвипіль', 'maniewicze': 'Маневичі', 'tatyń': 'Татинь [?]', 'powórsk': 'Поворськ', 'lubitów': 'Любитів', 'krzywowierzba (pow. włodawski)': 'Кшивовежба (Влодавський повіт)', 'pow. drohobycki': 'Дрогобицький повіт', 'pow. tomaszowski': 'Томашівський повіт'}
 COUNTY = {'Антонівка', 'Більська Воля', 'Дубровиця', 'Кисоричі', 'Клесів', 'Любиковичі', 'Немовичі', 'Рафалівка', 'Володимирець', 'Сарни'}   # гміни й міста Сарненського повіту
 UA = {'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'ie', 'ж': 'zh', 'з': 'z', 'и': 'y', 'і': 'i', 'ї': 'i', 'й': 'i', 'к': 'k',

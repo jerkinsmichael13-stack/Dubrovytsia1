@@ -674,7 +674,7 @@ function legend(){
             return '<span><i class="sw ' + REL[x[0]][1] + '"></i>' + x[1] + '</span>';
         }).join('') + '</div><p class="lyb-n">Кільце — частки за вірою, як їх записав перепис. Що більше кільце, то більше мешканців.</p>';
     }
-    if (layer === 'polls') return '<div class="lyb-leg"><span><i class="sw-seat">' + icon('polls') + '</i>тут голосували</span><span><i class="sw-line"></i>село належало до обводу</span></div><p class="lyb-n">Обводи відомі тільки для сіл Сарненського повіту. Села Висоцької гміни належали до Столинського повіту.</p>';
+    if (layer === 'polls') return '<div class="lyb-leg"><span><i class="sw-seat">' + icon('polls') + '</i>тут голосували</span><span><i class="sw-line"></i>село належало до обводу</span></div><p class="lyb-n">Обводи відомі тільки для сіл Сарненського повіту. Села Висоцької гміни належали до Столінського повіту.</p>';
     if (layer === 'firms') return '<p class="lyb-n">Коло показує, скільки записів про село є в оголошеннях торговельного реєстру. На шкалі внизу можна вибрати рік.</p>';
     if (layer === 'press') return '<p class="lyb-n">Коло показує, скільки статей і світлин стосуються села. На шкалі внизу можна вибрати рік.</p>';
     if (layer === 'schools') return '<p class="lyb-n">Коло показує, скільки дітей записали до школи станом на 1 грудня 1925 року.</p>';
@@ -732,14 +732,14 @@ $('mOff').addEventListener('click', function(e){ var b = e.target.closest('[data
 /* ── Панель: «Усі села» і пошук ── */
 var LIST_GROUPS = [
     { id: 'Дубровиця', t: 'Гміна Дубровиця, Сарненський повіт' },
-    { id: 'Висоцьк', t: 'Гміна Висоцьк, Столинський повіт' },
+    { id: 'Висоцьк', t: 'Гміна Висоцьк, Столінський повіт' },
     { id: 'Любиковичі', t: 'Гміна Любиковичі, Сарненський повіт' },
-    { id: 'other', t: 'Гміни Столин і Вичівка' },
+    { id: 'other', t: 'Гміни Столін і Вичівка' },
     { id: 'absent', t: 'Села, яких немає в адресних книгах' }
 ];
 function groupOf(p){
     if (p.st === 'absent') return 'absent';
-    if (p.gm === 'Столин' || p.gm === 'Вичівка') return 'other';
+    if (p.gm === 'Столін' || p.gm === 'Вичівка') return 'other';
     return p.gm;
 }
 var ORDER = { entry: 0, mention: 1, absent: 2 };
@@ -1158,7 +1158,7 @@ var SEC_ORDER = ['census', 'schools', 'firms', 'polls', 'books', 'voters', 'even
 function card(p, opts){
     var h = '<h2 class="d-name" tabindex="-1">' + esc(p.uk) + (p.q ? '<small class="d-q">' + esc(p.q) + '</small>' : '') + '</h2>';
     var c = cen(p), cm = cenMain(p), adm = '';
-    if (p.st === 'entry') adm = p.adm;
+    if (p.st === 'entry' || (p.st === 'absent' && p.adm)) adm = p.adm;
     else if (c && c.gm) adm = 'Перепис 1921 року: ' + c.rows[0].t + ' гміни ' + c.gm + (p.gm && p.gm !== c.gm ? '; адресна книга 1929 року — гміна ' + p.gm : '');
     else if (p.gm) adm = 'Гміна ' + p.gm;
     if (adm) h += '<p class="d-adm">' + esc(adm) + '</p>';

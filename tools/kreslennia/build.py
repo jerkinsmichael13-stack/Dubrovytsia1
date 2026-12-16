@@ -223,7 +223,7 @@ def page():
 
 <script src="app.js?v=20"></script>
 <script>{js}</script>
-<script src="reader.js?v=3" defer></script>
+<script src="reader.js?v=4" defer></script>
 </body>
 </html>
 '''.format(desc=esc(desc), title=esc(title), img=IMG, css=CSS, header=HEADER, nd=len(docs), y0=docs[0]['sort'][:4], y1=docs[-1]['sort'][:4],

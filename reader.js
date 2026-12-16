@@ -27,7 +27,7 @@
     '.dxr.mode-both .dxr-body{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr)}',
     '.dxr-scan{position:relative;overflow:hidden;background:#0b0907;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}',
     '.dxr-scan.drag{cursor:grabbing}',
-    '.dxr-scan img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform;box-shadow:0 20px 60px rgba(0,0,0,.6);filter:sepia(.06)}',
+    '.dxr-scan img{position:absolute;left:0;top:0;max-width:none;-webkit-user-drag:none;user-select:none;transform-origin:0 0;will-change:transform;box-shadow:0 20px 60px rgba(0,0,0,.6);filter:sepia(.06)}',
     '.dxr-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}',
     '.dxr-load::after{content:"";width:30px;height:30px;border:2px solid rgba(255,255,255,.12);border-top-color:#d9b44a;border-radius:50%;animation:dxrSp .8s linear infinite}',
     '.dxr-load.off{display:none}',
@@ -168,7 +168,7 @@
             '<span class="dxr-cnt dxr-hide-s"></span>' +
             '<button type="button" class="dxr-ib dxr-link" title="Скопіювати посилання на цей аркуш">' + ic('k') + '<span class="dxr-hide-s">Посилання</span></button>' +
             '<button type="button" class="dxr-ib dxr-close" aria-label="Закрити читальню" title="Закрити (Esc)">' + ic('x') + '</button></div>' +
-            '<div class="dxr-body"><div class="dxr-scan"><img alt=""><div class="dxr-load"></div><span class="dxr-cap"></span>' +
+            '<div class="dxr-body"><div class="dxr-scan"><img alt="" draggable="false"><div class="dxr-load"></div><span class="dxr-cap"></span>' +
             '<button type="button" class="dxr-nav dxr-prev" aria-label="Попередній аркуш">' + ic('l') + '</button><button type="button" class="dxr-nav dxr-next" aria-label="Наступний аркуш">' + ic('r') + '</button>' +
             '<div class="dxr-zoom"><button type="button" class="dxr-ib" data-z="1" aria-label="Наблизити">' + ic('p') + '</button><button type="button" class="dxr-ib" data-z="-1" aria-label="Віддалити">' + ic('m') + '</button><button type="button" class="dxr-ib" data-z="0" aria-label="Увесь аркуш">' + ic('f') + '</button></div></div>' +
             '<div class="dxr-text" tabindex="0"></div><p class="dxr-gcap" aria-live="polite"></p></div><div class="dxr-strip" aria-label="Аркуші"></div><div class="dxr-toast">Посилання на аркуш скопійовано</div>';
@@ -258,6 +258,8 @@
     }
     function bindPan() {
         var pts = {}, sx, sy, stx, sty, d0 = 0, z0 = 1, moved = false, t0 = 0;
+        /* без цього браузер починає перетягувати саму картинку й скасовує переміщення збільшеного скану */
+        scanEl.addEventListener('dragstart', function (e) { e.preventDefault(); });
         scanEl.addEventListener('wheel', function (e) { e.preventDefault(); var r = scanEl.getBoundingClientRect(); zoomAt(z * (e.deltaY < 0 ? 1.18 : 1 / 1.18), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
         scanEl.addEventListener('dblclick', function (e) { var r = scanEl.getBoundingClientRect(); if (z > fit * 1.05) fitImg(); else zoomAt(fit * 2.6, e.clientX - r.left, e.clientY - r.top); });
         scanEl.addEventListener('pointerdown', function (e) {
