@@ -75,6 +75,7 @@
 .rp-chips .ds-chip{font-size:.8rem}
 .rp-chips .ds-chip i{display:inline-block;width:8px;height:8px;margin-right:.35rem;border-radius:50%;background:var(--c)}
 .rp-chips .ds-chip[disabled]{opacity:.4;cursor:default}
+.rp-yr{align-self:center;margin:0 .1rem 0 .5rem;font:600 .74rem var(--ds-body);color:var(--color-text-light)}
 .rp-ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
 @media(max-width:900px){.rp-ins{grid-template-columns:minmax(0,1fr)}}
 .rp-in{position:relative;min-width:0}
@@ -265,7 +266,7 @@
         <dl class="cover-facts">
             <div><dt>документів</dt><dd data-n="docs">178</dd></div>
             <div><dt>повідомлень</dt><dd data-n="items">835</dd></div>
-            <div><dt>поселень</dt><dd data-n="places">242</dd></div>
+            <div><dt>поселень</dt><dd data-n="places">265</dd></div>
             <div><dt>людей названо</dt><dd data-n="people">1 251</dd></div>
         </dl>
     </div>
@@ -298,7 +299,7 @@
             <p><b>Імена.</b> Прізвища й імена передано українською за польським написанням документа (Mielnicki Abram — Мельніцький Абрам). Пошук особи працює і кирилицею, і латиницею.</p>
             <p><b>Назви місць</b> — сучасні українські. Якщо поселення не вдалося певно впізнати, біля назви стоїть [?]. Поселення, позначені ◆, є на <a href="mapa-1929.html">мапі міжвоєнного періоду</a>.</p>
             <p><b>Квадратні дужки.</b> [?] — непевне прочитання, […] — слово не прочитано. Друкарські помилки машинопису в оригіналі збережено.</p>
-            <p><b>Категорії</b> додали ми для пошуку; одне повідомлення може мати кілька. Розділи самих документів («Кримінальні злочини», «Різне» тощо) показано в примітках.</p>
+            <p><b>Категорії</b> додали ми для пошуку; одне повідомлення може мати кілька. «Загальні огляди» — вступні абзаци звітів старости без окремої події. Розділи самих документів («Кримінальні злочини», «Різне» тощо) показано в примітках.</p>
             <p><b>Смерті.</b> Текст повідомлень про самогубства згорнуто; його можна розгорнути кнопкою.</p>
         </div>
     </details>
@@ -405,11 +406,12 @@ var $ = function(id){ return document.getElementById(id); };
 var I = D.items, DOCS = D.docs, PL = D.places, NB = ' ';
 var CAT = {}, CATK = D.cats.map(function(c){ CAT[c[0]] = c[1]; return c[0]; });
 var COL = { krym: '#b8862b', vbyv: '#a8322a', pozh: '#d0702a', neshch: '#5f8f8a', polit: '#4f7a9a', komun: '#9a4a6a', prof: '#7d9a5a', gosp: '#9a8a4a',
-            nastr: '#8e5a8a', kord: '#2f7f7a', rel: '#7a5a3a', osv: '#5a6aa0', admin: '#7a7268', zdor: '#4a9a6a', inne: '#9a9286' };
+            nastr: '#8e5a8a', kord: '#2f7f7a', rel: '#7a5a3a', osv: '#5a6aa0', admin: '#7a7268', zdor: '#4a9a6a', ogl: '#b0a48a', inne: '#9a9286' };
 var SRC = {}; D.srcs.forEach(function(s){ SRC[s.id] = s; });
 var GMK = {}, GMBYK = {}; D.gminas.forEach(function(g){ GMK[g.uk] = g.k; GMBYK[g.k] = g; });
 var MON = ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'];
 var MONG = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+var MONS = ['січ.', 'лют.', 'бер.', 'квіт.', 'трав.', 'черв.', 'лип.', 'серп.', 'вер.', 'жовт.', 'лист.', 'груд.'];
 var WD = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'];
 var DT = { 'raport dzienny': 'Денний рапорт', 'sprawozdanie tygodniowe': 'Тижневий звіт', 'sprawozdanie sytuacyjne': 'Ситуаційний звіт', 'inne': 'Документ' };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -437,6 +439,9 @@ function frange(f, t){
 }
 function monLabel(m){ return MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4); }
 function docTitle(d){ return (DT[d.ty] || 'Документ') + (d.no && /\d/.test(d.no) ? ' №' + NB + d.no : ''); }
+function pname(P){ return P.d || P.uk; }
+/* назва в лапках, якщо в ній самій лапок немає (у даних буває «“Підривний” рух») */
+function qt(x){ x = String(x || ''); return /[«»“”„"]/.test(x) ? x : '«' + x + '»'; }
 function scanNo(s){ return String(s).replace(/^image0*/, '').replace(/^0+/, '') || s; }
 
 /* ── підготовка ── */
@@ -547,7 +552,7 @@ function renderOverview(){
     I.forEach(function(e){ e.c.forEach(function(c){ cc[c] = (cc[c] || 0) + 1; }); mc[e._m] = (mc[e._m] || 0) + 1; e.p.forEach(function(k){ pc[k] = (pc[k] || 0) + 1; }); });
     var cats = CATK.filter(function(k){ return cc[k]; }).map(function(k){ return [k, CAT[k], cc[k]]; }).sort(function(a, b){ return b[2] - a[2]; });
     var mons = Object.keys(mc).filter(Boolean).sort().map(function(m){ return [m, monLabel(m), mc[m]]; });
-    var pls = Object.keys(pc).sort(function(a, b){ return pc[b] - pc[a] || PL[a].uk.localeCompare(PL[b].uk, 'uk'); }).slice(0, 14).map(function(k){ return [k, PL[k].uk, pc[k]]; });
+    var pls = Object.keys(pc).sort(function(a, b){ return pc[b] - pc[a] || PL[a].uk.localeCompare(PL[b].uk, 'uk'); }).slice(0, 14).map(function(k){ return [k, pname(PL[k]), pc[k]]; });
     var mx = function(a){ return a.reduce(function(m, r){ return Math.max(m, r[2]); }, 1); };
     $('rpOv').innerHTML = '<div><h3>Категорії</h3>' + barRows(cats, 'ocat', mx(cats), function(k){ return COL[k]; }, st.cat) + '<p class="rp-ov-note">Одне повідомлення може мати кілька категорій.</p></div>' +
         '<div><h3>Місяці</h3>' + barRows(mons, 'om', mx(mons), null, st.m) + '<p class="rp-ov-note">За датою документа.</p></div>' +
@@ -577,8 +582,11 @@ function renderChips(W){
     /* місяць */
     var bm = base('m'), mc = {}; bm.forEach(function(e){ mc[e._m] = (mc[e._m] || 0) + 1; });
     var allM = {}; I.forEach(function(e){ if (srcOk(e) && e._m) allM[e._m] = 1; });
-    var hm = chip('fm', 'all', 'Усі', bm.length, st.m === 'all');
-    Object.keys(allM).sort().forEach(function(m){ hm += chip('fm', m, monLabel(m), mc[m] || 0, st.m === m); });
+    var hm = chip('fm', 'all', 'Усі', bm.length, st.m === 'all'), yr = '';
+    Object.keys(allM).sort().forEach(function(m){
+        if (m.slice(0, 4) !== yr) { yr = m.slice(0, 4); hm += '<span class="rp-yr">' + yr + '</span>'; }
+        hm += chip('fm', m, MONS[+m.slice(5) - 1], mc[m] || 0, st.m === m);
+    });
     $('rpMonChips').innerHTML = hm;
     /* категорія */
     var bc = base('cat'), cc = {}; bc.forEach(function(e){ e.c.forEach(function(c){ cc[c] = (cc[c] || 0) + 1; }); });
@@ -601,6 +609,16 @@ function placeCounts(){
 }
 function renderPick(){
     var q = norm(pickQ.value.trim()), C = placeCounts(), h = '', shown = 0;
+    if (q) {
+        var hitG = D.gminas.filter(function(g){ return C.g[g.k] && norm(g.uk).indexOf(q) !== -1; });
+        var hitP = Object.keys(PL).filter(function(k){ return C.p[k] && (norm(PL[k].uk).indexOf(q) !== -1 || PL[k].pl.some(function(x){ return norm(x).indexOf(q) !== -1; })); })
+            .sort(function(a, b){ var sa = norm(PL[a].uk).indexOf(q) === 0 ? 0 : 1, sb = norm(PL[b].uk).indexOf(q) === 0 ? 0 : 1; return sa - sb || C.p[b] - C.p[a] || PL[a].uk.localeCompare(PL[b].uk, 'uk'); }).slice(0, 80);
+        hitG.forEach(function(g){ h += '<button type="button" class="rp-pg" data-pgm="' + g.k + '" role="option">' + (g.uk === 'інші місця' ? 'Інші місця' : 'Гміна ' + esc(g.uk)) + ' <small>' + nfmt(C.g[g.k]) + '</small></button>'; });
+        hitP.forEach(function(k){ var P = PL[k];
+            h += '<button type="button" data-pplace="' + k + '" role="option"><span>' + esc(pname(P)) + (P.q ? ' [?]' : '') + ' <em>' + esc([P.pl.slice(0, 2).join(', '), P.g ? 'гм. ' + P.g : (P.go || '')].filter(Boolean).join(' · ')) + '</em></span><small>' + nfmt(C.p[k]) + '</small></button>'; });
+        pick.innerHTML = h || '<p>Нічого не знайдено. Спробуйте польську назву.</p>';
+        return;
+    }
     var groups = D.gminas.slice().sort(function(a, b){ return (C.g[b.k] || 0) - (C.g[a.k] || 0) || a.uk.localeCompare(b.uk, 'uk'); });
     groups.forEach(function(g){
         var pls = Object.keys(PL).filter(function(k){ return (PL[k].g || 'інші місця') === g.uk && C.p[k] && (!q || norm(PL[k].uk).indexOf(q) !== -1 || PL[k].pl.some(function(x){ return norm(x).indexOf(q) !== -1; })); })
@@ -654,7 +672,7 @@ $('rpActive').addEventListener('click', function(e){
 });
 function renderActive(){
     var t = [];
-    if (st.place && PL[st.place]) t.push(['place', 'Місце: ' + PL[st.place].uk]);
+    if (st.place && PL[st.place]) t.push(['place', 'Місце: ' + pname(PL[st.place])]);
     if (st.gm && GMBYK[st.gm]) t.push(['place', 'Гміна: ' + GMBYK[st.gm].uk]);
     if (st.who) t.push(['who', 'Особа: ' + st.who]);
     if (st.q) t.push(['q', 'Текст: ' + st.q]);
@@ -703,10 +721,10 @@ function itemHtml(e, W){
     var ws = W.q.concat(W.who);
     var h = '<article class="rp-it" id="' + esc(e.i) + '" data-ix="' + e._ix + '" style="--c:' + COL[c0] + '">';
     h += '<div class="rp-it-top">' + e.c.map(function(c){ return '<button type="button" class="rp-cat" data-fcat="' + c + '" style="--c:' + COL[c] + '">' + esc(CAT[c]) + '</button>'; }).join('') +
-        (e.dt ? '<span>подія: ' + fdate(e.dt) + '</span>' : '') + (e.rb ? '<span>на полі: «' + esc(e.rb) + '»' + (e.rbu ? ' (' + esc(e.rbu.toLowerCase()) + ')' : '') + '</span>' : '') + '</div>';
+        (e.dt ? '<span>подія: ' + fdate(e.dt) + '</span>' : '') + (e.rb ? '<span>на полі: ' + esc(qt(e.rb)) + (e.rbu ? ' (' + esc(/^[«“„]/.test(e.rbu) ? e.rbu : e.rbu.charAt(0).toLowerCase() + e.rbu.slice(1)) + ')' : '') + '</span>' : '') + '</div>';
     h += '<h4 class="rp-it-t">' + hl(e.t, W.q) + '</h4>';
     if (e.p.length) h += '<div class="rp-pls">' + e.p.map(function(k){ var P = PL[k]; if (!P) return '';
-        return '<button type="button" class="rp-pl' + (P.m ? ' is-map' : '') + (st.place === k ? ' is-on' : '') + '" data-fplace="' + k + '" title="' + esc((P.g ? 'гміна ' + P.g + ' · ' : '') + P.pl.join(', ')) + '">' + esc(P.uk) + (P.q ? ' [?]' : '') + '</button>'; }).join('') + '</div>';
+        return '<button type="button" class="rp-pl' + (P.m ? ' is-map' : '') + (st.place === k ? ' is-on' : '') + '" data-fplace="' + k + '" title="' + esc((P.g ? 'гміна ' + P.g + ' · ' : P.go ? P.go + ' · ' : '') + P.pl.join(', ')) + '">' + esc(pname(P)) + (P.q ? ' [?]' : '') + '</button>'; }).join('') + '</div>';
     if (e.sv && !SHOWSV[e.i]) h += '<div class="rp-sv"><span>Повідомлення про смерть людини. Текст згорнуто.</span><button type="button" class="rp-mini" data-sv="' + esc(e.i) + '">Показати текст</button></div>';
     else h += '<div class="rp-x">' + paras(e.x, ws) + '</div>';
     h += '<div class="rp-acts"><button type="button" data-more="' + esc(e.i) + '" aria-expanded="' + o + '">Оригінал і примітки</button>' +
@@ -724,9 +742,9 @@ function moreHtml(e, W){
         return '<li>' + hl(p[0], W.who) + ' <small>(' + hl(p[1], W.who) + ')</small>' + (p[2] ? ' <i>— ' + esc(D.roles[p[2]] || p[2]) + '</i>' : '') + '</li>'; }).join('') + '</ul></dd></div>';
     var meta = [];
     meta.push(docTitle(d) + (d.d ? ' від ' + fdate(d.d) : ''));
-    if (e.se) meta.push('розділ: «' + e.se + '»');
+    if (e.se) meta.push('розділ: ' + qt(e.se));
     if (e.r) meta.push('службовий номер: ' + e.r);
-    if (e.rb) meta.push('на полі: «' + e.rb + '»');
+    if (e.rb) meta.push('на полі: ' + qt(e.rb));
     meta.push((SRC[e.s] ? SRC[e.s].arch : e.s) + ', скан ' + (e.sc || []).map(scanNo).join(', '));
     meta.push('№ на сайті: ' + e.i);
     h += '<div><dt>Документ</dt><dd>' + esc(meta.join(' · ')) + '</dd></div>';
@@ -763,6 +781,8 @@ function renderList(){
 function growList(){ if (lim >= LIST.length) return; lim += LIM0; renderList(); }
 $('rpMore').addEventListener('click', growList);
 if ('IntersectionObserver' in window) new IntersectionObserver(function(en){ if (en[0].isIntersecting && !$('rpMore').hidden) growList(); }, { rootMargin: '600px 0px' }).observe($('rpSentinel'));
+var scT = null;
+addEventListener('scroll', function(){ if (scT) return; scT = setTimeout(function(){ scT = null; if (!$('rpMore').hidden && $('rpSentinel').getBoundingClientRect().top < innerHeight + 600) growList(); }, 200); }, { passive: true });
 
 $('rpList').addEventListener('click', function(e){
     var b = e.target.closest('button, a'); if (!b) return;

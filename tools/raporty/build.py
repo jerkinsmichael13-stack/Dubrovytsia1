@@ -9,10 +9,10 @@ DATA = os.path.join(HERE, 'data')
 
 # ── джерела: порядок на сторінці, шифр, опис ──
 SRCS = [
-    {'id': '357-1-1', 'short': 'січень — червень 1930', 'year': 1930, 'arch': 'ДАРО, ф. 357, оп. 1, спр. 1', 'archive': 'Державний архів Рівненської області', 'fond': 'Сарненське повітове староство',
-     'title': 'Звіти повітового староства, 1 січня — 15 червня 1930', 'kind': 'тижневі звіти старости', 'scans_dir': '357-1-1'},
-    {'id': '357-1-2', 'short': 'червень — грудень 1930', 'year': 1930, 'arch': 'ДАРО, ф. 357, оп. 1, спр. 2', 'archive': 'Державний архів Рівненської області', 'fond': 'Сарненське повітове староство',
-     'title': 'Звіти повітового староства, 23 червня — 31 грудня 1930', 'kind': 'тижневі звіти старости', 'scans_dir': '357-1-2'},
+    {'id': '357-1-1', 'short': 'січень — липень 1930', 'year': 1930, 'arch': 'ДАРО, ф. 357, оп. 1, спр. 1', 'archive': 'Державний архів Рівненської області', 'fond': 'Сарненське повітове староство',
+     'title': 'Звіти повітового староства, 1 січня — 16 липня 1930', 'kind': 'тижневі звіти старости', 'scans_dir': '357-1-1'},
+    {'id': '357-1-2', 'short': 'липень — грудень 1930', 'year': 1930, 'arch': 'ДАРО, ф. 357, оп. 1, спр. 2', 'archive': 'Державний архів Рівненської області', 'fond': 'Сарненське повітове староство',
+     'title': 'Звіти повітового староства, липень — грудень 1930', 'kind': 'тижневі звіти старости', 'scans_dir': '357-1-2'},
     {'id': '1-2-5196', 'short': 'липень 1935', 'year': 1935, 'arch': 'ДАВО, ф. 1, оп. 2, спр. 5196', 'archive': 'Державний архів Волинської області', 'fond': 'Волинське воєводське управління Державної поліції',
      'title': 'Денні рапорти повітової команди поліції, липень 1935', 'kind': 'денні рапорти поліції'},
     {'id': '1-2-5197', 'short': 'серпень 1935', 'year': 1935, 'arch': 'ДАВО, ф. 1, оп. 2, спр. 5197', 'archive': 'Державний архів Волинської області', 'fond': 'Волинське воєводське управління Державної поліції',
@@ -27,7 +27,9 @@ SRCS = [
 SRC_ORDER = {s['id']: i for i, s in enumerate(SRCS)}
 CATS = [('krym', 'Кримінальні злочини'), ('vbyv', 'Вбивства'), ('pozh', 'Пожежі'), ('neshch', 'Нещасні випадки'), ('polit', 'Політичне життя'),
         ('komun', 'Комуністичний рух'), ('prof', 'Профспілки й страйки'), ('gosp', 'Господарство'), ('nastr', 'Настрої й чутки'), ('kord', 'Кордон'),
-        ('rel', 'Релігія'), ('osv', 'Освіта й товариства'), ('admin', 'Адміністрація'), ('zdor', "Здоров'я"), ('inne', 'Інше')]
+        ('rel', 'Релігія'), ('osv', 'Освіта й товариства'), ('admin', 'Адміністрація'), ('zdor', "Здоров'я"), ('ogl', 'Загальні огляди'), ('inne', 'Інше')]
+# загальні огляди звітів старости («Część ogólna», «Uwagi ogólne») без окремої події: у даних — inne, на сторінці — окрема категорія
+OGL_SEC = re.compile(r'^\s*(?:[a-zA-Z0-9IVX]+[/.)]\s*)?(część ogólna|cześć ogólna|czesc ogolna|uwagi ogólne|uwagi ogolne)', re.I)
 CATK = [c[0] for c in CATS]
 ROLES = {'poszkodowany': 'потерпілий', 'sprawca': 'виконавець (за документом)', 'podejrzany': 'підозрюваний', 'zatrzymany': 'затриманий', 'zabity': 'загиблий',
          'ranny': 'поранений', 'świadek': 'свідок', 'funkcjonariusz': 'посадова особа', 'działacz': 'діяч', 'inne': 'інше'}
@@ -37,13 +39,14 @@ GM = {  # гміна в документі → українська назва
     'sarny': 'Сарни', 'sarny (miasto)': 'Сарни', 'tomaszgród': 'Томашгород', 'wysock': 'Висоцьк', 'wysock (pow. stoliński)': 'Висоцьк (Столинський повіт)',
     'bereźne': 'Березне', 'rokitno': 'Рокитне', 'stepań': 'Степань', 'wiczówka (pow. piński)': 'Вичівка (Пінський повіт)', 'stolin (pow. stoliński)': 'Столин (Столинський повіт)',
     'dąbrowica (wiejska)': 'Дубровиця', 'sarny (wiejska)': 'Сарни'}
+COUNTY = {'Антонівка', 'Більська Воля', 'Дубровиця', 'Кисоричі', 'Клесів', 'Любиковичі', 'Немовичі', 'Рафалівка', 'Володимирець', 'Сарни'}   # гміни й міста Сарненського повіту
 UA = {'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'ie', 'ж': 'zh', 'з': 'z', 'и': 'y', 'і': 'i', 'ї': 'i', 'й': 'i', 'к': 'k',
       'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
       'ь': '', 'ю': 'iu', 'я': 'ia', "'": '', '’': '', 'ʼ': ''}
 PLL = {'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z'}
 
 def slug(s):
-    s = re.sub(r'\[.*?\]|\(.*?\)', '', str(s or '')).strip().lower()
+    s = re.sub(r'\[.*?\]', '', str(s or '')).strip().lower()
     out = ''.join(UA.get(ch, PLL.get(ch, ch)) for ch in s)
     return re.sub(r'[^a-z0-9]+', '-', out).strip('-')
 
@@ -60,6 +63,22 @@ def cats_of(c):
     c = c if isinstance(c, list) else [c]
     out = [x for x in c if x in CATK]
     return out or ['inne']
+
+# ── приховування імен (tools/raporty/redact.json): [{"id": "<id пункту>", "strings": ["Ім'я Прізвище", …], "replace": "…"}] ──
+# Рядки замінюються в title_uk і text_uk; люди, чиє uk або pl містить такий рядок, вилучаються з покажчика. text_pl і скани не змінюються.
+REDACT_DEFAULT = "[ім'я потерпілої не подаємо]"
+REDACT = {}
+_rf = os.path.join(HERE, 'redact.json')
+if os.path.exists(_rf):
+    for r in json.load(open(_rf, encoding='utf-8')).get('items', []):
+        if r.get('id') and r.get('strings'): REDACT.setdefault(r['id'], []).append(r)
+def redact(it):
+    for r in REDACT.get(it['id'], []):
+        rep = r.get('replace') or REDACT_DEFAULT
+        for x in r['strings']:
+            for k in ('title_uk', 'text_uk'):
+                if it.get(k): it[k] = it[k].replace(x, rep)
+        it['people'] = [p for p in it.get('people') or [] if not any(x in (p.get('uk') or '') or x in (p.get('pl') or '') or (p.get('uk') or '') in x or (p.get('pl') or '') in x for x in r['strings'])]
 
 def load():
     items, docs = [], {}
@@ -103,6 +122,7 @@ def main():
         src = it.get('src') or it['id'].rsplit('-', 2)[0]
         if it['id'] in seen: print('!! duplicate id', it['id'], file=sys.stderr); continue
         seen.add(it['id'])
+        redact(it)
         d = it.get('doc') or {}
         k = doc_key(src, d)
         if k in DIDX: di = DIDX[k]
@@ -119,16 +139,22 @@ def main():
         for p in it.get('places') or []:
             uk = clean_uk(p.get('uk')) or p.get('pl') or ''
             if not uk: continue
+            go = gm_uk(p.get('gmina_pl'))
+            g = go if go in COUNTY else ''
             key = p.get('map') or slug(uk)
-            g = gm_uk(p.get('gmina_pl'))
             P = PLACES.get(key)
+            if P is not None and not p.get('map') and g and P['g'] and g != P['g']:   # однакова назва в різних гмінах — різні поселення
+                key = key + '-' + slug(g); P = PLACES.get(key)
             if P is None:
                 P = PLACES[key] = {'uk': uk, 'pl': [], 'g': g, 'k': p.get('kind') or '', 'm': p.get('map') or '', 'n': 0, 'q': 1 if '[?]' in str(p.get('uk')) else 0}
+                if go and go != g: P['go'] = go
             if not P['g'] and g: P['g'] = g
             if p.get('pl') and p['pl'] not in P['pl']: P['pl'].append(p['pl'])
             if key not in pk: pk.append(key); P['n'] += 1
         pp = [[x.get('uk') or '', x.get('pl') or '', x.get('role') or ''] for x in it.get('people') or []]
-        e = {'i': it['id'], 's': src, 'd': di, 'sc': it.get('scan') or doc['sc'], 'se': it.get('sec_uk') or '', 'c': cats_of(it.get('cat')),
+        cs = cats_of(it.get('cat'))
+        if 'inne' in cs and OGL_SEC.match(it.get('sec_pl') or ''): cs = ['ogl' if c == 'inne' else c for c in cs]
+        e = {'i': it['id'], 's': src, 'd': di, 'sc': it.get('scan') or doc['sc'], 'se': it.get('sec_uk') or '', 'c': cs,
              'dt': it.get('date') or '', 'p': pk, 'pp': pp, 't': it.get('title_uk') or '', 'x': it.get('text_uk') or '',
              'n': it.get('notes') or '', 'r': it.get('ref') or ''}
         mg = it.get('margin') or it.get('rubr_pl')
@@ -138,6 +164,14 @@ def main():
         if it.get('sensitive'): e['sv'] = 1
         PL_TEXT[it['id']] = it.get('text_pl') or ''
         OUT.append(e)
+    # ── однакові назви різних поселень: на сторінці показуємо з гміною ──
+    byname = {}
+    for key, P in PLACES.items(): byname.setdefault(P['uk'], []).append(key)
+    for name, keys in byname.items():
+        if len(keys) > 1:
+            for key in keys:
+                P = PLACES[key]
+                if P['g'] and P['g'] != P['uk']: P['d'] = '%s (гміна %s)' % (P['uk'], P['g'])
     # ── дата для порядку: дата документа; для недатованих додатків (розшукова картка до рапорту № 225) — дата рапорту, до якого долучено; інакше найраніша дата події ──
     for i, dd in enumerate(DOCS):
         sd = dd['d'] or dd['f']
