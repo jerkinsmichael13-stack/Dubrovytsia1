@@ -41,10 +41,12 @@
 
 Непевні назви місць (позначені `[?]` у `uk`):
 - Andruha → Андруга [?] (гміна Włodzimierzec)
+- Budka → Будка [?] (гміна Bielska Wola)
 - Dobry-Ostrówek → Добрий Острівок [?] (гміна Kisorycze)
 - Dołhe → Довге [?] (гміна Kisorycze)
 - Hały → Гали [?]
 - Horna → Горна [?]
+- Jadzin → Ядзин [?] (гміна Klesów)
 - Konińsk → Конінськ [?]
 - Peczki → Печки [?] (гміна Kisorycze)
 - Połonne → Полонне [?]
