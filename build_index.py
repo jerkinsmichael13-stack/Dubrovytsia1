@@ -351,17 +351,19 @@ for v in VOT:
     b = bucket(k, ln, 'pl')
     b['vot'].append([v.get('first', ''), v.get('born', ''), v.get('village', ''), VILL.get(v.get('village', ''), ''), v.get('addr', ''), v.get('prof', ''), ln])
 # ── склад рад, управ і працівників на 1.I.1938 (rady-1938-data.js, завантажено вище як RADY) ──
-# Справа охоплює весь Сарненський повіт; до прізвищ Дубровиччини беремо, як і список виборців, лише сільську гміну Дубровиця й місто Дубровиця.
+# Справа охоплює весь Сарненський повіт; до прізвищ Дубровиччини беремо сільську гміну Дубровиця й місто Дубровиця,
+# а з інших гмін — тих, чиє місце проживання в документі є поселенням сайту (напр. члени управи гміни Любиковичі з Бережок і Колок).
 RAD_UNITS = ('dubrovytsia', 'dubrovytsia-misto')
 RAD_N = RAD_P = 0
 for r in RADY['rows']:
-    if r.get('vac') or r['u'] not in RAD_UNITS: continue
+    if r.get('vac'): continue
     su = re.sub(r'[\[\]…?]', '', r.get('su') or '').strip(); sp = re.sub(r'[\[\]…?]', '', r.get('sp') or '').strip()
     if not su and not sp: continue
     u = _RU[r['u']]; misto = u['k'] == 'misto'; res = r.get('res', '')
     # де жила людина: графа «місце проживання» (є лише в управах і магістраті), для міської ради — місто
-    wname = re.sub(r'^(село|місто|осада|станція|хутір|колонія|маєток|фільварок)\s+', '', res.split(',')[0]).strip() if res else ('Дубровиця' if misto else '')
+    wname = re.sub(r'^(село|місто|осада|станція|хутір|колонія|маєток|фільварок)\s+', '', res.split(',')[0]).strip() if res else ('Дубровиця' if misto and r['u'] in RAD_UNITS else '')
     wslug = VKEY0.get(skey(wname), '') if wname else ''
+    if r['u'] not in RAD_UNITS and not wslug: continue
     if wslug: wname = PLACES[wslug]['name']
     # [прізвище, ім'я, запис у документі, народження, id гміни, гміна чи місто, список, посада, заняття, місце проживання, поселення, slug поселення]
     row = [su or sp, r.get('gu', ''), (sp + ' ' + r.get('gp', '')).strip(), r.get('by', ''), u['id'], u['uk'] if misto else 'гміна ' + u['uk'],

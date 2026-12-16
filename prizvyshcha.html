@@ -324,13 +324,13 @@ function page(b){
       '</tbody></table></div>' + more('tVot', b.vot.length, LIM.vot) + '<p class="ds-note" style="margin-top:1rem"><a href="vyborchi-1938.html">Увесь список виборців 1938 року →</a></p></section>';
   }
   if (b.rad.length) {
-    h += '<section class="ds-sec"><div class="ds-sh"><b>§ ' + (++sec) + '</b><h2>1938 · ради й управи гміни та міста Дубровиця</h2><span>' + b.rad.length + ' ' + plural(b.rad.length, 'особа', 'особи', 'осіб') + '</span></div>' +
-      '<p class="ds-note">Радні, члени управ і працівники сільської гміни Дубровиця, міська рада, магістрат і його працівники станом на 1 січня 1938 року (ДАРО, ф. 357, оп. 2, спр. 146). Списки складено польською: прізвища подано українською, імена — транслітерацією польського запису, під ними — запис із документа. У справі є списки всіх гмін і міст Сарненського повіту; сюди внесено лише гміну й місто Дубровиця.</p>' +
+    h += '<section class="ds-sec"><div class="ds-sh"><b>§ ' + (++sec) + '</b><h2>1938 · гмінні й міські ради та управи</h2><span>' + b.rad.length + ' ' + plural(b.rad.length, 'особа', 'особи', 'осіб') + '</span></div>' +
+      '<p class="ds-note">Радні, члени управ і працівники сільської гміни Дубровиця, міська рада, магістрат і його працівники станом на 1 січня 1938 року (ДАРО, ф. 357, оп. 2, спр. 146). Списки складено польською: прізвища подано українською, імена — транслітерацією польського запису, під ними — запис із документа. У справі є списки всіх гмін і міст Сарненського повіту; сюди внесено гміну й місто Дубровиця, а з інших гмін — тих, хто, за документом, жив у селах Дубровиччини.</p>' +
       '<div class="sp-scroll"><table class="sp-tbl sp-rad"><thead><tr><th>Особа</th><th>Рік народження або вік</th><th>Гміна чи місто</th><th>Посада</th></tr></thead><tbody>' +
       b.rad.map(function(x){ var u = 'rady-1938.html?gmina=' + encodeURIComponent(x[4]) + '&q=' + encodeURIComponent((x[0] + ' ' + x[1]).trim());
         return '<tr><td><b class="sp-sn">' + esc(x[0]) + '</b>' + (x[1] ? ' ' + esc(x[1]) : '') + (x[2] ? '<span class="sp-fam">у документі: ' + esc(x[2]) + '</span>' : '') + '</td><td>' + esc(x[3] || '—') + '</td><td>' + esc(x[5]) +
           (x[9] && x[9] !== x[5] ? '<span class="sp-fam">проживання: ' + esc(x[9]) + '</span>' : '') + '</td><td>' + esc(x[7]) + ' · <a href="' + esc(u) + '">у списку →</a><span class="sp-fam">' + esc([x[6], x[8]].filter(Boolean).join(' · ')) + '</span></td></tr>'; }).join('') +
-      '</tbody></table></div><p class="ds-note" style="margin-top:1rem">Повні списки 1938 року: <a href="rady-1938.html?gmina=dubrovytsia">гміна Дубровиця</a> · <a href="rady-1938.html?gmina=dubrovytsia-misto">місто Дубровиця</a> →</p></section>';
+      '</tbody></table></div><p class="ds-note" style="margin-top:1rem">Повні списки 1938 року: ' + b.rad.reduce(function(a, x){ if (a.ids.indexOf(x[4]) < 0) { a.ids.push(x[4]); a.h.push('<a href="rady-1938.html?gmina=' + encodeURIComponent(x[4]) + '">' + esc(x[5]) + '</a>'); } return a; }, {ids: [], h: []}).h.join(' · ') + ' →</p></section>';
   }
   if (b.press.length) {
     h += '<section class="ds-sec"><div class="ds-sh"><b>§ ' + (++sec) + '</b><h2>У пресі</h2><span>' + b.press.length + '</span></div><div class="sp-where">' +
