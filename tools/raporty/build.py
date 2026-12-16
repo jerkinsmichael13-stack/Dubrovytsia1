@@ -27,8 +27,10 @@ SRCS = [
 SRC_ORDER = {s['id']: i for i, s in enumerate(SRCS)}
 CATS = [('krym', 'Кримінальні злочини'), ('vbyv', 'Вбивства'), ('pozh', 'Пожежі'), ('neshch', 'Нещасні випадки'), ('polit', 'Політичне життя'),
         ('komun', 'Комуністичний рух'), ('prof', 'Профспілки й страйки'), ('gosp', 'Господарство'), ('nastr', 'Настрої й чутки'), ('kord', 'Кордон'),
-        ('rel', 'Релігія'), ('osv', 'Освіта й товариства'), ('admin', 'Адміністрація'), ('zdor', "Здоров'я"), ('ogl', 'Загальні огляди'), ('inne', 'Інше')]
+        ('rel', 'Релігія'), ('osv', 'Освіта й товариства'), ('admin', 'Адміністрація'), ('zdor', "Здоров'я"), ('ogl', 'Загальні огляди'), ('rozsh', 'Розшук і зникнення'), ('inne', 'Інше')]
 # загальні огляди звітів старости («Część ogólna», «Uwagi ogólne») без окремої події: у даних — inne, на сторінці — окрема категорія
+# зникнення людей, розшук, загублені й знайдені речі та документи: у даних — inne, рубрика на полі показує зміст
+ROZSH = re.compile(r'zagini|zaginię|wydaleni|zagubieni|znalezieni|poszukiw|ucieczk|zbiegł', re.I)
 OGL_SEC = re.compile(r'^\s*(?:[a-zA-Z0-9IVX]+[/.)]\s*)?(część ogólna|cześć ogólna|czesc ogolna|uwagi ogólne|uwagi ogolne)', re.I)
 CATK = [c[0] for c in CATS]
 ROLES = {'poszkodowany': 'потерпілий', 'sprawca': 'виконавець (за документом)', 'podejrzany': 'підозрюваний', 'zatrzymany': 'затриманий', 'zabity': 'загиблий',
@@ -38,7 +40,7 @@ GM = {  # гміна в документі → українська назва
     'kisorycze': 'Кисоричі', 'klesów': 'Клесів', 'lubikowicze': 'Любиковичі', 'niemowicze': 'Немовичі', 'rafałówka': 'Рафалівка', 'włodzimierzec': 'Володимирець',
     'sarny': 'Сарни', 'sarny (miasto)': 'Сарни', 'tomaszgród': 'Томашгород', 'wysock': 'Висоцьк', 'wysock (pow. stoliński)': 'Висоцьк (Столинський повіт)',
     'bereźne': 'Березне', 'rokitno': 'Рокитне', 'stepań': 'Степань', 'wiczówka (pow. piński)': 'Вичівка (Пінський повіт)', 'stolin (pow. stoliński)': 'Столин (Столинський повіт)',
-    'dąbrowica (wiejska)': 'Дубровиця', 'sarny (wiejska)': 'Сарни'}
+    'dąbrowica (wiejska)': 'Дубровиця', 'sarny (wiejska)': 'Сарни', 'moroczno': 'Морочне', 'dukszty': 'Dukszty', 'kuchocka wola': 'Кухоцька Воля', 'ludwipol': 'Людвипіль', 'maniewicze': 'Маневичі', 'tatyń': 'Татинь [?]', 'powórsk': 'Поворськ', 'lubitów': 'Любитів', 'krzywowierzba (pow. włodawski)': 'Кшивовежба (Влодавський повіт)', 'pow. drohobycki': 'Дрогобицький повіт', 'pow. tomaszowski': 'Томашівський повіт'}
 COUNTY = {'Антонівка', 'Більська Воля', 'Дубровиця', 'Кисоричі', 'Клесів', 'Любиковичі', 'Немовичі', 'Рафалівка', 'Володимирець', 'Сарни'}   # гміни й міста Сарненського повіту
 UA = {'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'ie', 'ж': 'zh', 'з': 'z', 'и': 'y', 'і': 'i', 'ї': 'i', 'й': 'i', 'к': 'k',
       'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
@@ -80,6 +82,65 @@ def redact(it):
                 if it.get(k): it[k] = it[k].replace(x, rep)
         it['people'] = [p for p in it.get('people') or [] if not any(x in (p.get('uk') or '') or x in (p.get('pl') or '') or (p.get('uk') or '') in x or (p.get('pl') or '') in x for x in r['strings'])]
 
+def pl_norm(x):
+    x = re.sub(r'\[.*?\]|\(.*?\)', '', str(x or '')).lower()
+    x = ''.join(PLL.get(ch, ch) for ch in x)
+    return re.sub(r'[^a-z0-9]+', ' ', x).strip()
+
+# одне поселення, хоча документи відносять його до різних гмін (зміни меж або неточність писаря): об'єднуємо за польською назвою
+SAME_PL = {'male siedliszcze', 'tomaszgrod', 'czudel', 'police', 'rokitno', 'zolkinie', 'karasin'}
+
+def build_places(items, PLACES):
+    """Групує згадки місць з усіх джерел: id мапи 1929, інакше польська назва (pl) + гміна. Повертає функцію згадка → ключ.
+    Так «Małe Siedliszcze» з українським «Мале Селище [?]» і «Мале Седлище [?]» стає одним місцем."""
+    occ = []
+    for it in items:
+        for p in it.get('places') or []:
+            uk = clean_uk(p.get('uk')) or p.get('pl') or ''
+            if not uk: continue
+            go = gm_uk(p.get('gmina_pl'))
+            occ.append((p, uk, pl_norm(p.get('pl')) or pl_norm(slug(uk)), go))
+    MAPPL = {}                                   # польська назва → id мапи (якщо хтось із агентів його вказав)
+    for p, uk, pn, go in occ:
+        if p.get('map'): MAPPL.setdefault(pn, p['map'])
+    gm_of = {}                                   # польська назва → {гміна: скільки згадок}
+    for p, uk, pn, go in occ:
+        if go: gm_of.setdefault(pn, {}); gm_of[pn][go] = gm_of[pn].get(go, 0) + 1
+    def gkey(p, pn, go):
+        if p.get('map'): return 'm:' + p['map']
+        if pn in MAPPL: return 'm:' + MAPPL[pn]
+        if pn in SAME_PL: return 'p:' + pn + '|*'
+        if not go and gm_of.get(pn): go = max(gm_of[pn], key=gm_of[pn].get)   # без гміни — до найчастішої
+        return 'p:' + pn + '|' + go
+    groups = {}
+    for p, uk, pn, go in occ:
+        g = groups.setdefault(gkey(p, pn, go), {'uk': {}, 'pl': [], 'go': '', 'gc': {}, 'k': {}, 'm': '', 'q': {}})
+        if go: g['gc'][go] = g['gc'].get(go, 0) + 1
+        g['uk'][uk] = g['uk'].get(uk, 0) + 1
+        g['q'][uk] = g['q'].get(uk, 0) or (1 if '[?]' in str(p.get('uk')) else 0)
+        if p.get('pl') and p['pl'] not in g['pl']: g['pl'].append(p['pl'])
+        if p.get('kind'): g['k'][p['kind']] = g['k'].get(p['kind'], 0) + 1
+        if p.get('map'): g['m'] = p['map']
+        elif gkey(p, pn, go).startswith('m:'): g['m'] = gkey(p, pn, go)[2:]
+    G2K = {}
+    for gk in sorted(groups, key=lambda k: (not k.startswith('m:'), -sum(groups[k]['uk'].values()))):
+        g = groups[gk]
+        uk = sorted(g['uk'], key=lambda u: (-g['uk'][u], g['q'][u], u))[0]
+        go = max(g['gc'], key=g['gc'].get) if g['gc'] else ''; gg = go if go in COUNTY else ''
+        key = g['m'] or slug(uk) or 'misce'
+        if key in PLACES: key = key + '-' + (slug(gg or go) or 'x')
+        n = 2
+        while key in PLACES: key = key.rsplit('~', 1)[0] + '~' + str(n); n += 1
+        P = PLACES[key] = {'uk': uk, 'pl': g['pl'], 'g': gg, 'k': max(g['k'], key=g['k'].get) if g['k'] else '', 'm': g['m'], 'n': 0, 'q': g['q'][uk]}
+        if go and go != gg: P['go'] = go
+        G2K[gk] = key
+    def place_key(p):
+        uk = clean_uk(p.get('uk')) or p.get('pl') or ''
+        if not uk: return None
+        go = gm_uk(p.get('gmina_pl'))
+        return G2K.get(gkey(p, pl_norm(p.get('pl')) or pl_norm(slug(uk)), go))
+    return place_key
+
 def load():
     items, docs = [], {}
     for f in sorted(glob.glob(os.path.join(DATA, '*.jsonl'))):
@@ -117,6 +178,7 @@ def main():
         i = add_doc(d['src'], d, True)
         if d.get('id'): DOCID[d['id']] = i
     PLACES, PL_TEXT, OUT = {}, {}, []
+    place_key = build_places(items, PLACES)
     seen = set()
     for it in items:
         src = it.get('src') or it['id'].rsplit('-', 2)[0]
@@ -137,23 +199,12 @@ def main():
             if sc not in doc['sc'] and not doc['x']: doc['sc'].append(sc)
         pk = []
         for p in it.get('places') or []:
-            uk = clean_uk(p.get('uk')) or p.get('pl') or ''
-            if not uk: continue
-            go = gm_uk(p.get('gmina_pl'))
-            g = go if go in COUNTY else ''
-            key = p.get('map') or slug(uk)
-            P = PLACES.get(key)
-            if P is not None and not p.get('map') and g and P['g'] and g != P['g']:   # однакова назва в різних гмінах — різні поселення
-                key = key + '-' + slug(g); P = PLACES.get(key)
-            if P is None:
-                P = PLACES[key] = {'uk': uk, 'pl': [], 'g': g, 'k': p.get('kind') or '', 'm': p.get('map') or '', 'n': 0, 'q': 1 if '[?]' in str(p.get('uk')) else 0}
-                if go and go != g: P['go'] = go
-            if not P['g'] and g: P['g'] = g
-            if p.get('pl') and p['pl'] not in P['pl']: P['pl'].append(p['pl'])
-            if key not in pk: pk.append(key); P['n'] += 1
+            k = place_key(p)
+            if k and k not in pk: pk.append(k)
         pp = [[x.get('uk') or '', x.get('pl') or '', x.get('role') or ''] for x in it.get('people') or []]
         cs = cats_of(it.get('cat'))
         if 'inne' in cs and OGL_SEC.match(it.get('sec_pl') or ''): cs = ['ogl' if c == 'inne' else c for c in cs]
+        if 'inne' in cs and ROZSH.search(str(it.get('margin') or it.get('rubr_pl') or '')): cs = ['rozsh' if c == 'inne' else c for c in cs]
         e = {'i': it['id'], 's': src, 'd': di, 'sc': it.get('scan') or doc['sc'], 'se': it.get('sec_uk') or '', 'c': cs,
              'dt': it.get('date') or '', 'p': pk, 'pp': pp, 't': it.get('title_uk') or '', 'x': it.get('text_uk') or '',
              'n': it.get('notes') or '', 'r': it.get('ref') or ''}
@@ -164,6 +215,9 @@ def main():
         if it.get('sensitive'): e['sv'] = 1
         PL_TEXT[it['id']] = it.get('text_pl') or ''
         OUT.append(e)
+    for e in OUT:
+        for k in e['p']: PLACES[k]['n'] += 1
+    for k in [k for k, P in PLACES.items() if not P['n']]: del PLACES[k]
     # ── однакові назви різних поселень: на сторінці показуємо з гміною ──
     byname = {}
     for key, P in PLACES.items(): byname.setdefault(P['uk'], []).append(key)

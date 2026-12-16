@@ -570,12 +570,17 @@ GUIDE['dubrovytsia'] += [
 
 # ─── Ситуаційні рапорти 1930 і 1935 (raporty.html): скільки повідомлень про місце, з tools/raporty/data/*.jsonl ───
 import glob as _glob
-_RAP = collections.Counter()
+_RAP, _RIT, _RPL = collections.Counter(), [], {}
+_rn = lambda x: re.sub(r'[^a-ząćęłńóśźż0-9]+', ' ', re.sub(r'\(.*?\)|\[.*?\]', '', str(x or '')).lower()).strip()
 for _f in sorted(_glob.glob(rp('tools', 'raporty', 'data', '*.jsonl'))):
     for _ln in open(_f, encoding='utf-8'):
         try: _it = json.loads(_ln) if _ln.strip() else {}
         except ValueError: continue
-        for _m in {p.get('map') for p in _it.get('places') or [] if p.get('map') in PL}: _RAP[_m] += 1
+        _RIT.append(_it)
+        for p in _it.get('places') or []:
+            if p.get('map') in PL: _RPL.setdefault(_rn(p.get('pl')), p['map'])   # польська назва → id мапи (як у tools/raporty/build.py)
+for _it in _RIT:
+    for _m in {p.get('map') or _RPL.get(_rn(p.get('pl'))) for p in _it.get('places') or []} - {None}: _RAP[_m] += 1
 for _pid, _n in sorted(_RAP.items()):
     GUIDE.setdefault(_pid, []).append({'t': 'У ситуаційних рапортах 1930 і 1935 років — %d %s.' % (_n, 'повідомлень' if _n % 10 not in (1, 2, 3, 4) or 11 <= _n % 100 <= 14 else 'повідомлення'),
                                        's': 'Ситуаційні рапорти 1930 і 1935 →', 'u': 'raporty.html?place=' + _pid})
