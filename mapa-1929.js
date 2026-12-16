@@ -18,6 +18,8 @@ function villages(n){ return n + NB + plural(n, 'село', 'села', 'сіл'
 function records(n){ return fmt(n) + NB + plural(n, 'запис', 'записи', 'записів'); }
 function people(n){ return fmt(n) + NB + plural(n, 'мешканець', 'мешканці', 'мешканців'); }
 function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+var TR = { 'а': 'a', 'б': 'b', 'в': 'w', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'je', 'ж': 'z', 'з': 'z', 'и': 'y', 'і': 'i', 'ї': 'ji', 'й': 'j', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'ch', 'ц': 'c', 'ч': 'cz', 'ш': 'sz', 'щ': 'szcz', 'ь': '', 'ю': 'ju', 'я': 'ja', 'ы': 'y', 'э': 'e', 'ё': 'jo' };
+function latin(s){ return String(s || '').toLowerCase().replace(/[а-яіїєґё]/g, function(ch){ return TR[ch] != null ? TR[ch] : ch; }); }
 function norm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[’'ʼ]/g, ''); }
 var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var COARSE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -60,7 +62,7 @@ function popYear(p){ var e = (p.src || []).map(function(s){ return s.ed; }); ret
 /* ══ Шари міжвоєнного періоду (mapa-1929-layers.js) ══ */
 var LY = window.MAPA_LAYERS || {};
 ['census', 'schools', 'firms', 'voters', 'press', 'photos'].forEach(function(k){ LY[k] = LY[k] || {}; LY[k].p = LY[k].p || {}; });
-LY.polls = LY.polls || { d: [] }; LY.events = LY.events || []; LY.guide = LY.guide || {}; LY.notes = LY.notes || {};
+LY.polls = LY.polls || { d: [] }; LY.events = LY.events || []; LY.guide = LY.guide || {}; LY.notes = LY.notes || {}; LY.parish = LY.parish || { p: {} };
 LY.voters.sur = LY.voters.sur || {};
 var Y0 = 1921, Y1 = 1939;
 var REL = [['римо-католики', 'c-rk'], ['православні', 'c-pr'], ['євангелісти', 'c-ot'], ['інші християни', 'c-ot'], ['юдеї', 'c-jd'], ['інші віри', 'c-ot'], ['не вказано', 'c-ot']];
@@ -108,7 +110,7 @@ function val(p, id){
 }
 function hasData(p){
     if (p.st !== 'absent') return true;
-    return LAYERS.some(function(l){ return l.id !== 'books' && val(p, l.id) != null; }) || !!(LY.guide[p.id] || eventsOf(p).length);
+    return LAYERS.some(function(l){ return l.id !== 'books' && val(p, l.id) != null; }) || !!(LY.guide[p.id] || LY.parish.p[p.id] || eventsOf(p).length);
 }
 /* кола трохи менші, коли мапа віддалена, і трохи більші при наближенні */
 function zk(){ return Math.max(.62, Math.min(1.3, Math.pow(2, (map.getZoom() - 2.97) * .6))); }
@@ -180,10 +182,12 @@ L.marker(ll(ms.x0 + 60, ms.y0 + 60), {
     icon: L.divIcon({ className: 'm-note-l tl', html: '<b>Аркуш «' + esc(ms.uk) + '»</b>' + esc(ms.code) + '. Скану цього аркуша в нас немає.', iconSize: [230, 70], iconAnchor: [0, 0] }),
     interactive: false, keyboard: false
 }).addTo(map);
-L.marker(ll(byId.vysotsk.x, -36), {
-    icon: L.divIcon({ className: 'm-note-l ct', html: '<b>Вище — аркуш «Городно»</b>Його в нас немає: Тумень і Городище поза мапою.', iconSize: [380, 46], iconAnchor: [190, 46] }),
-    interactive: false, keyboard: false
+var noteN = L.marker(ll(byId.vysotsk.x, -36), {
+    icon: L.divIcon({ className: 'm-note-l ct m-note-go', html: '<b>Вище — аркуш «Городно»</b>Його в нас немає: <a href="#tumen" data-go="tumen">↑ Тумень</a> і <a href="#horodyshche" data-go="horodyshche">↑ Городище</a> поза мапою.', iconSize: [380, 46], iconAnchor: [190, 46] }),
+    interactive: true, keyboard: false
 }).addTo(map);
+function noteGo(){ var el = noteN.getElement(); if (el) el.addEventListener('click', function(e){ var a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); e.stopPropagation(); select(a.getAttribute('data-go'), { from: 'list' }); } }); }
+if (noteN.getElement()) noteGo(); else noteN.once('add', noteGo);
 
 /* ── Позначки з підписами ── */
 var TOWNS = { dubrovytsia: 1, vysotsk: 1, berezhnytsia: 1 };
@@ -244,7 +248,7 @@ function aimTip(id){
 function landHa(p){ return p.ha ? fmt(p.ha) + NB + 'га' : ''; }
 function bookPeek(p){
     var lines = [];
-    if (p.pop) lines.push(people(p.pop) + ', ' + popYear(p));
+    if (p.pop) lines.push(people(p.pop) + ' — число перепису 1921 року, повторене в книзі');
     var st = p.st === 'entry' ? '' : (p.st === 'mention' ? '<p class="pk-st">Згадано в записі гміни</p>' : '<p class="pk-st">В адресних книгах немає</p>');
     var gs = byCount(p), top = gs.slice(0, 5);
     var rows = top.map(function(g){
@@ -271,7 +275,8 @@ function layerPeek(p){
         h += '<p class="pk-big"><b>' + fmt(c.T) + '</b> ' + plural(c.T, 'мешканець', 'мешканці', 'мешканців') + '</p>';
         if (c.rel) h += relBar(c.rel, c.T) + '<ul class="pk-s">' + topParts(c.rel, c.T, REL, 3) + '</ul>';
         var all = cen(p);
-        if (all && all.rows.length > 1 && p.id === 'dubrovytsia') h += '<p class="pk-more">І ще ' + fmt(all.rows[1].T) + ' — у селі Дубровиця</p>';
+        if (all && p.id === 'dubrovytsia') h += '<p class="pk-more">І ще ' + fmt(all.rows[1].T) + ' — у селі Дубровиця</p>';
+        else if (all && all.rows.length > 1) h += '<p class="pk-more">' + all.rows.map(function(r){ return esc(cap(r.t)) + ' — ' + fmt(r.T); }).join(', ') + '</p>';
     } else if (layer === 'schools') {
         var s = LY.schools.p[p.id];
         h += '<p class="pk-big"><b>' + fmt(s.pupils) + '</b> ' + plural(s.pupils, 'учень', 'учні', 'учнів') + '</p>' +
@@ -298,7 +303,7 @@ function layerPeek(p){
 }
 function peek(p){
     var body = layer === 'books' ? bookPeek(p) : layerPeek(p);
-    var hint = hasData(p) ? 'Натисніть, щоб відкрити картку' : 'Натисніть, щоб побачити 1798 рік';
+    var hint = hasData(p) ? 'Натисніть, щоб відкрити картку' : (p.atlas ? 'Натисніть, щоб побачити 1798 рік' : 'Натисніть, щоб дізнатися більше');
     return '<div class="pk"><p class="pk-n">' + esc(p.uk) + '</p>' + body + '<p class="pk-h">' + hint + '</p></div>';
 }
 
@@ -321,7 +326,8 @@ function padFor(){
         return { tl: [12, 12], br: [12, 12 + sheet] };
     }
     var r = root.getBoundingClientRect(), t = $('mTime'), tb = t ? t.getBoundingClientRect().height + 30 : 40;
-    return { tl: [panelRight() + 24, 40], br: [r.width - drawerLeft() + 70, tb] };
+    var tools = root.querySelector('.m-tools'), tw = tools ? tools.getBoundingClientRect().width + 30 : 70;
+    return { tl: [panelRight() + 24, 40], br: [r.width - drawerLeft() + tw, tb] };
 }
 function fit(b, opts){
     var pd = padFor();
@@ -421,12 +427,17 @@ function placeLabels(){
     }
     list_.forEach(function(o){
         var el = o.el, txt = el.querySelector('.pl-txt'), rk = rank(o.p), match = isMatch(o.p);
-        el.classList.remove('lh', 'left', 'sm', 'bo');
+        el.classList.remove('lh', 'left', 'sm', 'bo', 'nb');
         txt.style.marginTop = '';
         if (!wants(o.p)) { el.classList.add('lh'); return; }
         if (attempt(o, txt, rk)) return;
         /* спершу зменшуємо назву, а не ховаємо її */
         if (rk <= 1 || match) { el.classList.add('sm'); if (attempt(o, txt, rk)) return; }
+        if (match && rk > 0 && cur !== o.p.id && lyOn()) {
+            /* у режимі джерела: спершу назва без числа, а без місця — ховаємо */
+            el.classList.add('nb'); if (attempt(o, txt, rk)) return;
+            el.classList.remove('nb', 'sm'); el.classList.add('lh'); return;
+        }
         if (match && rk > 0 && cur !== o.p.id) {
             /* у режимі фільтра село без місця лишається з самим числом */
             el.classList.remove('sm'); el.classList.add('bo');
@@ -613,6 +624,7 @@ function drawSpokes(){
     spokes.addTo(map);
 }
 function paint(){
+    P.forEach(function(p){ if (markers[p.id]) markers[p.id].setZIndexOffset(lyOn() ? 1000 - Math.round(vizR(p)) * 12 : (4 - rank(p)) * 100); });
     if (!lyOn()) { paintBooks(); return; }
     P.forEach(function(p){
         var e = plEl(p.id); if (!e) return;
@@ -623,6 +635,7 @@ function paint(){
         var bt = m ? badgeFor(p) : '', bd = e.querySelector('.pl-badge');
         bd.innerHTML = bt ? '<b>' + esc(bt) + '</b>' : '';
         bd.className = 'pl-badge lyb-' + layer + (bt ? '' : ' is-empty');
+        e.classList.toggle('is-partial', layer === 'voters' && m && val(p) < 40);
     });
 }
 function setLayer(id, opts){
@@ -636,8 +649,9 @@ function setLayer(id, opts){
     LAYERS.forEach(function(l){ root.classList.remove('ly-' + l.id); });
     root.classList.add('ly-' + id);
     root.classList.toggle('has-layer', id !== 'books');
-    if (id !== 'firms' && id !== 'press') YEAR = null;
-    $('mHint').classList.add('is-off');
+    if (id !== layer || (id !== 'firms' && id !== 'press')) YEAR = null;
+    if (!opts.quiet) $('mHint').classList.add('is-off');
+    if (evOpen != null) closeEvent();
     paint(); drawSpokes();
     renderLayers(); renderLyBody(); renderGroups(); renderList(); renderTime();
     if (cur && !opts.keepCard) refreshCard(); else if (cur) $('dWhere').innerHTML = whereLine(byId[cur]);
@@ -654,12 +668,14 @@ function fitLayer(){
 function setYear(y){
     YEAR = YEAR === y ? null : y;
     paint(); renderLyBody(); renderList(); renderTime();
-    if (cur) refreshCard();
+    if (cur) refreshCard(true);
+    writeHash();
     schedulePlace();
 }
 function writeHash(){
     if (!history.replaceState) return;
-    var h = cur ? '#' + cur : (filt ? '#f=' + filt : (layer !== 'census' ? '#l=' + layer : ''));
+    var tail = (layer !== 'census' && !filt ? 'l=' + layer : '') + (YEAR ? (layer !== 'census' && !filt ? '&' : '') + 'y=' + YEAR : '');
+    var h = cur ? '#' + cur + (tail ? '&' + tail : '') : (filt ? '#f=' + filt : (tail ? '#' + tail : ''));
     history.replaceState(null, '', h || location.pathname + location.search);
 }
 
@@ -710,7 +726,7 @@ function renderLyBody(){
         h += '<div class="lyb-list">' + rs.map(function(p){
             var v = val(p);
             return '<button type="button" class="gr-v" data-pid="' + p.id + '"><span class="gr-vn">' + esc(p.uk) + (p.off ? ' <em>поза мапою</em>' : '') + '</span>' +
-                '<span class="gr-bar"><i style="width:' + Math.max(4, Math.round(Math.sqrt(v / max) * 100)) + '%"></i></span><b>' + fmt(v) + '</b></button>';
+                '<span class="gr-bar"><i style="width:' + Math.max(2, Math.round(v / max * 100)) + '%"></i></span><b>' + fmt(v) + '</b></button>';
         }).join('') + '</div>';
     } else h += '<p class="lyb-n">За цей рік записів немає.</p>';
     var src = { census: LY.census, schools: LY.schools, polls: LY.polls, voters: LY.voters }[layer];
@@ -769,7 +785,7 @@ P.forEach(function(p){
     (v.biz || []).forEach(function(b){ b.it.forEach(function(it){ add(it, it.d); }); });
     firmsOf(p).forEach(function(f){
         if (f.k === 'x' || !f.o) return;
-        PEOPLE.push({ pid: p.id, n: f.o, o: f.op, d: 'реєстр фірм ' + f.y + (f.w ? ': ' + f.w.toLowerCase() : ''), k: norm(f.o) + ' ' + norm(f.op), r: 1 });
+        PEOPLE.push({ pid: p.id, n: f.o, o: f.op, d: 'реєстр фірм ' + f.y + (f.w ? ': ' + f.w.charAt(0).toLowerCase() + f.w.slice(1) : ''), k: norm(f.o) + ' ' + norm(f.op), r: 1 });
     });
 });
 var SURK = Object.keys(LY.voters.sur).map(function(k){ return { n: k, k: norm(k) }; });
@@ -810,10 +826,14 @@ function renderList(){
                     '<span>' + esc(byId[x.pid].uk) + ': ' + esc(x.d) + (norm(x.n).indexOf(q) === -1 ? (x.r ? ' · у реєстрі: ' : ' · у книзі: ') + esc(x.o) : '') + '</span></button>';
             });
         }
-        var sur = SURK.filter(function(x){ return x.k.indexOf(q) !== -1; });
+        /* кирилицю пробуємо прочитати так, як прізвища записано в польських списках: Кулик → Kulik, Іванюк → Iwaniuk */
+        var ql = norm(latin(query.trim())), QV = [q];
+        if (ql !== q) [ql, ql.replace(/ja/g, 'ia').replace(/ju/g, 'iu').replace(/je/g, 'ie')].forEach(function(v){ [v, v.replace(/y/g, 'i')].forEach(function(w){ if (QV.indexOf(w) === -1) QV.push(w); }); });
+        var sur = SURK.filter(function(x){ return QV.some(function(v){ return x.k.indexOf(v) !== -1; }); });
         if (sur.length) {
             html += '<p class="m-group">Прізвища в списках виборців 1938 · ' + sur.length + '</p>';
-            sur.sort(function(a, b){ return (a.k.indexOf(q) === 0 ? 0 : 1) - (b.k.indexOf(q) === 0 ? 0 : 1) || cmp(a.n, b.n); }).slice(0, 60).forEach(function(x){
+            var st0 = function(x){ return QV.some(function(v){ return x.k.indexOf(v) === 0; }) ? 0 : 1; };
+            sur.sort(function(a, b){ return st0(a) - st0(b) || cmp(a.n, b.n); }).slice(0, 60).forEach(function(x){
                 shown++;
                 var where = LY.voters.sur[x.n];
                 html += '<div class="m-sur"><b>' + esc(x.n) + '</b><span>' + where.map(function(w){
@@ -822,7 +842,7 @@ function renderList(){
             });
         }
     }
-    list.innerHTML = shown ? html : '<p class="m-empty">Нічого не знайдено. Спробуйте польську назву або прізвище.</p>';
+    list.innerHTML = shown ? html : '<p class="m-empty">Нічого не знайдено. Спробуйте польську назву села. Прізвища в списках виборців записано латиницею, наприклад Kulik.</p>';
 }
 list.addEventListener('click', function(e){
     var b = e.target.closest('[data-pid]'); if (!b) return;
@@ -830,7 +850,7 @@ list.addEventListener('click', function(e){
 });
 list.addEventListener('mouseover', function(e){ var b = e.target.closest('.m-row'); if (b) hot(b.getAttribute('data-pid'), true, true); });
 list.addEventListener('mouseout', function(e){ var b = e.target.closest('.m-row'); if (b) hot(b.getAttribute('data-pid'), false, true); });
-$('mQuery').addEventListener('input', function(){ query = this.value; if (tab !== 'all') setTab('all'); renderList(); });
+$('mQuery').addEventListener('input', function(){ query = this.value; var ex = $('mSearchEx'); if (ex) ex.hidden = !!query.trim(); if (tab !== 'all') setTab('all'); renderList(); });
 document.addEventListener('keydown', function(e){
     if (e.key === '/' && document.activeElement && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); $('mQuery').focus(); }
     if (e.key === 'Escape') { if (evOpen != null) closeEvent(); else if (cur) close(); else if (!$('mSheets').hidden) toggleSheets(false); else if (filt) setFilter(filt); }
@@ -876,12 +896,12 @@ function chips(c){
 function then(p){
     var a = p.atlas;
     if (!a) return '';
-    var y = popYear(p), p1 = a.people || 0, p2 = p.pop || 0, max = Math.max(p1, p2, 1);
+    var y = 1921, p1 = a.people || 0, p2 = p.pop || 0, max = Math.max(p1, p2, 1);
     var row = function(year, val, txt, cls){
         return '<div class="d-then-r ' + cls + '"><b>' + year + '</b><span class="d-then-bar"><i style="width:' + (val ? Math.max(4, Math.round(val / max * 100)) : 0) + '%"></i></span><span class="d-then-t">' + txt + '</span></div>';
     };
     var t1 = a.people ? people(a.people) : (a.kind === 'folwark' ? 'фільварок, без чисел' : 'на атласі, без чисел');
-    return '<div class="d-then"><p class="d-h">' + (p2 ? '1798 і ' + y : 'Село на атласі 1798 року') + '</p>' +
+    return '<div class="d-then"><p class="d-h">' + (p2 ? '1798 і 1921 (перепис, повторений в адресній книзі)' : 'Село на атласі 1798 року') + '</p>' +
         row('1798', p1, t1, 'y1') +
         (p2 ? row(String(y), p2, people(p2), 'y2') : '') +
         '<div class="d-then-a"><a href="atlas-1798.html#' + esc(a.slug) + '">Атлас 1798 року' + ARROW + '</a>' +
@@ -962,7 +982,7 @@ var GM_NOTE = {
     vysotsk: 'Маєтки записано для всієї сільської гміни; до окремих сіл на мапі вони не прив’язані, крім Заморочення.'
 };
 /* ── Розділи картки за джерелами ── */
-var SEC = { census: 'Перепис 1921', schools: 'Школа 1925', firms: 'Реєстр фірм', polls: 'Вибори 1928', books: 'Адресні книги', voters: 'Виборці 1938', events: 'Події', guide: 'Путівники', press: 'Преса', photos: 'Фото' };
+var SEC = { census: 'Перепис 1921', schools: 'Школа 1925', firms: 'Реєстр фірм', polls: 'Вибори 1928', books: 'Адресні книги', voters: 'Виборці 1938', events: 'Події', guide: 'Інші джерела', press: 'Преса', photos: 'Фото' };
 var SEC_IC = { events: 'event', guide: 'guide', photos: 'photo' };
 function lyHead(id, title, n, showLy){
     return '<h3 class="d-sec-h"><span class="d-sec-ic">' + icon(SEC_IC[id] || id) + '</span>' + esc(title) + (n != null && n !== '' ? '<small>' + n + '</small>' : '') +
@@ -974,9 +994,10 @@ function partList(arr, PAL, T){
         '<ul class="cz-l">' + arr.map(function(v, i){ return [v, i]; }).filter(function(x){ return x[0]; }).sort(function(a, b){ return b[0] - a[0]; })
             .map(function(x){ return '<li><i class="sw ' + PAL[x[1]][1] + '"></i><span>' + PAL[x[1]][0] + '</span><b>' + fmt(x[0]) + '</b></li>'; }).join('') + '</ul>';
 }
-var TUT = 'Окремою графою перепис записав тих, хто назвав себе тутешніми, тобто місцевими.';
+var TUT = 'Графа «тутешня» в переписі об’єднує тих, хто назвав свою національність тутешньою, місцевою, поліською або руською.';
 function secCensus(p){
-    var c = cen(p); if (!c) return '';
+    var c = cen(p);
+    if (!c) return LY.notes[p.id] ? '<section class="d-sec lys lyc-census" id="sec-L-census">' + lyHead('census', 'Перепис 1921 року', '', 'census') + '<p class="d-lead2">' + esc(LY.notes[p.id]) + '</p></section>' : '';
     var h = '', many = c.rows.length > 1, ru = false, notes = [];
     c.rows.forEach(function(r){
         h += '<div class="cz">' + (many ? '<p class="cz-h"><b>' + esc(r.lab || cap(r.t)) + '</b><span>' + fmt(r.T) + '</span></p>' : '') +
@@ -991,14 +1012,15 @@ function secCensus(p){
     if (ru) notes.unshift('Русинською перепис 1921 року називав українську національність.');
     if (notes.length) h += '<p class="cz-note">' + notes.map(esc).join(' ') + '</p>';
     if (LY.notes[p.id]) h += '<p class="cz-note">' + esc(LY.notes[p.id]) + '</p>';
-    var pg = c.rows[0].pg;
+    var pgs = c.rows.map(function(r){ return r.pg; }).filter(function(x, i, a){ return a.indexOf(x) === i; });
+    var links = pgs.map(function(pg){ return '<a href="https://polona.pl/item-view/33bc9d9c-79f4-43db-b37d-de0392b76861?page=' + pg + '" target="_blank" rel="noopener">' + (pg >= 77 ? 'с.' + NB + (pg - 19) : 'скан') + '</a>'; }).join(', ');
     return '<section class="d-sec lys lyc-census" id="sec-L-census">' + lyHead('census', 'Перепис 1921 року', many ? '' : fmt(c.T), 'census') + h +
-        src('Skorowidz miejscowości RP, т. 8: Województwo poleskie (1924)' + (pg >= 77 ? ', с.' + NB + (pg - 19) : ''), 'https://polona.pl/item-view/33bc9d9c-79f4-43db-b37d-de0392b76861?page=' + pg) + '</section>';
+        '<p class="d-src">Джерело: Skorowidz miejscowości RP, т. 8: Województwo poleskie (1924), ' + links + '.</p></section>';
 }
 function secSchool(p){
     var sc = LY.schools.p[p.id]; if (!sc) return '';
     return '<section class="d-sec lys lyc-schools" id="sec-L-schools">' + lyHead('schools', 'Школа, 1925 рік', '', 'schools') +
-        '<p class="d-big"><b>' + fmt(sc.pupils) + '</b> ' + plural(sc.pupils, 'дитину', 'дитини', 'дітей') + ' записали до загальної школи' + (sc.teachers ? ', учили ' + sc.teachers + NB + plural(sc.teachers, 'учитель', 'учителі', 'учителів') : '') + '.</p>' +
+        '<p class="d-big"><b>' + fmt(sc.pupils) + '</b> ' + plural(sc.pupils, 'дитину', 'дитини', 'дітей') + ' записали до загальної школи' + (sc.teachers ? (sc.teachers === 1 ? ', учив 1' + NB + 'учитель' : ', учили ' + sc.teachers + NB + plural(sc.teachers, 'учитель', 'учителі', 'учителів')) : '') + '.</p>' +
         (sc.addr ? '<p class="d-lead2">Адреса: ' + esc(sc.addr) + '.</p>' : '') +
         '<p class="d-lead2">Стан на 1 грудня 1925 року.</p>' +
         src('Szkoły powszechne w RP w roku szkolnym 1925/26 (1927)', sc.u) + '</section>';
@@ -1011,7 +1033,8 @@ function secPolls(p){
         var others = d.v.filter(function(v){ return v !== p.id; });
         return '<div class="pv"><p class="pv-h"><b>Обвід №' + NB + d.no + '</b><span>' + esc(cap(d.at)) + '</span></p>' +
             '<p class="d-lead2">' + (others.length ? 'Разом голосували: ' + others.map(placeLink).join(', ') + (d.x ? '; а також ' + esc(d.x) : '') + '.' : (d.x ? 'До обводу належали: ' + esc(d.x) + '.' : '')) +
-            (d.seat !== p.id ? ' Дільниця була в селі ' + placeLink(d.seat) + '.' : '') + '</p></div>';
+            (d.seat !== p.id ? ' Голосували: ' + esc(d.at) + ' (' + placeLink(d.seat) + ').' : '') + '</p>' +
+            (d.n ? '<p class="cz-note">' + esc(d.n) + '</p>' : '') + '</div>';
     }).join('');
     return '<section class="d-sec lys lyc-polls" id="sec-L-polls">' + lyHead('polls', 'Вибори до Сейму, 1928', '', 'polls') +
         '<p class="d-lead2">Вибори до Сейму й Сенату відбулися в березні 1928 року. Для них повіт поділили на виборчі обводи.</p>' + h +
@@ -1063,13 +1086,17 @@ function firmLine(f, hid){
 function secFirms(p){
     var fs = firmsOf(p); if (!fs.length) return '';
     var reg = fs.filter(function(f){ return f.k !== 'x'; }), del = fs.filter(function(f){ return f.k === 'x'; });
-    reg.sort(function(a, b){ return (parseInt(a.s, 10) || a.y) - (parseInt(b.s, 10) || b.y) || cmp(a.o, b.o); });
-    var LIM = 8, h = '';
-    h += '<p class="d-lead2">Оголошення окружного суду про фірми, вписані до торговельного реєстру. Рік «з» назвав сам власник.</p>';
-    if (reg.length) h += '<ul class="fl">' + reg.map(function(f, i){ return firmLine(f, i >= LIM); }).join('') + '</ul>';
-    if (del.length) h += '<h4 class="fl-h">Викреслені з реєстру</h4><ul class="fl">' + del.map(function(f, i){ return firmLine(f, i >= 4); }).join('') + '</ul>';
+    var yf = function(f){ return YEAR && f.y === YEAR ? 0 : 1; };
+    reg.sort(function(a, b){ return yf(a) - yf(b) || (parseInt(a.s, 10) || a.y) - (parseInt(b.s, 10) || b.y) || cmp(a.o, b.o); });
+    del.sort(function(a, b){ return yf(a) - yf(b) || (a.d < b.d ? -1 : 1); });
+    var ny = YEAR ? fs.filter(function(f){ return f.y === YEAR; }).length : 0;
+    var LIM = Math.max(8, ny), h = '';
+    h += '<p class="d-lead2">Оголошення окружного суду про фірми, вписані до торговельного реєстру. Рік після «з» указав сам власник: відколи діяла справа. Адреси подано, як у джерелі.</p>';
+    if (ny) h += '<p class="lyb-year d-year"><span>' + records(ny) + ' за ' + YEAR + ' рік — угорі списку</span></p>';
+    if (reg.length) h += '<ul class="fl">' + reg.map(function(f, i){ return firmLine(f, i >= LIM && !(YEAR && f.y === YEAR)); }).join('') + '</ul>';
+    if (del.length) h += '<h4 class="fl-h">Викреслені з реєстру</h4><ul class="fl">' + del.map(function(f, i){ return firmLine(f, i >= 4 && !(YEAR && f.y === YEAR)); }).join('') + '</ul>';
     if (reg.length > LIM || del.length > 4) h += '<button type="button" class="d-more" data-more="1">Усі ' + records(fs.length) + '</button>';
-    return '<section class="d-sec lys lyc-firms" id="sec-L-firms">' + lyHead('firms', 'Торговельний реєстр', fmt(fs.length), 'firms') + h +
+    return '<section class="d-sec lys lyc-firms" id="sec-L-firms">' + lyHead('firms', 'Торговельний реєстр', ny ? ny + ' за ' + YEAR + ' · ' + fmt(fs.length) + ' усього' : fmt(fs.length), 'firms') + h +
         '<p class="d-src">Джерело: Obwieszczenia Publiczne і Monitor Polski, 1926–1939. Дата біля запису веде на скан оголошення.</p></section>';
 }
 function secVoters(p, opts){
@@ -1079,22 +1106,26 @@ function secVoters(p, opts){
         var hit = (LY.voters.sur[opts.sur] || []).filter(function(x){ return x[0] === p.id; })[0];
         if (hit) h += '<p class="vt-hit">Прізвище <b>' + esc(opts.sur) + '</b>: ' + hit[1] + NB + plural(hit[1], 'особа', 'особи', 'осіб') + ' у списку. <a href="vyborchi-1938.html?village=' + encodeURIComponent(v.q) + '&amp;q=' + encodeURIComponent(opts.sur) + '">Показати поіменно' + ARROW + '</a></p>';
     }
-    var nat = v.n ? Math.round(v.native / v.n * 100) : 0;
-    h += '<dl class="d-figs" style="--n:2"><div><dd>' + fmt(v.n) + '</dd><dt>' + plural(v.n, 'особа', 'особи', 'осіб') + ' у списках</dd></div><div><dd>' + nat + '%</dd><dt>живуть тут від народження</dt></div></dl>';
+    var nat = v.n ? Math.round(v.native / v.n * 100) : 0, part = v.n < 40;
+    if (part) h += '<p class="d-big"><b>' + fmt(v.n) + '</b> ' + plural(v.n, 'особа', 'особи', 'осіб') + '</p><p class="d-lead2">Окремого списку цього села в нас немає: у списках, які є, записано лише ' + fmt(v.n) + NB + plural(v.n, 'особу', 'особи', 'осіб') + ' звідси.</p>';
+    else h += '<dl class="d-figs" style="--n:2"><div><dd>' + fmt(v.n) + '</dd><dt>' + plural(v.n, 'особа', 'особи', 'осіб') + ' у списках</dt></div><div><dd>' + nat + '%</dd><dt>жили тут від народження</dt></div></dl>';
     if (v.sub.length) h += '<p class="d-lead2">З них: ' + v.sub.map(function(x){ return esc(x[0]) + ' — ' + fmt(x[1]); }).join(', ') + '.</p>';
-    if (v.n < 40) h += '<p class="d-lead2">У збережених списках — лише ' + fmt(v.n) + NB + plural(v.n, 'особа', 'особи', 'осіб') + ' з цього села.</p>';
-    if (v.arr.length) {
+    var cc = cen(p);
+    if (cc && p.id === 'dubrovytsia') h += '<p class="d-lead2">Для порівняння: перепис 1921 року записав у містечку й селі Дубровиця разом ' + fmt(cc.T) + NB + plural(cc.T, 'особу', 'особи', 'осіб') + ', дорослих і дітей.</p>';
+    else if (cc && cc.rows.length === 1 && cc.rows[0].t !== 'село' && v.n > cc.T) h += '<p class="d-lead2">Перепис 1921 року записав тут ' + esc(cc.rows[0].t) + ' з ' + fmt(cc.T) + NB + plural(cc.T, 'мешканцем', 'мешканцями', 'мешканцями') + '.</p>';
+    if (v.arr.length && !part) {
         var max = Math.max.apply(null, v.arr.map(function(x){ return x[1]; }));
         var byY = {}; v.arr.forEach(function(x){ byY[x[0]] = x[1]; });
         var cols = '';
         for (var y = 1900; y <= 1938; y++) cols += '<i style="height:' + (byY[y] ? Math.max(8, Math.round(byY[y] / max * 100)) : 0) + '%" title="' + y + ': ' + (byY[y] || 0) + '"></i>';
         var moved = v.arr.reduce(function(s, x){ return s + x[1]; }, 0) + v.arr0;
-        h += '<p class="cz-k">Відколи живуть тут ті, хто прибув пізніше (' + fmt(moved) + ')</p><div class="vt-h" aria-hidden="true">' + cols + '</div><p class="vt-ax"><span>1900</span><span>1920</span><span>1938</span></p>';
+        h += '<p class="cz-k">Коли оселилися ті, хто жив тут не від народження (' + fmt(moved) + NB + plural(moved, 'особа', 'особи', 'осіб') + ')</p><div class="vt-h" aria-hidden="true">' + cols + '</div><p class="vt-ax"><span>1900</span><span>1920</span><span>1938</span></p>';
     }
     h += '<p class="cz-k">Найчастіші прізвища</p><div class="vt-sur">' + v.top.map(function(x){
         return '<a href="vyborchi-1938.html?village=' + encodeURIComponent(v.q) + '&amp;q=' + encodeURIComponent(x[0]) + '"' + (opts && opts.sur === x[0] ? ' class="is-flash"' : '') + '>' + esc(x[0]) + ' <i>' + x[1] + '</i></a>';
     }).join('') + '</div>';
-    if (v.prof.length) h += '<p class="cz-k">Заняття</p><p class="d-lead2">' + v.prof.map(function(x){ return esc(x[0]) + ' — ' + fmt(x[1]); }).join(', ') + '.</p>';
+    h += '<p class="vt-note">Прізвища подано, як у списку, латиницею.</p>';
+    if (v.prof.length && !part) h += '<p class="cz-k">Заняття</p><p class="d-lead2">' + v.prof.map(function(x){ return esc(x[0]) + ' — ' + fmt(x[1]); }).join(', ') + '.</p>';
     h += '<p class="d-acts"><a class="d-act" href="vyborchi-1938.html?village=' + encodeURIComponent(v.q) + '">Список поіменно' + ARROW + '</a></p>';
     return '<section class="d-sec lys lyc-voters" id="sec-L-voters">' + lyHead('voters', 'Списки виборців 1938', fmt(v.n), 'voters') + h +
         '<p class="d-src">Джерело: списки виборців 1938 року, ДАРО, фонд 263.</p></section>';
@@ -1108,14 +1139,18 @@ function evDate(d){
 function secEvents(p){
     var es = eventsOf(p); if (!es.length) return '';
     return '<section class="d-sec lys lyc-events" id="sec-L-events">' + lyHead('events', 'Події', es.length) + '<ul class="ev-l">' + es.map(function(e){
-        return '<li><p class="ev-d">' + e.y + '</p><div><b>' + esc(e.t) + '</b><p>' + esc(e.x) + '</p><small>' + (e.u ? '<a href="' + esc(e.u) + '" target="_blank" rel="noopener">' + esc(e.s) + '</a>' : esc(e.s)) + '</small></div></li>';
+        var srcs = [[e.s, e.u]].concat(e.more || []);
+        return '<li><p class="ev-d">' + e.y + '</p><div><b>' + esc(e.t) + '</b><p>' + esc(e.x) + '</p><small>' + srcs.map(function(x){ return x[1] ? '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>' : esc(x[0]); }).join('; ') + '</small></div></li>';
     }).join('') + '</ul></section>';
 }
 function secGuide(p){
-    var g = LY.guide[p.id]; if (!g) return '';
-    return '<section class="d-sec lys lyc-guide" id="sec-L-guide">' + lyHead('guide', 'Путівники 1935–1936 років', '') + g.map(function(x){
+    var g = LY.guide[p.id] || [], par = LY.parish.p[p.id], h = '';
+    if (par) h += '<p class="d-lead2">У католицькому довіднику Луцької дієцезії 1932 року ' + esc(p.uk) + ' значиться серед місцевостей римо-католицької парафії в <a href="#' + par + '" data-go="' + par + '">' + (par === 'dubrovytsia' ? 'Дубровиці' : 'Бережниці') + '</a>. <small class="gd-s"><a href="' + esc(LY.parish.u) + '" target="_blank" rel="noopener">' + esc(LY.parish.s) + '</a></small></p>';
+    h += g.map(function(x){
         return '<p class="d-lead2">' + esc(x.t) + ' <small class="gd-s"><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.s) + '</a></small></p>';
-    }).join('') + '</section>';
+    }).join('');
+    if (!h) return '';
+    return '<section class="d-sec lys lyc-guide" id="sec-L-guide">' + lyHead('guide', 'Що ще пишуть джерела', '') + h + '</section>';
 }
 function secPress(p){
     var a = pressOf(p); if (!a.length) return '';
@@ -1137,38 +1172,45 @@ var SEC_FN = { census: secCensus, schools: secSchool, firms: secFirms, polls: se
 var SEC_ORDER = ['census', 'schools', 'firms', 'polls', 'books', 'voters', 'events', 'guide', 'press', 'photos'];
 function card(p, opts){
     var h = '<h2 class="d-name" tabindex="-1">' + esc(p.uk) + '</h2>';
-    var c = cen(p), cm = cenMain(p);
-    var adm = p.st === 'entry' ? p.adm : (TOWNS[p.id] ? 'Містечко' : 'Село') + ((c && c.gm) || p.gm ? ' гміни ' + ((c && c.gm) || p.gm) : '') + '.';
-    h += '<p class="d-adm">' + esc(adm) + '</p>';
+    var c = cen(p), cm = cenMain(p), adm = '';
+    if (p.st === 'entry') adm = p.adm;
+    else if (c && c.gm) adm = 'Перепис 1921 року: ' + c.rows[0].t + ' гміни ' + c.gm + (p.gm && p.gm !== c.gm ? '; адресна книга 1929 року — гміна ' + p.gm : '');
+    else if (p.gm) adm = 'Гміна ' + p.gm;
+    if (adm) h += '<p class="d-adm">' + esc(adm) + '</p>';
     if (p.off) h += '<p class="d-off">' + (p.id === 'richytsia'
         ? 'Де саме лежала Річиця, з книги не видно. На наших аркушах її немає, а серед сіл колишнього Дубровицького району вона не значиться.'
         : 'Село лежить на північ від краю наших аркушів, на аркуші «Городно», якого в нас немає.') + '</p>';
     var f = [];
-    if (cm && cm.T) f.push([fmt(cm.T), plural(cm.T, 'мешканець', 'мешканці', 'мешканців') + ' у 1921' + (p.id === 'dubrovytsia' ? ', містечко' : '')]);
-    else if (p.pop) f.push([fmt(p.pop), plural(p.pop, 'мешканець', 'мешканці', 'мешканців') + ', ' + popYear(p)]);
+    var WITH = { 'фільварок': 'з фільварком', 'колонія': 'з колонією', 'залізнична станція': 'зі станцією', 'цегельня': 'з цегельнею', 'осада': 'з осадою' };
+    if (cm && cm.T) {
+        var extra = c.rows.filter(function(r){ return r.lab !== 'Село Дубровиця' && r !== c.rows[0]; }).map(function(r){ return WITH[r.t] || ''; }).filter(Boolean);
+        f.push([fmt(cm.T), plural(cm.T, 'мешканець', 'мешканці', 'мешканців') + ' у 1921' + (p.id === 'dubrovytsia' ? ', містечко' : (extra.length ? ', разом ' + extra.join(' й ') : ''))]);
+    } else if (p.pop) f.push([fmt(p.pop), plural(p.pop, 'мешканець', 'мешканці', 'мешканців') + ' за переписом 1921 року']);
     if (p.km != null && p.stn) f.push([km(p.km), 'км до станції ' + p.stn]);
-    else if (LY.voters.p[p.id]) f.push([fmt(LY.voters.p[p.id].n), 'виборців у 1938']);
+    else if (LY.voters.p[p.id]) { var vn = LY.voters.p[p.id].n; f.push([fmt(vn), plural(vn, 'виборець', 'виборці', 'виборців') + ' у 1938']); }
     if (f.length) h += '<dl class="d-figs" style="--n:' + f.length + '">' + f.map(function(x){ return '<div><dd>' + x[0] + '</dd><dt>' + esc(x[1]) + '</dt></div>'; }).join('') + '</dl>';
     /* розділ вибраного джерела йде першим */
     var first = layer === 'press' ? ['press', 'photos'] : [layer];
     var order = first.concat(SEC_ORDER.filter(function(k){ return first.indexOf(k) === -1; }));
     var secs = order.map(function(k){ var x = SEC_FN[k](p, opts); return x ? [k, x] : null; }).filter(Boolean);
-    if (secs.length > 1) h += '<nav class="d-toc" aria-label="Розділи картки">' + secs.map(function(x){
+    var toc = secs.filter(function(x){ return !(x[0] === 'books' && p.st === 'absent'); });
+    if (toc.length > 1) h += '<nav class="d-toc" aria-label="Розділи картки">' + toc.map(function(x){
         return '<button type="button" class="d-tc lyc-' + (x[0] === 'photos' ? 'press' : x[0]) + '" data-jump="L-' + x[0] + '"><i>' + icon(SEC_IC[x[0]] || x[0]) + '</i>' + SEC[x[0]] + '</button>';
     }).join('') + '</nav>';
     h += secs.map(function(x){ return x[1]; }).join('');
     return h;
 }
-function refreshCard(){
+function refreshCard(keep){
     if (!cur) return;
     var st = body.scrollTop;
     body.innerHTML = card(byId[cur]);
     $('dWhere').innerHTML = whereLine(byId[cur]);
-    body.scrollTop = st > 0 ? 0 : 0;
+    body.scrollTop = keep ? st : 0;
+    updNav();
 }
 function whereLine(p){
     var l = lyById[layer];
-    return '<span class="dw-ic lyc-' + layer + '">' + icon(layer) + '</span><span>На мапі: ' + esc(l.long.charAt(0).toLowerCase() + l.long.slice(1)) + '</span>';
+    return '<span class="dw-ic lyc-' + layer + '">' + icon(layer) + '</span><span>На мапі: ' + esc(l.long.charAt(0).toLowerCase() + l.long.slice(1)) + '</span><span class="dw-pos"></span>';
 }
 function bodyScrollTo(sec){
     var scroller = body;
@@ -1216,15 +1258,21 @@ function step(d){
     var seq = sequence(), i = seq.map(function(p){ return p.id; }).indexOf(cur);
     var n = seq[i + d]; if (n) select(n.id, { from: 'nav' });
 }
+var ORDER_WORD = { census: 'за кількістю мешканців', schools: 'за кількістю учнів', firms: 'за кількістю записів', polls: 'за списком сіл', books: 'за списком сіл', voters: 'за кількістю виборців', press: 'за кількістю статей і фото' };
 function updNav(){
     var seq = sequence(), i = seq.map(function(p){ return p.id; }).indexOf(cur);
     $('dPrev').disabled = i <= 0; $('dNext').disabled = i === -1 || i >= seq.length - 1;
+    var w = filt ? 'за кількістю записів' : ORDER_WORD[layer];
+    $('dPrev').title = 'Попереднє село ' + w; $('dNext').title = 'Наступне село ' + w;
+    $('dPrev').setAttribute('aria-label', $('dPrev').title); $('dNext').setAttribute('aria-label', $('dNext').title);
+    var pos = $('dWhere').querySelector('.dw-pos'); if (pos) pos.textContent = i >= 0 ? (i + 1) + ' / ' + seq.length : '';
 }
 $('dPrev').addEventListener('click', function(){ step(-1); });
 $('dNext').addEventListener('click', function(){ step(1); });
 
 /* ── Спливна картка для сіл, яких немає в книгах ── */
 var popup = L.popup({ className: 'm-pop', maxWidth: 260, minWidth: 250, autoPanPadding: [30, 30], closeButton: true });
+map.on('popupclose', function(){ if (!cur) writeHash(); });
 function openAbsent(p){
     var a = p.atlas;
     var h = '<div class="pp"><h3>' + esc(p.uk) + '</h3><p>У джерелах 1921–1939 років, зібраних на цій мапі, окремих даних про це село немає.</p>';
@@ -1269,6 +1317,10 @@ function select(id, opts){
         return;
     }
     map.closePopup();
+    if (evOpen != null) closeEvent();
+    if (p.x == null && p.off && p.id !== 'richytsia' && !opts.noFly) {
+        var v = byId.vysotsk; fit(L.latLngBounds(ll(v.x - 1800, 1400), ll(v.x + 1800, -300)), { animate: true });
+    }
     if (!cur) opener = document.activeElement;
     if (cur && cur !== id) { var pe = plEl(cur); if (pe) pe.classList.remove('is-sel'); onTop(cur, false); }
     cur = id;
@@ -1311,7 +1363,8 @@ function close(keepHash){
     root.classList.remove('has-drawer');
     railOpen = false; updRail(); setSheet(false);
     if (!keepHash) writeHash();
-    if (opener && document.body.contains(opener) && opener.focus) opener.focus({ preventScroll: true });
+    if (opener && document.body.contains(opener) && opener.offsetParent && opener.focus) opener.focus({ preventScroll: true });
+    else map.getContainer().focus({ preventScroll: true });
     opener = null;
     schedulePlace();
 }
@@ -1399,71 +1452,106 @@ function yearCounts(){
     } else return null;
     return c;
 }
-var SRC_Y = [['census', 1921, 'Перепис'], ['schools', 1925, 'Школи'], ['polls', 1928, 'Вибори'], ['books', 1929, 'Книги'], ['voters', 1938, 'Виборці']];
+var SRC_Y = [['census', 1921, .5, 'Перепис'], ['schools', 1925, .9, 'Школи'], ['polls', 1928, .2, 'Вибори'], ['books', 1929, 1, 'Адресні книги'], ['voters', 1938, .5, 'Виборці']];
+/* події, що на шкалі ближчі за третину року, показуємо однією точкою з числом */
+function evGroups(){
+    var list = LY.events.map(function(e, i){ return { i: i, x: xOf(e.y, evFrac(e.d)) }; }).filter(function(o){ return !LY.events[o.i].L; })
+        .sort(function(a, b){ return a.x - b.x; });
+    var gs = [], gap = 100 / NY * .34;
+    list.forEach(function(o){ var g = gs[gs.length - 1]; if (g && o.x - g.x1 < gap) { g.ids.push(o.i); g.x1 = o.x; } else gs.push({ ids: [o.i], x0: o.x, x1: o.x }); });
+    gs.forEach(function(g){ g.x = (g.x0 + g.x1) / 2; });
+    return gs;
+}
 function renderTime(){
     if (!tl) return;
     var c = yearCounts(), max = 1, y;
     if (c) for (y = Y0; y <= Y1; y++) max = Math.max(max, c[y]);
-    var pick = !!c;
-    var h = '<div class="mt-in' + (pick ? ' can-pick' : '') + '">';
-    h += '<div class="mt-cap"><b>1921–1939</b><span>' + (pick ? (layer === 'firms' ? 'Записи реєстру за роками. Натисніть рік, щоб показати тільки його.' : 'Статті й фото за роками. Натисніть рік, щоб показати тільки його.') : 'Події, про які знаємо з джерел. Натисніть, щоб прочитати.') + '</span>' +
+    var pick = !!c, gs = evGroups(), nEv = LY.events.filter(function(e){ return !e.L; }).length;
+    var h = '<div class="mt-cap"><b>1921–1939</b><span>' + (pick
+        ? (layer === 'firms' ? 'Стовпчики — записи реєстру за роками. Натисніть рік, щоб показати тільки його.' : 'Стовпчики — статті й фото за роками. Натисніть рік, щоб показати тільки його.')
+        : 'Угорі — джерела, унизу — ' + nEv + NB + plural(nEv, 'подія', 'події', 'подій') + '. Натисніть точку, щоб прочитати, звідки це відомо.') + '</span>' +
         (YEAR ? '<button type="button" class="mt-all" data-y="' + YEAR + '">Усі роки</button>' : '') + '</div>';
-    h += '<div class="mt-tr">';
+    h += '<div class="mt-sc"><div class="mt-in' + (pick ? ' can-pick' : '') + '"><div class="mt-lanes" aria-hidden="true"><span>джерела</span><span>' + (pick ? 'роки' : '') + '</span><span>події</span></div><div class="mt-tr">';
     var band = { census: [1921, 1921], schools: [1925, 1925], polls: [1928, 1928], books: [1929, 1930], voters: [1938, 1938], firms: [1926, 1939], press: [1921, 1939] }[layer];
     h += '<span class="mt-band lyc-' + layer + '" style="left:' + xOf(band[0], 0) + '%;width:' + ((band[1] - band[0] + 1) / NY * 100) + '%"></span>';
     for (y = Y0; y <= Y1; y++) {
         var v = c ? c[y] : 0;
-        h += '<button type="button" class="mt-y' + (YEAR === y ? ' is-on' : '') + (y % 2 ? '' : ' ev2') + '" data-y="' + y + '" style="left:' + xOf(y, 0) + '%;width:' + (100 / NY) + '%"' +
-            (pick ? ' aria-pressed="' + (YEAR === y) + '" aria-label="' + y + (c ? ': ' + v : '') + '"' : ' tabindex="-1" aria-hidden="true"') + '>' +
-            (c ? '<i style="height:' + (v ? Math.max(3, Math.round(Math.sqrt(v / max) * 22)) : 0) + 'px"></i>' : '') + '<span>' + (y % 2 && y !== Y1 ? y : '<em>' + String(y).slice(2) + '</em>') + '</span></button>';
+        h += '<button type="button" class="mt-y' + (YEAR === y ? ' is-on' : '') + '" data-y="' + y + '" style="left:' + xOf(y, 0) + '%;width:' + (100 / NY) + '%"' +
+            (pick ? ' aria-pressed="' + (YEAR === y) + '" aria-label="' + y + ': ' + v + '" title="' + y + ': ' + v + '"' : ' tabindex="-1" aria-hidden="true"') + '>' +
+            (c ? '<i style="height:' + (v ? Math.max(3, Math.round(Math.sqrt(v / max) * 22)) : 0) + 'px"></i>' : '') + '<span>' + (y % 2 ? y : '') + '</span></button>';
     }
     h += '<span class="mt-axis"></span>';
     SRC_Y.forEach(function(sy){
-        h += '<button type="button" class="mt-src lyc-' + sy[0] + (layer === sy[0] ? ' is-on' : '') + '" data-src="' + sy[0] + '" style="left:' + xOf(sy[1]) + '%" title="Показати на мапі: ' + esc(lyById[sy[0]].long) + '" aria-label="' + esc(lyById[sy[0]].long) + '"><i>' + icon(sy[0]) + '</i><span>' + esc(sy[2]) + '</span></button>';
+        h += '<button type="button" class="mt-src lyc-' + sy[0] + (layer === sy[0] ? ' is-on' : '') + '" data-src="' + sy[0] + '" style="left:' + xOf(sy[1], sy[2]) + '%" title="Показати на мапі: ' + esc(lyById[sy[0]].long) + '" aria-label="' + esc(lyById[sy[0]].long) + '"><i>' + icon(sy[0]) + '</i><span>' + esc(sy[3]) + '</span></button>';
     });
-    LY.events.forEach(function(e, i){
-        if (e.L) return;
-        h += '<button type="button" class="mt-e' + (evOpen === i ? ' is-on' : '') + '" data-e="' + i + '" style="left:' + xOf(e.y, evFrac(e.d)) + '%" aria-label="' + esc(e.y + ': ' + e.t) + '"></button>';
+    gs.forEach(function(g){
+        var one = g.ids.length === 1, e = LY.events[g.ids[0]];
+        var t = g.ids.map(function(i){ return LY.events[i].y + ': ' + LY.events[i].t; }).join('\n');
+        var on = g.ids.indexOf(evOpen) !== -1 || (evOpen === 'g' + g.ids.join('-'));
+        h += '<button type="button" class="mt-e' + (one ? '' : ' is-many') + (on ? ' is-on' : '') + '" data-e="' + g.ids.join('-') + '" style="left:' + g.x + '%" title="' + esc(t) + '" aria-label="' + esc(t.replace(/\n/g, '; ')) + '">' + (one ? '' : g.ids.length) + '</button>';
     });
-    h += '</div></div>';
+    h += '</div></div></div>';
     tl.innerHTML = h;
 }
-function openEvent(i){
-    var e = LY.events[i]; if (!e) return;
-    evOpen = i;
-    evc.innerHTML = '<button type="button" class="evc-x" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-        '<p class="evc-d">' + esc(evDate(e.d)) + '</p><h3>' + esc(e.t) + '</h3><p>' + esc(e.x) + '</p>' +
-        '<p class="evc-s">Джерело: ' + (e.u ? '<a href="' + esc(e.u) + '" target="_blank" rel="noopener">' + esc(e.s) + '</a>' : esc(e.s)) + '</p>' +
+function placeEvc(){
+    if (isMobile()) { evc.style.left = ''; return; }
+    var r = root.getBoundingClientRect(), left = panelRight() + parseFloat(getComputedStyle(root).getPropertyValue('--gap') || 18);
+    evc.style.left = left + 'px';
+    evc.style.bottom = (r.bottom - tl.getBoundingClientRect().top + 10) + 'px';
+}
+function evHtml(e){
+    var srcs = [[e.s, e.u]].concat(e.more || []);
+    return '<p class="evc-d">' + esc(evDate(e.d)) + '</p><h3>' + esc(e.t) + '</h3><p>' + esc(e.x) + '</p>' +
+        '<p class="evc-s">' + (srcs.length > 1 ? 'Джерела: ' : 'Джерело: ') + srcs.map(function(x){ return x[1] ? '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>' : esc(x[0]); }).join('; ') + '</p>' +
         (e.p.length ? '<div class="evc-p">' + e.p.map(function(id){ return '<button type="button" data-pid="' + id + '">' + esc(byId[id].uk) + ARROW + '</button>'; }).join('') + '</div>' : '');
-    evc.hidden = false;
-    var x = xOf(e.y, evFrac(e.d)), tr = tl.querySelector('.mt-tr').getBoundingClientRect(), wr = root.querySelector('.m-mapwrap').getBoundingClientRect();
-    var px_ = tr.left - wr.left + tr.width * x / 100;
-    if (!isMobile()) evc.style.left = Math.max(tr.left - wr.left, Math.min(px_ - 40, tr.right - wr.left - evc.offsetWidth)) + 'px';
+}
+function openEvent(key){
+    var ids = String(key).split('-').map(Number), x = '<button type="button" class="evc-x" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    if (ids.length > 1) {
+        evOpen = 'g' + ids.join('-');
+        evc.innerHTML = x + '<p class="evc-d">' + ids.length + NB + plural(ids.length, 'подія', 'події', 'подій') + '</p><ul class="evc-list">' + ids.map(function(i){
+            var e = LY.events[i]; return '<li><button type="button" data-ev="' + i + '"><small>' + esc(evDate(e.d)) + '</small>' + esc(e.t) + '</button></li>';
+        }).join('') + '</ul>';
+        evc.hidden = false; root.classList.add('has-evc'); placeEvc(); renderTime(); return;
+    }
+    var i = ids[0], e = LY.events[i]; if (!e) return;
+    evOpen = i;
+    evc.innerHTML = x + evHtml(e) + (isMobile() && e.p.length ? '<button type="button" class="evc-show">Показати на мапі</button>' : '');
+    evc.hidden = false; root.classList.add('has-evc'); placeEvc();
     renderTime();
-    var bounds = e.p.map(function(id){ return byId[id]; }).filter(function(q){ return q.x != null; }).map(function(q){ return ll(q.x, q.y); });
+    root.querySelectorAll('.pl.is-ev').forEach(function(q){ q.classList.remove('is-ev'); });
     e.p.forEach(function(id){ var pe = plEl(id); if (pe) pe.classList.add('is-ev'); });
-    if (bounds.length === 1 && !isMobile()) map.panTo(bounds[0], { animate: !RM });
-    else if (bounds.length > 1 && !isMobile()) fit(L.latLngBounds(bounds), { animate: true, maxZoom: fitZ + 1 });
+    if (!isMobile()) evFit(e);
     schedulePlace();
+}
+function evFit(e){
+    var pts = e.p.map(function(id){ return byId[id]; }).filter(function(q){ return q.x != null; }).map(function(q){ return ll(q.x, q.y); });
+    if (!pts.length) return;
+    var pd = padFor(), left = isMobile() ? pd.tl[0] : Math.max(pd.tl[0], panelRight() + evc.offsetWidth + 40);
+    var bottom = isMobile() ? pd.br[1] : root.getBoundingClientRect().bottom - evc.getBoundingClientRect().top + 30;
+    map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [left, 60], paddingBottomRight: [pd.br[0], bottom], maxZoom: Math.max(map.getZoom(), fitZ + .5), animate: !RM });
 }
 function closeEvent(){
     if (evOpen == null) return;
-    evOpen = null; evc.hidden = true; evc.innerHTML = '';
+    evOpen = null; evc.hidden = true; evc.innerHTML = ''; root.classList.remove('has-evc');
     root.querySelectorAll('.pl.is-ev').forEach(function(x){ x.classList.remove('is-ev'); });
     renderTime(); schedulePlace();
 }
 if (tl) {
     tl.addEventListener('click', function(e){
         var ev = e.target.closest('[data-e]');
-        if (ev) { var i = +ev.getAttribute('data-e'); if (evOpen === i) closeEvent(); else { closeEvent(); openEvent(i); } return; }
+        if (ev) { var key = ev.getAttribute('data-e'); var same = (evOpen === (key.indexOf('-') !== -1 ? 'g' + key : +key)); closeEvent(); if (!same) openEvent(key); return; }
         var sr = e.target.closest('[data-src]'); if (sr) { setLayer(sr.getAttribute('data-src')); return; }
         var y = e.target.closest('[data-y]');
-        if (y && tl.querySelector('.can-pick')) setYear(+y.getAttribute('data-y'));
+        if (y && (tl.querySelector('.can-pick') || y.classList.contains('mt-all'))) setYear(+y.getAttribute('data-y'));
     });
     evc.addEventListener('click', function(e){
         if (e.target.closest('.evc-x')) { closeEvent(); return; }
+        var li = e.target.closest('[data-ev]'); if (li) { var n = li.getAttribute('data-ev'); closeEvent(); openEvent(n); return; }
+        if (e.target.closest('.evc-show')) { var ev = LY.events[evOpen]; scrollToMap(); setTimeout(function(){ evFit(ev); }, RM ? 0 : 350); return; }
         var b = e.target.closest('[data-pid]'); if (b) select(b.getAttribute('data-pid'), { from: 'list' });
     });
+    window.addEventListener('resize', function(){ if (evOpen != null) placeEvc(); });
 }
 
 /* ── Лічильники й тексти ── */
@@ -1481,7 +1569,7 @@ var how = $('cHow');
 if (how) {
     var only30 = entries.filter(function(p){ var e = (p.src || []).map(function(s){ return s.ed; }); return e.length && e.indexOf(1929) === -1 && p.id !== 'kolky'; }).map(function(p){ return p.uk; });
     how.textContent += ' Запис про Колки взято з видання 1930 року, бо в цифровій копії книги 1929 року бракує сторінок 1083–1086.' +
-        (only30.length ? ' З видання 1930 року взято також записи про ' + only30.join(', ').replace(/, ([^,]*)$/, ' і $1') + '.' : '');
+        (only30.length ? ' З видання 1930 року взято також записи сіл ' + only30.join(', ').replace(/, ([^,]*)$/, ' й $1') + '.' : '');
 }
 
 /* ── На телефоні заголовок стоїть над мапою, а опис — під нею ── */
@@ -1503,6 +1591,7 @@ if (how) {
 })();
 
 /* ── Старт ── */
+renderTime();
 setTab('what');
 setFitZoom();
 fit(RAION);
@@ -1516,9 +1605,12 @@ window.addEventListener('resize', onResize);
 function fromHash(){
     var h = decodeURIComponent(location.hash.replace('#', ''));
     if (!h) return;
-    if (h.indexOf('f=') === 0) { var g = h.slice(2); if (gById[g] && filt !== g) setFilter(g, { force: true }); return; }
-    if (h.indexOf('l=') === 0) { var l = h.slice(2); if (lyById[l] && l !== layer) setLayer(l); return; }
-    if (byId[h] && h !== cur) select(h, { from: 'hash' });
+    var parts = h.split('&'), q = {}, id = null;
+    parts.forEach(function(x){ var m = /^(l|f|y)=(.+)$/.exec(x); if (m) q[m[1]] = m[2]; else if (x) id = x; });
+    if (q.f) { if (gById[q.f] && filt !== q.f) setFilter(q.f, { force: true }); }
+    else if (q.l && lyById[q.l] && q.l !== layer) setLayer(q.l, id ? { quiet: true, keepCard: true } : {});
+    if (q.y && /^\d{4}$/.test(q.y) && (layer === 'firms' || layer === 'press') && +q.y !== YEAR) setYear(+q.y);
+    if (id && byId[id] && id !== cur) select(id, { from: 'hash' });
 }
 setTimeout(fromHash, 200);
 window.addEventListener('hashchange', fromHash);

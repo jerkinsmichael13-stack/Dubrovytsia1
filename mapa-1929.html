@@ -34,7 +34,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
 <link rel="stylesheet" href="ds.css?v=8">
-<link rel="stylesheet" href="mapa-1929.css?v=11">
+<link rel="stylesheet" href="mapa-1929.css?v=12">
 </head>
 <body>
 
@@ -140,6 +140,7 @@
             <input id="mQuery" type="search" autocomplete="off" placeholder="Село або прізвище" aria-label="Пошук села, людини чи прізвища">
             <kbd aria-hidden="true">/</kbd>
         </div>
+        <p class="m-search-ex" id="mSearchEx">Наприклад: Берестя, Barman, Kulik або Кулик</p>
         <div class="m-scroll">
             <div role="tabpanel" id="pWhat" aria-labelledby="tabWhat">
                 <div class="ly-grid" id="mLayers" role="radiogroup" aria-label="Джерело на мапі"></div>
@@ -243,11 +244,12 @@
             <h2 class="c-h2">Що відомо про кожне село</h2>
             <p class="c-lede">Між 1921 і 1939 роками Дубровиця й навколишні села належали Польщі. На мапі зведено сім джерел тих років. Кожне показує село з іншого боку: скільки там жило людей, чи була школа, де голосували, хто тримав крамницю і хто стояв у списку виборців.</p>
             <ol class="c-src">
-                <li><b>1921</b><div><h3>Перепис населення</h3><p>Перший загальний перепис у Польщі. Для кожного села записано мешканців, чоловіків і жінок, віру й національність. Числа подано так, як їх надрукував «Skorowidz miejscowości» 1924 року. Кількість мешканців в адресних книгах 1929–1930 років збігається з переписом до однієї людини.</p><a href="https://polona.pl/item-view/33bc9d9c-79f4-43db-b37d-de0392b76861?page=77" target="_blank" rel="noopener">Скан у бібліотеці Polona</a></div></li>
+                <li><b>1921</b><div><h3>Перепис населення</h3><p>Перший загальний перепис у Польщі. Для кожного села записано мешканців, чоловіків і жінок, віру й національність. Числа подано так, як їх надрукував «Skorowidz miejscowości» 1924 року. Кількість мешканців в адресних книгах 1929–1930 років збігається з рядком перепису для самого села (без фільварків, станцій і колоній) до однієї людини.</p><a href="https://polona.pl/item-view/33bc9d9c-79f4-43db-b37d-de0392b76861?page=77" target="_blank" rel="noopener">Скан у бібліотеці Polona</a></div></li>
                 <li><b>1925</b><div><h3>Загальні школи</h3><p>Головний статистичний уряд описав усі загальні школи країни станом на 1 грудня 1925 року. Для кожної школи є число записаних дітей, для частини — і число вчителів.</p><a href="https://polona.pl/item-view/57566861-a888-42e8-a21e-d64af1b670f9?page=507" target="_blank" rel="noopener">Скан у бібліотеці Polona</a></div></li>
                 <li><b>1926–1939</b><div><h3>Торговельний реєстр</h3><p>Окружні суди в Рівному й Пінську друкували в «Obwieszczenia Publiczne» оголошення про вписані фірми, а «Monitor Polski» — про викреслені. У 1926–1927 роках до реєстру вписували навіть дрібних крамарів, тому записів за ці роки найбільше.</p></div></li>
                 <li><b>1928</b><div><h3>Вибори до Сейму</h3><p>Перед виборами до Сейму й Сенату в березні 1928 року Сарненський повіт поділили на виборчі обводи й назвали, де саме голосувати, — здебільшого в школах. Для сіл Висоцької гміни Столинського повіту такого оголошення ми не знайшли.</p><a href="https://polona.pl/item-view/e0347f9d-351b-40e6-b40e-417431e23213?page=0" target="_blank" rel="noopener">Скан у бібліотеці Polona</a></div></li>
                 <li><b>1929–1930</b><div><h3>Адресні книги</h3><p>Довідники для торгівлі й ремесла: великі землевласники, ремісники, крамниці, млини. Докладніше — у наступному розділі.</p><a href="#knyhy">Про адресні книги</a></div></li>
+                <li><b>1932</b><div><h3>Католицький довідник</h3><p>Довідник Луцької дієцезії «Elenchus» називає костели й каплиці, кількість вірних і села кожної парафії. На мапі ці відомості є в картках сіл, у розділі «Що ще пишуть джерела».</p><a href="https://polona.pl/item-view/8749c2cd-2999-4e3a-a1de-6a7c75d9b792?page=81" target="_blank" rel="noopener">Скан у бібліотеці Polona</a></div></li>
                 <li><b>1938</b><div><h3>Списки виборців</h3><p>Поіменні списки з Державного архіву Рівненської області: рік народження, заняття, адреса й рік, відколи людина живе в селі. Збереглися не для всіх сіл.</p><a href="vyborchi-1938.html">Список виборців 1938 року</a></div></li>
                 <li><b>1921–1939</b><div><h3>Преса й фото</h3><p>Статті з газет тих років, які ми переклали, і світлини з нашого фотоархіву. Більшість стосується самої Дубровиці.</p><a href="presa.html">Усі статті</a></div></li>
             </ol>
@@ -266,7 +268,7 @@
             <dl class="c-facts">
                 <div><dd id="fEntries">—</dd><dt>сіл і містечок мають окремий запис</dt></div>
                 <div><dd id="fPeople">—</dd><dt>рядків з іменами людей і назвами фірм</dt></div>
-                <div><dd id="fGminas">5</dd><dt>гмін, до яких належали ці села між війнами</dt></div>
+                <div><dd id="fGminas">5</dd><dt>гмін, до яких ці села належали 1929 року</dt></div>
             </dl>
             <div class="c-cols">
                 <div class="c-col">
@@ -398,8 +400,8 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 <script src="app.js?v=20"></script>
 <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
 <script src="mapa-1929-data.js?v=10"></script>
-<script src="mapa-1929-layers.js?v=1"></script>
-<script src="mapa-1929.js?v=11"></script>
+<script src="mapa-1929-layers.js?v=2"></script>
+<script src="mapa-1929.js?v=12"></script>
 
 </body>
 </html>
