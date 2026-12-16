@@ -41,6 +41,7 @@
 
 Непевні назви місць (позначені `[?]` у `uk`):
 - Andruha → Андруга [?] (гміна Włodzimierzec)
+- Antonin → Антонін [?] (гміна Dąbrowica)
 - Budka → Будка [?] (гміна Bielska Wola)
 - Dobry-Ostrówek → Добрий Острівок [?] (гміна Kisorycze)
 - Dołhe → Довге [?] (гміна Kisorycze)
@@ -56,6 +57,7 @@
 - Straszów → Страшів [?] (гміна Niemowicze)
 - Sługocice → Слугоцице [?]
 - Tryskinie → Тріскині [?] (гміна Antonówka)
+- Turki (pow. kołomyjski) → Турка [?]
 - Woniacze → Воняче [?]
 - Zamość (pow. kowelski) → Замостя [?] (гміна Maniewicze)
 - Zarzeczyce → Заречиці [?] (гміна Dąbrowica)
