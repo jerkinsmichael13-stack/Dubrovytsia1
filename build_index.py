@@ -118,6 +118,12 @@ for p29 in M29['places']:
     v = LY29['voters']['p'].get(p29['id'])
     if v and v['n'] >= 40:
         EV[k].append([1938, 'Списки виборців: %s %s.' % (_n(v['n']), _pl(v['n'], 'особа', 'особи', 'осіб')), 'Списки виборців 1938 року', 'vyborchi-1938.html?village=' + v['q']])
+# ── склад гмінних і міських рад, управ і працівників на 1.I.1938 (tools/rady1938 → rady-1938-data.js) ──
+RADY = load_js('rady-1938-data.js', ['RADY1938'])['RADY1938']
+_rn = sum(1 for r in RADY['rows'] if r['u'] in ('dubrovytsia', 'dubrovytsia-misto') and not r.get('vac'))
+if 'dombrovytsia' in EV:
+    EV['dombrovytsia'].append([1938, 'Склад гмінної ради, управи й працівників гміни Дубровиця, міської ради й магістрату на 1 січня 1938 року: %s %s поіменно.' % (_n(_rn), _pl(_rn, 'особа', 'особи', 'осіб')),
+                               'Гмінні ради й управи 1938 (ДАРО, ф. 357, оп. 2, спр. 146)', 'rady-1938.html?gmina=dubrovytsia'])
 for pk, ik in inv_for.items():
     if pk not in EV: continue
     d = INV[ik]; hh = sum(1 for st in d['streets'] for sd in st['sides'] for it in sd['items'] if not it.get('lm'))
@@ -224,6 +230,15 @@ for p in W18P:
     if p.get('photo'): it['i'] = p['photo']
     it['b'] = {1: 6, 2: 5, 3: 4, 4: 3, 5: 3, 6: 2}.get(p['tier'], 2) if p['full'] else 1   # керівники вище в однакових збігах
     S.append(it)
+# склад гмінних і міських рад та управ 1938: кожна особа — окремий пункт; у ключі — польське написання
+_RU = {u['id']: u for u in RADY['units']}
+for r in RADY['rows']:
+    if r.get('vac'): continue
+    u = _RU[r['u']]; body = RADY['bodies'][r['b']][2 if u['k'] == 'misto' else 1]
+    pos = r.get('pos') or ('радна' if r.get('f') else 'радний')
+    su = re.sub(r'[\[\]…]', '', r['su'])
+    add('person', (r['su'] + ' ' + r.get('gu', '')).strip(), '1938 · %s · %s, %s' % (pos, u['uk'], body),
+        'rady-1938.html?gmina=%s&q=%s' % (u['id'], su), ' '.join([r.get('no', ''), r.get('sp', ''), r.get('occ', ''), u['pl']]))
 # прізвища з інвентаря
 SN = {}
 for k, d in INV.items():
@@ -252,6 +267,8 @@ for extra in [('Інвентар маєтку графа Плятера', 'Ск�
               ('Свято-Миколаївська церква · 3D-модель', 'Дерев\'яна церква 1872 року, модель за фото', 'mykolai-3d.html'),
               ('Дубровицьке повстання 1918 року', 'Воробин і справа Луцького окружного суду № 67/22, 1919–1925', 'worobin-1918.html'),
               ('Голокост у Дубровиці', "Книга пам'яті 1964 року і слідча справа 1963–1976", 'holokost.html'),
+              ('Гмінні ради й управи Сарненського повіту, 1938', 'Радні, війти, бургомістри й працівники управ поіменно · ДАРО, ф. 357', 'rady-1938.html'),
+              ('Вибори громадських рад у Сарненському повіті', 'Зведення воєводського управління · ДАВО, ф. 46, оп. 9, спр. 4912', 'rady-1938.html#vybory-hromad'),
               ('Учасники Дубровицького повстання 1918', 'Реєстр: біографії, джерела окремо, долі після 1925 року', 'povstantsi-1918.html'),
               ('Облога Воробина · 3D', 'Штурм 21–22 листопада 1918 року в 3D за свідченнями зі справи', 'worobin-1918-3d.html'),
               ('Прізвища Дубровиччини', 'Пошук предків у всіх джерелах архіву', 'prizvyshcha.html'),
@@ -719,6 +736,10 @@ for p in W18P:
     ft(p['name'], 'учасник повстання 1918 · біографія', 'povstantsi-1918.html#p-' + p['id'], 'person',
        p['name'], p.get('alt'), p.get('role'), p.get('place'), p.get('cap'), w18txt(W18BIO.get(p['id'], '')), w18txt(p.get('lead')),
        *[w18txt(x) for k in ('S', 'T', 'G', 'R', 'D') for x in (p.get(k) or [])], w18txt(p.get('fate')), w18txt(p.get('diff')), ' '.join(c for _, _, c in p.get('more') or []))
+# ради й управи 1938: імена, посади, заняття, місця проживання
+ft('Гмінні ради й управи Сарненського повіту, 1938', '1 січня 1938 · ДАРО, ф. 357, оп. 2, спр. 146', 'rady-1938.html', 'doc',
+   ' '.join(' '.join(str(r.get(k, '')) for k in ('su', 'gu', 'sp', 'gp', 'pos', 'occ', 'res', 'resP', 'edu')) for r in RADY['rows']),
+   ' '.join(u['uk'] + ' ' + u['pl'] for u in RADY['units']), 'гміна рада управа війт підвійт лавник бургомістр магістрат вибори громадські ради громада')
 json.dump(FT, open(os.path.join(ROOT, 'search-text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('full-text docs:', len(FT), '| bytes:', os.path.getsize(os.path.join(ROOT, 'search-text.json')))
 # архівні справи — окремими пунктами в пошуку (скарги, реляції, маніфестації, присяги)
