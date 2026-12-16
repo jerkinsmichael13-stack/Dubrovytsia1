@@ -56,3 +56,22 @@ object e0347f9d-351b-40e6-b40e-417431e23213 pages 0–2; зміни: 819bae06-88
 - Не план, але згадка: J. Dunin-Karwicki, «Dąbrowica», відбиток з «Życie Katolickie», Луцьк 1937, № 46 (Polona b38db44d-ee71-481d-b6a8-6a8b70badfe2). Переважно повторює його ж «Wędrówkę od źródeł do ujścia Horynia» (1892). Пише, що під час «навали більшовиків» у Дубровиці загинули молоді власники маєтку, двоє братів Плятерів, і їхні службовці. На мапу не додано: одне джерело, події 1919–1920 років поза межами мапи.
 - План міста 1920–30-х на Polona не знайдено: є лише аркуші 1:100 000 (Pas 42 Słup 43, 1928, 1939, 1940, 1942) і 1:300 000.
 
+
+## Міська влада Дубровиці (пошук 16.12.2026, повнотекстовий пошук Polona)
+Часописів воєводств (Dziennik Urzędowy / Poleski i Wołyński Dziennik Wojewódzki) на Polona немає; «Poleski Dziennik Wojewódzki» є в Ягеллонській цифровій бібліотеці (jbc.bj.uj.edu.pl), але її сторінка пошуку не відкрилася у вбудованому браузері (зависала), тож її не переглянуто.
+- Sejm, 84 posiedzenie 4–5.12.1923, s. 64 (97004d4a): під час обговорення внеску Прилуцького — у Дубровиці інспектор не дав концесії на другу школу з навчанням на їдиші.
+- Nowa Ziemia Lubelska 5.09.1924, s. 3 (287a8e25): Tomasz Perczyński, obrońca sądowy z Krasnegostawu, з 1.08.1924 мировий суддя в Дубровиці.
+- Kurjer Warszawski 18.01.1927 wyd. wiecz., s. 14 (ab40b924): Magistrat — тендер на електрифікацію, оферти до 15.03.1927, ~600 ламп по 50 свічок.
+- Obwieszczenia Publiczne R.14 № 42 (24.05.1930), s. 37 (5dc1c406): «kurator Wiktor Kassel, mieszkaniec m. Dąbrowicy» — імовірно, той самий бургомістр W. Kassel (на мапу ім'я не винесено).
+- Robotnik 12.08.1930, s. 3 (fd9bda6f): скарга на старосту Grodyńskiego — примусова купівля дощок гмінами.
+- Statystyka zakładów elektrycznych 1930–1932 (5d633c53), s. 119 № 825: Elektrownia w Dąbrowicy, wł. L. Barman, 28 kW, silnik spalinowy (gaz drzewny), 380/220 V; s. 144 № 162: концесія 28.X.1931 на 20 років.
+- Przegląd Wołyński 20.03.1932, s. 4 (6055a9e2): «Dąbrolas», акт перед нотаріусом Konstanty Kaługa в Дубровиці 31.12.1931.
+- Chwila 30.05.1934, s. 7 (a6158b09): вибори міських рад 27.05.1934; у Сарнах, Дубровиці й Рокитному один список, кандидатів більше, ніж місць.
+- Chwila 11.07.1934, s. 5 (ab004cb7): burmistrz Szulecki (у газеті «Szlecki»), wiceburmistrz Jungsztejn, ławnicy Bujnowski, Nowak, Kuratecki (прізвища звірено зі сканом наскільки дозволяє якість мікрофільму).
+- Kurjer Warszawski 12.07.1934 wyd. wiecz., s. 5 (26de42ed): «m. Dąbrowicy p. Szuleckiego».
+- Gazeta Kaszubska 29.07.1937, s. 0 (87c29f51): перший загальнопольський сплав Горинню з Олександрії до Дубровиці, 220 км.
+- Monitor Polski 11.01.1939 nr 8 poz. 8 (368342a5): Srebrny Krzyż Zasługi — Zygmunt Szulecki, burmistrz w Dąbrowicy.
+- Tygodnik Polski (Harbin) 16.04.1939, s. 2 (1dc81c30): некролог Bolesława Wojtkiewicza, b. burmistrza Dąbrowicy i Rokitna (pom. 30.11.1938).
+- Dz. Urz. Kuratorium OSW 15.05.1939, s. 14 (7d932a45): збори 11.IV.1939, облігації Pożyczki Obrony Przeciwlotniczej, бургомістр Z. Szulecki.
+- Kurjer Warszawski 17.06.1939 wyd. wiecz., s. 4 (1104a887): пожежа тартака «Las Kresowy», збитки до 300 тис. зл.
+- Не взято: афіша «Ruskie Zjednoczenie Ludowe» (передвиборчі збори в Дубровиці 16.01.1928, 5b3f8211); дописи про злочини й нещасні випадки; заметки про інші Dąbrowice (Біловежа, Ястків, Гродек Ягеллонський, Бохня, Біловгорай).
