@@ -7,6 +7,7 @@
 var T = THREE;
 T.ColorManagement.legacyMode = false;
 var DTMAX = /[?&]fast/.test(location.search) ? .3 : .06;
+window.X3D_PERF_MANUAL = true;                                                   // роздільність ця сцена регулює сама (див. адаптивну роздільність нижче)
 var MOBILE = matchMedia('(max-width:640px)').matches, LOW = MOBILE || (navigator.deviceMemory || 8) < 4;
 
 /* ═════════════ допоміжне ═════════════ */
@@ -1525,6 +1526,27 @@ function upd(P, dt, fn){ var pos = P.g.attributes.position.array, cl = P.g.attri
     s.x += s.vx*dt; s.y += s.vy*dt; s.z += s.vz*dt; pos[k*3] = s.x; pos[k*3 + 1] = s.y; pos[k*3 + 2] = s.z; fn(s, u, k, cl, sz, al); }
   P.g.attributes.position.needsUpdate = P.g.attributes.aCol.needsUpdate = P.g.attributes.aSize.needsUpdate = P.g.attributes.aA.needsUpdate = true; }
 var HOT = PARTS.map(function(R0, p){ var r = rngF(90 + p), out = []; for (var k = 0; k < 4; k++) out.push([lerp(R0.x0 + 2, R0.x1 - 2, r()), lerp(R0.z0 + 2, R0.z1 - 2, r())]); return out; });   // осередки вогню
+/* Пул вогнів. У сцені 19 точкових джерел (вогнища, факели, спалахи пострілів, вибухи, ракета, ліхтар підводи),
+   і three.js рахує кожне з них у кожному пікселі, навіть коли воно не світить, — це було головне гальмо сцени.
+   Тепер ці джерела лише «описують» світло, а малюють його кілька справжніх ламп: щокадру їх віддаємо
+   найяскравішим і найближчим до камери. Кількість ламп стала, тож шейдери не перебудовуються. */
+var POOL = [], VLIGHTS = null, PL_W = new T.Vector3();
+function lightPool(){
+  if (!VLIGHTS){ VLIGHTS = [];
+    scene.traverse(function(o){ if (o.isPointLight && !o.userData.pool){ o.userData.vis = o.visible; o.visible = false; VLIGHTS.push(o); } });
+    for (var k = 0; k < (LOW ? 3 : 6); k++){ var pl = new T.PointLight(0xffffff, 0, 30, 2); pl.userData.pool = true; pl.userData.x3dKeep = true; pl.userData.src = null; scene.add(pl); POOL.push(pl); } }
+  var cand = [];
+  for (var i = 0; i < VLIGHTS.length; i++){ var l = VLIGHTS[i]; if (!(l.intensity > .01)) continue;
+    var on = true; for (var q = l.parent; q; q = q.parent) if (!q.visible){ on = false; break; } if (!on) continue;
+    l.getWorldPosition(PL_W); var r = l.distance || 100, dc = PL_W.distanceTo(camera.position);
+    var sc = l.intensity*r/Math.max(r, dc*.5); if (l.userData.on) sc *= 1.3;                          // уже ввімкнене не блимає
+    cand.push({l: l, s: sc, p: PL_W.clone()}); }
+  cand.sort(function(a, b){ return b.s - a.s; });
+  VLIGHTS.forEach(function(l){ l.userData.on = false; });
+  for (var k = 0; k < POOL.length; k++){ var pl = POOL[k], c = cand[k];
+    if (c){ pl.position.copy(c.p); pl.color.copy(c.l.color); pl.intensity = c.l.intensity; pl.distance = c.l.distance; pl.decay = c.l.decay; c.l.userData.on = true; }
+    else pl.intensity = 0; }
+}
 function frame(now){
   requestAnimationFrame(frame);
   if (window.W18S && W18S.tAt != null){ now = twStart + W18S.tAt*1000; camStart = Math.min(camStart, twStart); }
@@ -1689,6 +1711,7 @@ function frame(now){
   var pn = performance.now(); if (pn - VOT > 400){ VOT = pn; VOFF_T = document.body.classList.contains('intro-on') ? 0 : (dockEl.offsetHeight || 0)*.55; }
   if (Math.abs(VOFF - VOFF_T) > .5){ VOFF = lerp(VOFF, VOFF_T, Math.min(1, Math.max(dt, .05)*3)); viewOff(); camera.updateProjectionMatrix(); }                  // тіні — через кадр
   if (window.W18A) W18A.frame({cam: camera, step: step, t: time, day: day, rain: rainCur, fire: fireCur, roof: roofCur, parts: PCEN, crowds: AUDG, loud: CROWD_L[step]});
+  lightPool();
   if (PP){ PP.U.time.value = time; PP.render(); } else renderer.render(scene, camera);
   var fdt = now - (LASTF || now); LASTF = now; FAVG = FAVG*.95 + Math.min(200, fdt)*.05;          // адаптивна роздільність: тримаємо ~45+ fps
   if (now - QT > 1500 && !document.hidden && DTMAX < .1){ QT = now;

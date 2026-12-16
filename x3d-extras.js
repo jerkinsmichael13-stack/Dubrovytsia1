@@ -141,18 +141,92 @@ function init(api){
     var hit = ray.intersectObject(api.model, true).filter(function(h){ return h.object.material && h.object.material.colorWrite !== false; });
     if (hit.length) o.v.copy(hit[0].point).addScaledVector(d, .35);
   });
+  /* Чи закрита точка будівлею: промінь від камери до точки. Звичайний Raycaster перебирає кожен трикутник моделі
+     (6–8 мс на промінь, п'ять-шість променів кілька разів на секунду), і саме через це огляд смикався навіть на
+     потужних комп'ютерах. Тепер трикутники один раз складаються в дерево обмежувальних коробок (BVH), і промінь
+     перевіряє лише кілька десятків трикутників. */
+  var occ = null, occN = -1, occAt = 0;
+  function meshCount(){ var n = 0; api.model.traverse(function(m){ if (m.isMesh && m.visible) n++; }); return n; }
+  function buildOcc(){
+    var root = api.model; root.updateMatrixWorld(true);
+    var P = [];
+    root.traverse(function(m){
+      if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || !m.geometry || !m.geometry.attributes.position) return;
+      for (var q = m; q; q = q.parent) if (!q.visible) return;
+      var mt = Array.isArray(m.material) ? m.material[0] : m.material;
+      if (mt && (mt.colorWrite === false || (mt.transparent && mt.opacity < .3))) return;
+      var pos = m.geometry.attributes.position, idx = m.geometry.index, n = idx ? idx.count : pos.count, e = m.matrixWorld.elements;
+      for (var i = 0; i < n; i++){ var k = idx ? idx.getX(i) : i, x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
+        P.push(e[0]*x + e[4]*y + e[8]*z + e[12], e[1]*x + e[5]*y + e[9]*z + e[13], e[2]*x + e[6]*y + e[10]*z + e[14]); }
+    });
+    var tri = new Float32Array(P), nt = (tri.length/9) | 0, C = new Float32Array(nt*3), ids = new Uint32Array(nt), B = [], L = [], S = [], N = [];
+    for (var t = 0; t < nt; t++){ ids[t] = t; for (var a = 0; a < 3; a++) C[t*3 + a] = (tri[t*9 + a] + tri[t*9 + 3 + a] + tri[t*9 + 6 + a])/3; }
+    function node(s0, e0){
+      var id = N.length, b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+      for (var i = s0; i < e0; i++){ var p = ids[i]*9; for (var v = 0; v < 9; v += 3) for (var a = 0; a < 3; a++){ var c = tri[p + v + a]; if (c < b[a]) b[a] = c; if (c > b[a + 3]) b[a + 3] = c; } }
+      B.push(b[0], b[1], b[2], b[3], b[4], b[5]); S.push(s0); N.push(e0 - s0); L.push(-1); return id;
+    }
+    var st = nt ? [node(0, nt)] : [];
+    while (st.length){
+      var id = st.pop(), s0 = S[id], cnt = N[id], e0 = s0 + cnt;
+      if (cnt <= 8) continue;
+      var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (var i = s0; i < e0; i++) for (var a = 0; a < 3; a++){ var c = C[ids[i]*3 + a]; if (c < lo[a]) lo[a] = c; if (c > hi[a]) hi[a] = c; }
+      var ax = hi[0] - lo[0] >= hi[1] - lo[1] && hi[0] - lo[0] >= hi[2] - lo[2] ? 0 : (hi[1] - lo[1] >= hi[2] - lo[2] ? 1 : 2);
+      if (hi[ax] - lo[ax] < 1e-6) continue;
+      var mid = (lo[ax] + hi[ax])/2, l = s0, r = e0 - 1;
+      while (l <= r){ if (C[ids[l]*3 + ax] < mid) l++; else { var sw = ids[l]; ids[l] = ids[r]; ids[r] = sw; r--; } }
+      if (l === s0 || l === e0) l = s0 + (cnt >> 1);
+      var kid = node(s0, l); node(l, e0); L[id] = kid; N[id] = 0; st.push(kid, kid + 1);
+    }
+    return {tri: tri, ids: ids, B: new Float32Array(B), L: new Int32Array(L), S: new Uint32Array(S), N: new Uint32Array(N), stack: new Int32Array(128)};
+  }
+  /* чи є щось між точкою o і відстанню far уздовж одиничного напрямку d */
+  function blocked(o, d, far){
+    var G = occ, tri = G.tri, ids = G.ids, B = G.B, L = G.L, S = G.S, N = G.N, st = G.stack, sp = 0;
+    var ox = o.x, oy = o.y, oz = o.z, dx = d.x, dy = d.y, dz = d.z, ix = 1/dx, iy = 1/dy, iz = 1/dz;
+    if (!N.length) return false;
+    st[sp++] = 0;
+    while (sp){
+      var id = st[--sp], b = id*6, t1 = (B[b] - ox)*ix, t2 = (B[b + 3] - ox)*ix, tn = Math.min(t1, t2), tf = Math.max(t1, t2);
+      t1 = (B[b + 1] - oy)*iy; t2 = (B[b + 4] - oy)*iy; tn = Math.max(tn, Math.min(t1, t2)); tf = Math.min(tf, Math.max(t1, t2));
+      t1 = (B[b + 2] - oz)*iz; t2 = (B[b + 5] - oz)*iz; tn = Math.max(tn, Math.min(t1, t2)); tf = Math.min(tf, Math.max(t1, t2));
+      if (tf < Math.max(tn, 0) || tn > far) continue;
+      var n = N[id];
+      if (!n){ if (sp < 126){ st[sp++] = L[id]; st[sp++] = L[id] + 1; } continue; }
+      for (var k = S[id], e = k + n; k < e; k++){
+        var p = ids[k]*9, ax = tri[p], ay = tri[p + 1], az = tri[p + 2];
+        var e1x = tri[p + 3] - ax, e1y = tri[p + 4] - ay, e1z = tri[p + 5] - az, e2x = tri[p + 6] - ax, e2y = tri[p + 7] - ay, e2z = tri[p + 8] - az;
+        var px = dy*e2z - dz*e2y, py = dz*e2x - dx*e2z, pz = dx*e2y - dy*e2x, det = e1x*px + e1y*py + e1z*pz;
+        if (det > -1e-10 && det < 1e-10) continue;
+        var inv = 1/det, tx = ox - ax, ty = oy - ay, tz = oz - az, u = (tx*px + ty*py + tz*pz)*inv;
+        if (u < 0 || u > 1) continue;
+        var qx = ty*e1z - tz*e1y, qy = tz*e1x - tx*e1z, qz = tx*e1y - ty*e1x, v = (dx*qx + dy*qy + dz*qz)*inv;
+        if (v < 0 || u + v > 1) continue;
+        var tt = (e2x*qx + e2y*qy + e2z*qz)*inv;
+        if (tt > 1e-4 && tt < far) return true;
+      }
+    }
+    return false;
+  }
+  var rect = null, rectAt = 0;
+  addEventListener('resize', function(){ rect = null; }); addEventListener('scroll', function(){ rect = null; }, {passive: true});
   function place(now){
-    var w = innerWidth, h = innerHeight, rect = api.renderer.domElement.getBoundingClientRect();
-    if (now - lastOcc > 160){ lastOcc = now;
-      spots.forEach(function(o){ var d = o.v.distanceTo(cam.position); tmp.copy(o.v).sub(cam.position).normalize(); ray.set(cam.position, tmp); ray.far = d;
-        var hit = ray.intersectObject(api.model, true); o.occ = hit.length > 0 && hit[0].distance < d - .6; }); }
+    var w = innerWidth;
+    if (!rect || now - rectAt > 500){ rect = api.renderer.domElement.getBoundingClientRect(); rectAt = now; }
+    if (now - occAt > 2000){ occAt = now; var mc = meshCount(); if (mc !== occN){ occN = mc; occ = null;
+      (window.requestIdleCallback || function(f){ return setTimeout(f, 60); })(function(){ occ = buildOcc(); }); } }
+    if (occ && now - lastOcc > 160){ lastOcc = now;
+      spots.forEach(function(o){ var d = o.v.distanceTo(cam.position); tmp.copy(o.v).sub(cam.position).normalize(); o.occ = blocked(cam.position, tmp, d - .6); }); }
     cam.getWorldDirection(fwd);
     spots.forEach(function(o){
       var ahead = tmp.copy(o.v).sub(cam.position).dot(fwd) > .5;
       tmp.copy(o.v).project(cam);
       var vis = ahead && tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05;
-      o.b.classList.toggle('hid', !vis); o.b.classList.toggle('dim', vis && o.occ);
-      if (vis){ var sx = rect.left + (tmp.x + 1)/2*rect.width; o.b.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + (rect.top + (1 - tmp.y)/2*rect.height).toFixed(1) + 'px)'; o.b.classList.toggle('l', sx > w*.6); }
+      if (o.vis !== vis){ o.vis = vis; o.b.classList.toggle('hid', !vis); }
+      var dim = vis && o.occ; if (o.dim !== dim){ o.dim = dim; o.b.classList.toggle('dim', dim); }
+      if (vis){ var sx = rect.left + (tmp.x + 1)/2*rect.width, tr = 'translate(' + sx.toFixed(1) + 'px,' + (rect.top + (1 - tmp.y)/2*rect.height).toFixed(1) + 'px)';
+        if (o.tr !== tr){ o.tr = tr; o.b.style.transform = tr; } var lf = sx > w*.6; if (o.lf !== lf){ o.lf = lf; o.b.classList.toggle('l', lf); } }
     });
   }
   var spotsOn = true;
@@ -409,8 +483,10 @@ function init(api){
     }
     /* a few bare boughs from the trunk into the crown, seen through the gaps in the leaves */
     var boughG = new T.CylinderGeometry(.05, .11, 1, 5); boughG.translate(0, .5, 0);
-    /* trees stay in the blended pass, so one in the way can turn see-through smoothly, with no shader swap when it starts */
-    function ghost(m){ m.transparent = true; m.userData.at0 = m.alphaTest; }
+    /* A tree joins the blended pass only while it is see-through: an opaque tree is drawn front to back with the rest
+       of the scene, and double-sided leaf cards are not drawn twice (three.js draws blended double-sided faces in two passes).
+       Switching material.transparent does not rebuild the shader in three.js r147. */
+    function ghost(m){ m.userData.at0 = m.alphaTest; }
     function tree(x, y, z, kind, s){
       var g = new T.Group(); g.position.set(x, y, z); g.rotation.y = rnd()*6.28; var mats = [], tkM = trunkM.clone();
       var sp = SP[kind] || SP.dec, trunkH = kind === 'con' ? 1.4*s : sp.tr*s, tr = new T.Mesh(trunkG, tkM); tr.scale.set(s*(kind === 'chestnut' ? 1.3 : 1), Math.max(.01, trunkH), s*(kind === 'chestnut' ? 1.3 : 1)); tr.position.y = trunkH/2; g.add(tr);
@@ -592,6 +668,21 @@ function init(api){
       var gp = gg.attributes.position, uv = new Float32Array(gp.count*2);
       for (var q = 0; q < gp.count; q++){ uv[q*2] = (gp.getX(q) - gc.x)/(2*GR) + .5; uv[q*2 + 1] = .5 - (gp.getZ(q) - gc.z)/(2*GR); gp.setY(q, gp.getY(q) + .012); }
       gg.setAttribute('uv', new T.BufferAttribute(uv, 2));
+      /* this second, painted copy of the ground is drawn over the first one; keep only the triangles that carry paint,
+         otherwise the whole lawn is shaded twice in every frame for nothing */
+      (function(){ try {
+        var MS = 160, mc = document.createElement('canvas'); mc.width = mc.height = MS; var mk = mc.getContext('2d');
+        mk.drawImage(cvs, 0, 0, MS, MS); var A = mk.getImageData(0, 0, MS, MS).data, ix = gg.index && gg.index.array; if (!ix) return;
+        var keep = [];
+        for (var t = 0; t < ix.length; t += 3){
+          var u0 = 1, v0 = 1, u1 = 0, v1 = 0;
+          for (var j = 0; j < 3; j++){ var vi = ix[t + j], uu = uv[vi*2], vv = uv[vi*2 + 1]; if (uu < u0) u0 = uu; if (uu > u1) u1 = uu; if (vv < v0) v0 = vv; if (vv > v1) v1 = vv; }
+          var x0 = Math.max(0, Math.floor(u0*MS) - 1), x1 = Math.min(MS - 1, Math.ceil(u1*MS) + 1), y0 = Math.max(0, Math.floor((1 - v1)*MS) - 1), y1 = Math.min(MS - 1, Math.ceil((1 - v0)*MS) + 1), hit = false;
+          for (var yy = y0; yy <= y1 && !hit; yy++) for (var xx = x0; xx <= x1; xx++) if (A[(yy*MS + xx)*4 + 3] > 1){ hit = true; break; }
+          if (hit) keep.push(ix[t], ix[t + 1], ix[t + 2]);
+        }
+        if (keep.length && keep.length < ix.length) gg.setIndex(keep);
+      } catch (e){} })();
       var gmat = new T.MeshStandardMaterial({map: gt, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
       var skin = new T.Mesh(gg, gmat); skin.receiveShadow = true; skin.renderOrder = (groundM.renderOrder || 0) + 1; scene.add(skin); window.__xSkin = skin;
       plantAt.forEach(function(t){ var y = probe(t[0], t[1]); if (y == null || y === false) return; tree(t[0], y, t[1], t[2], t[3]); });
@@ -787,7 +878,7 @@ function init(api){
       }
       if (Math.abs(want - o.fade) < .002){ if (o.fade === want) return; o.fade = want; } else o.fade += (want - o.fade)*k;
       var op = 1 - o.fade;
-      o.all.forEach(function(m){ m.opacity = op; if (m.userData.at0) m.alphaTest = m.userData.at0*op; m.depthWrite = o.fade < .02; });
+      o.all.forEach(function(m){ m.opacity = op; if (m.userData.at0) m.alphaTest = m.userData.at0*op; m.depthWrite = o.fade < .02; var tr = op < .999; if (m.transparent !== tr) m.transparent = tr; });
     });
   }
 

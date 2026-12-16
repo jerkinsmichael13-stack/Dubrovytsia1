@@ -84,9 +84,10 @@ function draw(){
 }
 /* the bar never stands still: it creeps towards the next milestone while work goes on */
 var goal = 0, creepTo = 0;
-function set(p, lab){ build(); if (lab) label = lab; goal = Math.max(goal, p); draw(); }
+function set(p, lab){ build(); if (lab) label = lab; goal = Math.max(goal, p); draw(); if (!ticking && !done){ ticking = true; requestAnimationFrame(tick); } }
 function creep(to){ creepTo = Math.max(creepTo, to); }
-(function tick(){ if (done) return; if (shown < goal) shown += Math.max(.4, (goal - shown)*.18); else if (shown < creepTo) shown += (creepTo - shown)*.012; if (shown > 100) shown = 100; draw(); requestAnimationFrame(tick); })();
+var ticking = false;                                                   // the bar animates only while it is on screen
+function tick(){ if (done || !ui){ ticking = false; return; } if (shown < goal) shown += Math.max(.4, (goal - shown)*.18); else if (shown < creepTo) shown += (creepTo - shown)*.012; if (shown > 100) shown = 100; draw(); requestAnimationFrame(tick); }
 function finish(){
   if (done || !ui) return; set(100, STAGE.done); shown = 100; draw(); done = true;
   if (factT) clearInterval(factT);

@@ -1107,3 +1107,91 @@
 	THREE.OrbitControls = OrbitControls;
 
 } )();
+
+/* ═══ Дубровиця: шар продуктивності для всіх 3D-сцен сайту ═══
+   1) Роздільність: полотно на весь екран 4K або Retina спершу малюємо не більше ніж ~2,3 Мп. Якщо кадри
+      запізнюються (менше ~45 кадрів/с), роздільність плавно знижується; якщо запас великий (понад ~75 кадрів/с),
+      піднімається аж до повної чіткості екрана.
+   2) Світло: нічні ліхтарі з яскравістю 0 вимикаються з розрахунку (three.js рахує кожне джерело
+      в кожному пікселі, навіть якщо воно не світить). Тому вдень сцена рахує 3–4 джерела замість 14.
+   Сторінка, що сама керує роздільністю, ставить window.X3D_PERF_MANUAL = true до створення рендерера. */
+( function () {
+
+	var Orig = THREE.WebGLRenderer;
+	if ( ! Orig || Orig.__x3d ) return;
+	var BUDGET = 2.3e6, MIN_SCALE = .55, MAX_SCALE = 1.6;
+
+	function Renderer( params ) {
+
+		var r = new Orig( params );
+		if ( window.X3D_PERF_MANUAL ) return r;
+		var origSPR = r.setPixelRatio, origSize = r.setSize, req = r.getPixelRatio(), scale = 1, busy = false;
+		function eff() {
+
+			var s = r.getSize( new THREE.Vector2() ), px = Math.max( 1, s.x * s.y );
+			var cap = Math.sqrt( BUDGET / px );
+			return Math.max( .5, Math.min( req, cap ) * scale );
+
+		}
+		function apply() {
+
+			if ( busy ) return; busy = true;
+			var e = eff(); if ( Math.abs( e - r.getPixelRatio() ) > .01 ) origSPR.call( r, e );
+			busy = false;
+
+		}
+		r.setPixelRatio = function ( v ) { if ( v === undefined ) return; req = v; if ( busy ) return origSPR.call( r, v ); apply(); };
+		r.setSize = function ( w, h, u ) { origSize.call( r, w, h, u ); apply(); };
+		r.x3d = { get scale() { return scale; }, get pixelRatio() { return r.getPixelRatio(); } };
+
+		/* кадри: інтервал між рендерами на екран; рахуємо лише безперервну анімацію */
+		var last = 0, ema = 16.7, n = 0, calm = performance.now();
+		function frame( now ) {
+
+			var dt = now - last; last = now;
+			if ( dt > 250 || dt <= 0 ) { n = 0; return; }
+			ema += ( dt - ema ) * .06; n ++;
+			if ( n < 40 || now - calm < 1600 ) return;
+			if ( ema > 24 && scale > MIN_SCALE ) { scale = Math.max( MIN_SCALE, scale * .84 ); calm = now; n = 0; apply(); }
+			else if ( ema < 13 && scale < MAX_SCALE && eff() < req - .01 ) { scale = Math.min( MAX_SCALE, scale * 1.12 ); calm = now + 2400; n = 0; apply(); }
+
+		}
+
+		/* світло: ховаємо джерела з нульовою яскравістю, а коли вони загоряються — повертаємо */
+		var lightScenes = new WeakMap();
+		function lights( scene ) {
+
+			var rec = lightScenes.get( scene );
+			if ( ! rec || ++ rec.age > 90 ) {
+
+				var list = [];
+				scene.traverse( function ( o ) { if ( o.isLight && ( o.isPointLight || o.isSpotLight || o.isRectAreaLight ) && ! o.userData.x3dKeep ) list.push( o ); } );
+				rec = { list: list, age: 0 }; lightScenes.set( scene, rec );
+
+			}
+			for ( var i = 0; i < rec.list.length; i ++ ) {
+
+				var l = rec.list[ i ], on = l.intensity > 1e-4;
+				if ( l.visible && ! on ) { l.visible = false; l.userData.x3dOff = true; }
+				else if ( on && ! l.visible && l.userData.x3dOff ) { l.visible = true; l.userData.x3dOff = false; }
+
+			}
+
+		}
+		var origRender = r.render;
+		r.render = function ( scene, camera ) {
+
+			if ( scene && scene.isScene && camera && camera.isPerspectiveCamera ) lights( scene );
+			var res = origRender.call( this, scene, camera );
+			if ( r.getRenderTarget() === null && ! r.xr.isPresenting ) frame( performance.now() );
+			return res;
+
+		};
+		return r;
+
+	}
+	Renderer.prototype = Orig.prototype;
+	Renderer.__x3d = true;
+	THREE.WebGLRenderer = Renderer;
+
+} )();

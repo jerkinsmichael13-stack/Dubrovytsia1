@@ -97,14 +97,18 @@ function shaderHook(m, key, frag, deriv){
   m.needsUpdate = true;
 }
 function weather(m, key, o){
-  var f = function(v){ return (+v).toFixed(3); };
-  shaderHook(m, key, [
-    'float wm = fbm(vWPos*0.32), wg = vn(vWPos*7.0), ws = vn(vec3(vWPos.x*1.8, vWPos.y*0.22, vWPos.z*1.8));',
-    'float wb = ' + (o.base === 'ground' ? 'groundY(vWPos.x)' : f(o.base)) + ';',
-    'float wgr = 1.0 - smoothstep(wb, wb + ' + f(o.gfade) + ', vWPos.y);',
-    'diffuseColor.rgb *= 1.0 - ' + f(o.mottle) + '*(wm - 0.5)*2.0 - ' + f(o.grain) + '*wg - ' + f(o.streak) + '*smoothstep(0.45, 0.9, ws);',
-    'diffuseColor.rgb *= 1.0 - ' + f(o.grime) + '*wgr;'
-  ].join('\n'));
+  var f = function(v){ return (+v).toFixed(3); }, L = [], T = [];
+  /* лише ті шари шуму, що справді щось додають: нульовий коефіцієнт — без обчислень у кожному пікселі */
+  if (+o.mottle){ L.push('float wm = fbm(vWPos*0.32);'); T.push(f(o.mottle) + '*(wm - 0.5)*2.0'); }
+  if (+o.grain){ L.push('float wg = vn(vWPos*7.0);'); T.push(f(o.grain) + '*wg'); }
+  if (+o.streak){ L.push('float ws = vn(vec3(vWPos.x*1.8, vWPos.y*0.22, vWPos.z*1.8));'); T.push(f(o.streak) + '*smoothstep(0.45, 0.9, ws)'); }
+  if (T.length) L.push('diffuseColor.rgb *= 1.0 - ' + T.join(' - ') + ';');
+  if (+o.grime){
+    L.push('float wb = ' + (o.base === 'ground' ? 'groundY(vWPos.x)' : f(o.base)) + ';',
+      'float wgr = 1.0 - smoothstep(wb, wb + ' + f(o.gfade) + ', vWPos.y);',
+      'diffuseColor.rgb *= 1.0 - ' + f(o.grime) + '*wgr;');
+  }
+  shaderHook(m, key, L.join('\n'));
 }
 /* horizontal weatherboards, 0.19 m each: a shadow line under every board and a slight lap shading */
 shaderHook(M.wall, 'boards', [

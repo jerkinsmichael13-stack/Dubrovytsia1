@@ -59,7 +59,8 @@ window.Worobin3D = {mount: mount, load: load, supported: supported};
 function build(canvas, o){
 THREE.ColorManagement.legacyMode = false;
 var renderer;
-try { renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true, powerPreference:'high-performance'}); }
+/* з плівковою обробкою (o.post) кадр згладжується в її власному буфері, тож згладжування самого полотна лише марнує відеопам'ять */
+try { renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:!(o.post && typeof WebGL2RenderingContext !== 'undefined'), alpha:true, powerPreference:'high-performance'}); }
 catch(e){ if (o.onFail) o.onFail('webgl'); return null; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, o.pixelRatio));
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -118,14 +119,18 @@ function shaderHook(m, key, frag, deriv){
   m.needsUpdate = true;
 }
 function weather(m, key, o){
-  var f = function(v){ return (+v).toFixed(3); };
-  shaderHook(m, key, [
-    'float wm = fbm(vWPos*0.32), wg = vn(vWPos*7.0), ws = vn(vec3(vWPos.x*1.8, vWPos.y*0.22, vWPos.z*1.8));',
-    'float wb = ' + (o.base === 'ground' ? 'groundY(vWPos.x)' : f(o.base)) + ';',
-    'float wgr = 1.0 - smoothstep(wb, wb + ' + f(o.gfade) + ', vWPos.y);',
-    'diffuseColor.rgb *= 1.0 - ' + f(o.mottle) + '*(wm - 0.5)*2.0 - ' + f(o.grain) + '*wg - ' + f(o.streak) + '*smoothstep(0.45, 0.9, ws);',
-    'diffuseColor.rgb *= 1.0 - ' + f(o.grime) + '*wgr;'
-  ].join('\n'));
+  var f = function(v){ return (+v).toFixed(3); }, L = [], T = [];
+  /* лише ті шари шуму, що справді щось додають: нульовий коефіцієнт — без обчислень у кожному пікселі */
+  if (+o.mottle){ L.push('float wm = fbm(vWPos*0.32);'); T.push(f(o.mottle) + '*(wm - 0.5)*2.0'); }
+  if (+o.grain){ L.push('float wg = vn(vWPos*7.0);'); T.push(f(o.grain) + '*wg'); }
+  if (+o.streak){ L.push('float ws = vn(vec3(vWPos.x*1.8, vWPos.y*0.22, vWPos.z*1.8));'); T.push(f(o.streak) + '*smoothstep(0.45, 0.9, ws)'); }
+  if (T.length) L.push('diffuseColor.rgb *= 1.0 - ' + T.join(' - ') + ';');
+  if (+o.grime){
+    L.push('float wb = ' + (o.base === 'ground' ? 'groundY(vWPos.x)' : f(o.base)) + ';',
+      'float wgr = 1.0 - smoothstep(wb, wb + ' + f(o.gfade) + ', vWPos.y);',
+      'diffuseColor.rgb *= 1.0 - ' + f(o.grime) + '*wgr;');
+  }
+  shaderHook(m, key, L.join('\n'));
 }
 var WALLW = {mottle: .05, grain: .035, streak: .05, grime: .16, gfade: 1.1, base: 1.5};
 weather(M.wall, 'wall', WALLW); weather(M.blind, 'blind', WALLW);
@@ -917,8 +922,9 @@ var PP = (function(){
   function blur2(P, n){ for (var k = 0; k < n; k++){ var w = P[0].width, h = P[0].height;
     blur.uniforms.t.value = P[0].texture; blur.uniforms.d.value.set(1/w, 0); pass(blur, P[1]); blur.uniforms.t.value = P[1].texture; blur.uniforms.d.value.set(0, 1/h); pass(blur, P[0]); } }
   var tv = new THREE.Vector3(), auto = {tilt: true};
+  var dbs = new THREE.Vector2();
   function render(now){
-    if (W < 8) size();
+    renderer.getDrawingBufferSize(dbs); if (dbs.x !== W || dbs.y !== H) size();          // роздільність могла змінитися (шар продуктивності в three-r147.js)
     U.exposure.value = renderer.toneMappingExposure; U.time.value = (now || 0)/1000;
     if (auto.tilt){                                                                        // close up, the frame narrows its focus like a lens over a maquette
       var dist = camera.position.distanceTo(controls.target);
