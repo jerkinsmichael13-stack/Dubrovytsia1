@@ -145,7 +145,7 @@
             var scans = [], segs = [];
             arts.forEach(function (a) {
                 var pg = [];
-                a.querySelectorAll('.ak-scan img').forEach(function (im, j) { pg.push(scans.length); scans.push({ src: im.getAttribute('src'), cap: txt(a.querySelector('.ak-h2')) + ' · скан ' + (j + 1) }); });
+                a.querySelectorAll('.ak-scan img').forEach(function (im, j) { var full = im.getAttribute('data-full'); pg.push(scans.length); scans.push({ src: full || im.getAttribute('src'), mini: full ? im.getAttribute('src') : null, cap: txt(a.querySelector('.ak-h2')) + ' · скан ' + (j + 1) }); });
                 if (!pg.length) return;
                 segs.push({ id: a.id, label: ([].map.call((a.querySelector('.ak-date') || { childNodes: [] }).childNodes, function (n) { return n.textContent.trim(); }).filter(Boolean).join(' ') + ' · ' + txt(a.querySelector('.ak-h2'))).replace(/^ · /, ''), pages: pg,
                     or: (document.getElementById(a.id + '-or') || {}).innerHTML || '', tr: (document.getElementById(a.id + '-uk') || {}).innerHTML || '' });
@@ -154,7 +154,7 @@
         }
     };
     var page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
-    var key = /^akty-/.test(page) ? 'akty' : page;
+    var key = /^akty-/.test(page) || page === 'kreslennia' ? 'akty' : page; /* kreslennia.html має ту саму розмітку ak-doc */
 
     var D = null, pageSeg = [], cur = 0, mode = 'tr', root, img, scanEl, load, textEl, strip, cnt, ttlB, ttlS, toast;
     var z = 1, fit = 1, tx = 0, ty = 0, HP = 'chytaty-';
@@ -206,7 +206,7 @@
         var strips = '';
         D.segs.forEach(function (s, si) {
             if (si) strips += '<span class="dxr-gap" aria-hidden="true"></span>';
-            s.pages.forEach(function (p) { pageSeg[p] = si; strips += '<button type="button" class="dxr-th" data-p="' + p + '" aria-label="Аркуш ' + (p + 1) + '"><img src="' + thumb(D.scans[p].src) + '" alt="" loading="lazy"><span>' + (p + 1) + '</span></button>'; });
+            s.pages.forEach(function (p) { pageSeg[p] = si; strips += '<button type="button" class="dxr-th" data-p="' + p + '" aria-label="Аркуш ' + (p + 1) + '"><img src="' + (D.scans[p].mini || thumb(D.scans[p].src)) + '" alt="" loading="lazy"><span>' + (p + 1) + '</span></button>'; });
         });
         strip.innerHTML = strips;
         strip.addEventListener('click', function (e) { var b = e.target.closest('.dxr-th'); if (b) go(+b.dataset.p); });

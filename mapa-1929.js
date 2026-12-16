@@ -1023,7 +1023,8 @@ function secSchool(p){
         '<p class="d-big"><b>' + fmt(sc.pupils) + '</b> ' + plural(sc.pupils, 'дитину', 'дитини', 'дітей') + ' записали до загальної школи' + (sc.teachers ? (sc.teachers === 1 ? ', учив 1' + NB + 'учитель' : ', учили ' + sc.teachers + NB + plural(sc.teachers, 'учитель', 'учителі', 'учителів')) : '') + '.</p>' +
         (sc.addr ? '<p class="d-lead2">Адреса: ' + esc(sc.addr) + '.</p>' : '') +
         '<p class="d-lead2">Стан на 1 грудня 1925 року.</p>' +
-        src('Szkoły powszechne w RP w roku szkolnym 1925/26 (1927)', sc.u) + '</section>';
+        src('Szkoły powszechne w RP w roku szkolnym 1925/26 (1927)', sc.u) +
+        (sc.plan ? '<p class="d-lead2"><a href="' + esc(sc.plan.u) + '">' + esc(sc.plan.t) + '</a> — скани й переклад, ДАВО, ф.' + NB + '46.</p>' : '') + '</section>';
 }
 function placeLink(id){ var q = byId[id]; return '<a href="#' + id + '" data-go="' + id + '">' + esc(q.uk) + '</a>'; }
 function secPolls(p){

@@ -702,6 +702,12 @@ for d in PRESS:
 for a in AKTY:
     url = ('akty-yevrei.html' if a.get('group') == 'yevrei' else 'akty-ruina.html') + '#' + a['id']
     ft(a.get('title', ''), (a.get('date') or '') + ' · акти пінських гродських книг', url, 'doc', a.get('title'), a.get('summary'), a.get('translation'), a.get('persons'), a.get('placesIdx'), a.get('subjects'))
+# креслення й плани 1925–1936 (ДАВО, ф. 46): кожна справа окремо — tools/kreslennia/data.json
+_KR = os.path.join(ROOT, 'tools', 'kreslennia', 'data.json')
+KRESL = json.load(open(_KR, encoding='utf-8'))['docs'] if os.path.exists(_KR) else []
+for d in KRESL:
+    ft(d['title'], '%s · ДАВО, ф. 46, оп. %s, спр. %s' % (d['sort'][:4], d['op'], d['sprava']), 'kreslennia.html#' + d['id'], 'doc',
+       d['title'], ' '.join(d['summary']), ' '.join(d['chips']), ' '.join(x for b in d['text'] for x in b['uk']))
 PAGES = [('karty.html', 'Карти й аерофото Дубровиці', 'аерофото 1917–1971, плани 1855 і 1862 років'), ('rejestr-1665.html', 'Реєстр збитків 1665 року', '1665 · Пінський гродський суд'), ('zhaloba-1650.html', 'Жалоба про спустошення маєтку 1650', 'реляція, маніфестація й атестація 1650 р.'),
          ('sumariusz-1642.html', 'Сумаріуш маєтку Дубровиця 1642', 'доходи маєтку'), ('inventar-1780.html', 'Інвентар маєтку графа Плятера', 'бл. 1780–1820'),
          ('history.html', 'Історія Дубровиці', 'розділ сайту'), ('plater.html', 'Граф Юзеф Плятер', 'постать'), ('radzyvil.html', 'Князь Домінік Радзивіл', 'постать'),
@@ -749,6 +755,9 @@ for a in AKTY:
     url = ('akty-yevrei.html' if a.get('group') == 'yevrei' else 'akty-ruina.html') + '#' + a['id']
     S.append({'t': 'doc', 'n': a.get('title', ''), 's': (a.get('date') or '') + ' · акти пінських гродських книг', 'u': url,
               'k': norm(_txt(a.get('summary')) + ' ' + ' '.join(a.get('places') or []))[:300]})
+for d in KRESL:
+    S.append({'t': 'doc', 'n': d['title'], 's': '%s · креслення й плани, ДАВО' % d['sort'][:4], 'u': 'kreslennia.html#' + d['id'],
+              'k': norm(' '.join(d['summary']) + ' ' + ' '.join(d['chips']))[:300]})
 for n, s2, u, k in [('Реляція возного 1650 року', '5–13 квітня 1650 · спустошені села маєтку', 'zhaloba-1650.html', 'реляція возний сахновський пусті доми села'),
                     ('Маніфестація 1650 року', '22 вересня 1650 · скарга про татар і голод', 'zhaloba-1650.html', 'маніфестація скарга татари голод березецький'),
                     ('Атестація 1650 року: перепис димів', '14 квітня 1650 · присяга війтів', 'zhaloba-1650.html', 'атестація перепис дими присяга війти касіушич ранонович лукянович'),
