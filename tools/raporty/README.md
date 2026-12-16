@@ -49,8 +49,10 @@
 - Hały → Гали [?]
 - Horna → Горна [?]
 - Jadzin → Ядзин [?] (гміна Klesów)
+- Janówka → Янівка [?] (гміна Niemowicze)
 - Karasin → Карасин [?] (гміна Lubikowicze)
 - Konińsk → Конінськ [?]
+- Ostrów → Острів [?] (гміна Rafałówka)
 - Peczki → Печки [?] (гміна Kisorycze)
 - Połonne → Полонне [?]
 - Pożoga → Пожога [?] (гміна Niemowicze)
