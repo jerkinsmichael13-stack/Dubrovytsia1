@@ -39,7 +39,7 @@
 - **G. Szekalenko** — секретар, вів протокол ради. У списку кредиторів № 34 «Szekalenko Grzegorz», заборгована платня 306,82 зл.
 - Склад ради 30.07.1934 (18 присутніх із 21): бургомістр Zygmunt Szulecki, віцебургомістр Icko Jungsztejn, лавники Stanisław Bujnowski, Sergjusz Korotecki, Herasim Nowak; радні Mikołaj Adamczuk-Kononczuk, Józef Biegun, Aleksander Bernacki, Michał D[u]ka [?], Szmerel Frenkiel, Wacław Gilewski, Lejwi Junsztejn, Jan Rabeszko [?], Hipolit Regulski, Ber Szapiro, Benjamin Szwarctuch, ks. Bronisław Żmijewski, Jankiel Żak. Відсутні: Stanisław Stygar (з поважної причини), Jan Bowgira і Mojżesz Jewczuk (без поважної причини).
 - Ревізійна комісія 24.07.1934: заступник голови Benjamin Szwarctuch (головував замість голови), члени Wacław Gilewski і Aleksander Bernacki. Ім'я голови комісії в документі не названо.
-- На сайті (подія 1934-05-27 на мапі міжвоєння, джерело — «Chwila» 11.07.1934) третій лавник названий «Куратецький» (у газеті «Kuratecki»); у протоколі ради — «Sergjusz Korotecki». Подію не змінювано.
+- На сайті (подія 1934-05-27 на мапі міжвоєння, джерело — «Chwila» 11.07.1934) третій лавник названий «Куратецький» (у газеті «Kuratecki»); у протоколі ради — «Sergjusz Korotecki». Подію виправлено: «Коротецький», з приміткою про написання в газеті.
 
 ## Непевні прочитання [?] і розбіжності
 
