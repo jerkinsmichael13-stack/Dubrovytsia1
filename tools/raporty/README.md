@@ -14,10 +14,16 @@
 - Скани: `raporty-scans/357-1-2/imageNNNNN.webp` (довга сторона ≤ 2200, якість 75) і мініатюри `t/`.
 
 Непевні назви місць (позначені `[?]` у `uk`):
+- Dobry-Ostrówek → Добрий Острівок [?] (гміна Kisorycze)
 - Dołhe → Довге [?] (гміна Kisorycze)
+- Horna → Горна [?]
 - Konińsk → Конінськ [?]
 - Luchcza → Лугчиця [?] (гміна Niemowicze)
 - Radyżów → Радижів [?] (гміна Włodzimierzec)
+- Sługocice → Слугоцице [?]
+- Tryskinie → Трискині [?] (гміна Dąbrowica)
+- Woniacze → Воняче [?]
+- Zarzeczyce → Заречиці [?] (гміна Dąbrowica)
 <!-- 357-1-2 end -->
 
 <!-- 1-2-5198..5200 start -->
