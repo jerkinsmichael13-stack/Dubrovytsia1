@@ -263,10 +263,10 @@
         <h1 class="cover-title cover-title--long">Ситуаційні рапорти Сарненського повіту, 1930 і 1935</h1>
         <p class="cover-lede">Тижневі звіти повітового староства 1930 року й денні рапорти повітової команди поліції 1935 року — кожне повідомлення повністю: польський оригінал, переклад українською, місця, люди й скан.</p>
         <dl class="cover-facts">
-            <div><dt>документів</dt><dd data-n="docs">9</dd></div>
-            <div><dt>повідомлень</dt><dd data-n="items">15</dd></div>
-            <div><dt>поселень</dt><dd data-n="places">23</dd></div>
-            <div><dt>людей названо</dt><dd data-n="people">22</dd></div>
+            <div><dt>документів</dt><dd data-n="docs">44</dd></div>
+            <div><dt>повідомлень</dt><dd data-n="items">178</dd></div>
+            <div><dt>поселень</dt><dd data-n="places">96</dd></div>
+            <div><dt>людей названо</dt><dd data-n="people">278</dd></div>
         </dl>
     </div>
 </section>
@@ -444,7 +444,7 @@ var PEOPLE = 0;
 I.forEach(function(e, ix){
     e._ix = ix;
     var d = DOCS[e.d];
-    e._m = (d.d || d.f || e.dt || '').slice(0, 7);
+    e._m = (d.d || d.f || d.sd || e.dt || '').slice(0, 7);
     e._y = SRC[e.s] ? String(SRC[e.s].year) : e._m.slice(0, 4);
     var g = {}; e.p.forEach(function(k){ var P = PL[k]; if (P) g[GMK[P.g || 'інші місця']] = 1; }); e._g = Object.keys(g);
     e._w = norm(e.pp.map(function(p){ return p[0] + ' ' + p[1]; }).join(' | '));
@@ -457,7 +457,7 @@ var DOCN = {}; I.forEach(function(e){ DOCN[e.d] = (DOCN[e.d] || 0) + 1; });
 var EMPTY = [];
 DOCS.forEach(function(d, i){
     if (DOCN[i] || !(d.d || d.f) || d.ty === 'inne') return;
-    EMPTY.push({ _doc: i, s: d.s, _m: (d.d || d.f).slice(0, 7), _y: SRC[d.s] ? String(SRC[d.s].year) : (d.d || d.f).slice(0, 4), _sort: (d.d || d.f) });
+    EMPTY.push({ _doc: i, s: d.s, _m: (d.d || d.f).slice(0, 7), _y: SRC[d.s] ? String(SRC[d.s].year) : (d.d || d.f).slice(0, 4) });
 });
 function docSort(i){ var d = DOCS[i]; return (d.d || d.f || '9999'); }
 var PLT = null, plLoading = null;
@@ -685,7 +685,7 @@ var LIST = [];
 function docHtml(i, neg){
     var d = DOCS[i], s = SRC[d.s] || { arch: d.s };
     var per = d.f && d.t ? ' · за ' + frange(d.f, d.t) : '';
-    var h = '<div class="rp-doc"><div class="rp-doc-h"><b>' + esc(docTitle(d)) + '</b><span>' + (d.ty === 'raport dzienny' && d.d ? 'про події, заявлені до ' + fdate(d.d) : (d.d ? fdate(d.d) : '')) + per + '</span><small>' + esc(s.arch) + '</small></div>';
+    var h = '<div class="rp-doc"><div class="rp-doc-h"><b>' + esc(docTitle(d)) + '</b><span>' + (d.ty === 'raport dzienny' && d.d ? 'про події, заявлені до ' + fdate(d.d) : (d.d ? fdate(d.d) : (d.ty === 'inne' ? 'додаток без дати' : ''))) + per + '</span><small>' + esc(s.arch) + '</small></div>';
     if (neg) h += '<p class="rp-doc-neg">' + esc((d.h.match(/«([^»]+)»/) || [0, 'Документ без окремих повідомлень.'])[1]) + '</p>';
     var dl = '';
     if (d.h) dl += '<div><dt>Шапка документа</dt><dd>' + esc(d.h) + (d.hp ? '<i>' + esc(d.hp) + '</i>' : '') + '</dd></div>';
@@ -733,7 +733,7 @@ function moreHtml(e, W){
     if (e.n) h += '<div><dt>Примітки</dt><dd>' + esc(e.n) + '</dd></div>';
     return h + '</dl>';
 }
-function dayKey(x){ var d = DOCS[x._doc != null ? x._doc : x.d]; return d.d || d.f || ''; }
+function dayKey(x){ var d = DOCS[x._doc != null ? x._doc : x.d]; return d.sd || '9999'; }
 function renderList(){
     var W = curWords();
     var plain = !(st.cat !== 'all' || st.place || st.gm || st.who || st.q);
@@ -750,8 +750,8 @@ function renderList(){
     if (!items.length) { $('rpList').innerHTML = '<p class="rp-empty">Нічого не знайдено. Спробуйте інше написання — кирилицею або латиницею — чи приберіть якийсь фільтр.</p>'; $('rpMore').hidden = true; return; }
     var show = items.slice(0, lim), h = '', lastDay = null, lastDoc = null;
     show.forEach(function(x){
-        var di = x._doc != null ? x._doc : x.d, d = DOCS[di], day = d.d || d.f || '';
-        if (day !== lastDay) { h += '<div class="rp-day"><h3>' + (day ? fdate(day, d.d && /^\d{4}-\d{2}-\d{2}$/.test(day)) : 'Без дати') + '</h3><span>' + esc(SRC[d.s] ? SRC[d.s].arch : d.s) + '</span></div>'; lastDay = day; lastDoc = null; }
+        var di = x._doc != null ? x._doc : x.d, d = DOCS[di], day = d.sd || '';
+        if (day !== lastDay) { h += '<div class="rp-day"><h3>' + (day ? fdate(day, /^\d{4}-\d{2}-\d{2}$/.test(day)) : 'Без дати') + '</h3><span>' + esc(SRC[d.s] ? SRC[d.s].arch : d.s) + '</span></div>'; lastDay = day; lastDoc = null; }
         if (di !== lastDoc) { h += docHtml(di, x._doc != null); lastDoc = di; }
         if (x._doc == null) h += itemHtml(x, W);
     });

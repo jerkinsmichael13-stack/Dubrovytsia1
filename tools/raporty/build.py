@@ -32,9 +32,9 @@ CATK = [c[0] for c in CATS]
 ROLES = {'poszkodowany': 'потерпілий', 'sprawca': 'виконавець (за документом)', 'podejrzany': 'підозрюваний', 'zatrzymany': 'затриманий', 'zabity': 'загиблий',
          'ranny': 'поранений', 'świadek': 'свідок', 'funkcjonariusz': 'посадова особа', 'działacz': 'діяч', 'inne': 'інше'}
 GM = {  # гміна в документі → українська назва
-    'antonówka': 'Антонівка', 'bielska wola': 'Більська Воля', 'bielska-wola': 'Більська Воля', 'dąbrowica': 'Дубровиця', 'dąbrowica (miasto)': 'Дубровиця (місто)',
+    'antonówka': 'Антонівка', 'bielska wola': 'Більська Воля', 'bielska-wola': 'Більська Воля', 'dąbrowica': 'Дубровиця', 'dąbrowica (miasto)': 'Дубровиця',
     'kisorycze': 'Кисоричі', 'klesów': 'Клесів', 'lubikowicze': 'Любиковичі', 'niemowicze': 'Немовичі', 'rafałówka': 'Рафалівка', 'włodzimierzec': 'Володимирець',
-    'sarny': 'Сарни (місто)', 'sarny (miasto)': 'Сарни (місто)', 'tomaszgród': 'Томашгород', 'wysock': 'Висоцьк', 'wysock (pow. stoliński)': 'Висоцьк (Столинський повіт)',
+    'sarny': 'Сарни', 'sarny (miasto)': 'Сарни', 'tomaszgród': 'Томашгород', 'wysock': 'Висоцьк', 'wysock (pow. stoliński)': 'Висоцьк (Столинський повіт)',
     'bereźne': 'Березне', 'rokitno': 'Рокитне', 'stepań': 'Степань', 'wiczówka (pow. piński)': 'Вичівка (Пінський повіт)', 'stolin (pow. stoliński)': 'Столин (Столинський повіт)',
     'dąbrowica (wiejska)': 'Дубровиця', 'sarny (wiejska)': 'Сарни'}
 UA = {'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'ie', 'ж': 'zh', 'з': 'z', 'и': 'y', 'і': 'i', 'ї': 'i', 'й': 'i', 'к': 'k',
@@ -138,13 +138,23 @@ def main():
         if it.get('sensitive'): e['sv'] = 1
         PL_TEXT[it['id']] = it.get('text_pl') or ''
         OUT.append(e)
+    # ── дата для порядку: дата документа; для недатованих додатків (розшукова картка до рапорту № 225) — дата рапорту, до якого долучено; інакше найраніша дата події ──
+    for i, dd in enumerate(DOCS):
+        sd = dd['d'] or dd['f']
+        if not sd:
+            base = re.match(r'\d+', dd['no'] or '')
+            if base: sd = next((x['d'] for x in DOCS if x['s'] == dd['s'] and x['no'] == base.group() and x['d']), '')
+        if not sd:
+            ds = sorted(e['dt'] for e in OUT if e['d'] == i and e['dt'])
+            sd = ds[0] if ds else ''
+        dd['sd'] = sd
     # ── порядок: дата документа, номер, номер пункту ──
     def nkey(s):
         m = re.match(r'\d+', s or ''); return int(m.group()) if m else 0
     def idx_key(e):
         dd = DOCS[e['d']]
         m = re.search(r'-(\d+)$', e['i'])
-        return (dd['d'] or dd['f'] or '9999', SRC_ORDER.get(e['s'], 99), nkey(dd['no']), int(m.group(1)) if m else 0)
+        return (dd['sd'] or '9999', SRC_ORDER.get(e['s'], 99), nkey(dd['no']), dd['no'], int(m.group(1)) if m else 0)
     OUT.sort(key=idx_key)
     # ── гміни ──
     GMS = {}
