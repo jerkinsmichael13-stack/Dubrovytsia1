@@ -14,16 +14,18 @@
 - Скани: `raporty-scans/357-1-2/imageNNNNN.webp` (довга сторона ≤ 2200, якість 75) і мініатюри `t/`.
 
 Непевні назви місць (позначені `[?]` у `uk`):
+- Andruha → Андруга [?] (гміна Włodzimierzec)
 - Dobry-Ostrówek → Добрий Острівок [?] (гміна Kisorycze)
 - Dołhe → Довге [?] (гміна Kisorycze)
 - Horna → Горна [?]
 - Konińsk → Конінськ [?]
-- Luchcza → Лугчиця [?] (гміна Niemowicze)
+- Pożoga → Пожога [?] (гміна Niemowicze)
 - Radyżów → Радижів [?] (гміна Włodzimierzec)
 - Sługocice → Слугоцице [?]
 - Tryskinie → Трискині [?] (гміна Dąbrowica)
 - Woniacze → Воняче [?]
 - Zarzeczyce → Заречиці [?] (гміна Dąbrowica)
+- Łuko → Луко [?] (гміна Włodzimierzec)
 <!-- 357-1-2 end -->
 
 <!-- 357-1-1 start -->
