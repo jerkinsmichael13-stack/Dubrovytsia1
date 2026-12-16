@@ -80,12 +80,10 @@ var lyById = {}; LAYERS.forEach(function(l){ lyById[l.id] = l; });
 var layer = 'census', YEAR = null;
 
 function cen(p){ return LY.census.p[p.id] || null; }
-/* село Дубровиця — окреме поселення біля містечка: на мапі рахуємо тільки містечко */
 function cenMain(p){
     var c = cen(p); if (!c) return null;
     var T = 0, rel = [0, 0, 0, 0, 0, 0, 0], ok = true;
     c.rows.forEach(function(r){
-        if (r.lab === 'Село Дубровиця') return;
         T += r.T;
         if (r.rel) r.rel.forEach(function(v, i){ rel[i] += v; }); else ok = false;
     });
@@ -176,18 +174,6 @@ map.setMaxBounds(FULL.pad(0.18));
 D.sheets.forEach(function(s){
     L.polyline([ll(s.x0, s.y0), ll(s.x1, s.y0), ll(s.x1, s.y1), ll(s.x0, s.y1), ll(s.x0, s.y0)], { className: 'm-seam', interactive: false }).addTo(map);
 });
-var ms = M.missing;
-L.rectangle(L.latLngBounds(ll(ms.x0, ms.y1), ll(ms.x1, ms.y0)), { className: 'm-missing', interactive: false }).addTo(map);
-L.marker(ll(ms.x0 + 60, ms.y0 + 60), {
-    icon: L.divIcon({ className: 'm-note-l tl', html: '<b>Аркуш «' + esc(ms.uk) + '»</b>' + esc(ms.code) + '. Скану цього аркуша в нас немає.', iconSize: [230, 70], iconAnchor: [0, 0] }),
-    interactive: false, keyboard: false
-}).addTo(map);
-var noteN = L.marker(ll(byId.vysotsk.x, -36), {
-    icon: L.divIcon({ className: 'm-note-l ct m-note-go', html: '<b>Вище — аркуш «Городно»</b>Його в нас немає: <a href="#tumen" data-go="tumen">↑ Тумень</a> і <a href="#horodyshche" data-go="horodyshche">↑ Городище</a> поза мапою.', iconSize: [380, 46], iconAnchor: [190, 46] }),
-    interactive: true, keyboard: false
-}).addTo(map);
-function noteGo(){ var el = noteN.getElement(); if (el) el.addEventListener('click', function(e){ var a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); e.stopPropagation(); select(a.getAttribute('data-go'), { from: 'list' }); } }); }
-if (noteN.getElement()) noteGo(); else noteN.once('add', noteGo);
 
 /* ── Позначки з підписами ── */
 var TOWNS = { dubrovytsia: 1, vysotsk: 1, berezhnytsia: 1 };
@@ -202,7 +188,9 @@ function dotSize(p){
     if (TOWNS[p.id]) s = Math.max(15, s);
     return Math.round(Math.max(7, s));
 }
-function stWord(p){ return TOWNS[p.id] ? 'містечко' : 'село'; }
+function stWord(p){ return p.q || (TOWNS[p.id] ? 'містечко' : 'село'); }
+/* Дубровиця на мапі двічі: місто й село */
+function plName(p){ return p.q ? p.uk + ', ' + p.q : p.uk; }
 
 var markers = {};
 P.forEach(function(p){
@@ -215,7 +203,7 @@ P.forEach(function(p){
     var html = '<div class="pl r' + rank(p) + '" data-id="' + p.id + '" style="--r:' + (s / 2) + 'px">' +
         '<span class="pl-viz"></span>' +
         '<span class="' + dotClass(p) + '" style="--s:' + s + 'px"></span>' +
-        '<span class="pl-txt"><b class="pl-n">' + esc(p.uk) + '</b>' +
+        '<span class="pl-txt"><b class="pl-n">' + esc(p.uk) + '</b>' + (p.q ? '<span class="pl-q">' + esc(p.q) + '</span>' : '') +
         (ics ? '<span class="pl-ic">' + ics + '</span>' : '') +
         '<span class="pl-badge"></span></span></div>';
     var m = L.marker(ll(p.x, p.y), {
@@ -269,14 +257,14 @@ function topParts(arr, T, PAL, k){
 }
 function layerPeek(p){
     var v = val(p), h = '';
+    if (v == null && p.merged && (layer === 'voters' || layer === 'press')) return '<p class="pk-st">З 1 жовтня 1933 року село — частина міста. Пізніші дані — на позначці «Дубровиця, місто»</p>';
     if (v == null) return '<p class="pk-st">' + ({ census: 'У переписі 1921 року окремого рядка немає', schools: 'Школи в переліку 1925 року немає', firms: YEAR ? 'Записів за ' + YEAR + ' рік немає' : 'У реєстрі записів немає', polls: 'Даних про обвід немає', voters: 'У збережених списках немає', press: YEAR ? 'За ' + YEAR + ' рік нічого немає' : 'Статей і фото поки немає' }[layer] || '') + '</p>';
     if (layer === 'census') {
         var c = cenMain(p);
         h += '<p class="pk-big"><b>' + fmt(c.T) + '</b> ' + plural(c.T, 'мешканець', 'мешканці', 'мешканців') + '</p>';
         if (c.rel) h += relBar(c.rel, c.T) + '<ul class="pk-s">' + topParts(c.rel, c.T, REL, 3) + '</ul>';
         var all = cen(p);
-        if (all && p.id === 'dubrovytsia') h += '<p class="pk-more">І ще ' + fmt(all.rows[1].T) + ' — у селі Дубровиця</p>';
-        else if (all && all.rows.length > 1) h += '<p class="pk-more">' + all.rows.map(function(r){ return esc(cap(r.t)) + ' — ' + fmt(r.T); }).join(', ') + '</p>';
+        if (all && all.rows.length > 1) h += '<p class="pk-more">' + all.rows.map(function(r){ return esc(cap(r.t)) + ' — ' + fmt(r.T); }).join(', ') + '</p>';
     } else if (layer === 'schools') {
         var s = LY.schools.p[p.id];
         h += '<p class="pk-big"><b>' + fmt(s.pupils) + '</b> ' + plural(s.pupils, 'учень', 'учні', 'учнів') + '</p>' +
@@ -304,7 +292,7 @@ function layerPeek(p){
 function peek(p){
     var body = layer === 'books' ? bookPeek(p) : layerPeek(p);
     var hint = hasData(p) ? 'Натисніть, щоб відкрити картку' : (p.atlas ? 'Натисніть, щоб побачити 1798 рік' : 'Натисніть, щоб дізнатися більше');
-    return '<div class="pk"><p class="pk-n">' + esc(p.uk) + '</p>' + body + '<p class="pk-h">' + hint + '</p></div>';
+    return '<div class="pk"><p class="pk-n">' + esc(plName(p)) + '</p>' + body + '<p class="pk-h">' + hint + '</p></div>';
 }
 
 /* межі району */
@@ -399,9 +387,8 @@ function placeLabels(){
         return false;
     }
     var cr = map.getContainer().getBoundingClientRect();
-    /* підписи не заходять під примітки, кнопки й панелі поверх мапи */
-    var obst = [].slice.call(map.getContainer().querySelectorAll('.m-note-l'))
-        .concat([].slice.call(root.querySelectorAll('.m-tools > .m-zoom, .m-tools > .m-pill, .m-scale, .m-filter.is-on, .m-off:not([hidden]) > *, .m-time, .m-evc:not([hidden])')));
+    /* підписи не заходять під кнопки й панелі поверх мапи */
+    var obst = [].slice.call(root.querySelectorAll('.m-tools > .m-zoom, .m-tools > .m-pill, .m-scale, .m-filter.is-on, .m-off:not([hidden]) > *, .m-time, .m-evc:not([hidden])'));
     if (!isMobile()) { obst.push(root.querySelector('.m-panel')); if (root.classList.contains('has-drawer')) obst.push($('mDrawer')); }
     obst.forEach(function(n){
         var r = n.getBoundingClientRect();
@@ -498,12 +485,6 @@ D.sheets.forEach(function(s){
     g.addEventListener('click', function(){ showSheet(s); });
     g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showSheet(s); } });
 });
-(function(){
-    var g = el('g', { 'class': 'mi-miss' }, svg);
-    el('rect', { x: ms.x0 * SC + .5, y: ms.y0 * SC + .5, width: (ms.x1 - ms.x0) * SC - 1, height: (ms.y1 - ms.y0) * SC - 1, rx: 3 }, g);
-    var t = el('text', { x: ms.x0 * SC + 8, y: ms.y0 * SC + 25 }, g); t.textContent = ms.uk;
-    var t2 = el('text', { x: ms.x0 * SC + 8, y: ms.y0 * SC + 43 }, g); t2.textContent = 'скану немає';
-})();
 var view = el('rect', { 'class': 'mi-view', rx: 2 }, svg);
 function updIndex(){
     var b = map.getBounds(), a = px(b.getNorthWest()), c = px(b.getSouthEast());
@@ -528,10 +509,7 @@ function groupStats(g){
     return { vs: vs, total: total };
 }
 function badgeText(p, g){
-    if (g === 'land' && p.village && (p.village.own || []).length) {
-        var a = (p.own || []).length, b = p.village.own.length;
-        return (a ? a + ' + ' : '') + b + ' у гміні';
-    }
+    if (g === 'land' && p.gmrec) return p.c.land + ' у гміні';
     return String(p.c[g]);
 }
 function renderGroups(focusG){
@@ -545,7 +523,7 @@ function renderGroups(focusG){
         if (on) {
             var max = s.vs.length ? s.vs[0].c[g.id] : 1;
             h += '<div class="gr-list">' + s.vs.map(function(p){
-                return '<button type="button" class="gr-v" data-pid="' + p.id + '"><span class="gr-vn">' + esc(p.uk) + (p.off ? ' <em>поза мапою</em>' : '') + '</span>' +
+                return '<button type="button" class="gr-v" data-pid="' + p.id + '"><span class="gr-vn">' + esc(plName(p)) + (p.off ? ' <em>поза мапою</em>' : '') + '</span>' +
                     '<span class="gr-bar"><i style="width:' + Math.max(6, Math.round(p.c[g.id] / max * 100)) + '%"></i></span><b>' + esc(badgeText(p, g.id)) + '</b></button>';
             }).join('') + '</div>';
         }
@@ -717,15 +695,15 @@ function renderLyBody(){
     if (layer === 'polls') {
         h += '<div class="lyb-list">' + LY.polls.d.map(function(d){
             var s = byId[d.seat];
-            var vs = d.v.filter(function(v){ return v !== d.seat; }).map(function(v){ return byId[v].uk; });
-            return '<button type="button" class="lyb-d" data-pid="' + d.seat + '"><b>№' + NB + d.no + '</b><span><em>' + esc(s.uk) + '</em>' +
+            var vs = d.v.filter(function(v){ return v !== d.seat; }).map(function(v){ return plName(byId[v]); });
+            return '<button type="button" class="lyb-d" data-pid="' + d.seat + '"><b>№' + NB + d.no + '</b><span><em>' + esc(plName(s)) + '</em>' +
                 (vs.length ? ' · ' + esc(vs.join(', ')) : '') + '</span></button>';
         }).join('') + '</div>';
     } else if (rs.length) {
         var max = val(rs[0]) || 1;
         h += '<div class="lyb-list">' + rs.map(function(p){
             var v = val(p);
-            return '<button type="button" class="gr-v" data-pid="' + p.id + '"><span class="gr-vn">' + esc(p.uk) + (p.off ? ' <em>поза мапою</em>' : '') + '</span>' +
+            return '<button type="button" class="gr-v" data-pid="' + p.id + '"><span class="gr-vn">' + esc(plName(p)) + (p.off ? ' <em>поза мапою</em>' : '') + '</span>' +
                 '<span class="gr-bar"><i style="width:' + Math.max(2, Math.round(v / max * 100)) + '%"></i></span><b>' + fmt(v) + '</b></button>';
         }).join('') + '</div>';
     } else h += '<p class="lyb-n">За цей рік записів немає.</p>';
@@ -812,7 +790,7 @@ function renderList(){
             var meta = listMeta(p);
             var plHit = q && norm(p.uk).indexOf(q) === -1 && p.pl ? ' <em>' + esc(p.pl) + '</em>' : '';
             html += '<button type="button" class="m-row st-' + p.st + (dim ? ' is-dim' : '') + (cur === p.id ? ' is-active' : '') + '" data-pid="' + p.id + '">' +
-                '<span class="' + dotClass(p) + '"></span><span class="m-row-n">' + esc(p.uk) + (p.off ? ' <em>поза мапою</em>' : '') + plHit + '</span>' +
+                '<span class="' + dotClass(p) + '"></span><span class="m-row-n">' + esc(plName(p)) + (p.off ? ' <em>поза мапою</em>' : '') + plHit + '</span>' +
                 '<span class="m-row-m">' + esc(meta) + '</span></button>';
         });
     });
@@ -823,7 +801,7 @@ function renderList(){
             ppl.sort(function(a, b){ return cmp(a.n, b.n); }).slice(0, 80).forEach(function(x){
                 shown++;
                 html += '<button type="button" class="m-ppl" data-pid="' + x.pid + '" data-who="' + esc(x.o) + '"><b>' + esc(x.n) + '</b>' +
-                    '<span>' + esc(byId[x.pid].uk) + ': ' + esc(x.d) + (norm(x.n).indexOf(q) === -1 ? (x.r ? ' · у реєстрі: ' : ' · у книзі: ') + esc(x.o) : '') + '</span></button>';
+                    '<span>' + esc(plName(byId[x.pid])) + ': ' + esc(x.d) + (norm(x.n).indexOf(q) === -1 ? (x.r ? ' · у реєстрі: ' : ' · у книзі: ') + esc(x.o) : '') + '</span></button>';
             });
         }
         /* кирилицю пробуємо прочитати так, як прізвища записано в польських списках: Кулик → Kulik, Іванюк → Iwaniuk */
@@ -837,7 +815,7 @@ function renderList(){
                 shown++;
                 var where = LY.voters.sur[x.n];
                 html += '<div class="m-sur"><b>' + esc(x.n) + '</b><span>' + where.map(function(w){
-                    return '<button type="button" data-pid="' + w[0] + '" data-sur="' + esc(x.n) + '">' + esc(byId[w[0]].uk) + ' <i>' + w[1] + '</i></button>';
+                    return '<button type="button" data-pid="' + w[0] + '" data-sur="' + esc(x.n) + '">' + esc(plName(byId[w[0]])) + ' <i>' + w[1] + '</i></button>';
                 }).join('') + '</span></div>';
             });
         }
@@ -978,7 +956,7 @@ function namesSwitch(){
         '<button type="button" data-orig="1" aria-pressed="' + orig + '">як у книзі</button></div>';
 }
 var GM_NOTE = {
-    dubrovytsia: 'Частину цих ділянок показано й окремо на мапі: Воробин, Мочулище, Нивецьк, Адольфів.',
+    'dubrovytsia-selo': 'Маєтки записано для всієї сільської гміни. Частину цих ділянок показано й окремо на мапі: Воробин, Мочулище, Нивецьк, Адольфів.',
     vysotsk: 'Маєтки записано для всієї сільської гміни; до окремих сіл на мапі вони не прив’язані, крім Заморочення.'
 };
 /* ── Розділи картки за джерелами ── */
@@ -1026,12 +1004,13 @@ function secSchool(p){
         src('Szkoły powszechne w RP w roku szkolnym 1925/26 (1927)', sc.u) +
         (sc.plan ? '<p class="d-lead2"><a href="' + esc(sc.plan.u) + '">' + esc(sc.plan.t) + '</a> — скани й переклад, ДАВО, ф.' + NB + '46.</p>' : '') + '</section>';
 }
-function placeLink(id){ var q = byId[id]; return '<a href="#' + id + '" data-go="' + id + '">' + esc(q.uk) + '</a>'; }
+function placeLink(id){ var q = byId[id]; return '<a href="#' + id + '" data-go="' + id + '">' + esc(plName(q)) + '</a>'; }
 function secPolls(p){
     var ds = pollsOf(p); if (!ds.length) return '';
     var h = ds.map(function(d){
         var vs = d.v.filter(function(v){ return v !== p.id || d.seat !== p.id; });
-        var others = d.v.filter(function(v){ return v !== p.id; });
+        /* vx — місця, які вже названо в описі обводу (частина села Дубровиця) */
+        var others = d.v.filter(function(v){ return v !== p.id && (d.vx || []).indexOf(v) === -1; });
         return '<div class="pv"><p class="pv-h"><b>Обвід №' + NB + d.no + '</b><span>' + esc(cap(d.at)) + '</span></p>' +
             '<p class="d-lead2">' + (others.length ? 'Разом голосували: ' + others.map(placeLink).join(', ') + (d.x ? '; а також ' + esc(d.x) : '') + '.' : (d.x ? 'До обводу належали: ' + esc(d.x) + '.' : '')) +
             (d.seat !== p.id ? ' Голосували: ' + esc(d.at) + ' (' + placeLink(d.seat) + ').' : '') + '</p>' +
@@ -1050,7 +1029,7 @@ function secBooks(p){
         h += chips(allC);
         h += then(p);
         if (hasPeople) h += namesSwitch();
-        h += landSec(p.own, 'sec-land') + sections(p.biz, 'sec-');
+        h += landSec(p.own, 'sec-land', GM_NOTE[p.id]) + sections(p.biz, 'sec-');
         if (p.village) {
             var v = p.village;
             h += '<div class="d-village"><h3 class="d-sub">' + esc(v.t) + '</h3>' +
@@ -1066,8 +1045,8 @@ function secBooks(p){
         h += then(p);
         if (hasPeople) h += namesSwitch();
         h += landSec(p.own, 'sec-land', '', true) + sections(p.biz, 'sec-');
-        var parent = byId[p.gm === 'Висоцьк' ? 'vysotsk' : 'dubrovytsia'];
-        h += '<p class="d-src">Джерело: запис ' + (p.gm === 'Висоцьк' ? 'гміни Висоцьк' : 'села й гміни Дубровиця') + ' в адресній книзі 1929 року. <a href="#' + parent.id + '" data-go="' + parent.id + '">Відкрити картку: ' + esc(parent.uk) + '</a></p>';
+        var parent = byId[p.gm === 'Висоцьк' ? 'vysotsk' : 'dubrovytsia-selo'];
+        h += '<p class="d-src">Джерело: запис ' + (p.gm === 'Висоцьк' ? 'гміни Висоцьк' : 'села й гміни Дубровиця') + ' в адресній книзі 1929 року. <a href="#' + parent.id + '" data-go="' + parent.id + '">Відкрити картку: ' + esc(plName(parent)) + '</a></p>';
     } else {
         h += '<p class="d-lead2">В адресних книгах 1929–1930 років цього села немає. До книги потрапляли лише села, де були ремісники, крамниці, млини або великі маєтки.</p>' + then(p);
     }
@@ -1112,7 +1091,8 @@ function secVoters(p, opts){
     else h += '<dl class="d-figs" style="--n:2"><div><dd>' + fmt(v.n) + '</dd><dt>' + plural(v.n, 'особа', 'особи', 'осіб') + ' у списках</dt></div><div><dd>' + nat + '%</dd><dt>жили тут від народження</dt></div></dl>';
     if (v.sub.length) h += '<p class="d-lead2">З них: ' + v.sub.map(function(x){ return esc(x[0]) + ' — ' + fmt(x[1]); }).join(', ') + '.</p>';
     var cc = cen(p);
-    if (cc && p.id === 'dubrovytsia') h += '<p class="d-lead2">Для порівняння: перепис 1921 року записав у містечку й селі Дубровиця разом ' + fmt(cc.T) + NB + plural(cc.T, 'особу', 'особи', 'осіб') + ', дорослих і дітей.</p>';
+    var cs = p.id === 'dubrovytsia' && cen(byId['dubrovytsia-selo']);
+    if (cc && cs) h += '<p class="d-lead2">Для порівняння: перепис 1921 року записав у містечку й селі Дубровиця, які 1933 року стали одним містом, разом ' + fmt(cc.T + cs.T) + NB + plural(cc.T + cs.T, 'особу', 'особи', 'осіб') + ', дорослих і дітей.</p>';
     else if (cc && cc.rows.length === 1 && cc.rows[0].t !== 'село' && v.n > cc.T) h += '<p class="d-lead2">Перепис 1921 року записав тут ' + esc(cc.rows[0].t) + ' з ' + fmt(cc.T) + NB + plural(cc.T, 'мешканцем', 'мешканцями', 'мешканцями') + '.</p>';
     if (v.arr.length && !part) {
         var max = Math.max.apply(null, v.arr.map(function(x){ return x[1]; }));
@@ -1176,7 +1156,7 @@ function secPhotos(p){
 var SEC_FN = { census: secCensus, schools: secSchool, firms: secFirms, polls: secPolls, books: secBooks, voters: secVoters, events: secEvents, guide: secGuide, press: secPress, photos: secPhotos };
 var SEC_ORDER = ['census', 'schools', 'firms', 'polls', 'books', 'voters', 'events', 'guide', 'press', 'photos'];
 function card(p, opts){
-    var h = '<h2 class="d-name" tabindex="-1">' + esc(p.uk) + '</h2>';
+    var h = '<h2 class="d-name" tabindex="-1">' + esc(p.uk) + (p.q ? '<small class="d-q">' + esc(p.q) + '</small>' : '') + '</h2>';
     var c = cen(p), cm = cenMain(p), adm = '';
     if (p.st === 'entry') adm = p.adm;
     else if (c && c.gm) adm = 'Перепис 1921 року: ' + c.rows[0].t + ' гміни ' + c.gm + (p.gm && p.gm !== c.gm ? '; адресна книга 1929 року — гміна ' + p.gm : '');
@@ -1188,7 +1168,7 @@ function card(p, opts){
     var f = [];
     var WITH = { 'фільварок': 'з фільварком', 'колонія': 'з колонією', 'залізнична станція': 'зі станцією', 'цегельня': 'з цегельнею', 'осада': 'з осадою' };
     if (cm && cm.T) {
-        var extra = c.rows.filter(function(r){ return r.lab !== 'Село Дубровиця' && r !== c.rows[0]; }).map(function(r){ return WITH[r.t] || ''; }).filter(Boolean);
+        var extra = c.rows.filter(function(r){ return r !== c.rows[0]; }).map(function(r){ return WITH[r.t] || ''; }).filter(Boolean);
         f.push([fmt(cm.T), plural(cm.T, 'мешканець', 'мешканці', 'мешканців') + ' у 1921' + (p.id === 'dubrovytsia' ? ', містечко' : (extra.length ? ', разом ' + extra.join(' й ') : ''))]);
     } else if (p.pop) f.push([fmt(p.pop), plural(p.pop, 'мешканець', 'мешканці', 'мешканців') + ' за переписом 1921 року']);
     if (p.km != null && p.stn) f.push([km(p.km), 'км до станції ' + p.stn]);
@@ -1508,7 +1488,7 @@ function evHtml(e){
     var srcs = [[e.s, e.u]].concat(e.more || []);
     return '<p class="evc-d">' + esc(evDate(e.d)) + '</p><h3>' + esc(e.t) + '</h3><p>' + esc(e.x) + '</p>' + evImg(e, 'evc-img') +
         '<p class="evc-s">' + (srcs.length > 1 ? 'Джерела: ' : 'Джерело: ') + srcs.map(function(x){ return x[1] ? '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>' : esc(x[0]); }).join('; ') + '</p>' +
-        (e.p.length ? '<div class="evc-p">' + e.p.map(function(id){ return '<button type="button" data-pid="' + id + '">' + esc(byId[id].uk) + ARROW + '</button>'; }).join('') + '</div>' : '');
+        (e.p.length ? '<div class="evc-p">' + e.p.map(function(id){ return '<button type="button" data-pid="' + id + '">' + esc(plName(byId[id])) + ARROW + '</button>'; }).join('') + '</div>' : '');
 }
 function openEvent(key){
     var ids = String(key).split('-').map(Number), x = '<button type="button" class="evc-x" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
