@@ -1137,11 +1137,15 @@ function evDate(d){
     if (a.length < 3) return a.length === 2 ? cap(['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'][+a[1] - 1]) + ' ' + a[0] : a[0];
     return (+a[2]) + NB + m[+a[1] - 1] + ' ' + a[0];
 }
+function evImg(e, cls){
+    if (!e.img) return '';
+    return '<a class="' + cls + '" href="' + esc(e.img.f) + '" target="_blank" rel="noopener"><img src="' + esc(e.img.t) + '" alt="' + esc(e.img.c) + '" loading="lazy" decoding="async"><span>' + esc(e.img.c) + '</span></a>';
+}
 function secEvents(p){
     var es = eventsOf(p); if (!es.length) return '';
     return '<section class="d-sec lys lyc-events" id="sec-L-events">' + lyHead('events', 'Події', es.length) + '<ul class="ev-l">' + es.map(function(e){
         var srcs = [[e.s, e.u]].concat(e.more || []);
-        return '<li><p class="ev-d">' + e.y + '</p><div><b>' + esc(e.t) + '</b><p>' + esc(e.x) + '</p><small>' + srcs.map(function(x){ return x[1] ? '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>' : esc(x[0]); }).join('; ') + '</small></div></li>';
+        return '<li><p class="ev-d">' + e.y + '</p><div><b>' + esc(e.t) + '</b><p>' + esc(e.x) + '</p>' + evImg(e, 'ev-img') + '<small>' + srcs.map(function(x){ return x[1] ? '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>' : esc(x[0]); }).join('; ') + '</small></div></li>';
     }).join('') + '</ul></section>';
 }
 function secGuide(p){
@@ -1502,7 +1506,7 @@ function placeEvc(){
 }
 function evHtml(e){
     var srcs = [[e.s, e.u]].concat(e.more || []);
-    return '<p class="evc-d">' + esc(evDate(e.d)) + '</p><h3>' + esc(e.t) + '</h3><p>' + esc(e.x) + '</p>' +
+    return '<p class="evc-d">' + esc(evDate(e.d)) + '</p><h3>' + esc(e.t) + '</h3><p>' + esc(e.x) + '</p>' + evImg(e, 'evc-img') +
         '<p class="evc-s">' + (srcs.length > 1 ? 'Джерела: ' : 'Джерело: ') + srcs.map(function(x){ return x[1] ? '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>' : esc(x[0]); }).join('; ') + '</p>' +
         (e.p.length ? '<div class="evc-p">' + e.p.map(function(id){ return '<button type="button" data-pid="' + id + '">' + esc(byId[id].uk) + ARROW + '</button>'; }).join('') + '</div>' : '');
 }

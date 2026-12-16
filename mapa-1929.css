@@ -988,3 +988,10 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
 @media (prefers-reduced-motion: reduce) {
     .m-time, .m-evc, .pl-donut, .pl-circ, .pl.is-ev .pl-dot, .pl.is-ev .pl-donut, .pl.is-ev .pl-circ { transition: none !important; animation: none !important; }
 }
+
+/* зображення в подіях (афіша, фото з газети) */
+.ev-img, .evc-img { display: block; margin: .55rem 0 .1rem; color: var(--ink-3); text-decoration: none; }
+.ev-img img, .evc-img img { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule-2); border-radius: 4px; background: var(--tint); }
+.evc-img img { max-height: 220px; width: auto; }
+.ev-img span, .evc-img span { display: block; margin-top: .3rem; font: .72rem/1.45 var(--font-body); color: var(--ink-3); }
+.ev-img:hover img, .evc-img:hover img { border-color: var(--gold); }
