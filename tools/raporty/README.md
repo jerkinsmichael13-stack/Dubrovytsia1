@@ -43,6 +43,7 @@
 - Andruha → Андруга [?] (гміна Włodzimierzec)
 - Antonin → Антонін [?] (гміна Dąbrowica)
 - Budka → Будка [?] (гміна Bielska Wola)
+- Chlewce → Хлівці [?] (гміна Lubikowicze)
 - Dobry-Ostrówek → Добрий Острівок [?] (гміна Kisorycze)
 - Dołhe → Довге [?] (гміна Kisorycze)
 - Hały → Гали [?]
