@@ -306,13 +306,14 @@ json.dump(S, open(os.path.join(ROOT, 'search-index.json'), 'w', encoding='utf-8'
 from collections import Counter
 print('places:', len(OUT), '| search items:', len(S), dict(Counter(x['t'] for x in S)))
 
-# ═════════ ПРІЗВИЩА: інвентар бл. 1800 · Перша світова · виборці 1938 · преса ═════════
+# ═════════ ПРІЗВИЩА: інвентар бл. 1800 · Перша світова · виборці 1938 · ради й управи 1938 · преса ═════════
 import sys; sys.path.insert(0, HERE if os.path.exists(os.path.join(HERE, 'surnames.py')) else os.path.join(ROOT, 'tools'))
 from surnames import key as skey
 VOT = J('voters.json')['voters']; WW = J('ww1.json')
 SR = {}
+SRC = ('inv', 'ww', 'vot', 'rad', 'press', 'met', 'akt', 'w18')     # джерела в записі прізвища
 def bucket(k, disp, script):
-    b = SR.setdefault(k, {'k': k, 'forms': {}, 'inv': [], 'ww': [], 'vot': [], 'press': [], 'met': [], 'akt': [], 'w18': []})
+    b = SR.setdefault(k, dict({'k': k, 'forms': {}}, **{f: [] for f in SRC}))
     b['forms'][disp] = b['forms'].get(disp, 0) + (10 if script == 'ua' else 1)
     return b
 VILL = {r['mapName']: k for k, r in SELA.items()}
@@ -349,6 +350,31 @@ for v in VOT:
     if len(k) < 3: continue
     b = bucket(k, ln, 'pl')
     b['vot'].append([v.get('first', ''), v.get('born', ''), v.get('village', ''), VILL.get(v.get('village', ''), ''), v.get('addr', ''), v.get('prof', ''), ln])
+# ── склад рад, управ і працівників на 1.I.1938 (rady-1938-data.js, завантажено вище як RADY) ──
+# Справа охоплює весь Сарненський повіт; до прізвищ Дубровиччини беремо, як і список виборців, лише сільську гміну Дубровиця й місто Дубровиця.
+RAD_UNITS = ('dubrovytsia', 'dubrovytsia-misto')
+RAD_N = RAD_P = 0
+for r in RADY['rows']:
+    if r.get('vac') or r['u'] not in RAD_UNITS: continue
+    su = re.sub(r'[\[\]…?]', '', r.get('su') or '').strip(); sp = re.sub(r'[\[\]…?]', '', r.get('sp') or '').strip()
+    if not su and not sp: continue
+    u = _RU[r['u']]; misto = u['k'] == 'misto'; res = r.get('res', '')
+    # де жила людина: графа «місце проживання» (є лише в управах і магістраті), для міської ради — місто
+    wname = re.sub(r'^(село|місто|осада|станція|хутір|колонія|маєток|фільварок)\s+', '', res.split(',')[0]).strip() if res else ('Дубровиця' if misto else '')
+    wslug = VKEY0.get(skey(wname), '') if wname else ''
+    if wslug: wname = PLACES[wslug]['name']
+    # [прізвище, ім'я, запис у документі, народження, id гміни, гміна чи місто, список, посада, заняття, місце проживання, поселення, slug поселення]
+    row = [su or sp, r.get('gu', ''), (sp + ' ' + r.get('gp', '')).strip(), r.get('by', ''), u['id'], u['uk'] if misto else 'гміна ' + u['uk'],
+           RADY['bodies'][r['b']][2 if misto else 1], r.get('pos') or ('радна' if r.get('f') else 'радний'), r.get('occ', ''), res, wname, wslug]
+    RAD_P += 1
+    sus, sps = su.split('-'), sp.split('-')
+    for s_u, s_p in (zip(sus, sps) if len(sus) == len(sps) else [(su, sp)]):     # Адамчук-Конончук — в обох прізвищах
+        ku, kp = skey(s_u), skey(s_p)
+        k = ku if ku in SR or kp not in SR else kp      # польський запис з друкарською помилкою (Szćzur) зводимо за українським написанням, і навпаки
+        if len(k) < 3: continue
+        b = bucket(k, s_p or s_u, 'pl')
+        if s_u: b['forms'][s_u] = b['forms'].get(s_u, 0) + 3
+        b['rad'].append(row); RAD_N += 1
 # ── XVII століття: особи з актів пінських гродських книг і реєстру збитків 1665 р. ──
 import html as _html
 def _txt(x): return re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', ' ', x or ''))).strip()
@@ -615,7 +641,8 @@ def diff_soft(a, b):
     i = 0
     while i < len(sh) and sh[i] == l[i]: i += 1
     return l[i] in VOW
-def size(b): return len(b['inv']) + len(b['ww']) + len(b['vot']) + len(b['press']) + len(b['met']) + len(b['akt']) + len(b['w18'])
+def size(b): return sum(len(b[f]) for f in SRC)
+def srcs(b): return {'vot' if f == 'rad' else f for f in ('akt', 'inv', 'met', 'ww', 'vot', 'rad') if b[f]}   # виборці й ради 1938 — один польський запис тієї самої гміни
 keys = sorted(SR, key=lambda k: -size(SR[k]))
 ALIAS = {}
 by3 = {}
@@ -624,14 +651,14 @@ for k in keys:
     if k in ALIAS or len(k) < 6: continue
     for o in by3.get(k[:3], []):
         if o == k or o in ALIAS or len(o) < 6 or o[-2:] != k[-2:]: continue
-        so = [f for f in ('akt', 'inv', 'met', 'ww', 'vot') if SR[o][f]]; sk = [f for f in ('akt', 'inv', 'met', 'ww', 'vot') if SR[k][f]]
-        cross = len(so) == 1 and so[0] not in sk          # варіант трапляється лише в одному джерелі, і не в тому, де основне написання
+        so = srcs(SR[o]); sk = srcs(SR[k])
+        cross = len(so) == 1 and not so & sk          # варіант трапляється лише в одному джерелі, і не в тому, де основне написання
         ins_i = len(k) != len(o) and len(set(k) ^ set(o)) <= 1 and ('i' in (set(k) ^ set(o)) or 'e' in (set(k) ^ set(o)))
         ao = len(k) == len(o) and any(i < 4 and {x, y} == {'a', 'o'} for i, (x, y) in enumerate(zip(k, o)) if x != y)
         iko = (k.endswith('ko') and o == k[:-2] + 'iko') or (o.endswith('ko') and k == o[:-2] + 'iko')   # Приходько / Приходико
         if iko or (lev1(k, o) and diff_soft(k, o) and cross and not ao and (len(k) == len(o) or ins_i) and size(SR[o]) <= size(SR[k])):
             t = SR[k]; f = SR.pop(o)
-            for fld in ('inv', 'ww', 'vot', 'press', 'met', 'akt', 'w18'): t[fld] += f[fld]
+            for fld in SRC: t[fld] += f[fld]
             for fm, c in f['forms'].items(): t['forms'][fm] = t['forms'].get(fm, 0) + c
             ALIAS[o] = k
 by3 = None
@@ -644,7 +671,7 @@ for o in list(FIX):
     k = _res(o)
     if o == k or o not in SR or k not in SR: continue
     t = SR[k]; f = SR.pop(o)
-    for fld in ('inv', 'ww', 'vot', 'press', 'met', 'akt', 'w18'): t[fld] += f[fld]
+    for fld in SRC: t[fld] += f[fld]
     for fm, c in f['forms'].items(): t['forms'][fm] = t['forms'].get(fm, 0) + c
     ALIAS[o] = k
 for a in list(ALIAS):
@@ -658,9 +685,10 @@ SUM, CH = [], {}
 for k, b in SR.items():
     b['name'] = disp(b); b['variants'] = sorted(b['forms'], key=lambda f: -b['forms'][f])
     del b['forms']
+    if not b['rad']: del b['rad']                  # нове джерело: порожнє поле не пишемо, сторінка читає b.rad || []
     a20 = sum(1 for x in b['akt'] if str(x[2]).isdigit() and int(x[2]) >= 1800)
-    # [ключ, прізвище, інвентар, 1914–17, 1938, преса, метрики, акти XVII ст., справа 1918, реєстр повстання 1918]
-    SUM.append([k, b['name'], len(b['inv']), len(b['ww']), len(b['vot']), len(b['press']), len(b['met']), len(b['akt']) - a20, a20, len(b['w18'])])
+    # [ключ, прізвище, інвентар, 1914–17, виборці 1938, преса, метрики, акти XVII ст., справа 1918, реєстр повстання 1918, ради й управи 1938]
+    SUM.append([k, b['name'], len(b['inv']), len(b['ww']), len(b['vot']), len(b['press']), len(b['met']), len(b['akt']) - a20, a20, len(b['w18']), len(b.get('rad', []))])
     CH.setdefault(k[0], {})[k] = b
 for c, part in CH.items():
     json.dump(part, open(os.path.join(ROOT, 'surnames-' + c + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
@@ -669,7 +697,7 @@ json.dump(ALIAS, open(os.path.join(ROOT, 'surnames-alias.json'), 'w', encoding='
 json.dump(SUM, open(os.path.join(ROOT, 'surnames-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # у пошуку: прізвища ведуть на сторінку прізвища
 S[:] = [x for x in S if x['t'] != 'surname']
-for k, nm, a, w, v, pr, mt, ak, a20, w18 in SUM:
+for k, nm, a, w, v, pr, mt, ak, a20, w18, rd in SUM:
     parts = []
     if ak: parts.append('XVII ст.: %d' % ak)
     if a: parts.append('бл. 1800: %d %s' % (a, 'двір' if a == 1 else 'двори' if a < 5 else 'дворів'))
@@ -677,12 +705,13 @@ for k, nm, a, w, v, pr, mt, ak, a20, w18 in SUM:
     if w: parts.append('1914–1917: %d' % w)
     if w18: parts.append('повстання 1918: %d' % w18)
     if a20: parts.append('справа 1918: %d' % a20)
-    if v: parts.append('1938: %d' % v)
+    if v: parts.append('виборці 1938: %d' % v)
+    if rd: parts.append('ради 1938: %d' % rd)
     if pr: parts.append('преса: %d' % pr)
-    if a + w + v + pr + mt + ak + a20 + w18 < 1: continue
+    if a + w + v + pr + mt + ak + a20 + w18 + rd < 1: continue
     S.append({'t': 'surname', 'n': nm, 's': ' · '.join(parts), 'u': 'prizvyshcha.html?s=' + k, 'k': norm(' '.join(SR[k]['variants']))[:200], 'sk': k})
 json.dump(S, open(os.path.join(ROOT, 'search-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('akt persons:', AKT_N, '| w18 registry:', W18_N, '| metric records:', MET_N, '| merged variants:', len(ALIAS), '| surnames:', len(SUM), '| multi-source:', sum(1 for x in SUM if sum(1 for y in x[2:] if y) >= 2), '| search items:', len(S))
+print('akt persons:', AKT_N, '| w18 registry:', W18_N, '| metric records:', MET_N, '| rady 1938: %d persons, %d surname entries' % (RAD_P, RAD_N), '| merged variants:', len(ALIAS), '| surnames:', len(SUM), '| multi-source:', sum(1 for x in SUM if sum(1 for y in x[2:] if y) >= 2), '| search items:', len(S))
 
 # ═════════ ПОВНОТЕКСТОВИЙ ПОКАЖЧИК (search-text.json): слова з текстів статей, актів, реєстрів і сторінок ═════════
 # Для кожного тексту — набір основ слів (перші 8 літер), щоб пошук знаходив «бурштин» у «бурштину», «бурштиновий».
