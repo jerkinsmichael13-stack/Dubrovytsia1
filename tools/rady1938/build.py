@@ -26,7 +26,7 @@ UNITS = [
     # id у файлі, slug для адреси, назва, як у документі, тип, примітка
     ('antonowka', 'antonivka', 'Антонівка', 'Antonówka n/Horyniem', 'gmina', ''),
     ('bielska-wola', 'bilska-volia', 'Більська Воля', 'Bielska Wola', 'gmina', ''),
-    ('dabrowica', 'dubrovytsia', 'Дубровиця', 'Dąbrowica', 'gmina', 'Сільська гміна з осідком у Дубровиці; місто Дубровиця мало окремі раду й магістрат.'),
+    ('dabrowica', 'dubrovytsia', 'Дубровиця', 'Dąbrowica', 'gmina', 'Сільська гміна Дубровиця; місто Дубровиця мало окремі раду й магістрат.'),
     ('kisorycze', 'kysorychi', 'Кисоричі', 'Kisorycze', 'gmina', 'У документі — «gmina Kisorycze w Rokitnie»: управа гміни містилася в Рокитному.'),
     ('klesow', 'klesiv', 'Клесів', 'Klesów', 'gmina', ''),
     ('lubikowicze', 'liubykovychi', 'Любиковичі', 'Lubikowicze', 'gmina', ''),

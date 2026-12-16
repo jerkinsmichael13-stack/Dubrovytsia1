@@ -168,7 +168,6 @@ SURNAME = {
     'Stojanowki': 'Стояновкі',            # так у машинописі (Stojanowki)
     'Czabaraj': 'Чабарай',
     'Dżuhaj': 'Джугай',
-    '[D]żuhaj': '[Д]жугай',
     'Wakulicz': 'Вакулич',
     'Kizim': 'Кізім',
     'Awramiszyn': 'Аврамішин',
@@ -261,22 +260,22 @@ GIVEN_ORTH = {   # православні: українська форма
     'Zinko': 'Зінько', 'Łukasz': 'Лука', 'Arsen': 'Арсен', 'Wiktor': 'Віктор', 'Bolesław': 'Болеслав',
 }
 GIVEN_PL = {     # транслітерація польського запису для всіх
-    'Anatol': 'Анатоль', 'Archip': 'Архіп', 'Arseniusz': 'Арсеніуш', 'Artem': 'Артем', 'Bazyli': 'Базилій', 'Charyton': 'Харитон', 'Cyryl': 'Цириль', 'Daniło': 'Даніло', 'Demid': 'Демід', 'Dyonizy': 'Дионізій', 'Emilian': 'Емілян', 'Filip': 'Філіп', 'Grzegorz': 'Гжегож', 'Helena': 'Гелена', 'Herasim': 'Герасім', 'Hordiej': 'Гордей', 'Izydor': 'Ізидор', 'Jefim': 'Єфім', 'Jow': 'Йов', 'Konstanty': 'Константій', 'Kuźma': 'Кузьма', 'Leonid': 'Леонід', 'Makar': 'Макар', 'Maksym': 'Максим', 'Marek': 'Марек', 'Matwiej': 'Матвей', 'Mikoałj': 'Миколай', 'Mina': 'Міна', 'Miron': 'Мірон', 'Mojsiej': 'Мойсей', 'Mojżesz': 'Мойжеш', 'Nikifor': 'Нікіфор', 'Nił': 'Ніл', 'Onisym': 'Онісим', 'Pachom': 'Пахом', 'Parfenty': 'Парфентій', 'Prokop': 'Прокоп', 'Samoił': 'Самоїл', 'Sawa': 'Сава', 'Semen': 'Семен', 'Spirydon': 'Спіридон', 'Szymon': 'Шимон', 'Teodot': 'Теодот', 'Teodozy': 'Теодозій', 'Terentiusz': 'Терентіуш', 'Trofim': 'Трофім', 'Tymoteusz': 'Тимотеуш', 'Wawrzyniec': 'Вавжинець', 'Włas': 'Влас', 'Zachariusz': 'Захаріуш', 'Zinko': 'Зінко', 'Łukasz': 'Лукаш',
+    'Anatol': 'Анатоль', 'Archip': 'Архіп', 'Arseniusz': 'Арсеніуш', 'Artem': 'Артем', 'Bazyli': 'Базилій', 'Charyton': 'Харитон', 'Cyryl': 'Цириль', 'Daniło': 'Даніло', 'Demid': 'Демід', 'Dyonizy': 'Дионізій', 'Emilian': 'Емілян', 'Filip': 'Філіп', 'Grzegorz': 'Гжегож', 'Helena': 'Гелена', 'Herasim': 'Герасім', 'Hordiej': 'Гордей', 'Izydor': 'Ізидор', 'Jefim': 'Єфім', 'Jow': 'Йов', 'Konstanty': 'Константій', 'Kuźma': 'Кузьма', 'Leonid': 'Леонід', 'Makar': 'Макар', 'Maksym': 'Максим', 'Marek': 'Марек', 'Matwiej': 'Матвей', 'Mikoałj': 'Міколай', 'Mina': 'Міна', 'Miron': 'Мірон', 'Mojsiej': 'Мойсей', 'Mojżesz': 'Мойжеш', 'Nikifor': 'Нікіфор', 'Nił': 'Ніл', 'Onisym': 'Онісим', 'Pachom': 'Пахом', 'Parfenty': 'Парфентій', 'Prokop': 'Прокоп', 'Samoił': 'Самоїл', 'Sawa': 'Сава', 'Semen': 'Семен', 'Spirydon': 'Спіридон', 'Szymon': 'Шимон', 'Teodot': 'Теодот', 'Teodozy': 'Теодозій', 'Terentiusz': 'Терентіуш', 'Trofim': 'Трофім', 'Tymoteusz': 'Тимотеуш', 'Wawrzyniec': 'Вавжинець', 'Włas': 'Влас', 'Zachariusz': 'Захаріуш', 'Zinko': 'Зінко', 'Łukasz': 'Лукаш',
     'Abram': 'Абрам', 'Adam': 'Адам', 'Adolf': 'Адольф', 'Albert': 'Альберт', 'Albin': 'Альбін', 'Aleksander': 'Александер',
     'Aleksy': 'Алексій', 'Andrzej': 'Анджей', 'Anna': 'Анна', 'Antoni': 'Антоній', 'Artur': 'Артур', 'Awrum': 'Аврум',
     'Benedykt': 'Бенедикт', 'Beniamin': 'Беньямін', 'Ber': 'Бер', 'Bolesław': 'Болеслав', 'Bronisław': 'Броніслав', 'Czesław': 'Чеслав',
-    'Dawid': 'Давид', 'Dymitr': 'Димитр', 'Edmund': 'Едмунд', 'Edward': 'Едвард', 'Emil': 'Еміль', 'Eugeniusz': 'Євгеніуш',
+    'Dawid': 'Давид', 'Dymitr': 'Димітр', 'Edmund': 'Едмунд', 'Edward': 'Едвард', 'Emil': 'Еміль', 'Eugeniusz': 'Євгеніуш',
     'Feliks': 'Фелікс', 'Franciszek': 'Францішек', 'Genowefa': 'Геновефа', 'Gracjan': 'Грацьян', 'Henryk': 'Генрик', 'Heronim': 'Геронім',
-    'Hersz': 'Герш', 'Hilary': 'Гіларій', 'Hipolit': 'Іполіт', 'Icchok': 'Іцхок', 'Icko': 'Іцко', 'Ignacy': 'Ігнацій', 'Irena': 'Ірена',
+    'Hersz': 'Герш', 'Hilary': 'Гіларій', 'Hipolit': 'Гіполіт', 'Icchok': 'Іцхок', 'Icko': 'Іцко', 'Ignacy': 'Ігнацій', 'Irena': 'Ірена',
     'Jakub': 'Якуб', 'Jan': 'Ян', 'Jankiel': 'Янкель', 'Jerzy': 'Єжи', 'Joś': 'Йось', 'Józef': 'Юзеф', 'Julian': 'Юліан', 'Kamil': 'Каміль',
-    'Karol': 'Кароль', 'Kazimierz': 'Казимир', 'Klemens': 'Клеменс', 'Ksawery': 'Ксаверій', 'Lejb': 'Лейб', 'Lejwi': 'Лейві', 'Leon': 'Леон',
-    'Leonard': 'Леонард', 'Ludwik': 'Людвік', 'Maciej': 'Мацей', 'Marian': "Мар'ян", 'Mendel': 'Мендель', 'Metodiusz': 'Методій',
-    'Michał': 'Міхал', 'Mieczysław': 'Мечислав', 'Mikołaj': 'Миколай', 'Mowsza': 'Мовша', 'Nachman': 'Нахман', 'Nikodem': 'Никодим',
+    'Karol': 'Кароль', 'Kazimierz': 'Казімеж', 'Klemens': 'Клеменс', 'Ksawery': 'Ксаверій', 'Lejb': 'Лейб', 'Lejwi': 'Лейві', 'Leon': 'Леон',
+    'Leonard': 'Леонард', 'Ludwik': 'Людвік', 'Maciej': 'Мацей', 'Marian': "Мар'ян", 'Mendel': 'Мендель', 'Metodiusz': 'Методіуш',
+    'Michał': 'Міхал', 'Mieczysław': 'Мечислав', 'Mikołaj': 'Міколай', 'Mowsza': 'Мовша', 'Nachman': 'Нахман', 'Nikodem': 'Нікодем',
     'Onufry': 'Онуфрій', 'Paweł': 'Павел', 'Piotr': 'Пйотр', 'Rafał': 'Рафал', 'Romuald': 'Ромуальд', 'Ryszard': 'Ришард', 'Sania': 'Саня',
     'Stanisław': 'Станіслав', 'Stanisława': 'Станіслава', 'Stefan': 'Стефан', 'Szczepan': 'Щепан', 'Szyja': 'Шия', 'Tadeusz': 'Тадеуш',
     'Tanchem': 'Танхем', 'Teodor': 'Теодор', 'Tomasz': 'Томаш', 'Uszer': 'Ушер', 'Wacław': 'Вацлав', 'Walefy': 'Валерій', 'Wiktor': 'Віктор',
     'Wincenty': 'Вінцентій', 'Witold': 'Вітольд', 'Władysław': 'Владислав', 'Włodzimierz': 'Влодзімеж', 'Wojciech': 'Войцех', 'Zelik': 'Зелік',
-    'Zenon': 'Зенон', 'Zofia': 'Зофія', 'Zygmunt': 'Зигмунт', 'Gracjan': 'Грацьян', 'Feliks': 'Фелікс', 'Roman': 'Роман', 'Ilia': 'Ілля',
+    'Zenon': 'Зенон', 'Zofia': 'Зофія', 'Zygmunt': 'Зигмунт', 'Gracjan': 'Грацьян', 'Feliks': 'Фелікс', 'Roman': 'Роман', 'Ilia': 'Іля',
 }
 FEMALE = {'Anna', 'Irena', 'Stanisława', 'Genowefa', 'Helena', 'Zofia'}
 
