@@ -2,8 +2,7 @@
 """Імена й прізвища зі списків 1938 року українською.
 
 Прізвища: правила польсько-української транслітерації (pl2ua) і ручні винятки (SURNAME).
-Імена: православним — українська форма (Bazyli → Василь, Jan → Іван), як на сторінках про повстання 1918 року;
-римо-католикам, юдеям і лютеранам — транслітерація польського запису (Jan → Ян, Icko → Іцко).
+Імена: для всіх — транслітерація польського запису (Bazyli → Базилій, Jan → Ян, Icko → Іцко). GIVEN_ORTH більше не використовується.
 Польський g передаємо через «г»."""
 import re
 
@@ -261,7 +260,8 @@ GIVEN_ORTH = {   # православні: українська форма
     'Wawrzyniec': 'Лаврентій', 'Włas': 'Влас', 'Włodzimierz': 'Володимир', 'Wojciech': 'Войцех', 'Zachariusz': 'Захарій',
     'Zinko': 'Зінько', 'Łukasz': 'Лука', 'Arsen': 'Арсен', 'Wiktor': 'Віктор', 'Bolesław': 'Болеслав',
 }
-GIVEN_PL = {     # інші: транслітерація
+GIVEN_PL = {     # транслітерація польського запису для всіх
+    'Anatol': 'Анатоль', 'Archip': 'Архіп', 'Arseniusz': 'Арсеніуш', 'Artem': 'Артем', 'Bazyli': 'Базилій', 'Charyton': 'Харитон', 'Cyryl': 'Цириль', 'Daniło': 'Даніло', 'Demid': 'Демід', 'Dyonizy': 'Дионізій', 'Emilian': 'Емілян', 'Filip': 'Філіп', 'Grzegorz': 'Гжегож', 'Helena': 'Гелена', 'Herasim': 'Герасім', 'Hordiej': 'Гордей', 'Izydor': 'Ізидор', 'Jefim': 'Єфім', 'Jow': 'Йов', 'Konstanty': 'Константій', 'Kuźma': 'Кузьма', 'Leonid': 'Леонід', 'Makar': 'Макар', 'Maksym': 'Максим', 'Marek': 'Марек', 'Matwiej': 'Матвей', 'Mikoałj': 'Миколай', 'Mina': 'Міна', 'Miron': 'Мірон', 'Mojsiej': 'Мойсей', 'Mojżesz': 'Мойжеш', 'Nikifor': 'Нікіфор', 'Nił': 'Ніл', 'Onisym': 'Онісим', 'Pachom': 'Пахом', 'Parfenty': 'Парфентій', 'Prokop': 'Прокоп', 'Samoił': 'Самоїл', 'Sawa': 'Сава', 'Semen': 'Семен', 'Spirydon': 'Спіридон', 'Szymon': 'Шимон', 'Teodot': 'Теодот', 'Teodozy': 'Теодозій', 'Terentiusz': 'Терентіуш', 'Trofim': 'Трофім', 'Tymoteusz': 'Тимотеуш', 'Wawrzyniec': 'Вавжинець', 'Włas': 'Влас', 'Zachariusz': 'Захаріуш', 'Zinko': 'Зінко', 'Łukasz': 'Лукаш',
     'Abram': 'Абрам', 'Adam': 'Адам', 'Adolf': 'Адольф', 'Albert': 'Альберт', 'Albin': 'Альбін', 'Aleksander': 'Александер',
     'Aleksy': 'Алексій', 'Andrzej': 'Анджей', 'Anna': 'Анна', 'Antoni': 'Антоній', 'Artur': 'Артур', 'Awrum': 'Аврум',
     'Benedykt': 'Бенедикт', 'Beniamin': 'Беньямін', 'Ber': 'Бер', 'Bolesław': 'Болеслав', 'Bronisław': 'Броніслав', 'Czesław': 'Чеслав',
@@ -280,15 +280,12 @@ GIVEN_PL = {     # інші: транслітерація
 }
 FEMALE = {'Anna', 'Irena', 'Stanisława', 'Genowefa', 'Helena', 'Zofia'}
 
-def given_ua(given, orth):
+def given_ua(given, orth=False):
+    """Ім'я — транслітерація польського запису для всіх, незалежно від віросповідання (orth не враховується)."""
     if not given: return ''
-    parts = given.split('-')
     out = []
-    for p in parts:
-        d = GIVEN_ORTH if orth else GIVEN_PL
-        if p in d: out.append(d[p])
-        elif p in GIVEN_PL: out.append(GIVEN_PL[p])
-        elif p in GIVEN_ORTH: out.append(GIVEN_ORTH[p])
+    for p in given.split('-'):
+        if p in GIVEN_PL: out.append(GIVEN_PL[p])
         else: raise KeyError('немає імені в словнику: ' + p)
     return '-'.join(out)
 
