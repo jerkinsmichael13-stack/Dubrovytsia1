@@ -745,7 +745,7 @@ Polona повнотекстово: "portretów wołyńskich", "portrety wołyńs
 ### Закрите й недочитане
 - Polona, під авторським правом (не відкривали): «Rocznik Muzealny» т. 10 (2004; 461221e1, скан 269 — «Platerów w Osieczu»); «Poszło z dymem: gawędy o czasach i ludziach» (1989; d8c68eaa, скан 97 — «w Osieczu» … Plater); «Mówią wieki» 1990, № 11 (1edf1491, скан 46); «Biuletyn Historii Sztuki» (46e2056a, скан 115 — «zbiorach Platerów», яких саме — невідомо); «Ciechanowiecki Rocznik Muzealny» т. 10, з. 1 (2014; e18f9695, скан 185 — «zbiory dąbrowickie»).
 - KPBC (Осєч Великий — Куявія): «Słowo Kujawskie» 1923, № 192 — подія в маєтку Плятера в Осєчі Великому (не прочитано); у FBC є аудіозапис «Relacja Jacka Platera — rodzina Platerów, dzieciństwo w Osieczu Wielkim, życie codzienne w pałacu» (2008). Далі KPBC і JBC відповідали сторінкою перевірки «High Load» або 504 — не обходили.
-- Не перечитано звіти WTPN у «Rocznik Wołyński» 1934–1938 і «Sprawozdanie WTPN» 1938 (Polona 178c0dfe) — там може бути про долю негативів.
+- «Sprawozdanie Wołyńskiego Towarzystwa Przyjaciół Nauk» (1938; Polona 178c0dfe, усі 69 сторінок ALTO): голова — Юзеф Слешинський (скан 8); про збірку негативів портретів нічого, у музеї з портретів згадано лише дар — портрет Регіни з Гойських (скан 52). Звіти WTPN у «Rocznik Wołyński» 1934–1938 не перечитано (JBC відповідав 504).
 
 ### Для інших розділів / ліди
 - Плятери: де нині негативи WTPN (Луцьк, після 1939) — невідомо. У plater.html (за «Dzieje rezydencji…») цінніші твори мистецтва вивезли до Києва й вони не повернулися, а відозва 1932 року пише, що «гарні збірки Плятерів із Дубровиці» тоді були в Осєчі, — цю розбіжність не з’ясовано.
