@@ -5,8 +5,8 @@ vf, outd = sys.argv[1], sys.argv[2]; flags = sys.argv[3:]
 os.makedirs(outd, exist_ok=True)
 tmpb, tmpa = outd + '/_b', outd + '/_a'
 R = '/home/claude/plan-mista/scripts/v7_render.py'
-subprocess.run(['python3', R, '/home/claude/wt-base', '8831', vf, tmpb] + flags, stdout=subprocess.DEVNULL)
-subprocess.run(['python3', R, '/home/claude/wt-audit2', '8832', vf, tmpa] + flags, stdout=subprocess.DEVNULL)
+subprocess.run(['python3', R, '/home/claude/wt-base', os.environ.get('PB','8831'), vf, tmpb] + flags, stdout=subprocess.DEVNULL)
+subprocess.run(['python3', R, '/home/claude/wt-audit2', os.environ.get('PA','8832'), vf, tmpa] + flags, stdout=subprocess.DEVNULL)
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
 for v in json.load(open(vf)):
     n = v['name']; a = Image.open(f'{tmpb}/{n}.png').convert('RGB'); b = Image.open(f'{tmpa}/{n}.png').convert('RGB')
