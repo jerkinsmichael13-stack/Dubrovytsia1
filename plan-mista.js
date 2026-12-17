@@ -80,7 +80,7 @@ var rel = gj(D.religious, { pane: 'ground', renderer: R.ground,
         if (k === 'christian_cemetery') return { fillColor: 'url(#pmCrosses)', fillOpacity: 1, color: '#4f3d29', weight: 1.1, dashArray: '3 2' };
         return { fillColor: 'url(#pmChurchGround)', fillOpacity: 1, color: '#8e5a48', weight: 0.9 };
     },
-    onEachFeature: function (f, l) { l.on('click', function () { openCard('Місце', '<h2>' + esc(f.properties.name) + '</h2>' + (f.properties.note ? '<p>' + esc(f.properties.note[0].toUpperCase() + f.properties.note.slice(1)) + '.</p>' : '') + '<p>Контур — з плану власника сайту, накресленого за аерофотознімком.</p>'); }); }
+    onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); openCard('Місце', '<h2>' + esc(f.properties.name) + '</h2>' + (f.properties.note ? '<p>' + esc(f.properties.note[0].toUpperCase() + f.properties.note.slice(1)) + '.</p>' : '') + '<p>Контур — з плану власника сайту, накресленого за аерофотознімком.</p>'); }); }
 });
 var water = gj(D.water, { pane: 'ground', renderer: R.ground, interactive: false,
     style: { fillColor: '#a7bfc9', fillOpacity: 1, color: '#4b7084', weight: 1.2 } });
@@ -94,6 +94,12 @@ var mound = gj(D.mound, { pane: 'ground', renderer: R.ground, interactive: false
 LAY.water.addLayer(mound);
 LAY.trees = gj(D.deco, { pane: 'decor', renderer: R.decor, interactive: false,
     style: function (f) { return { stroke: false, fillColor: f.properties.c, fillOpacity: 1 }; } });
+/* порядок у шарі «ground» — як у файлі власника: луки внизу, над ними поля, далі ділянки, храми й кладовища, вода, гора.
+   Leaflet ставить шар нагору щоразу, коли його вмикають, тож після кожного перемикання порядок відновлюється. */
+var GROUND_ORDER = [LAY.meadows, LAY.fields, ownPlots, masses, gardens, parcels, null, water, ripples, mound];
+function restack() {
+    GROUND_ORDER.forEach(function (l) { if (l && map.hasLayer(l)) l.bringToFront(); });
+}
 
 /* вулиці: одне об'єднане тіло — обвідка з обох боків і чисті перехрестя; польові дороги — тонші, під вулицями */
 var roads = L.layerGroup([
@@ -171,6 +177,7 @@ var mcv = document.createElement('canvas').getContext('2d');
 function cleanName(n) { return n.replace(/^вул\.\s*/, '').replace(/\s*\(.*\)$/, '').replace(/ вулиця$/, ''); }
 function baseFs(z) { return z < 14.5 ? 0 : z < 15.25 ? 9.5 : z < 16 ? 10.5 : z < 16.75 ? 12 : z < 17.5 ? 13.5 : z < 18.25 ? 16 : 19; }
 var CLS_K = { main: 1.18, ordinary: 1.0, lane: 0.9, road: 0.95 };
+var CLS_MIN = { main: 11, ordinary: 10, lane: 9.5, road: 9.5 };   // Cormorant дрібніше ~10 пкс уже погано читається
 function textW(t, fs, ls, italic) { mcv.font = (italic ? 'italic ' : '') + '600 ' + fs + 'px "Cormorant Garamond", Georgia, serif'; return mcv.measureText(t).width + ls * fs * (t.length - 1); }
 function chaikinPts(p) { if (p.length < 3) return p; var q = [p[0]]; for (var i = 0; i < p.length - 1; i++) { q.push(p[i].multiplyBy(0.75).add(p[i + 1].multiplyBy(0.25)), p[i].multiplyBy(0.25).add(p[i + 1].multiplyBy(0.75))); } q.push(p[p.length - 1]); return q; }
 function cum(p) { var c = [0]; for (var i = 1; i < p.length; i++) c.push(c[i - 1] + p[i].distanceTo(p[i - 1])); return c; }
@@ -198,8 +205,8 @@ function pathLabel(pts, text, fs, ls, cls, rect, maxTurnRad, repeatGap, out, idp
         var v = vis[k];
         if (used.some(function (u) { return Math.abs(u - v.s) < repeatGap; })) continue;
         var samp = [], cc = cum(v.w), tl = cc[cc.length - 1];
-        for (var t = 0; t <= tl; t += fs * 0.8) samp.push(at(v.w, cc, t));
-        if (hits(samp, fs * 0.55)) continue;
+        for (var t = 0; t <= tl; t += fs * 0.6) samp.push(at(v.w, cc, t));
+        if (hits(samp, fs * 0.6)) continue;
         samp.forEach(function (q) { placedBoxes.push({ x: q.x, y: q.y, r: fs * 0.55 }); });
         var w2 = v.w; if (w2[w2.length - 1].x < w2[0].x) w2 = w2.slice().reverse();
         var id = idp + '_' + out.n++;
@@ -230,8 +237,9 @@ function pointLabel(pt0, text, fs, cls, rect, out, italic, ls, beside) {
     var w = textW(text, fs, ls || 0, italic), h = fs;
     // кандидати: на місці, а для підписів будівель — також поруч (над, під, праворуч, ліворуч), щоб не лягати на дах
     var cands = [[0, 0]];
-    if (beside === 'sq') { var dy0 = h * 0.9; cands = [[0, 0], [0, -dy0], [0, dy0], [0, -2 * dy0], [0, 2 * dy0]]; }
-    else if (beside) { var dy = h * 1.25 + 4, dx = w / 2 + 10; cands = [[0, 0], [0, -dy], [0, dy], [dx, 0], [-dx, 0], [dx * 0.8, -dy], [-dx * 0.8, -dy], [dx * 0.8, dy], [-dx * 0.8, dy], [0, -2 * dy], [0, 2 * dy]]; }
+    if (beside === 'sq') { var dy0 = h * 0.9, dx0 = w * 0.22; cands = [[0, 0], [dx0, 0], [-dx0, 0], [0, -dy0], [0, dy0], [dx0, -dy0], [dx0, dy0], [-dx0, -dy0], [-dx0, dy0], [0, -2 * dy0], [0, 2 * dy0]]; }
+    else if (beside) { var dy = h * 1.25 + 4, dx = w / 2 + 10; cands = [[0, 0], [0, -dy], [0, dy], [dx, 0], [-dx, 0], [dx * 0.8, -dy], [-dx * 0.8, -dy], [dx * 0.8, dy], [-dx * 0.8, dy], [0, -2 * dy], [0, 2 * dy],
+        [dx * 1.3, 0], [-dx * 1.3, 0], [dx * 0.5, -1.6 * dy], [-dx * 0.5, -1.6 * dy], [dx * 0.5, 1.6 * dy], [-dx * 0.5, 1.6 * dy], [0, -3 * dy], [0, 3 * dy]]; }
     var best = null;
     for (var k = 0; k < cands.length; k++) {
         var pt = L.point(pt0.x + cands[k][0], pt0.y + cands[k][1]);
@@ -253,7 +261,9 @@ function placeLabels() {
     var tl = map.containerPointToLayerPoint([0, 0]); L.DomUtil.setPosition(labHost, tl);
     var padL = 14, panel = $('pmPanel');
     if (panel && window.innerWidth > 860) padL = panel.getBoundingClientRect().right - mapEl.getBoundingClientRect().left + 10;
-    var rect = [padL, 12, size.x - 70, size.y - 12];
+    var padB = 12;
+    if (panel && window.innerWidth <= 860) padB = Math.max(12, mapEl.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 8);   // нижня шторка на телефоні
+    var rect = [padL, 12, size.x - (window.innerWidth <= 860 ? 12 : 70), size.y - padB];
     var cart = document.querySelector('.pm-cart');
     placedBoxes = [];
     if (cart) { var r = cart.getBoundingClientRect(), m = mapEl.getBoundingClientRect(); for (var x = r.left; x < r.right; x += 20) for (var y = r.top; y < r.bottom; y += 20) placedBoxes.push({ x: x - m.left, y: y - m.top, r: 12 }); }
@@ -287,7 +297,7 @@ function placeLabels() {
             if (f.properties.cls === 'main') groups[n].cls = 'main';
         });
         Object.keys(groups).sort(function (a, b) { var o = { main: 0, ordinary: 1, road: 2, lane: 3 }; return (o[groups[a].cls] || 4) - (o[groups[b].cls] || 4); }).forEach(function (n) {
-            var g = groups[n], fs = fs0 * (CLS_K[g.cls] || 1), txt = n.toUpperCase();
+            var g = groups[n], fs = Math.max((CLS_MIN[g.cls] || 10) / 0.82, fs0 * (CLS_K[g.cls] || 1)), txt = n.toUpperCase();
             var lines = g.lines.map(function (cs) { return cs.map(function (c) { return map.latLngToContainerPoint([c[1], c[0]]); }); });
             lines.sort(function (a, b) { return cum(b).pop() - cum(a).pop(); });
             var placed = 0, gap = Math.max(700, fs * 45), before = placedBoxes.length;
@@ -338,8 +348,9 @@ function updateScale() {
 
 /* ── картка ── */
 var card = $('pmCard');
-function openCard(kind, html) { $('pmCardK').textContent = kind; $('pmCardB').innerHTML = html; card.classList.add('is-open'); card.setAttribute('aria-hidden', 'false'); }
-function closeCard() { card.classList.remove('is-open'); card.setAttribute('aria-hidden', 'true'); }
+function openCard(kind, html) { $('pmCardK').textContent = kind; $('pmCardB').innerHTML = html; card.classList.add('is-open'); card.setAttribute('aria-hidden', 'false'); card.inert = false; }
+function closeCard() { card.classList.remove('is-open'); card.setAttribute('aria-hidden', 'true'); card.inert = true; }   // прихована картка не ловить фокус клавіатури
+card.inert = true;
 $('pmCardX').addEventListener('click', closeCard);
 map.on('click', closeCard);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCard(); });
@@ -374,7 +385,7 @@ function showBuilding(p) {
     h += '</dl>';
     if (st && ['pre1919', 'pl', 'ussr', 'now'].some(function (k) { return nameIn(st, k); })) h += '<p style="margin-top:1rem"><b>Вулиця поруч</b></p>' + namesDl(st);
     if (p.origin.indexOf('за аерофото') === 0) h += '<p>Цей будинок не обведено на плані: його знайдено на аерофотознімку автоматично. Розмір і положення приблизні.</p>';
-    openCard('Будинок', h);
+    openCard(p.special ? (/(Костел|церква|Церква|синагога|каплиця)/.test(p.special) ? 'Храм' : 'Будівля') : 'Будинок', h);
 }
 function showMemory(p) {
     openCard('План з пам\'яті', '<h2>' + esc(p.name) + '</h2><dl><dt>Довіра</dt><dd><span class="pm-conf">' + esc(p.confidence) + '</span></dd><dt>Джерело</dt><dd>' + esc(p.source) + '</dd></dl>' +
@@ -396,9 +407,10 @@ seg.addEventListener('click', function (e) { var b = e.target.closest('button');
 
 /* ── панель: шари ── */
 var TOG = {
-    buildings: LAY.buildings, plots: LAY.plots, fields: L.layerGroup([LAY.fields, LAY.meadows, LAY.trees]), water: LAY.water,
+    buildings: LAY.buildings, plots: LAY.plots, fields: L.layerGroup([LAY.meadows, LAY.fields, LAY.trees]), water: LAY.water,
     rail: LAY.rail, memory: LAY.memory, ghetto: LAY.ghetto, religious: rel
 };
+GROUND_ORDER[6] = rel;
 document.querySelectorAll('[data-lay]').forEach(function (inp) {
     var k = inp.dataset.lay;
     function apply() {
@@ -408,6 +420,7 @@ document.querySelectorAll('[data-lay]').forEach(function (inp) {
         if (k === 'markphoto') { markPhoto = inp.checked; bLayer.setStyle(bStyle); return; }
         var lay = TOG[k]; if (!lay) return;
         if (inp.checked) lay.addTo(map); else map.removeLayer(lay);
+        restack();
     }
     inp.addEventListener('change', apply); apply();
 });
@@ -418,7 +431,11 @@ var panel = $('pmPanel');
 $('pmTog').addEventListener('click', function () { var o = panel.classList.toggle('is-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); });
 
 /* ── старт ── */
-map.fitBounds([[51.5626, 26.5585], [51.5812, 26.5755]]);
+(function () {
+    var pr = panel && window.innerWidth > 860 ? panel.getBoundingClientRect().right - mapEl.getBoundingClientRect().left : 0;
+    map.fitBounds([[51.5626, 26.5585], [51.5812, 26.5755]], { paddingTopLeft: [pr, 0], paddingBottomRight: [0, window.innerWidth <= 860 ? 110 : 0] });
+})();
+restack();   // шари додано до появи мапи, тож порядок виставляємо вже після першого вигляду
 setPeriod(state.period);
 onZoom();
 window.PM_MAP = map;
