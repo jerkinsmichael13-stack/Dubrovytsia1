@@ -169,7 +169,7 @@ var STREET = {};
 var labHost = L.DomUtil.create('div', 'pm-labs', map.getPane('labels'));
 var mcv = document.createElement('canvas').getContext('2d');
 function cleanName(n) { return n.replace(/^вул\.\s*/, '').replace(/\s*\(.*\)$/, '').replace(/ вулиця$/, ''); }
-function baseFs(z) { return z < 15.25 ? 0 : z < 16 ? 10.5 : z < 16.75 ? 12 : z < 17.5 ? 13.5 : z < 18.25 ? 16 : 19; }
+function baseFs(z) { return z < 14.5 ? 0 : z < 15.25 ? 9.5 : z < 16 ? 10.5 : z < 16.75 ? 12 : z < 17.5 ? 13.5 : z < 18.25 ? 16 : 19; }
 var CLS_K = { main: 1.18, ordinary: 1.0, lane: 0.9, road: 0.95 };
 function textW(t, fs, ls, italic) { mcv.font = (italic ? 'italic ' : '') + '600 ' + fs + 'px "Cormorant Garamond", Georgia, serif'; return mcv.measureText(t).width + ls * fs * (t.length - 1); }
 function chaikinPts(p) { if (p.length < 3) return p; var q = [p[0]]; for (var i = 0; i < p.length - 1; i++) { q.push(p[i].multiplyBy(0.75).add(p[i + 1].multiplyBy(0.25)), p[i].multiplyBy(0.25).add(p[i + 1].multiplyBy(0.75))); } q.push(p[p.length - 1]); return q; }
@@ -210,11 +210,40 @@ function pathLabel(pts, text, fs, ls, cls, rect, maxTurnRad, repeatGap, out, idp
     }
     return n;
 }
-function pointLabel(pt, text, fs, cls, rect, out, italic, ls) {
+var bldBoxes = [];
+function collectBldBoxes(rect) {
+    bldBoxes = [];
+    var b = map.getBounds().pad(0.1);
+    (D.buildings.features || []).concat(D.halls.features || [], D.bridges.features || []).forEach(function (f) {
+        var bb = f._bb; if (!bb) { bb = f._bb = L.geoJSON(f).getBounds(); }
+        if (!b.intersects(bb)) return;
+        var a = map.latLngToContainerPoint(bb.getNorthWest()), c = map.latLngToContainerPoint(bb.getSouthEast());
+        bldBoxes.push([a.x, a.y, c.x, c.y]);
+    });
+}
+function bldOverlap(x0, y0, x1, y1) {
+    var s = 0;
+    for (var i = 0; i < bldBoxes.length; i++) { var q = bldBoxes[i]; var w = Math.min(x1, q[2]) - Math.max(x0, q[0]), h = Math.min(y1, q[3]) - Math.max(y0, q[1]); if (w > 0 && h > 0) s += w * h; }
+    return s;
+}
+function pointLabel(pt0, text, fs, cls, rect, out, italic, ls, beside) {
     var w = textW(text, fs, ls || 0, italic), h = fs;
-    if (pt.x - w / 2 < rect[0] || pt.x + w / 2 > rect[2] || pt.y - h < rect[1] || pt.y + h > rect[3]) return;
-    var samp = []; for (var x = -w / 2; x <= w / 2; x += fs * 0.7) samp.push(L.point(pt.x + x, pt.y));
-    if (hits(samp, fs * 0.6)) return;
+    // кандидати: на місці, а для підписів будівель — також поруч (над, під, праворуч, ліворуч), щоб не лягати на дах
+    var cands = [[0, 0]];
+    if (beside === 'sq') { var dy0 = h * 0.9; cands = [[0, 0], [0, -dy0], [0, dy0], [0, -2 * dy0], [0, 2 * dy0]]; }
+    else if (beside) { var dy = h * 1.25 + 4, dx = w / 2 + 10; cands = [[0, 0], [0, -dy], [0, dy], [dx, 0], [-dx, 0], [dx * 0.8, -dy], [-dx * 0.8, -dy], [dx * 0.8, dy], [-dx * 0.8, dy], [0, -2 * dy], [0, 2 * dy]]; }
+    var best = null;
+    for (var k = 0; k < cands.length; k++) {
+        var pt = L.point(pt0.x + cands[k][0], pt0.y + cands[k][1]);
+        if (pt.x - w / 2 < rect[0] || pt.x + w / 2 > rect[2] || pt.y - h < rect[1] || pt.y + h > rect[3]) continue;
+        var smp = []; for (var x = -w / 2; x <= w / 2; x += fs * 0.7) smp.push(L.point(pt.x + x, pt.y));
+        if (hits(smp, fs * 0.6)) continue;
+        var sc = beside ? bldOverlap(pt.x - w / 2 - 2, pt.y - h * 0.55, pt.x + w / 2 + 2, pt.y + h * 0.45) + k * 2 : 0;
+        if (!best || sc < best.sc) best = { sc: sc, pt: pt, samp: smp };
+        if (sc === 0) break;
+    }
+    if (!best) return;
+    var pt = best.pt, samp = best.samp;
     samp.forEach(function (q) { placedBoxes.push({ x: q.x, y: q.y, r: fs * 0.6 }); });
     out.s += '<text class="' + cls + '" x="' + pt.x.toFixed(1) + '" y="' + pt.y.toFixed(1) + '" text-anchor="middle" dy="' + (fs * 0.34).toFixed(1) + '" style="font-size:' + fs.toFixed(1) + 'px' + (ls ? ';letter-spacing:' + (ls * fs).toFixed(2) + 'px' : '') + '">' + esc(text) + '</text>';
 }
@@ -228,15 +257,22 @@ function placeLabels() {
     var cart = document.querySelector('.pm-cart');
     placedBoxes = [];
     if (cart) { var r = cart.getBoundingClientRect(), m = mapEl.getBoundingClientRect(); for (var x = r.left; x < r.right; x += 20) for (var y = r.top; y < r.bottom; y += 20) placedBoxes.push({ x: x - m.left, y: y - m.top, r: 12 }); }
+    collectBldBoxes(rect);
     var out = { s: '', n: 0 };
     // 1) місця й орієнтири (курсив)
     (D.landmarks || []).forEach(function (m) {
         if (z < (LM_MINZ[m.k] || 16)) return;
         var big = m.k === 'square' ? 1.5 : m.k === 'rel' || m.k === 'cem' || m.k === 'bld' ? 1.12 : 1.15;
         var pt = map.latLngToContainerPoint([m.lat, m.lng]);
-        pointLabel(pt, m.t, Math.max(12, (fs0 || 11) * big), 'pm-pl' + (m.k === 'square' ? ' pm-pl-sq' : ''), rect, out, true, m.k === 'square' ? 0.3 : 0.02);
+        pointLabel(pt, m.t, Math.max(12, (fs0 || 11) * big), 'pm-pl' + (m.k === 'square' ? ' pm-pl-sq' : ''), rect, out, true, m.k === 'square' ? 0.3 : 0.02, m.k === 'square' ? 'sq' : m.k !== 'mound');
     });
-    // 2) річка — уздовж русла
+    // 2) річка — уздовж русла, не на мостах
+    (D.bridges.features || []).forEach(function (f) {
+        var cs = f.geometry.coordinates[0], a = map.latLngToContainerPoint([cs[0][1], cs[0][0]]), b = map.latLngToContainerPoint([cs[1][1], cs[1][0]]);
+        var c = map.latLngToContainerPoint([cs[2][1], cs[2][0]]), d = map.latLngToContainerPoint([cs[3][1], cs[3][0]]);
+        var p0 = a.add(d).divideBy(2), p1 = b.add(c).divideBy(2), n = Math.max(2, Math.ceil(p0.distanceTo(p1) / 10)), r = Math.max(8, a.distanceTo(d) / 2 + 6);
+        for (var i = 0; i <= n; i++) placedBoxes.push({ x: p0.x + (p1.x - p0.x) * i / n, y: p0.y + (p1.y - p0.y) * i / n, r: r });
+    });
     if (z >= 13.75) (D.river_line.features || []).forEach(function (f) {
         var pts = f.geometry.coordinates.map(function (c) { return map.latLngToContainerPoint([c[1], c[0]]); });
         pathLabel(pts, 'Горинь', Math.max(15, (fs0 || 12) * 1.55), 0.42, 'pm-river', rect, 0.6, 900, out, 'rv', true);
@@ -245,6 +281,7 @@ function placeLabels() {
     if (fs0) {
         var groups = {};
         (D.street_lines.features || []).forEach(function (f) {
+            if (z < 15.25 && f.properties.cls !== 'main') return;
             var n = nameIn(f.properties, state.period); if (!n) return; n = cleanName(n);
             (groups[n] = groups[n] || { cls: f.properties.cls, lines: [] }).lines.push(f.geometry.coordinates);
             if (f.properties.cls === 'main') groups[n].cls = 'main';
