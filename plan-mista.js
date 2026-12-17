@@ -52,7 +52,8 @@ function furrowPattern(b) {
 L.geoJSON(D.outside, { pane: 'neat', renderer: R.neat, interactive: false, style: { stroke: false, fillColor: '#231b12', fillOpacity: 1 } }).addTo(map);
 var neat = L.layerGroup([
     L.geoJSON(D.frame, { pane: 'neat', renderer: R.neat, interactive: false, style: { color: '#3a2c1c', weight: 3.2, fill: false } }),
-    L.geoJSON(D.frame_inner, { pane: 'neat', renderer: R.neat, interactive: false, style: { color: '#4a3a28', weight: 0.9, fill: false } })
+    L.geoJSON(D.frame_inner, { pane: 'neat', renderer: R.neat, interactive: false, style: { color: '#4a3a28', weight: 0.9, fill: false } }),
+    L.geoJSON(D.frame_ticks, { pane: 'neat', renderer: R.neat, interactive: false, style: { stroke: false, fillColor: '#3a2c1c', fillOpacity: 0.85 } })
 ]).addTo(map);
 
 function gj(data, opt) { return L.geoJSON(data, opt); }
@@ -64,7 +65,7 @@ LAY.fields = gj(D.fields, { pane: 'ground', renderer: R.ground, interactive: fal
 LAY.meadows = gj(D.meadows, { pane: 'ground', renderer: R.ground, interactive: false,
     style: { fillColor: 'url(#pmMeadow)', fillOpacity: 0.95, stroke: false } });
 var ownPlots = gj(D.plots, { pane: 'ground', renderer: R.ground, interactive: false,
-    style: { fillColor: '#efe6d3', fillOpacity: 0.9, color: '#8a7656', weight: 0.8, opacity: 0.85 } });
+    style: { fillColor: '#f1e8d4', fillOpacity: 0.85, color: '#9a8662', weight: 0.7, opacity: 0.9 } });
 var masses = gj(D.masses, { pane: 'ground', renderer: R.ground, interactive: false,
     style: { fillColor: '#e9ddc4', fillOpacity: 0.55, color: '#9b8460', weight: 0.8, dashArray: '4 3', opacity: 0.8 } });
 var parcels = gj(D.parcels, { pane: 'ground', renderer: R.ground, interactive: false,
@@ -82,11 +83,11 @@ var rel = gj(D.religious, { pane: 'ground', renderer: R.ground,
     onEachFeature: function (f, l) { l.on('click', function () { openCard('Місце', '<h2>' + esc(f.properties.name) + '</h2>' + (f.properties.note ? '<p>' + esc(f.properties.note[0].toUpperCase() + f.properties.note.slice(1)) + '.</p>' : '') + '<p>Контур — з плану власника сайту, накресленого за аерофотознімком.</p>'); }); }
 });
 var water = gj(D.water, { pane: 'ground', renderer: R.ground, interactive: false,
-    style: { fillColor: '#a9c1cc', fillOpacity: 1, color: '#55798d', weight: 1 } });
+    style: { fillColor: '#a7bfc9', fillOpacity: 1, color: '#4b7084', weight: 1.2 } });
 var ripples = gj(D.ripples, { pane: 'ground', renderer: R.ground, interactive: false,
     style: function (f) { return { color: '#6c91a4', weight: 0.6, opacity: [0.75, 0.5, 0.3][f.properties.k] || 0.3, fill: false }; } });
-var bridges = gj(D.bridges, { pane: 'rail', renderer: R.rail, interactive: false,
-    style: { fillColor: '#d8bf73', fillOpacity: 1, color: '#4a3a28', weight: 1 } });
+var bridges = L.layerGroup([gj(D.bridges, { pane: 'rail', renderer: R.rail, interactive: false, style: { fillColor: '#e3cf97', fillOpacity: 1, stroke: false } }),
+    gj(D.parapets, { pane: 'rail', renderer: R.rail, interactive: false, style: { color: '#3d2e1e', weight: 2, lineCap: 'butt' } })]);
 LAY.water = L.layerGroup([water, ripples, bridges]);
 var mound = gj(D.mound, { pane: 'ground', renderer: R.ground, interactive: false,
     style: function (f) { return f.geometry.type === 'Polygon' ? { fillColor: 'url(#pmHill)', fillOpacity: 1, color: '#5d4529', weight: 1.4 } : { color: '#7a5f3c', weight: 0.8, opacity: 0.75 - f.properties.ring * 0.18, fill: false, dashArray: '2 2.5' }; } });
@@ -96,8 +97,8 @@ LAY.trees = gj(D.deco, { pane: 'decor', renderer: R.decor, interactive: false,
 
 /* вулиці: одне об'єднане тіло — обвідка з обох боків і чисті перехрестя; польові дороги — тонші, під вулицями */
 var roads = L.layerGroup([
-    L.geoJSON(D.fieldpaths, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#a8936c', weight: 0.9, fillColor: '#f2e8cf', fillOpacity: 1, lineJoin: 'round' } }),
-    L.geoJSON(D.streets, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#4f3d29', weight: 1.7, fillColor: '#fffaf0', fillOpacity: 1, lineJoin: 'round' } }),
+    L.geoJSON(D.fieldpaths, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#a38d66', weight: 0.8, fillColor: '#f3e9d0', fillOpacity: 1, lineJoin: 'round' } }),
+    L.geoJSON(D.streets, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#4a3826', weight: 1.4, fillColor: '#fcf7ea', fillOpacity: 1, lineJoin: 'round' } }),
     L.geoJSON(D.market, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#4f3d29', weight: 1.2, fillColor: 'url(#pmCobble)', fillOpacity: 1 } })
 ]).addTo(map);
 
@@ -123,9 +124,9 @@ function bStyle(f) {
     var photo = p.origin.indexOf('за аерофото') === 0;
     if (sp) return { fillColor: '#7a2622', fillOpacity: 1, color: '#c9a227', weight: 1.3 };
     if (p.special) return { fillColor: '#9e3d2c', fillOpacity: 1, color: '#c9a227', weight: 1.1 };
-    return { fillColor: '#c17a5e', fillOpacity: 1, color: markPhoto && photo ? '#e6c35c' : '#3d2418', weight: markPhoto && photo ? 1.6 : 0.6, dashArray: markPhoto && photo ? '3 2' : null };
+    return { fillColor: '#b9694d', fillOpacity: 1, color: markPhoto && photo ? '#e6c35c' : '#4a2618', weight: markPhoto && photo ? 1.6 : 0.7, dashArray: markPhoto && photo ? '3 2' : null };
 }
-var bShadow = gj(D.buildings, { pane: 'bshadow', renderer: R.bshadow, interactive: false, style: { stroke: false, fillColor: '#3b2614', fillOpacity: 0.38 } });
+var bShadow = gj(D.buildings, { pane: 'bshadow', renderer: R.bshadow, interactive: false, style: { stroke: false, fillColor: '#3b2614', fillOpacity: 0.28 } });
 var bLayer = gj(D.buildings, { pane: 'bld', renderer: R.bld, style: bStyle, onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showBuilding(f.properties); }); } });
 var stalls = gj(D.halls, { pane: 'bld', renderer: R.bld, style: { fillColor: '#e2c27a', fillOpacity: 1, color: '#5a4020', weight: 1, dashArray: '3 2' },
     onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); openCard('Ринок', '<h2>Торгові ряди</h2><p>Два довгі ряди видно на аерофотознімку посеред площі. План з пам\'яті (Sefer Dombrovitsa) теж показує на ринку ряди крамниць. Розміри приблизні; ряди позначено окремо від будинків, обведених на плані.</p>'); }); } });
@@ -164,54 +165,112 @@ var hit = gj(D.street_lines, { pane: 'hit', renderer: R.hit, style: { color: '#0
 var STREET = {};
 (D.street_lines.features || []).forEach(function (f) { STREET[f.properties.id] = f.properties; });
 
-var labels = L.layerGroup().addTo(map), lmLayer = L.layerGroup().addTo(map);
-function rot(b) { var a = b - 90; while (a > 90) a -= 180; while (a <= -90) a += 180; return a; }
-function cleanName(n) { return n.replace(/^вул\.\s*/, '').replace(/\s*\(.*\)$/, ''); }
-/* підписи вулиць: для кожної назви — кандидат, що повністю вміщається у видиму частину й найближчий до центру */
+/* ══ Підписи: текст уздовж згладженої осі вулиці (SVG textPath), без зіткнень ══ */
+var labHost = L.DomUtil.create('div', 'pm-labs', map.getPane('labels'));
+var mcv = document.createElement('canvas').getContext('2d');
+function cleanName(n) { return n.replace(/^вул\.\s*/, '').replace(/\s*\(.*\)$/, '').replace(/ вулиця$/, ''); }
+function baseFs(z) { return z < 15.25 ? 0 : z < 16 ? 10.5 : z < 16.75 ? 12 : z < 17.5 ? 13.5 : z < 18.25 ? 16 : 19; }
+var CLS_K = { main: 1.18, ordinary: 1.0, lane: 0.9, road: 0.95 };
+function textW(t, fs, ls, italic) { mcv.font = (italic ? 'italic ' : '') + '600 ' + fs + 'px "Cormorant Garamond", Georgia, serif'; return mcv.measureText(t).width + ls * fs * (t.length - 1); }
+function chaikinPts(p) { if (p.length < 3) return p; var q = [p[0]]; for (var i = 0; i < p.length - 1; i++) { q.push(p[i].multiplyBy(0.75).add(p[i + 1].multiplyBy(0.25)), p[i].multiplyBy(0.25).add(p[i + 1].multiplyBy(0.75))); } q.push(p[p.length - 1]); return q; }
+function cum(p) { var c = [0]; for (var i = 1; i < p.length; i++) c.push(c[i - 1] + p[i].distanceTo(p[i - 1])); return c; }
+function at(p, c, s) { for (var i = 1; i < p.length; i++) if (c[i] >= s) { var t = (s - c[i - 1]) / ((c[i] - c[i - 1]) || 1); return p[i - 1].add(p[i].subtract(p[i - 1]).multiplyBy(t)); } return p[p.length - 1]; }
+function sub(p, c, s0, s1) { var out = [at(p, c, s0)]; for (var i = 1; i < p.length - 1; i++) if (c[i] > s0 && c[i] < s1) out.push(p[i]); out.push(at(p, c, s1)); return out; }
+function maxTurn(pts) { var m = 0, a0 = null; for (var i = 1; i < pts.length; i++) { var d = pts[i].subtract(pts[i - 1]); if (d.x * d.x + d.y * d.y < 1) continue; var a = Math.atan2(d.y, d.x); if (a0 !== null) { var t = Math.abs(((a - a0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI); m = Math.max(m, t); } else a0 = a; } return m; }
+function pathD(pts) { return 'M' + pts.map(function (q) { return q.x.toFixed(1) + ' ' + q.y.toFixed(1); }).join('L'); }
+var placedBoxes = [];
+function hits(samples, r) { return samples.some(function (s) { return placedBoxes.some(function (b) { return Math.abs(s.x - b.x) < r + b.r && Math.abs(s.y - b.y) < r + b.r; }); }); }
+function pathLabel(pts, text, fs, ls, cls, rect, maxTurnRad, repeatGap, out, idp, italic) {
+    var p = chaikinPts(chaikinPts(pts)), c = cum(p), L = c[c.length - 1];
+    var need = textW(text, fs, ls, italic) + fs * 1.2; if (L < need) return 0;
+    var vis = [];
+    for (var s = need / 2; s <= L - need / 2; s += Math.max(8, fs)) {
+        var w = sub(p, c, s - need / 2, s + need / 2);
+        if (!w.every(function (q) { return q.x > rect[0] && q.x < rect[2] && q.y > rect[1] && q.y < rect[3]; })) continue;
+        if (maxTurn(w) > maxTurnRad) continue;
+        vis.push({ s: s, w: w });
+    }
+    if (!vis.length) return 0;
+    var mid = (vis[0].s + vis[vis.length - 1].s) / 2;
+    vis.sort(function (a, b) { return Math.abs(a.s - mid) - Math.abs(b.s - mid); });
+    var used = [], n = 0;
+    for (var k = 0; k < vis.length; k++) {
+        var v = vis[k];
+        if (used.some(function (u) { return Math.abs(u - v.s) < repeatGap; })) continue;
+        var samp = [], cc = cum(v.w), tl = cc[cc.length - 1];
+        for (var t = 0; t <= tl; t += fs * 0.8) samp.push(at(v.w, cc, t));
+        if (hits(samp, fs * 0.55)) continue;
+        samp.forEach(function (q) { placedBoxes.push({ x: q.x, y: q.y, r: fs * 0.55 }); });
+        var w2 = v.w; if (w2[w2.length - 1].x < w2[0].x) w2 = w2.slice().reverse();
+        var id = idp + '_' + out.n++;
+        out.s += '<path id="' + id + '" d="' + pathD(w2) + '"/>' +
+            '<text class="' + cls + '" style="font-size:' + fs.toFixed(1) + 'px;letter-spacing:' + (ls * fs).toFixed(2) + 'px" dy="' + (fs * 0.34).toFixed(1) + '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + esc(text) + '</textPath></text>';
+        used.push(v.s); n++;
+        if (!repeatGap) break;
+    }
+    return n;
+}
+function pointLabel(pt, text, fs, cls, rect, out, italic, ls) {
+    var w = textW(text, fs, ls || 0, italic), h = fs;
+    if (pt.x - w / 2 < rect[0] || pt.x + w / 2 > rect[2] || pt.y - h < rect[1] || pt.y + h > rect[3]) return;
+    var samp = []; for (var x = -w / 2; x <= w / 2; x += fs * 0.7) samp.push(L.point(pt.x + x, pt.y));
+    if (hits(samp, fs * 0.6)) return;
+    samp.forEach(function (q) { placedBoxes.push({ x: q.x, y: q.y, r: fs * 0.6 }); });
+    out.s += '<text class="' + cls + '" x="' + pt.x.toFixed(1) + '" y="' + pt.y.toFixed(1) + '" text-anchor="middle" dy="' + (fs * 0.34).toFixed(1) + '" style="font-size:' + fs.toFixed(1) + 'px' + (ls ? ';letter-spacing:' + (ls * fs).toFixed(2) + 'px' : '') + '">' + esc(text) + '</text>';
+}
+var LM_MINZ = { square: 16, rel: 15.75, mound: 15.25, cem: 15.5, bld: 16.25 };
 function placeLabels() {
-    labels.clearLayers();
-    var z = map.getZoom(); if (z < 15.5) return;
-    var size = map.getSize(), fs = parseFloat(getComputedStyle(mapEl).getPropertyValue('--pm-fs')) || 12;
-    var panel = $('pmPanel'), padL = 16;
-    if (panel && window.innerWidth > 860) padL = panel.getBoundingClientRect().right - mapEl.getBoundingClientRect().left + 12;
-    var groups = {};
-    (D.street_lines.features || []).forEach(function (f) {
-        var n = nameIn(f.properties, state.period); if (!n) return; n = cleanName(n);
-        (groups[n] = groups[n] || []).push.apply(groups[n], f.properties.anchors || []);
-    });
-    var placed = [];
-    Object.keys(groups).forEach(function (n) {
-        var half = n.length * fs * 0.47 + 10, cands = [];
-        groups[n].forEach(function (a) {
-            var p = map.latLngToContainerPoint([a[0], a[1]]);
-            if (p.x - half < padL || p.x + half > size.x - 16 || p.y - half < 16 || p.y + half > size.y - 16) return;
-            cands.push({ a: a, p: p, d: p.distanceTo(L.point(size.x / 2, size.y / 2)) });
-        });
-        cands.sort(function (x, y) { return x.d - y.d; });
-        var mine = [];
-        cands.forEach(function (c) {
-            if (mine.length >= 3) return;
-            if (mine.some(function (m) { return m.p.distanceTo(c.p) < Math.max(520, half * 3); })) return;
-            if (placed.some(function (m) { return m.distanceTo(c.p) < half * 0.9; })) return;
-            mine.push(c); placed.push(c.p);
-        });
-        mine.forEach(function (c) {
-            var html = '<span style="transform:rotate(' + rot(c.a[2]).toFixed(1) + 'deg) translate(-50%,-50%)">' + esc(n) + '</span>';
-            labels.addLayer(L.marker([c.a[0], c.a[1]], { pane: 'labels', interactive: false, keyboard: false, icon: L.divIcon({ className: 'pm-sl', html: html, iconSize: [0, 0] }) }));
-        });
-    });
-}
-function buildLabels() {
-    lmLayer.clearLayers();
-    var lmSeen = {};
+    var z = map.getZoom(), size = map.getSize(), fs0 = baseFs(z);
+    var tl = map.containerPointToLayerPoint([0, 0]); L.DomUtil.setPosition(labHost, tl);
+    var padL = 14, panel = $('pmPanel');
+    if (panel && window.innerWidth > 860) padL = panel.getBoundingClientRect().right - mapEl.getBoundingClientRect().left + 10;
+    var rect = [padL, 12, size.x - 70, size.y - 12];
+    var cart = document.querySelector('.pm-cart');
+    placedBoxes = [];
+    if (cart) { var r = cart.getBoundingClientRect(), m = mapEl.getBoundingClientRect(); for (var x = r.left; x < r.right; x += 20) for (var y = r.top; y < r.bottom; y += 20) placedBoxes.push({ x: x - m.left, y: y - m.top, r: 12 }); }
+    var out = { s: '', n: 0 };
+    // 1) місця й орієнтири (курсив)
     (D.landmarks || []).forEach(function (m) {
-        if (m.k !== 'river' && lmSeen[m.t]) return; lmSeen[m.t] = 1;
-        lmLayer.addLayer(L.marker([m.lat, m.lng], { pane: 'labels', interactive: false, keyboard: false,
-            icon: L.divIcon({ className: 'pm-lm' + (m.k === 'river' ? ' is-river' : m.k === 'mound' ? ' is-mound' : m.k === 'square' ? ' is-square' : m.k === 'cem' ? ' is-cem' : m.k === 'bld' ? ' is-bld' : ''), html: '<span>' + esc(m.t) + '</span>', iconSize: [0, 0] }) }));
+        if (z < (LM_MINZ[m.k] || 16)) return;
+        var big = m.k === 'square' ? 1.5 : m.k === 'rel' || m.k === 'cem' || m.k === 'bld' ? 1.12 : 1.15;
+        var pt = map.latLngToContainerPoint([m.lat, m.lng]);
+        pointLabel(pt, m.t, Math.max(12, (fs0 || 11) * big), 'pm-pl' + (m.k === 'square' ? ' pm-pl-sq' : ''), rect, out, true, m.k === 'square' ? 0.3 : 0.02);
     });
-    placeLabels();
+    // 2) річка — уздовж русла
+    if (z >= 13.75) (D.river_line.features || []).forEach(function (f) {
+        var pts = f.geometry.coordinates.map(function (c) { return map.latLngToContainerPoint([c[1], c[0]]); });
+        pathLabel(pts, 'Горинь', Math.max(15, (fs0 || 12) * 1.55), 0.42, 'pm-river', rect, 0.6, 900, out, 'rv', true);
+    });
+    // 3) вулиці — одна назва на вигляд, на довгих — повтор
+    if (fs0) {
+        var groups = {};
+        (D.street_lines.features || []).forEach(function (f) {
+            var n = nameIn(f.properties, state.period); if (!n) return; n = cleanName(n);
+            (groups[n] = groups[n] || { cls: f.properties.cls, lines: [] }).lines.push(f.geometry.coordinates);
+            if (f.properties.cls === 'main') groups[n].cls = 'main';
+        });
+        Object.keys(groups).sort(function (a, b) { var o = { main: 0, ordinary: 1, road: 2, lane: 3 }; return (o[groups[a].cls] || 4) - (o[groups[b].cls] || 4); }).forEach(function (n) {
+            var g = groups[n], fs = fs0 * (CLS_K[g.cls] || 1), txt = n.toUpperCase();
+            var lines = g.lines.map(function (cs) { return cs.map(function (c) { return map.latLngToContainerPoint([c[1], c[0]]); }); });
+            lines.sort(function (a, b) { return cum(b).pop() - cum(a).pop(); });
+            var placed = 0, gap = Math.max(700, fs * 45), before = placedBoxes.length;
+            for (var i = 0; i < lines.length && placed < 2; i++) {
+                var mark = out.s.length, nb = placedBoxes.length;
+                var got = pathLabel(lines[i], txt, fs * 0.82, 0.16, 'pm-st pm-st-' + g.cls, rect, 0.42, gap, out, 'st' + i + n.length, false);
+                if (got && placed) {   // друга мітка тієї самої назви — лише далеко від першої
+                    var p0 = placedBoxes[before], p1 = placedBoxes[nb];
+                    if (p0 && p1 && Math.hypot(p0.x - p1.x, p0.y - p1.y) < gap) { out.s = out.s.slice(0, mark); placedBoxes.length = nb; got = 0; }
+                }
+                placed += got;
+            }
+        });
+    }
+    labHost.innerHTML = '<svg class="pm-labsvg" width="' + size.x + '" height="' + size.y + '"><defs></defs>' + out.s + '</svg>';
 }
-map.on('moveend', placeLabels);
+function buildLabels() { placeLabels(); }
+map.on('moveend zoomend resize', placeLabels);
+map.on('zoomstart', function () { labHost.style.visibility = 'hidden'; });
+map.on('zoomend', function () { labHost.style.visibility = ''; });
 function countNamed(per) { var s = {}; (D.street_lines.features || []).forEach(function (f) { var n = nameIn(f.properties, per); if (n) s[n] = 1; }); return Object.keys(s).length; }
 
 /* розмір шрифту підписів і видимість залежно від масштабу */

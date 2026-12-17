@@ -239,3 +239,20 @@
     .pm-card.is-open { transform: none; }
     .pm-cols { grid-template-columns: 1fr; }
 }
+
+/* ── v5: підписи на SVG-шляхах ── */
+.pm-labs { position: absolute; left: 0; top: 0; pointer-events: none; }
+.pm-labsvg { overflow: visible; }
+.pm-labsvg path { fill: none; stroke: none; }
+.pm-labsvg text { paint-order: stroke fill; stroke-linejoin: round; font-family: 'Cormorant Garamond', Georgia, serif; }
+.pm-st { font-weight: 700; fill: #2c2115; stroke: #fbf5e6; stroke-width: 3.2px; stroke-opacity: .92; }
+.pm-st-main { fill: #23190f; }
+.pm-st-lane, .pm-st-road { font-weight: 600; fill: #3d2f1f; }
+.pm-pl { font-style: italic; font-weight: 600; fill: #3a1f14; stroke: #f8f0dd; stroke-width: 3.6px; stroke-opacity: .9; }
+.pm-pl-sq { font-style: normal; font-weight: 500; fill: #5a3a1e; }
+.pm-river { font-style: italic; font-weight: 500; fill: #2c5266; stroke: #c3d4db; stroke-width: 3px; stroke-opacity: .7; }
+#pm-map.no-labels .pm-labs { display: none; }
+.pm-sl, .pm-lm { display: none !important; }
+/* м'яка віньєтка над аркушем */
+.pm::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 640;
+  background: radial-gradient(ellipse 85% 80% at 55% 50%, transparent 62%, rgba(58,38,18,.16) 100%); }
