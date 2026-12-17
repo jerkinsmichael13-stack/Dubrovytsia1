@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
-<link rel="stylesheet" href="plan-mista.css?v=1">
+<link rel="stylesheet" href="plan-mista.css?v=3">
 <link rel="stylesheet" href="ds.css?v=3">
 </head>
 <body>
@@ -121,11 +121,13 @@
 
 <svg id="pmDefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false">
 <defs>
-  <pattern id="pmPaper" patternUnits="userSpaceOnUse" width="512" height="512"><image href="plan-mista/papir.webp" width="512" height="512"/></pattern>
   <pattern id="pmMeadow" patternUnits="userSpaceOnUse" width="34" height="26">
     <rect width="34" height="26" fill="#e4e4c9"/>
     <path d="M4 10l-.8-2.6M5 10V7M6 10l.8-2.6M21 23.5l-.8-2.6M22 23.5v-3M23 23.5l.8-2.6" stroke="#93a171" stroke-width=".6" stroke-linecap="round" fill="none" opacity=".8"/>
     <path d="M2.5 10.2h5M19.5 23.7h5" stroke="#a9b48a" stroke-width=".4" opacity=".6"/>
+  </pattern>
+  <pattern id="pmCobble" patternUnits="userSpaceOnUse" width="9" height="9">
+    <rect width="9" height="9" fill="#f6ecd3"/><circle cx="2" cy="2" r=".7" fill="#c9b48a"/><circle cx="6.5" cy="6.5" r=".7" fill="#c9b48a"/>
   </pattern>
   <pattern id="pmHill" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(35)">
     <rect width="6" height="6" fill="#e3d3a7"/><path d="M0 3H6" stroke="#a88d5e" stroke-width=".6" opacity=".7"/>
@@ -194,12 +196,12 @@
             <div class="pm-lays">
                 <label class="pm-lay"><input type="checkbox" data-lay="buildings" checked><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#f3ead4"/><rect x="5" y="5" width="9" height="11" fill="#3b2614" opacity=".35" transform="translate(1.2 1.2)"/><rect x="5" y="5" width="9" height="11" fill="#b4553b" stroke="#3d2418" stroke-width=".7"/><rect x="17" y="4" width="8" height="7" fill="#b4553b" stroke="#3d2418" stroke-width=".7"/></svg></span><span>Будинки</span></label>
                 <label class="pm-lay pm-opt"><input type="checkbox" data-lay="markphoto"><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#f3ead4"/><rect x="9" y="4" width="12" height="12" fill="#b4553b" stroke="#e6c35c" stroke-width="1.6" stroke-dasharray="3 2"/></svg></span><span>Позначити будинки, додані за аерофото<small>їх не обведено на плані</small></span></label>
-                <label class="pm-lay"><input type="checkbox" data-lay="plots" checked><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="url(#pmOrchard)"/><path d="M0 10H30" stroke="#9a8662" stroke-width=".7"/></svg></span><span>Ділянки й сади</span></label>
+                <label class="pm-lay"><input type="checkbox" data-lay="plots" checked><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="url(#pmOrchard)"/><path d="M0 10H30" stroke="#9a8662" stroke-width=".7"/></svg></span><span>Ділянки й сади<small>межі садиб і сади за аерофото</small></span></label>
                 <label class="pm-lay"><input type="checkbox" data-lay="fields" checked><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#ead8a9"/><path d="M0 3H30M0 8H30M0 13H30M0 18H30" stroke="#bc9f5e" stroke-width=".75"/></svg></span><span>Поля, луки, дерева</span></label>
                 <label class="pm-lay"><input type="checkbox" data-lay="water" checked><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#a9c1cc"/><path d="M0 4H30M0 8H30" stroke="#6c91a4" stroke-width=".6"/></svg></span><span>Річки, ставки, мости</span></label>
                 <label class="pm-lay"><input type="checkbox" data-lay="rail" checked><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#f3ead4"/><path d="M0 10H30" stroke="#1f1912" stroke-width="4"/><path d="M0 10H30" stroke="#fbf6ea" stroke-width="2" stroke-dasharray="5 5"/></svg></span><span>Залізниця й вузькоколійка</span></label>
                 <label class="pm-lay"><input type="checkbox" data-lay="religious" checked><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="15" height="20" fill="url(#pmChurchGround)"/><rect x="15" width="15" height="20" fill="url(#pmMatzevot)"/></svg></span><span>Храми й кладовища</span></label>
-                <label class="pm-lay"><input type="checkbox" data-lay="memory" checked><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#f0d68c" opacity=".7"/><rect x="3" y="3" width="24" height="14" fill="none" stroke="#34406b" stroke-dasharray="3 2"/></svg></span><span>Ринок і центр — за планом з пам'яті<small>орієнтовно</small></span></label>
+                <label class="pm-lay"><input type="checkbox" data-lay="memory"><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#f0d68c" opacity=".7"/><rect x="3" y="3" width="24" height="14" fill="none" stroke="#34406b" stroke-dasharray="3 2"/></svg></span><span>Ринок і центр — за планом з пам'яті<small>орієнтовно</small></span></label>
                 <label class="pm-lay"><input type="checkbox" data-lay="ghetto"><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#f3ead4"/><path d="M0 10H30" stroke="#8b1e1e" stroke-width="2.4" stroke-dasharray="7 3 2 3"/></svg></span><span>Межа гетто<small>за планом з пам'яті, орієнтовно</small></span></label>
                 <label class="pm-lay"><input type="checkbox" data-lay="labels" checked><span class="pm-sw"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#f3ead4"/><text x="15" y="14" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="11" font-weight="600" fill="#3e3020">Аа</text></svg></span><span>Підписи</span></label>
             </div>
@@ -238,12 +240,14 @@
             <p>План накреслено вручну за німецьким аерофотознімком часів Другої світової війни (кадр GX140-A SK 111). На ньому обведено вулиці, будинки, ділянки, поля, воду, храми, кладовища, міст і вузькоколійку. Потім план і сам знімок прив'язано до сучасних координат: 53 опорні точки, здебільшого перехрестя вулиць, храми й залізниця, які є і на знімку, і на сучасній мапі.</p>
             <p>Точність у центрі міста — кілька метрів, у забудові загалом близько 10 метрів, на околицях і в полях — десятки метрів. Найменш точні краї аркуша, де мало спільних з сучасністю орієнтирів.</p>
             <h3>Будинки</h3>
-            <p>На плані 665 будинків обведено окремо. Частину кварталів на плані було залито суцільними масами. Їх поділено на окремі будинки за аерофотознімком: програма шукала дахи з тінню, що стоять рядами вздовж вулиць, і перевіряла кожен знайдений дах удруге. Так додано 627 будинків; на мапі їх можна позначити окремо. Перевірка на кварталах, де будинки обведено вручну, показала: програма знаходить приблизно три будинки з п'яти, а приблизно кожна п'ята її знахідка не збігається з обведеним будинком (частина таких знахідок — господарські будівлі, яких на плані не обводили). Тому ці будинки — наближення, а не обмір.</p>
-            <p>Решту суцільних мас, де на знімку видно сади й двори, показано як сади (43 га). Усім будинкам випрямлено кути і повернуто фасадом до найближчої вулиці.</p>
+            <p>На плані окремо обведено близько шестисот будинків. Частину кварталів на плані було залито суцільними масами. Там окремі будинки взято з аерофотознімка: на ньому добре видно світлі дахи, що стоять рядами вздовж вулиць. Так додано 510 будинків; на мапі їх можна позначити окремо. Дахи, які не вдалося впевнено відрізнити від парканів, стежок чи світлих латок поля, не додано: краще менше будинків, але на своїх місцях.</p>
+            <p>Усі будинки впорядковано: прямі кути, фасад або довга сторона паралельні краю вулиці, однаковий відступ від вулиці вздовж ряду; жоден будинок не заходить на вулицю. Там, де садиби на знімку тягнуться не впоперек вулиці, а під кутом до неї, будинки лишено в їхньому власному напрямку. Межі садиб проведено від вулиці вглиб кварталу між сусідніми будинками, у напрямку смуг, видних на знімку; сад позначено там, де на знімку в глибині ділянки видно дерева.</p>
         </div>
         <div>
             <h3>Ринок і центр за планом з пам'яті</h3>
             <p>У книзі пам'яті «Sefer Dombrovitsa» є план містечка, який Іцхак Фейгельштейн накреслив з пам'яті разом із комітетом земляків. План схематичний і без масштабу. З нього на мапу перенесено ринок із рядами крамниць, сквер біля ринку, нумеровані будинки, Тарбут, Єврейську гімназію, пральню, млин Бадмана і межу гетто. Їх розміщено за розташуванням кварталів і перехресть, тож положення орієнтовне. Номери будинків подано так, як на плані з пам'яті; що означає кожен номер, у нас поки немає. Підписи плану з пам'яті подано в українському перекладі власника сайту; сумнівні місця позначено в картках.</p>
+            <h3>Інші аерофотознімки</h3>
+            <p>Крім кадру GX140-A SK 111, у власника сайту є ще 12 кадрів німецької аеророзвідки. Зимовий кадр GX4594 SK 060 (на ньому видно замерзлу річку й забудову) звести з планом не вдалося: розташування річки щодо забудови не збігається з літнім знімком і сучасною мапою, тому прив'язувати його навмання не стали і на сторінку не додали. Ці кадри ще треба перевірити: з якого вони місця й року.</p>
             <h3>Сучасна мапа</h3>
             <p>Шар «Сучасна мапа» — OpenStreetMap, © учасники OpenStreetMap, ліцензія ODbL. Вулиці на старому плані подекуди відходять від сучасних на 10–20 метрів (Березова, Шевченка, Колодязьна, Селиця). На аерофотознімку ці вулиці лежать там, де їх накреслено на плані, тому план не зсували.</p>
         </div>
@@ -345,7 +349,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 </footer>
 <script src="app.js?v=20"></script>
 <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
-<script src="plan-mista-data.js?v=1"></script>
-<script src="plan-mista.js?v=1"></script>
+<script src="plan-mista-data.js?v=3"></script>
+<script src="plan-mista.js?v=3"></script>
 </body>
 </html>
