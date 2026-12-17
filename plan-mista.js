@@ -63,18 +63,23 @@ LAY.fields = gj(D.fields, { pane: 'ground', renderer: R.ground, interactive: fal
     style: function (f) { return { fillColor: furrowPattern(f.properties.furrow), fillOpacity: 1, color: '#b49a62', weight: 0.6, opacity: 0.8 }; } });
 LAY.meadows = gj(D.meadows, { pane: 'ground', renderer: R.ground, interactive: false,
     style: { fillColor: 'url(#pmMeadow)', fillOpacity: 0.95, stroke: false } });
+var ownPlots = gj(D.plots, { pane: 'ground', renderer: R.ground, interactive: false,
+    style: { fillColor: '#efe6d3', fillOpacity: 0.9, color: '#8a7656', weight: 0.8, opacity: 0.85 } });
+var masses = gj(D.masses, { pane: 'ground', renderer: R.ground, interactive: false,
+    style: { fillColor: '#e9ddc4', fillOpacity: 0.55, color: '#9b8460', weight: 0.8, dashArray: '4 3', opacity: 0.8 } });
 var parcels = gj(D.parcels, { pane: 'ground', renderer: R.ground, interactive: false,
-    style: { color: '#8f7b58', weight: 0.75, opacity: 0.75 } });
+    style: { color: '#8f7b58', weight: 0.7, opacity: 0.6 } });
 var gardens = gj(D.gardens, { pane: 'ground', renderer: R.ground, interactive: false,
-    style: { fillColor: 'url(#pmOrchard)', fillOpacity: 1, color: '#8c9a62', weight: 0.5, opacity: 0.7 } });
-LAY.plots = L.layerGroup([gardens, parcels]);
+    style: { fillColor: 'url(#pmOrchard)', fillOpacity: 1, color: '#8c9a62', weight: 0.5, opacity: 0.6 } });
+LAY.plots = L.layerGroup([ownPlots, masses, gardens, parcels]);
 var rel = gj(D.religious, { pane: 'ground', renderer: R.ground,
     style: function (f) {
         var k = f.properties.kind;
         if (k === 'jewish_cemetery') return { fillColor: 'url(#pmMatzevot)', fillOpacity: 1, color: '#5d5141', weight: 1, dashArray: '3 2' };
+        if (k === 'christian_cemetery') return { fillColor: 'url(#pmCrosses)', fillOpacity: 1, color: '#4f3d29', weight: 1.1, dashArray: '3 2' };
         return { fillColor: 'url(#pmChurchGround)', fillOpacity: 1, color: '#8e5a48', weight: 0.9 };
     },
-    onEachFeature: function (f, l) { l.on('click', function () { openCard('Місце', '<h2>' + esc(f.properties.name) + '</h2><p>Контур — з плану, накресленого за аерофотознімком.</p>'); }); }
+    onEachFeature: function (f, l) { l.on('click', function () { openCard('Місце', '<h2>' + esc(f.properties.name) + '</h2>' + (f.properties.note ? '<p>' + esc(f.properties.note[0].toUpperCase() + f.properties.note.slice(1)) + '.</p>' : '') + '<p>Контур — з плану власника сайту, накресленого за аерофотознімком.</p>'); }); }
 });
 var water = gj(D.water, { pane: 'ground', renderer: R.ground, interactive: false,
     style: { fillColor: '#a9c1cc', fillOpacity: 1, color: '#55798d', weight: 1 } });
@@ -86,21 +91,14 @@ LAY.water = L.layerGroup([water, ripples, bridges]);
 var mound = gj(D.mound, { pane: 'ground', renderer: R.ground, interactive: false,
     style: function (f) { return f.geometry.type === 'Polygon' ? { fillColor: 'url(#pmHill)', fillOpacity: 1, color: '#5d4529', weight: 1.4 } : { color: '#7a5f3c', weight: 0.8, opacity: 0.75 - f.properties.ring * 0.18, fill: false, dashArray: '2 2.5' }; } });
 LAY.water.addLayer(mound);
-LAY.trees = L.layerGroup();
-(D.trees.features || []).forEach(function (f) {
-    var c = f.geometry.coordinates;
-    LAY.trees.addLayer(L.circle([c[1], c[0]], { radius: 3.2, pane: 'decor', renderer: R.decor, interactive: false, fillColor: '#7c8d50', fillOpacity: 0.9, color: '#4b5930', weight: 0.6 }));
-});
-(D.hay.features || []).forEach(function (f) {
-    var c = f.geometry.coordinates;
-    LAY.trees.addLayer(L.circle([c[1], c[0]], { radius: 2.2, pane: 'decor', renderer: R.decor, interactive: false, fillColor: '#dcbc5c', fillOpacity: 1, color: '#7a5a1c', weight: 0.6 }));
-});
+LAY.trees = gj(D.deco, { pane: 'decor', renderer: R.decor, interactive: false,
+    style: function (f) { return { stroke: false, fillColor: f.properties.c, fillOpacity: 1 }; } });
 
 /* вулиці: одне об'єднане тіло — обвідка з обох боків і чисті перехрестя; польові дороги — тонші, під вулицями */
 var roads = L.layerGroup([
     L.geoJSON(D.fieldpaths, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#a8936c', weight: 0.9, fillColor: '#f2e8cf', fillOpacity: 1, lineJoin: 'round' } }),
     L.geoJSON(D.streets, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#4f3d29', weight: 1.7, fillColor: '#fffaf0', fillOpacity: 1, lineJoin: 'round' } }),
-    L.geoJSON(D.square, { pane: 'roads', renderer: R.roads, interactive: false, style: { stroke: false, fillColor: 'url(#pmCobble)', fillOpacity: 1 } })
+    L.geoJSON(D.market, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#4f3d29', weight: 1.2, fillColor: 'url(#pmCobble)', fillOpacity: 1 } })
 ]).addTo(map);
 
 /* залізниці: класичний чорно-білий пунктир */
@@ -113,9 +111,9 @@ LAY.rail = L.layerGroup([
 
 /* будинки з м'якою тінню */
 var ORIGIN = {
-    'план власника': 'обведений на плані',
+    'план власника': 'як на плані власника сайту',
     'план власника (велика будівля)': 'обведений на плані (велика будівля)',
-    'план власника (особлива будівля)': 'обведений на плані',
+    'план власника (особлива будівля)': 'як на плані власника сайту',
     'за аерофото (шаблон)': 'додано за аерофото (ряд будинків уздовж вулиці)',
     'за аерофото': 'додано за аерофото (дах, видимий на знімку)'
 };
@@ -124,12 +122,13 @@ function bStyle(f) {
     var p = f.properties, sp = !!p.special && /(Костел|церква|Церква|синагога)/.test(p.special);
     var photo = p.origin.indexOf('за аерофото') === 0;
     if (sp) return { fillColor: '#7a2622', fillOpacity: 1, color: '#c9a227', weight: 1.3 };
-    return { fillColor: '#b4553b', fillOpacity: 1, color: markPhoto && photo ? '#e6c35c' : '#3d2418', weight: markPhoto && photo ? 1.6 : 0.6, dashArray: markPhoto && photo ? '3 2' : null };
+    if (p.special) return { fillColor: '#9e3d2c', fillOpacity: 1, color: '#c9a227', weight: 1.1 };
+    return { fillColor: '#c17a5e', fillOpacity: 1, color: markPhoto && photo ? '#e6c35c' : '#3d2418', weight: markPhoto && photo ? 1.6 : 0.6, dashArray: markPhoto && photo ? '3 2' : null };
 }
 var bShadow = gj(D.buildings, { pane: 'bshadow', renderer: R.bshadow, interactive: false, style: { stroke: false, fillColor: '#3b2614', fillOpacity: 0.38 } });
 var bLayer = gj(D.buildings, { pane: 'bld', renderer: R.bld, style: bStyle, onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showBuilding(f.properties); }); } });
-var stalls = gj(D.stalls, { pane: 'bld', renderer: R.bld, style: { fillColor: '#9a6a3e', fillOpacity: 1, color: '#3d2418', weight: 0.5 },
-    onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); openCard('Ринок', '<h2>Ряди крамниць</h2><p>Ряди ятей видно на аерофотознімку; їх кількість і розміри взято з плану з пам\'яті (Sefer Dombrovitsa), тож вони орієнтовні.</p>'); }); } });
+var stalls = gj(D.halls, { pane: 'bld', renderer: R.bld, style: { fillColor: '#e2c27a', fillOpacity: 1, color: '#5a4020', weight: 1, dashArray: '3 2' },
+    onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); openCard('Ринок', '<h2>Торгові ряди</h2><p>Два довгі ряди видно на аерофотознімку посеред площі. План з пам\'яті (Sefer Dombrovitsa) теж показує на ринку ряди крамниць. Розміри приблизні; ряди позначено окремо від будинків, обведених на плані.</p>'); }); } });
 LAY.buildings = L.layerGroup([bShadow, bLayer, stalls]);
 
 /* план з пам'яті й межа гетто */
@@ -208,7 +207,7 @@ function buildLabels() {
     (D.landmarks || []).forEach(function (m) {
         if (m.k !== 'river' && lmSeen[m.t]) return; lmSeen[m.t] = 1;
         lmLayer.addLayer(L.marker([m.lat, m.lng], { pane: 'labels', interactive: false, keyboard: false,
-            icon: L.divIcon({ className: 'pm-lm' + (m.k === 'river' ? ' is-river' : m.k === 'mound' ? ' is-mound' : m.k === 'square' ? ' is-square' : ''), html: '<span>' + esc(m.t) + '</span>', iconSize: [0, 0] }) }));
+            icon: L.divIcon({ className: 'pm-lm' + (m.k === 'river' ? ' is-river' : m.k === 'mound' ? ' is-mound' : m.k === 'square' ? ' is-square' : m.k === 'cem' ? ' is-cem' : m.k === 'bld' ? ' is-bld' : ''), html: '<span>' + esc(m.t) + '</span>', iconSize: [0, 0] }) }));
     });
     placeLabels();
 }
