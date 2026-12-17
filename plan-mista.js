@@ -1,0 +1,313 @@
+/* План міста Дубровиці 1930-х років — інтерактивна мапа.
+   Дані: plan-mista-data.js (window.PLAN_MISTA), згенеровано скриптами tools/plan-mista. */
+(function () {
+'use strict';
+var D = window.PLAN_MISTA;
+if (!D || !window.L) return;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+
+var PERIODS = { pre1919: 'до 1919', pl: 'польський період', ussr: 'радянський період', now: 'сучасна назва' };
+var state = { period: 'pl' };
+try { var sp = localStorage.getItem('pm-period'); if (sp && PERIODS[sp]) state.period = sp; } catch (e) {}
+
+/* ── мапа й шари-панелі ── */
+var fb = D.bounds;
+var map = L.map('pm-map', {
+    zoomControl: false, attributionControl: true, minZoom: 13, maxZoom: 19, zoomSnap: 0.25, zoomDelta: 0.5,
+    maxBounds: L.latLngBounds([fb[0][0] - 0.02, fb[0][1] - 0.03], [fb[1][0] + 0.02, fb[1][1] + 0.03]),
+    maxBoundsViscosity: 0.8, preferCanvas: false, wheelPxPerZoomLevel: 90
+});
+map.attributionControl.setPrefix(false);
+L.control.zoom({ position: 'topright', zoomInTitle: 'Наблизити', zoomOutTitle: 'Віддалити' }).addTo(map);
+
+var PANES = [['sheet', 300], ['ground', 310], ['roads', 330], ['rail', 340], ['memory', 345], ['bshadow', 350], ['bld', 360], ['decor', 370],
+    ['photo', 380], ['osm', 385], ['mpts', 400], ['hit', 420], ['neat', 430], ['labels', 450]];
+var R = {};
+PANES.forEach(function (p) {
+    var el = map.createPane(p[0]); el.style.zIndex = p[1];
+    if (p[0] !== 'photo' && p[0] !== 'osm' && p[0] !== 'labels' && p[0] !== 'mpts') R[p[0]] = L.svg({ pane: p[0], padding: 0.6 });
+});
+map.getPane('labels').style.pointerEvents = 'none';
+map.getPane('sheet').style.pointerEvents = 'none';
+map.getPane('neat').style.pointerEvents = 'none';
+
+/* ── візерунки (SVG defs у документі; url(#id) працює в усіх шарах) ── */
+var defs = document.querySelector('#pmDefs defs');
+var furrowDone = {};
+function furrowPattern(b) {
+    var a = Math.round(b / 5) * 5 % 180, id = 'pmF' + a;
+    if (!furrowDone[id]) {
+        furrowDone[id] = 1;
+        defs.insertAdjacentHTML('beforeend',
+            '<pattern id="' + id + '" patternUnits="userSpaceOnUse" width="40" height="5" patternTransform="rotate(' + (a - 90) + ')">' +
+            '<rect width="40" height="5" fill="#ead8a9"/><path d="M0 2.5H40" stroke="#bc9f5e" stroke-width=".75" opacity=".85"/>' +
+            '<path d="M7 .4H21M26 4.6H35" stroke="#d9c38c" stroke-width=".5" opacity=".7"/></pattern>');
+    }
+    return 'url(#' + id + ')';
+}
+
+/* ── аркуш: пергамент і рамка ── */
+L.geoJSON(D.frame, { pane: 'sheet', renderer: R.sheet, interactive: false,
+    style: { stroke: false, fill: true, fillColor: 'url(#pmPaper)', fillOpacity: 1, className: 'pm-paper' } }).addTo(map);
+var neat = L.layerGroup([
+    L.geoJSON(D.frame, { pane: 'neat', renderer: R.neat, interactive: false, style: { color: '#3a2c1c', weight: 3.2, fill: false } }),
+    L.geoJSON(D.frame_inner, { pane: 'neat', renderer: R.neat, interactive: false, style: { color: '#4a3a28', weight: 0.9, fill: false } })
+]).addTo(map);
+
+function gj(data, opt) { return L.geoJSON(data, opt); }
+
+/* ── шари ── */
+var LAY = {};
+LAY.fields = gj(D.fields, { pane: 'ground', renderer: R.ground, interactive: false,
+    style: function (f) { return { fillColor: furrowPattern(f.properties.furrow), fillOpacity: 1, color: '#b49a62', weight: 0.6, opacity: 0.8 }; } });
+LAY.meadows = gj(D.meadows, { pane: 'ground', renderer: R.ground, interactive: false,
+    style: { fillColor: 'url(#pmMeadow)', fillOpacity: 0.95, stroke: false } });
+var plots = gj(D.plots, { pane: 'ground', renderer: R.ground, interactive: false,
+    style: { fillColor: '#f1e7d0', fillOpacity: 0.9, color: '#9a8662', weight: 0.6, opacity: 0.75 } });
+var gardens = gj(D.gardens, { pane: 'ground', renderer: R.ground, interactive: false,
+    style: { fillColor: 'url(#pmOrchard)', fillOpacity: 1, color: '#7f8d55', weight: 0.5, opacity: 0.6 } });
+LAY.plots = L.layerGroup([plots, gardens]);
+var rel = gj(D.religious, { pane: 'ground', renderer: R.ground,
+    style: function (f) {
+        var k = f.properties.kind;
+        if (k === 'jewish_cemetery') return { fillColor: 'url(#pmMatzevot)', fillOpacity: 1, color: '#5d5141', weight: 1, dashArray: '3 2' };
+        return { fillColor: 'url(#pmChurchGround)', fillOpacity: 1, color: '#8e5a48', weight: 0.9 };
+    },
+    onEachFeature: function (f, l) { l.on('click', function () { openCard('Місце', '<h2>' + esc(f.properties.name) + '</h2><p>Контур — з плану, накресленого за аерофотознімком.</p>'); }); }
+});
+var water = gj(D.water, { pane: 'ground', renderer: R.ground, interactive: false,
+    style: { fillColor: '#a9c1cc', fillOpacity: 1, color: '#55798d', weight: 1 } });
+var ripples = gj(D.ripples, { pane: 'ground', renderer: R.ground, interactive: false,
+    style: function (f) { return { color: '#6c91a4', weight: 0.6, opacity: [0.75, 0.5, 0.3][f.properties.k] || 0.3, fill: false }; } });
+var bridges = gj(D.bridges, { pane: 'rail', renderer: R.rail, interactive: false,
+    style: { fillColor: '#d8bf73', fillOpacity: 1, color: '#4a3a28', weight: 1 } });
+LAY.water = L.layerGroup([water, ripples, bridges]);
+var mound = gj(D.mound, { pane: 'ground', renderer: R.ground, interactive: false,
+    style: function (f) { return f.geometry.type === 'Polygon' ? { fillColor: 'url(#pmHill)', fillOpacity: 1, color: '#5d4529', weight: 1.4 } : { color: '#7a5f3c', weight: 0.8, opacity: 0.75 - f.properties.ring * 0.18, fill: false, dashArray: '2 2.5' }; } });
+LAY.water.addLayer(mound);
+LAY.trees = L.layerGroup();
+(D.trees.features || []).forEach(function (f) {
+    var c = f.geometry.coordinates;
+    LAY.trees.addLayer(L.circle([c[1], c[0]], { radius: 3.2, pane: 'decor', renderer: R.decor, interactive: false, fillColor: '#7c8d50', fillOpacity: 0.9, color: '#4b5930', weight: 0.6 }));
+});
+(D.hay.features || []).forEach(function (f) {
+    var c = f.geometry.coordinates;
+    LAY.trees.addLayer(L.circle([c[1], c[0]], { radius: 2.2, pane: 'decor', renderer: R.decor, interactive: false, fillColor: '#dcbc5c', fillOpacity: 1, color: '#7a5a1c', weight: 0.6 }));
+});
+
+/* вулиці: спершу обводи всіх класів, потім заливки — чисті перехрестя */
+var SCLS = ['field', 'road', 'lane', 'ordinary', 'main'];
+var CAS = { field: ['#ad9a74', 0.9], road: ['#8a7553', 1.3], lane: ['#7e6a4c', 1.3], ordinary: ['#6f5a3e', 1.5], main: ['#5a4630', 1.9] };
+var FILL = { field: '#f1e6cb', road: '#f8f1e0', lane: '#fbf6ea', ordinary: '#fcf8ee', main: '#fffaf0' };
+var roadsCase = L.layerGroup(), roadsFill = L.layerGroup();
+SCLS.forEach(function (c) {
+    if (!D.streets[c]) return;
+    roadsCase.addLayer(L.geoJSON(D.streets[c], { pane: 'roads', renderer: R.roads, interactive: false, style: { color: CAS[c][0], weight: CAS[c][1] * 2, fill: false, lineJoin: 'round' } }));
+});
+SCLS.forEach(function (c) {
+    if (!D.streets[c]) return;
+    roadsFill.addLayer(L.geoJSON(D.streets[c], { pane: 'roads', renderer: R.roads, interactive: false, style: { stroke: false, fillColor: FILL[c], fillOpacity: 1 } }));
+});
+var roads = L.layerGroup([roadsCase, roadsFill]).addTo(map);
+
+/* залізниці: класичний чорно-білий пунктир */
+LAY.rail = L.layerGroup([
+    gj(D.rail_main, { pane: 'rail', renderer: R.rail, interactive: false, style: { color: '#1f1912', weight: 4.4, lineCap: 'butt' } }),
+    gj(D.rail_main, { pane: 'rail', renderer: R.rail, interactive: false, style: { color: '#fbf6ea', weight: 2.4, dashArray: '9 9', lineCap: 'butt' } }),
+    gj(D.rail_narrow, { pane: 'rail', renderer: R.rail, interactive: false, style: { color: '#1f1912', weight: 2.8, lineCap: 'butt' } }),
+    gj(D.rail_narrow, { pane: 'rail', renderer: R.rail, interactive: false, style: { color: '#fbf6ea', weight: 1.3, dashArray: '5 5', lineCap: 'butt' } })
+]);
+
+/* будинки з м'якою тінню */
+var ORIGIN = {
+    'план власника': 'обведений на плані',
+    'план власника (велика будівля)': 'обведений на плані (велика будівля)',
+    'план власника (особлива будівля)': 'обведений на плані',
+    'за аерофото (шаблон)': 'додано за аерофото (ряд будинків уздовж вулиці)',
+    'за аерофото': 'додано за аерофото (окремий дах)'
+};
+var markPhoto = false;
+function bStyle(f) {
+    var p = f.properties, sp = !!p.special && /(Костел|церква|Церква|синагога)/.test(p.special);
+    var photo = p.origin.indexOf('за аерофото') === 0;
+    if (sp) return { fillColor: '#7a2622', fillOpacity: 1, color: '#c9a227', weight: 1.3 };
+    return { fillColor: '#b4553b', fillOpacity: 1, color: markPhoto && photo ? '#e6c35c' : '#3d2418', weight: markPhoto && photo ? 1.6 : 0.6, dashArray: markPhoto && photo ? '3 2' : null };
+}
+var bShadow = gj(D.buildings, { pane: 'bshadow', renderer: R.bshadow, interactive: false, style: { stroke: false, fillColor: '#3b2614', fillOpacity: 0.38 } });
+var bLayer = gj(D.buildings, { pane: 'bld', renderer: R.bld, style: bStyle, onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showBuilding(f.properties); }); } });
+LAY.buildings = L.layerGroup([bShadow, bLayer]);
+
+/* план з пам'яті й межа гетто */
+var MKIND = { 'ринок': ['#ecd79c', 0.55], 'крамниця': ['#7a5230', 0.85], 'сквер': ['#a3b783', 0.32], 'сад': ['#8fa96a', 0.16], 'будівля': ['#7d8cbd', 0.4] };
+LAY.memory = L.layerGroup([
+    gj(D.memory_polys, { pane: 'memory', renderer: R.memory,
+        style: function (f) { var k = MKIND[f.properties.kind] || ['#999', 0.4]; return { fillColor: k[0], fillOpacity: k[1], color: '#34406b', weight: 1.1, dashArray: '4 3' }; },
+        onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showMemory(f.properties); }); } })
+]);
+(D.memory_pts.features || []).forEach(function (f) {
+    var p = f.properties, c = f.geometry.coordinates;
+    var short = p.name.replace(/ \(.*$/, '').replace('Будівля ', '').replace(' (легенда до номерів не надана)', '');
+    var m = L.marker([c[1], c[0]], { pane: 'mpts', icon: L.divIcon({ className: 'pm-mp', html: '<i></i><b>' + esc(short) + '</b>', iconSize: [0, 0] }), keyboard: false });
+    m.on('click', function () { showMemory(p); });
+    LAY.memory.addLayer(m);
+});
+LAY.ghetto = gj(D.ghetto, { pane: 'memory', renderer: R.memory, style: { color: '#8b1e1e', weight: 2.6, dashArray: '9 4 2 4', opacity: 0.9 },
+    onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showMemory(f.properties); }); } });
+
+/* аерофото й сучасна мапа */
+var photo = L.tileLayer('plan-mista/foto/{z}/{x}/{y}.webp', { pane: 'photo', minZoom: 13, maxNativeZoom: 17, maxZoom: 19, opacity: 0.7,
+    bounds: L.latLngBounds(fb), attribution: 'Аерофото: кадр GX140-A SK 111' });
+var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { pane: 'osm', maxZoom: 19, opacity: 0.55,
+    attribution: '© учасники <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (ODbL)' });
+
+/* ── вулиці: невидимий шар для наведення й клацання, підписи ── */
+function nameIn(p, per) { return (p[per] || '').trim(); }
+var hit = gj(D.street_lines, { pane: 'hit', renderer: R.hit, style: { color: '#000', opacity: 0, weight: 16 },
+    onEachFeature: function (f, l) {
+        l.bindTooltip(function () { var n = nameIn(f.properties, state.period); return n ? esc(n) : '<i>назва невідома</i>'; }, { sticky: true, className: 'pm-tip', direction: 'top', offset: [0, -8] });
+        l.on('click', function (e) { L.DomEvent.stop(e); showStreet(f.properties); });
+    } }).addTo(map);
+var STREET = {};
+(D.street_lines.features || []).forEach(function (f) { STREET[f.properties.id] = f.properties; });
+
+var labels = L.layerGroup().addTo(map);
+function rot(b) { var a = b - 90; while (a > 90) a -= 180; while (a <= -90) a += 180; return a; }
+function buildLabels() {
+    labels.clearLayers();
+    var seen = {};
+    (D.street_lines.features || []).forEach(function (f) {
+        var p = f.properties, n = nameIn(p, state.period);
+        if (!n || !p.anchors || !p.anchors.length) return;
+        n = n.replace(/^вул\.\s*/, '').replace(/\s*\(.*\)$/, '');
+        p.anchors.forEach(function (a) {
+            var ll = L.latLng(a[0], a[1]), key = n;
+            if ((seen[key] || []).some(function (q) { return q.distanceTo(ll) < 230; })) return;
+            (seen[key] = seen[key] || []).push(ll);
+            var html = '<span style="transform:rotate(' + rot(a[2]).toFixed(1) + 'deg) translate(-50%,-50%)">' + esc(n) + '</span>';
+            labels.addLayer(L.marker(ll, { pane: 'labels', interactive: false, keyboard: false, icon: L.divIcon({ className: 'pm-sl', html: html, iconSize: [0, 0] }) }));
+        });
+    });
+    var lmSeen = {};
+    (D.landmarks || []).forEach(function (m) {
+        if (m.k !== 'river' && lmSeen[m.t]) return; lmSeen[m.t] = 1;
+        labels.addLayer(L.marker([m.lat, m.lng], { pane: 'labels', interactive: false, keyboard: false,
+            icon: L.divIcon({ className: 'pm-lm' + (m.k === 'river' ? ' is-river' : m.k === 'mound' ? ' is-mound' : ''), html: '<span>' + esc(m.t) + '</span>', iconSize: [0, 0] }) }));
+    });
+}
+function countNamed(per) { var s = {}; (D.street_lines.features || []).forEach(function (f) { var n = nameIn(f.properties, per); if (n) s[n] = 1; }); return Object.keys(s).length; }
+
+/* розмір шрифту підписів і видимість залежно від масштабу */
+var mapEl = $('pm-map');
+function onZoom() {
+    var z = map.getZoom();
+    var fs = z < 15 ? 10 : Math.round(11 + (z - 15) * 2.5);
+    mapEl.style.setProperty('--pm-fs', fs + 'px');
+    mapEl.classList.toggle('z-lo', z < 15.5);
+    mapEl.classList.toggle('z-mid', z < 16.25);
+    updateScale();
+}
+map.on('zoomend', onZoom);
+map.on('moveend', updateScale);
+
+/* ── картуш: масштабна лінійка ── */
+function updateScale() {
+    var el = $('pmScale'); if (!el) return;
+    var c = map.getCenter(), z = map.getZoom();
+    var mpp = 40075016.686 * Math.cos(c.lat * Math.PI / 180) / (256 * Math.pow(2, z));
+    var maxPx = window.innerWidth < 860 ? 90 : 150, nice = [20, 25, 50, 100, 200, 250, 500, 1000, 2000], len = nice[0];
+    nice.forEach(function (n) { if (n / mpp <= maxPx) len = n; });
+    var w = len / mpp, seg = 4, h = 6, s = '';
+    for (var i = 0; i < seg; i++) s += '<rect x="' + (i * w / seg).toFixed(1) + '" y="0" width="' + (w / seg).toFixed(1) + '" height="' + h + '" fill="' + (i % 2 ? '#f6eedb' : '#3a2c1c') + '" stroke="#3a2c1c" stroke-width=".8"/>';
+    var lab = len >= 1000 ? (len / 1000) + ' км' : len + ' м';
+    el.innerHTML = '<p class="pm-scale-l">0 — ' + lab + '</p><svg width="' + (w + 2).toFixed(0) + '" height="' + (h + 2) + '" viewBox="-1 -1 ' + (w + 2).toFixed(1) + ' ' + (h + 2) + '">' + s + '</svg>';
+}
+
+/* ── картка ── */
+var card = $('pmCard');
+function openCard(kind, html) { $('pmCardK').textContent = kind; $('pmCardB').innerHTML = html; card.classList.add('is-open'); card.setAttribute('aria-hidden', 'false'); }
+function closeCard() { card.classList.remove('is-open'); card.setAttribute('aria-hidden', 'true'); }
+$('pmCardX').addEventListener('click', closeCard);
+map.on('click', closeCard);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCard(); });
+
+function namesDl(p) {
+    var rows = '';
+    ['pre1919', 'pl', 'ussr', 'now'].forEach(function (k) {
+        var n = nameIn(p, k);
+        rows += '<dt>' + PERIODS[k][0].toUpperCase() + PERIODS[k].slice(1) + '</dt><dd' + (n ? '' : ' class="is-unk"') + '>' + (n ? esc(n) : 'назва невідома') + '</dd>';
+    });
+    if (p.jewish) rows += '<dt>План з пам\'яті</dt><dd>' + esc(p.jewish) + '</dd>';
+    return '<dl>' + rows + '</dl>';
+}
+function showStreet(p) {
+    var n = nameIn(p, state.period) || nameIn(p, 'now') || 'Вулиця';
+    var notes = [];
+    if (p.old_note) notes.push(p.old_note[0].toUpperCase() + p.old_note.slice(1) + '.');
+    if (p.jewish_note) notes.push('План з пам\'яті: ' + p.jewish_note + '.');
+    openCard('Вулиця', '<h2>' + esc(n) + '</h2>' + namesDl(p) + notes.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
+        '<p>Назви за періодами заповнено лише там, де їх відомо. Сучасну назву визначено за збігом з OpenStreetMap.</p>');
+}
+function showBuilding(p) {
+    var st = p.street && STREET[p.street];
+    var h = '<h2>' + esc(p.special ? p.special : 'Будинок') + '</h2><dl>' +
+        '<dt>Розмір</dt><dd>' + String(p.length_m).replace('.', ',') + ' × ' + String(p.width_m).replace('.', ',') + ' м</dd>' +
+        '<dt>Площа</dt><dd>' + Math.round(p.area_m2) + ' м²</dd>' +
+        '<dt>Походження</dt><dd>' + esc(ORIGIN[p.origin] || p.origin) + '</dd>';
+    if (p.origin.indexOf('за аерофото') === 0) {
+        var m = /([\d.]+)\s*$/.exec(p.confidence || ''), v = m ? m[1].replace('.', ',') : '';
+        h += '<dt>Перевірка</dt><dd>' + (p.origin.indexOf('шаблон') > 0 ? 'схожість на типовий будинок: ' : 'ймовірність даху: ') + esc(v) + '</dd>';
+    }
+    h += '</dl>';
+    if (st && ['pre1919', 'pl', 'ussr', 'now'].some(function (k) { return nameIn(st, k); })) h += '<p style="margin-top:1rem"><b>Вулиця поруч</b></p>' + namesDl(st);
+    if (p.origin.indexOf('за аерофото') === 0) h += '<p>Цей будинок не обведено на плані: його знайдено на аерофотознімку автоматично. Розмір і положення приблизні.</p>';
+    openCard('Будинок', h);
+}
+function showMemory(p) {
+    openCard('План з пам\'яті', '<h2>' + esc(p.name) + '</h2><dl><dt>Довіра</dt><dd><span class="pm-conf">' + esc(p.confidence) + '</span></dd><dt>Джерело</dt><dd>' + esc(p.source) + '</dd></dl>' +
+        (p.note ? '<p>' + esc(p.note[0].toUpperCase() + p.note.slice(1)) + '.</p>' : '') +
+        '<p>План з пам\'яті схематичний і не має масштабу. Положення перенесено за розташуванням кварталів і перехресть, тому воно орієнтовне.</p>');
+}
+
+/* ── панель: періоди назв ── */
+var seg = $('pmPeriods');
+function setPeriod(per) {
+    state.period = per;
+    try { localStorage.setItem('pm-period', per); } catch (e) {}
+    seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === per ? 'true' : 'false'); });
+    var n = countNamed(per), all = countNamed('now');
+    $('pmPerNote').textContent = per === 'now' ? 'Сучасні назви ' + n + ' вулиць, що є на плані.' : 'Відомо ' + n + ' з ' + all + ' назв. Решта вулиць — без підпису; при наведенні: «назва невідома».';
+    buildLabels();
+}
+seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setPeriod(b.dataset.p); });
+
+/* ── панель: шари ── */
+var TOG = {
+    buildings: LAY.buildings, plots: LAY.plots, fields: L.layerGroup([LAY.fields, LAY.meadows, LAY.trees]), water: LAY.water,
+    rail: LAY.rail, memory: LAY.memory, ghetto: LAY.ghetto, religious: rel
+};
+document.querySelectorAll('[data-lay]').forEach(function (inp) {
+    var k = inp.dataset.lay;
+    function apply() {
+        if (k === 'labels') { mapEl.classList.toggle('no-labels', !inp.checked); return; }
+        if (k === 'photo') { if (inp.checked) photo.addTo(map); else map.removeLayer(photo); $('pmPhotoR').hidden = !inp.checked; return; }
+        if (k === 'osm') { if (inp.checked) osm.addTo(map); else map.removeLayer(osm); return; }
+        if (k === 'markphoto') { markPhoto = inp.checked; bLayer.setStyle(bStyle); return; }
+        var lay = TOG[k]; if (!lay) return;
+        if (inp.checked) lay.addTo(map); else map.removeLayer(lay);
+    }
+    inp.addEventListener('change', apply); apply();
+});
+$('pmPhotoOp').addEventListener('input', function () { photo.setOpacity(this.value / 100); $('pmPhotoV').textContent = this.value + '%'; });
+
+/* мобільна панель */
+var panel = $('pmPanel');
+$('pmTog').addEventListener('click', function () { var o = panel.classList.toggle('is-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+
+/* ── старт ── */
+map.fitBounds([[51.5626, 26.5585], [51.5812, 26.5755]]);
+setPeriod(state.period);
+onZoom();
+window.PM_MAP = map;
+})();
