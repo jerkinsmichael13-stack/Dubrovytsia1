@@ -102,7 +102,11 @@ var roads = L.layerGroup([
     L.geoJSON(D.fieldpaths, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#a38d66', weight: 0.8, fillColor: '#f3e9d0', fillOpacity: 1, lineJoin: 'round' } }),
     L.geoJSON(D.streets, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#4a3826', weight: 1.4, fillColor: '#fcf7ea', fillOpacity: 1, lineJoin: 'round' } }),
     L.geoJSON(D.market, { pane: 'roads', renderer: R.roads, style: { color: '#4f3d29', weight: 1.2, fillColor: 'url(#pmCobble)', fillOpacity: 1 },
-        onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('rynok'); }); } })
+        onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('rynok'); }); } }),
+    L.geoJSON(D.park || { type: 'FeatureCollection', features: [] }, { pane: 'roads', renderer: R.roads, style: { color: '#6f7d4c', weight: 0.9, fillColor: 'url(#pmPark)', fillOpacity: 1 },
+        onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('park'); }); } }),
+    L.geoJSON(D.squares || { type: 'FeatureCollection', features: [] }, { pane: 'roads', renderer: R.roads, style: { color: '#4f3d29', weight: 1, fillColor: 'url(#pmCobble)', fillOpacity: 1 },
+        onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('plac'); }); } })
 ]).addTo(map);
 function railClick(e) { L.DomEvent.stop(e); showLandmark('zaliznytsia'); }
 LAY.rail = L.layerGroup([
@@ -137,12 +141,16 @@ var bLayer = gj(D.buildings, { pane: 'bld', renderer: R.bld, style: bStyle, onEa
     if (HOVER) {
         l.on('mouseover', function () { l.setStyle({ color: '#c9a227', weight: 2.2 }); l.bringToFront(); hoverLandmark(lmOfBuilding(f.properties.id), true); });
         l.on('mouseout', function () { bLayer.resetStyle(l); hoverLandmark(lmOfBuilding(f.properties.id), false); });
-        if (f.properties.special) l.bindTooltip(esc(f.properties.special), { sticky: true, className: 'pm-tip', direction: 'top', offset: [0, -8] });
+        var tk = (X.lm || {}) && Object.keys(X.lm || {}).filter(function (k) { return X.lm[k].b === f.properties.id; })[0];
+        if (f.properties.special || tk) l.bindTooltip(esc(tk ? X.lm[tk].t : f.properties.special), { sticky: true, className: 'pm-tip', direction: 'top', offset: [0, -8] });
     }
 } });
-var stalls = gj(D.halls, { pane: 'bld', renderer: R.bld, style: { fillColor: '#e2c27a', fillOpacity: 1, color: '#5a4020', weight: 1, dashArray: '3 2' },
-    onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('rynok'); }); } });
-LAY.buildings = L.layerGroup([bShadow, bLayer, stalls]);
+/* торгові гали: суцільні будівлі іншого тону, з тінню */
+var stallsShadow = gj(D.halls, { pane: 'bshadow', renderer: R.bshadow, interactive: false, style: { stroke: false, fillColor: '#3b2614', fillOpacity: 0.24 } });
+var stalls = gj(D.halls, { pane: 'bld', renderer: R.bld, style: { fillColor: '#d2ad74', fillOpacity: 1, color: '#5a3f1e', weight: 0.8 },
+    onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('rynok'); });
+        if (HOVER) l.bindTooltip('Торгова гала', { sticky: true, className: 'pm-tip', direction: 'top', offset: [0, -8] }); } });
+LAY.buildings = L.layerGroup([bShadow, stallsShadow, bLayer, stalls]);
 
 /* план з пам'яті й межа гетто */
 var MKIND = { 'ринок': ['#ecd79c', 0.55], 'крамниця': ['#7a5230', 0.85], 'сквер': ['#a3b783', 0.32], 'сад': ['#8fa96a', 0.16], 'будівля': ['#7d8cbd', 0.4] };
@@ -222,12 +230,19 @@ var hit = gj(D.street_lines, { pane: 'hit', renderer: R.hit, style: { color: '#0
         l.on('click', function (e) { L.DomEvent.stop(e); openStreet(groupOf(p.id).key, false); });
     } }).addTo(map);
 
-/* ══ Підписи ══ */
-var labHost = L.DomUtil.create('div', 'pm-labs', map.getPane('labels'));
+/* ══ Підписи (v10b) ══
+   Усе розміщення рахується в абсолютних пікселях світу (map.project) для кожного масштабу окремо й не залежить від того,
+   яка частина мапи на екрані: під час перетягування підписи не переставляються, а під час зміни масштабу кожен значок
+   лишається на своїй точці (центр будівлі або точка площі в координатах мапи). Підписи не притискаються до краю екрана.
+   Порядок: значки орієнтирів → підписи орієнтирів → вулиці (головні → звичайні → провулки) → річка й залізниці.
+   Те, що не вміщається без накладання, не показується (значок лишається). */
+var labHost = L.DomUtil.create('div', 'pm-labs', map.getPane('labels')), LAYOUT_R0 = L.point(0, 0);
 var mcv = document.createElement('canvas').getContext('2d');
-var CLS_BASE = { main: 14.5, ordinary: 12.5, road: 11.5, lane: 11 };
-var CLS_MINZ = { main: 14.75, ordinary: 15.5, road: 16.25, lane: 16.25 };
-function stFs(cls, z) { var b = CLS_BASE[cls] || 11; return Math.max(b - 3, Math.min(b + 5, b * Math.pow(2, (z - 17) * 0.38))); }
+var SERIF = '"Cormorant Garamond", Georgia, serif';
+var CLS_BASE = { main: 14, ordinary: 12.5, road: 11.5, lane: 11.5 };
+var CLS_MINZ = { main: 14.75, ordinary: 15.75, road: 16.5, lane: 16.5 };
+function stFs(cls, z) { var b = CLS_BASE[cls] || 11; return Math.max(b - 2.5, Math.min(b + 4, b * Math.pow(2, (z - 17) * 0.33))); }
+function stFont(cls, fs) { return (cls === 'main' ? '700 ' : cls === 'ordinary' ? '600 ' : 'italic 600 ') + fs.toFixed(2) + 'px ' + SERIF; }
 function textW(t, fs, ls, font) { mcv.font = font; return mcv.measureText(t).width + ls * (t.length - 1); }
 function chaikinPts(p) { if (p.length < 3) return p; var q = [p[0]]; for (var i = 0; i < p.length - 1; i++) { q.push(p[i].multiplyBy(0.75).add(p[i + 1].multiplyBy(0.25)), p[i].multiplyBy(0.25).add(p[i + 1].multiplyBy(0.75))); } q.push(p[p.length - 1]); return q; }
 function cum(p) { var c = [0]; for (var i = 1; i < p.length; i++) c.push(c[i - 1] + p[i].distanceTo(p[i - 1])); return c; }
@@ -235,25 +250,40 @@ function at(p, c, s) { for (var i = 1; i < p.length; i++) if (c[i] >= s) { var t
 function sub(p, c, s0, s1) { var out = [at(p, c, s0)]; for (var i = 1; i < p.length - 1; i++) if (c[i] > s0 && c[i] < s1) out.push(p[i]); out.push(at(p, c, s1)); return out; }
 function maxTurn(pts) { var m = 0, a0 = null; for (var i = 1; i < pts.length; i++) { var d = pts[i].subtract(pts[i - 1]); if (d.x * d.x + d.y * d.y < 1) continue; var a = Math.atan2(d.y, d.x); if (a0 !== null) { var t = Math.abs(((a - a0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI); m = Math.max(m, t); } a0 = a; } return m; }
 function pathD(pts) { return 'M' + pts.map(function (q) { return q.x.toFixed(1) + ' ' + q.y.toFixed(1); }).join('L'); }
-var placed = [];   // прямокутники {x0,y0,x1,y1}
-function boxHit(b) { for (var i = 0; i < placed.length; i++) { var q = placed[i]; if (b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0) return true; } return false; }
-function samplesHit(samp, r) { for (var k = 0; k < samp.length; k++) if (boxHit({ x0: samp[k].x - r, y0: samp[k].y - r, x1: samp[k].x + r, y1: samp[k].y + r })) return true; return false; }
-function addSamples(samp, r) { samp.forEach(function (s) { placed.push({ x0: s.x - r, y0: s.y - r, x1: s.x + r, y1: s.y + r }); }); }
-function inRect(q, rect) { return q.x > rect[0] && q.x < rect[2] && q.y > rect[1] && q.y < rect[3]; }
 
-/* будинки на екрані (для підписів орієнтирів: не лягати на дахи й ряди) */
-var bldBoxes = [];
-function collectBld() {
-    bldBoxes = []; var b = map.getBounds().pad(0.1);
+/* просторова сітка зайнятих прямокутників (у пікселях шару) */
+var GRID = 48, occ = null;
+function occReset() { occ = { cells: {}, list: [] }; }
+function occKeys(b, fn) { if (!(isFinite(b.x0) && isFinite(b.x1) && isFinite(b.y0) && isFinite(b.y1)) || (b.x1 - b.x0) > GRID * 200 || (b.y1 - b.y0) > GRID * 200) return; for (var gx = Math.floor(b.x0 / GRID); gx <= Math.floor(b.x1 / GRID); gx++) for (var gy = Math.floor(b.y0 / GRID); gy <= Math.floor(b.y1 / GRID); gy++) fn(gx + ':' + gy); }
+function occHit(b) { var hit = false; occKeys(b, function (k) { if (hit) return; var c = occ.cells[k]; if (c) for (var i = 0; i < c.length; i++) { var q = c[i]; if (b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0) { hit = true; return; } } }); return hit; }
+function occAdd(b, tag) { b.tag = tag; occ.list.push(b); occKeys(b, function (k) { (occ.cells[k] = occ.cells[k] || []).push(b); }); }
+
+/* будинки в пікселях шару (для підписів орієнтирів: менше лягати на дахи) */
+function fBounds(f) { return f._bb || (f._bb = L.geoJSON(f).getBounds()); }
+function centroidLL(f) {
+    if (f._ctr) return f._ctr;
+    // центр ваги контуру (координати відносно першої вершини, щоб не втрачати точність)
+    var g = f.geometry, ring = (g.type === 'Polygon' ? g.coordinates : g.coordinates[0])[0], ox = ring[0][0], oy = ring[0][1], A = 0, cx = 0, cy = 0;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var x0 = ring[j][0] - ox, y0 = ring[j][1] - oy, x1 = ring[i][0] - ox, y1 = ring[i][1] - oy, cr = x0 * y1 - x1 * y0; A += cr; cx += (x0 + x1) * cr; cy += (y0 + y1) * cr; }
+    f._ctr = Math.abs(A) > 1e-14 ? L.latLng(oy + cy / (3 * A), ox + cx / (3 * A)) : fBounds(f).getCenter();
+    return f._ctr;
+}
+var bldIndex = null;
+function buildBldIndex() {
+    bldIndex = { cells: {} };
     (D.buildings.features || []).concat(D.halls.features || []).forEach(function (f) {
-        var bb = f._bb || (f._bb = L.geoJSON(f).getBounds()); if (!b.intersects(bb)) return;
-        var a = map.latLngToContainerPoint(bb.getNorthWest()), c = map.latLngToContainerPoint(bb.getSouthEast());
-        bldBoxes.push([a.x, a.y, c.x, c.y, f.properties && f.properties.id]);
+        var bb = fBounds(f); f._llb = [bb.getSouth(), bb.getWest(), bb.getNorth(), bb.getEast()];
+        var k = Math.floor(bb.getCenter().lat * 2000) + ':' + Math.floor(bb.getCenter().lng * 1300);
+        (bldIndex.cells[k] = bldIndex.cells[k] || []).push(f);
     });
 }
-function bldOverlap(x0, y0, x1, y1) {
-    var s = 0;
-    for (var i = 0; i < bldBoxes.length; i++) { var q = bldBoxes[i]; var w = Math.min(x1, q[2]) - Math.max(x0, q[0]), h = Math.min(y1, q[3]) - Math.max(y0, q[1]); if (w > 0 && h > 0) s += w * h; }
+function bldOverlapLayer(b) {
+    // площа перетину прямокутника (пікселі шару) з рамками будинків
+    var z = map.getZoom(), R0 = LAYOUT_R0, nw = map.unproject([b.x0 + R0.x, b.y0 + R0.y], z), se = map.unproject([b.x1 + R0.x, b.y1 + R0.y], z), s = 0;
+    for (var la = Math.floor(se.lat * 2000) - 1; la <= Math.floor(nw.lat * 2000) + 1; la++) for (var ln = Math.floor(nw.lng * 1300) - 1; ln <= Math.floor(se.lng * 1300) + 1; ln++) {
+        var c = bldIndex.cells[la + ':' + ln]; if (!c) continue;
+        c.forEach(function (f) { var a = map.project([f._llb[2], f._llb[1]], z).subtract(R0), d = map.project([f._llb[0], f._llb[3]], z).subtract(R0); var w = Math.min(b.x1, d.x) - Math.max(b.x0, a.x), h = Math.min(b.y1, d.y) - Math.max(b.y0, a.y); if (w > 0 && h > 0) s += w * h; });
+    }
     return s;
 }
 
@@ -265,196 +295,233 @@ var ICON = {
     market: '<path d="M2.6 7h10.8l-1.3-3.2H3.9z" stroke-width="1.1"/><path d="M4 7v6.2h8V7M6.8 13.2v-3.2h2.4v3.2" stroke-width="1.1"/>',
     stone: '<path d="M5 13.4V7.6a3 3 0 0 1 6 0v5.8z" stroke-width="1.2"/><path d="M3 13.6h10" stroke-width="1"/>',
     ccem: '<path d="M8 2.8v9M5.4 5.6h5.2" stroke-width="1.3"/><path d="M3 13.6h10" stroke-width="1"/>',
-    mound: '<path d="M2 12.6 8 4.6l6 8z" stroke-width="1.2"/><path d="M5 12.6l1.4-2M8 12.6V10M11 12.6l-1.4-2" stroke-width=".9"/>'
+    mound: '<path d="M2 12.6 8 4.6l6 8z" stroke-width="1.2"/><path d="M5 12.6l1.4-2M8 12.6V10M11 12.6l-1.4-2" stroke-width=".9"/>',
+    gate: '<path d="M3.5 13.5V6.5a4.5 4.5 0 0 1 9 0v7M3.5 13.5h9M8 2v9.5" stroke-width="1.1"/>',
+    camera: '<path d="M2.5 5.5h2.6l1.2-1.8h3.4l1.2 1.8h2.6v7.2h-11z" stroke-width="1.1"/><circle cx="8" cy="9" r="2.1" stroke-width="1.1"/>'
 };
 function iconSvg(k, x, y, s) {
     return '<g class="pm-ic" transform="translate(' + (x - s / 2).toFixed(1) + ' ' + (y - s / 2).toFixed(1) + ') scale(' + (s / 16).toFixed(3) + ')">' +
         '<circle cx="8" cy="8" r="7.6" class="pm-ic-bg"/>' + ICON[k] + '</g>';
 }
 
-/* орієнтири: ключ картки → що показувати */
-var LMK_BY_NAME = { 'Костел': 'kostel', 'Церква Різдва Богородиці': 'rizdva', 'Миколаївська церква': 'mykolai', 'Велика синагога': 'synagoga', 'Школа № 1': 'shkola', 'Ринок': 'rynok', 'Замкова гора': 'zamkova' };
+/* орієнтири: ключ картки, значок, з якого масштабу значок і з якого підпис */
+var LMK_BY_NAME = { 'Костел': 'kostel', 'Церква Різдва Богородиці': 'rizdva', 'Миколаївська церква': 'mykolai', 'Велика синагога': 'synagoga', 'Школа № 1': 'shkola', 'Ринок': 'rynok', 'Замкова гора': 'zamkova',
+    'Православне кладовище': 'cem_orth', 'Католицьке кладовище': 'cem_cath', 'Площа св. Яна': 'plac', 'Парк': 'park' };
 var LM_ICON = { kostel: 'cross', rizdva: 'cross', mykolai: 'cross', synagoga: 'syn', shkola: 'book', rynok: 'market', zamkova: 'mound' };
 var BLD_LM = {};
 Object.keys(X.lm || {}).forEach(function (k) { if (X.lm[k].b) BLD_LM[X.lm[k].b] = k; });
 function lmOfBuilding(id) { return BLD_LM[id] || null; }
 var MARKET_POLY = (D.market.features || [])[0];
-function hoverLandmark(k, on) { if (!k) return; var el = labHost.querySelector('[data-lm="' + k + '"]'); if (el) el.classList.toggle('is-hot', !!on); }
+function hoverLandmark(k, on) { if (!k) return; [].forEach.call(labHost.querySelectorAll('[data-lm="' + k + '"]'), function (el) { el.classList.toggle('is-hot', !!on); }); }
+var BFEAT = {}; (D.buildings.features || []).forEach(function (f) { BFEAT[f.properties.id] = f; });
 
 function landmarkList() {
     var out = [];
     (D.landmarks || []).forEach(function (m) {
-        var key = LMK_BY_NAME[m.t] || null, ic = key ? LM_ICON[key] : null, minz = 16;
-        if (m.k === 'rel' && key) minz = key === 'synagoga' || key === 'kostel' ? 15.25 : 15.5;
-        if (/кладовище/.test(m.t)) { ic = /єврейськ/.test(m.t) ? 'stone' : 'ccem'; minz = 15.75; }
-        if (m.k === 'mound') minz = 15.5;
-        if (m.k === 'square') minz = 15.5;
-        if (m.t === 'Дім священника') { ic = null; minz = 17; }
-        out.push({ t: m.t, key: key, ic: ic, lat: m.lat, lng: m.lng, k: m.k, minz: minz, bid: key && X.lm[key] ? X.lm[key].b : null, rel: m.t });
+        var key = LMK_BY_NAME[m.t] || null, it = { t: m.t, key: key, ic: key ? LM_ICON[key] || null : null, pinZ: 15.5, txtZ: 16, kind: 'pin', pr: 50 };
+        var bid = key && X.lm[key] ? X.lm[key].b : null, bf = bid && BFEAT[bid];
+        it.bf = bf || null;
+        it.ll = bf ? centroidLL(bf) : L.latLng(m.lat, m.lng);
+        if (key === 'kostel' || key === 'synagoga') { it.pinZ = 15; it.txtZ = 15.5; it.pr = 95; }
+        else if (key === 'rizdva' || key === 'mykolai') { it.pinZ = 15.25; it.txtZ = 16; it.pr = 90; }
+        else if (key === 'shkola') { it.pinZ = 15.5; it.txtZ = 16.25; it.pr = 80; }
+        if (m.t === 'Дім священника') { it.kind = 'pin'; it.ic = null; it.pinZ = 99; it.txtZ = 17.5; it.pr = 20; it.small = 1; }
+        if (/єврейське кладовище/.test(m.t)) { it.kind = 'area'; it.ic = 'stone'; it.txtZ = 15.75; it.pr = 60; }
+        if (m.k === 'cem') { it.kind = 'area'; it.ic = 'ccem'; it.txtZ = 16.25; it.pr = 60; }
+        if (m.k === 'mound') { it.kind = 'area'; it.ic = 'mound'; it.txtZ = 15.5; it.pr = 70; }
+        if (m.k === 'square') { it.kind = 'square'; it.ic = 'market'; it.txtZ = 15.25; it.pr = 100; }
+        if (m.k === 'plac') { it.kind = 'area'; it.ic = null; it.txtZ = 17; it.pr = 55; it.cls = 'pm-ar pm-ar-plac'; }
+        if (m.k === 'park') { it.kind = 'area'; it.ic = null; it.txtZ = 17; it.pr = 45; it.cls = 'pm-ar pm-ar-park'; }
+        out.push(it);
     });
-    return out;
+    // позначки кладовища (точки з даних)
+    ((D.cem_points || {}).features || []).forEach(function (f) {
+        var c = f.geometry.coordinates, gate = f.properties.kind === 'gate';
+        out.push({ t: gate ? 'Брама' : 'Фото похорону', key: gate ? 'cem_gate' : 'cem_photo', ic: gate ? 'gate' : 'camera', ll: L.latLng(c[1], c[0]), kind: 'pin', pinZ: 17, txtZ: 18, pr: 30, small: 1 });
+    });
+    // номери з плану-спогаду ринку: невеликий кружок з номером у центрі будинку, з z17,75; назва — у картці й підказці
+    Object.keys(BFEAT).forEach(function (id) {
+        var p = BFEAT[id].properties; if (!p.num) return;
+        out.push({ t: p.num, key: BLD_LM[id] || null, ll: centroidLL(BFEAT[id]), kind: 'num', pinZ: 17.75, txtZ: 99, pr: 25, bf: BFEAT[id] });
+    });
+    return out.sort(function (a, b) { return b.pr - a.pr; });
 }
 var LMKS = landmarkList();
-function insideMarket(bx) {
-    if (!MARKET_POLY) return true;
-    var ring = MARKET_POLY.geometry.coordinates[0].map(function (c) { return map.latLngToContainerPoint([c[1], c[0]]); });
-    function inside(x, y) { var c = false; for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var a = ring[i], b = ring[j]; if (((a.y > y) !== (b.y > y)) && (x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x)) c = !c; } return c; }
-    return inside(bx.x0, bx.y0) && inside(bx.x1, bx.y0) && inside(bx.x0, bx.y1) && inside(bx.x1, bx.y1);
-}
-function placeLandmark(m, z, rect, out) {
-    var sq = m.k === 'square';
-    var fs = sq ? Math.max(13, Math.min(21, 15 * Math.pow(2, (z - 17) * 0.4))) : Math.max(11.5, Math.min(17, 13 * Math.pow(2, (z - 17) * 0.3)));
-    var font = (sq ? '600 ' : 'italic 600 ') + fs + 'px "Cormorant Garamond", Georgia, serif';
-    var ls = sq ? fs * 0.12 : 0, txt = sq ? m.t.toUpperCase() : m.t;
-    var w = textW(txt, fs, ls, font), h = fs * 1.05, isz = m.ic ? Math.round(fs * 1.25) : 0, gap = m.ic ? 4 : 0, W = w + isz + gap;
-    var b0, f = m.bid && BLD[m.bid] ? BLD[m.bid].feature : null;
-    if (f) { var bb = f._bb || (f._bb = L.geoJSON(f).getBounds()); var a = map.latLngToContainerPoint(bb.getNorthWest()), c = map.latLngToContainerPoint(bb.getSouthEast()); b0 = [a.x, a.y, c.x, c.y]; }
-    else { var p = map.latLngToContainerPoint([m.lat, m.lng]); b0 = [p.x, p.y, p.x, p.y]; }
-    var cx = (b0[0] + b0[2]) / 2, cy = (b0[1] + b0[3]) / 2, hw = (b0[2] - b0[0]) / 2, hh = (b0[3] - b0[1]) / 2, C = [];
-    if (sq && MARKET_POLY) {
-        var mb = MARKET_POLY._bb || (MARKET_POLY._bb = L.geoJSON(MARKET_POLY).getBounds());
-        var A = map.latLngToContainerPoint(mb.getNorthWest()), Bp = map.latLngToContainerPoint(mb.getSouthEast()), mc = map.latLngToContainerPoint(mb.getCenter());
-        for (var gx = 0; gx <= 10; gx++) for (var gy = 0; gy <= 10; gy++) C.push([A.x + (Bp.x - A.x) * gx / 10, A.y + (Bp.y - A.y) * gy / 10]);
-        C.sort(function (u, v) { return Math.hypot(u[0] - mc.x, u[1] - mc.y) - Math.hypot(v[0] - mc.x, v[1] - mc.y); });
-    } else if (f) {
-        var dx = hw + W / 2 + 6, dy = hh + h / 2 + 5;
-        // кільця позицій довкола будівлі: спершу впритул, далі ширше; обирається перша, що не лягає на дахи
-        [1, 1.35, 1.75, 2.2].forEach(function (sc) { for (var a = 0; a < 12; a++) { var t = a * Math.PI / 6; C.push([cx + Math.cos(t) * dx * sc, cy + Math.sin(t) * dy * sc]); } });
-    } else C = [[cx, cy], [cx, cy - h * 1.3], [cx, cy + h * 1.3], [cx + W * 0.4, cy], [cx - W * 0.4, cy], [cx + W * 0.6, cy - h * 1.3], [cx - W * 0.6, cy + h * 1.3]];
-    var best = null;
-    for (var k = 0; k < C.length; k++) {
-        var mg = sq ? 4 : 2, x0 = C[k][0] - W / 2, y0 = C[k][1] - h / 2;
-        // на великому масштабі будівля займає пів екрана: позицію притискаємо до краю видимої частини, а не відкидаємо
-        x0 = Math.max(rect[0] + mg + 1, Math.min(rect[2] - W - mg - 1, x0)); y0 = Math.max(rect[1] + mg, Math.min(rect[3] - h - mg, y0));
-        var bx = { x0: x0 - mg, y0: y0 - mg / 2, x1: x0 + W + mg, y1: y0 + h + mg / 2 };
-        if (bx.x0 < rect[0] || bx.x1 > rect[2] || bx.y0 < rect[1] || bx.y1 > rect[3]) continue;
-        if (Math.hypot(x0 + W / 2 - cx, y0 + h / 2 - cy) > Math.max(220, hw + hh + W)) continue;   // не відносити підпис далеко від свого об'єкта
-        if (boxHit(bx)) continue;
-        var ov = bldOverlap(bx.x0, bx.y0, bx.x1, bx.y1);
-        if (sq && !insideMarket(bx)) ov += 1e5;
-        var sc = ov * 10 + k * (sq ? 0.2 : 1);
-        if (!best || sc < best.sc) best = { sc: sc, x0: x0, y0: y0, bx: bx };
-        if (ov === 0) break;
+function lmTitle(it) { var M = it.key && X.lm[it.key]; return M ? M.t : it.t; }
+
+var layoutCache = {}, LAYOUT = null;
+function layoutKey() { return map.getZoom() + '|' + state.period + '|' + (mapEl.classList.contains('no-labels') ? 0 : 1); }
+function computeLayout() {
+    var z = map.getZoom(), items = [];
+    occReset();
+    if (!bldIndex) buildBldIndex();
+    if (mapEl.classList.contains('no-labels')) return { z: z, items: items, r0: L.point(0, 0) };
+    // абсолютні пікселі світу на цьому масштабі (не залежать від початку координат шару, який Leaflet переносить при стрибках)
+    var R0 = map.project(L.latLng(fb[1][0], fb[0][1]), z).round();   // опорна точка шару підписів (північно-західний кут аркуша): малі числа в SVG
+    LAYOUT_R0 = R0;
+    function lp(ll) { return map.project(ll, z).subtract(R0); }
+    // 1) значки (на точці прив'язки, ніколи не зсуваються)
+    var pins = [];
+    LMKS.forEach(function (m) {
+        if (m.kind === 'pin' && m.ic && z >= m.pinZ) {
+            var s = m.small ? 15 : Math.round(Math.max(15, Math.min(20, 16 * Math.pow(2, (z - 16) * 0.25)))), p = lp(m.ll);
+            var b = { x0: p.x - s / 2 - 1, y0: p.y - s / 2 - 1, x1: p.x + s / 2 + 1, y1: p.y + s / 2 + 1 };
+            occAdd(b, 'pin');
+            pins.push({ m: m, p: p, s: s });
+            items.push({ kind: 'pin', key: m.key, t: m.t, x: p.x, y: p.y, b: b, svg: '<g class="pm-lmk pm-pin' + (m.key ? ' is-link' : '') + '"' + (m.key ? ' data-lm="' + m.key + '"' : '') + ' data-pin="' + esc(m.t) + '"><title>' + esc(lmTitle(m)) + '</title>' + iconSvg(m.ic, p.x, p.y, s) + '</g>' });
+        } else if (m.kind === 'num' && z >= m.pinZ) {
+            var r = 7.5, p2 = lp(m.ll), b2 = { x0: p2.x - r - 1, y0: p2.y - r - 1, x1: p2.x + r + 1, y1: p2.y + r + 1 };
+            if (occHit(b2)) return;
+            occAdd(b2, 'num');
+            items.push({ kind: 'pin', key: m.key, t: m.t, x: p2.x, y: p2.y, b: b2, svg: '<g class="pm-lmk pm-num' + (m.key ? ' is-link' : '') + '"' + (m.key ? ' data-lm="' + m.key + '"' : '') + ' data-pin="' + esc(m.t) + '"><title>' + esc(lmTitle(m)) + '</title><circle cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) + '" r="' + r + '"/><text class="pm-numt" x="' + p2.x.toFixed(1) + '" y="' + p2.y.toFixed(1) + '" dy="3.4">' + esc(m.t) + '</text></g>' });
+        }
+    });
+    // 2) підписи орієнтирів: поруч зі своїм значком / будівлею (праворуч, ліворуч, нижче, вище) або в точці площі
+    LMKS.forEach(function (m) {
+        if (z < m.txtZ || m.kind === 'num') return;
+        var sq = m.kind === 'square', area = m.kind === 'area';
+        var fs = sq ? Math.max(13, Math.min(20, 14.5 * Math.pow(2, (z - 17) * 0.35))) : area ? Math.max(11.5, Math.min(16, 12.5 * Math.pow(2, (z - 17) * 0.3))) : Math.max(12, Math.min(17, 13.5 * Math.pow(2, (z - 17) * 0.3)));
+        if (m.small) fs = Math.max(11, Math.min(13.5, 11.5 * Math.pow(2, (z - 17) * 0.3)));
+        var font = (sq ? '600 ' : 'italic 600 ') + fs.toFixed(2) + 'px ' + SERIF, ls = sq ? fs * 0.14 : 0, txt = sq ? m.t.toUpperCase() : m.t;
+        var w = textW(txt, fs, ls, font), h = fs * 1.1, p = lp(m.ll), cands = [], gap = 4;
+        if (m.kind === 'pin') {
+            var s = m.ic ? (m.small ? 15 : Math.round(Math.max(15, Math.min(20, 16 * Math.pow(2, (z - 16) * 0.25))))) : 0;
+            var bx = [p.x, p.y, p.x, p.y];
+            if (m.bf) { var bb = fBounds(m.bf), a = lp(bb.getNorthWest()), c = lp(bb.getSouthEast()); bx = [a.x, a.y, c.x, c.y]; }
+            var rx = Math.max(bx[2], p.x + s / 2) + gap, lx = Math.min(bx[0], p.x - s / 2) - gap - w, by = Math.max(bx[3], p.y + s / 2) + gap, ty = Math.min(bx[1], p.y - s / 2) - gap - h;
+            cands = [[rx, p.y - h / 2], [lx, p.y - h / 2], [p.x - w / 2, by], [p.x - w / 2, ty]];
+        } else {
+            var isz = m.ic ? Math.round(fs * 1.2) : 0, W = w + (isz ? isz + 4 : 0);
+            cands = [[p.x - W / 2, p.y - h / 2]]; w = W;
+        }
+        var best = null;
+        for (var k = 0; k < cands.length; k++) {
+            var b = { x0: cands[k][0] - 2, y0: cands[k][1], x1: cands[k][0] + w + 2, y1: cands[k][1] + h };
+            if (occHit(b)) continue;
+            var ov = sq || area ? 0 : bldOverlapLayer(b), sc = ov + k * 30;
+            if (!best || sc < best.sc) best = { sc: sc, b: b, x: cands[k][0], y: cands[k][1] };
+            if (ov === 0) break;
+        }
+        if (!best) return;
+        occAdd(best.b, 'lm');
+        var ty2 = best.y + h / 2, svg = '<g class="pm-lmk' + (m.key ? ' is-link' : '') + '"' + (m.key ? ' data-lm="' + m.key + '"' : '') + '>';
+        var tx = best.x;
+        if (m.kind !== 'pin' && m.ic) { var isz2 = Math.round(fs * 1.2); svg += iconSvg(m.ic, best.x + isz2 / 2, ty2, isz2); tx += isz2 + 4; }
+        svg += '<text class="' + (sq ? 'pm-sq' : m.cls ? m.cls : m.small ? 'pm-pl pm-pl-s' : 'pm-pl') + '" x="' + tx.toFixed(1) + '" y="' + ty2.toFixed(1) + '" dy="' + (fs * 0.33).toFixed(1) + '" style="font-size:' + fs.toFixed(1) + 'px' + (ls ? ';letter-spacing:' + ls.toFixed(2) + 'px' : '') + '">' + esc(txt) + '</text></g>';
+        items.push({ kind: 'lm', key: m.key, t: m.t, b: best.b, svg: svg });
+    });
+    // 3) мости — щоб назва річки не лягала на них
+    (D.bridges.features || []).forEach(function (f) {
+        var cs = f.geometry.coordinates[0].map(function (c) { return lp([c[1], c[0]]); }), xs = cs.map(function (q) { return q.x; }), ys = cs.map(function (q) { return q.y; });
+        occAdd({ x0: Math.min.apply(0, xs) - 4, y0: Math.min.apply(0, ys) - 4, x1: Math.max.apply(0, xs) + 4, y1: Math.max.apply(0, ys) + 4 }, 'bridge');
+    });
+    // 4) вулиці
+    var groups = {};
+    (D.street_lines.features || []).forEach(function (f) {
+        var p = f.properties, n = nameIn(p, state.period); if (!n) return;
+        n = cleanName(n);
+        var g = groups[n] || (groups[n] = { cls: p.cls, lines: [] });
+        if (p.cls === 'main') g.cls = 'main'; else if (p.cls === 'ordinary' && g.cls !== 'main') g.cls = 'ordinary';
+        g.lines.push(f);
+    });
+    var order = { main: 0, ordinary: 1, road: 2, lane: 3 };
+    Object.keys(groups).sort(function (a, b) { return (order[groups[a].cls] - order[groups[b].cls]) || a.localeCompare(b); }).forEach(function (n) {
+        var g = groups[n]; if (z < (CLS_MINZ[g.cls] || 16.5)) return;
+        var fs = stFs(g.cls, z), isMain = g.cls === 'main', txt = isMain ? n.toUpperCase() : n, ls = isMain ? fs * 0.08 : 0.2, font = stFont(g.cls, fs);
+        var lines = g.lines.map(function (f) { var pts = f.geometry.coordinates.map(function (c) { return lp([c[1], c[0]]); }); return { f: f, pts: pts, len: cum(pts).pop() }; });
+        lines.sort(function (a, b) { return (b.len - a.len) || (a.f.properties.id < b.f.properties.id ? -1 : 1); });
+        var used = [], gap = Math.max(560, fs * 40), got = 0;
+        lines.forEach(function (l) { if (l.len > 20) got += lineLabel(l.pts, X.jx[l.f.properties.id], txt, fs, ls, font, 'pm-st pm-st-' + g.cls, gap, items, used, n); });
+        if (!got && isMain) {   // у щільній сітці — рядковими літерами
+            lines.forEach(function (l) { if (l.len > 20) got += lineLabel(l.pts, X.jx[l.f.properties.id], n, fs, 0.2, font, 'pm-st pm-st-' + g.cls, gap, items, used, n); });
+        }
+    });
+    // 5) річка й залізниці
+    if (z >= 14) (D.river_line.features || []).forEach(function (f) {
+        var fs = Math.max(15, Math.min(24, 17 * Math.pow(2, (z - 16) * 0.3))), pts = f.geometry.coordinates.map(function (c) { return lp([c[1], c[0]]); });
+        lineLabel(pts, null, 'Горинь', fs, fs * 0.3, 'italic 500 ' + fs + 'px ' + SERIF, 'pm-river', 1100, items, [], 'Горинь');
+    });
+    if (z >= 16) {
+        var fsr = Math.max(11, Math.min(14, 11.5 * Math.pow(2, (z - 17) * 0.3))), fnt = 'italic 600 ' + fsr + 'px ' + SERIF;
+        (D.rail_narrow.features || []).forEach(function (f) { lineLabel(f.geometry.coordinates.map(function (c) { return lp([c[1], c[0]]); }), null, 'вузькоколійка', fsr, 0.3, fnt, 'pm-rl', 900, items, [], 'r1'); });
+        (D.rail_main.features || []).forEach(function (f) { lineLabel(f.geometry.coordinates.map(function (c) { return lp([c[1], c[0]]); }), null, 'залізниця Сарни — Лунінець', fsr, 0.3, fnt, 'pm-rl', 1100, items, [], 'r2'); });
     }
-    if (!best) return;
-    placed.push(best.bx);
-    var tx = best.x0 + isz + gap, ty = best.y0 + h / 2;
-    out.s += '<g class="pm-lmk' + (m.key ? ' is-link' : '') + '"' + (m.key ? ' data-lm="' + m.key + '"' : '') + '>' +
-        (m.ic ? iconSvg(m.ic, best.x0 + isz / 2, ty, isz) : '') +
-        '<text class="' + (sq ? 'pm-sq' : 'pm-pl') + '" x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" dy="' + (fs * 0.33).toFixed(1) + '" style="font-size:' + fs.toFixed(1) + 'px' + (ls ? ';letter-spacing:' + ls.toFixed(2) + 'px' : '') + '">' + esc(txt) + '</text></g>';
+    return { z: z, items: items, r0: R0 };
 }
 
-/* підпис уздовж лінії: лише між перехрестями, не через вулицю, ніколи не догори дриґом */
-function lineLabel(pts, jx, text, fs, ls, font, cls, rect, gapRepeat, out, used) {
+/* підпис уздовж лінії: лише між перехрестями, без зіткнень, ніколи не догори дриґом; позиція — середина відрізка між перехрестями */
+var lpN = 0;
+function lineLabel(pts, jx, text, fs, ls, font, cls, gapRepeat, items, used, name) {
     var p = chaikinPts(chaikinPts(pts)), c = cum(p), Lp = c[c.length - 1];
-    var need = textW(text, fs, ls, font) + fs * 0.9; if (Lp < need + 4) return 0;
+    var need = textW(text, fs, ls, font) + fs * 1.2; if (Lp < need + 4) return 0;
     var scale = jx ? Lp / jx[0] : 1, forb = [];
-    if (jx) jx[1].forEach(function (j) { if (!j[2] && j[1] < 6) return; var s = j[0] * scale, r = (j[1] + 3) * scale + fs * 0.3; forb.push([s - r, s + r]); });   // перехрестя блокують завжди; Т-примикання збоку — лише головної вулиці
-    forb.push([-1e9, fs * 0.4]); forb.push([Lp - fs * 0.4, 1e9]);
+    if (jx) jx[1].forEach(function (j) { if (!j[2] && j[1] < 6) return; var s = j[0] * scale, r = (j[1] + 4) * scale + fs * 0.4; forb.push([s - r, s + r]); });
+    forb.push([-1e9, fs * 0.5]); forb.push([Lp - fs * 0.5, 1e9]);
     forb.sort(function (a, b) { return a[0] - b[0]; });
     var segs = [], reach = -1e9;
     for (var i = 0; i < forb.length; i++) { if (i && forb[i][0] - reach >= need) segs.push([reach, forb[i][0]]); reach = Math.max(reach, forb[i][1]); }
-    segs.sort(function (u, v) { return (v[1] - v[0]) - (u[1] - u[0]); });
+    segs.sort(function (u, v) { return ((v[1] - v[0]) - (u[1] - u[0])) || (u[0] - v[0]); });
     var n = 0;
     for (var q = 0; q < segs.length; q++) {
         var s0 = segs[q][0], s1 = segs[q][1], mid = (s0 + s1) / 2, cand = [mid];
-        for (var d = fs; d < (s1 - s0 - need) / 2; d += fs) cand.push(mid - d, mid + d);
+        for (var d = fs * 1.5; d < (s1 - s0 - need) / 2; d += fs * 1.5) cand.push(mid - d, mid + d);
         var midPt = at(p, c, mid);
         if (used.some(function (u) { return Math.hypot(u.x - midPt.x, u.y - midPt.y) < gapRepeat; })) continue;
         for (var k = 0; k < cand.length; k++) {
             var s = cand[k], a0 = s - need / 2, a1 = s + need / 2;
             if (a0 < s0 || a1 > s1) continue;
-            var w = sub(p, c, a0, a1);
-            if (!w.every(function (pt) { return inRect(pt, rect); })) continue;
-            if (maxTurn(w) > 0.45) continue;
-            var cc = cum(w), tl = cc[cc.length - 1], samp = [];
-            for (var t = 0; t <= tl; t += fs * 0.55) samp.push(at(w, cc, t));
-            if (samplesHit(samp, fs * 0.5)) continue;
-            addSamples(samp, fs * 0.5);
+            var w = sub(p, c, a0 + fs * 0.3, a1 - fs * 0.3);
+            if (maxTurn(w) > 0.4) continue;
+            var cc = cum(w), tl = cc[cc.length - 1], samp = [], hb = fs * 0.52, ok = true;
+            for (var t = 0; t <= tl + 0.1; t += fs * 0.5) samp.push(at(w, cc, Math.min(t, tl)));
+            for (var e = 0; e < samp.length; e++) if (occHit({ x0: samp[e].x - hb, y0: samp[e].y - hb, x1: samp[e].x + hb, y1: samp[e].y + hb })) { ok = false; break; }
+            if (!ok) continue;
+            var xs = [], ys = [];
+            samp.forEach(function (sp) { occAdd({ x0: sp.x - hb, y0: sp.y - hb, x1: sp.x + hb, y1: sp.y + hb }, 'st'); xs.push(sp.x); ys.push(sp.y); });
             var dx = w[w.length - 1].x - w[0].x, dy = w[w.length - 1].y - w[0].y, ang = Math.atan2(dy, dx) * 180 / Math.PI;
-            if (dx < 0 || (ang > 78 && ang <= 90)) w = w.slice().reverse();
-            var id = 'lp' + out.n++;
-            out.s += '<path id="' + id + '" d="' + pathD(w) + '"/><text class="' + cls + '" style="font-size:' + fs.toFixed(1) + 'px;letter-spacing:' + ls.toFixed(2) + 'px" dy="' + (fs * 0.33).toFixed(1) + '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + esc(text) + '</textPath></text>';
+            if (dx < 0 || (ang > 80 && ang <= 90)) w = w.slice().reverse();
+            var id = 'lp' + (lpN++);
+            items.push({ kind: 'st', t: name, b: { x0: Math.min.apply(0, xs) - hb, y0: Math.min.apply(0, ys) - hb, x1: Math.max.apply(0, xs) + hb, y1: Math.max.apply(0, ys) + hb }, samp: samp.map(function (sp) { return [sp.x, sp.y]; }), hb: hb,
+                svg: '<path id="' + id + '" d="' + pathD(w) + '"/><text class="' + cls + '" style="font-size:' + fs.toFixed(1) + 'px;letter-spacing:' + ls.toFixed(2) + 'px" dy="' + (fs * 0.33).toFixed(1) + '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + esc(text) + '</textPath></text>' });
             used.push(at(p, c, s)); n++;
             break;
         }
     }
     return n;
 }
-function labelRect() {
-    var size = map.getSize(), padL = 12, panel = $('pmPanel'), r = mapEl.getBoundingClientRect(), padB = 12, padR = 12;
-    if (panel && !panel.offsetWidth) panel = null;
-    if (panel && window.innerWidth > 860) padL = panel.getBoundingClientRect().right - r.left + 10;
-    if (panel && window.innerWidth <= 860) padB = Math.max(12, r.bottom - panel.getBoundingClientRect().top + 8);
-    if (window.innerWidth > 860) padR = 64;
-    return [padL, 10, size.x - padR, size.y - padB];
-}
-function linePts(f) { return f.geometry.coordinates.map(function (c) { return map.latLngToContainerPoint([c[1], c[0]]); }); }
 function placeLabels() {
     if (!map._loaded) return;
-    var z = map.getZoom(), size = map.getSize(), rect = labelRect(), mr = mapEl.getBoundingClientRect();
-    L.DomUtil.setPosition(labHost, map.containerPointToLayerPoint([0, 0]));
-    placed = [];
-    ['.pm-cart', '.pm-card.is-open'].forEach(function (sel) {
-        var el = document.querySelector(sel); if (!el || !el.offsetWidth) return;
-        var r = el.getBoundingClientRect(); placed.push({ x0: r.left - mr.left - 6, y0: r.top - mr.top - 6, x1: r.right - mr.left + 6, y1: r.bottom - mr.top + 6 });
-    });
-    if (map.hasLayer(addrLayer)) [].forEach.call(document.querySelectorAll('.pm-adr span'), function (el) { var r = el.getBoundingClientRect(); placed.push({ x0: r.left - mr.left - 3, y0: r.top - mr.top - 3, x1: r.right - mr.left + 3, y1: r.bottom - mr.top + 3 }); });
-    collectBld();
-    var out = { s: '', n: 0 };
-    if (!mapEl.classList.contains('no-labels')) {
-        // 1) орієнтири зі значками
-        LMKS.forEach(function (m) { if (z >= m.minz) placeLandmark(m, z, rect, out); });
-        // 2) мости — щоб назва річки не лягала на них
-        (D.bridges.features || []).forEach(function (f) {
-            var cs = linePts({ geometry: { coordinates: f.geometry.coordinates[0] } }), xs = cs.map(function (q) { return q.x; }), ys = cs.map(function (q) { return q.y; });
-            placed.push({ x0: Math.min.apply(0, xs) - 4, y0: Math.min.apply(0, ys) - 4, x1: Math.max.apply(0, xs) + 4, y1: Math.max.apply(0, ys) + 4 });
-        });
-        // 3) вулиці: між перехрестями, від головних до провулків
-        var groups = {};
-        (D.street_lines.features || []).forEach(function (f) {
-            var p = f.properties, n = nameIn(p, state.period); if (!n) return;
-            if (z < (CLS_MINZ[p.cls] || 16)) return;
-            n = cleanName(n);
-            var g = groups[n] || (groups[n] = { cls: p.cls, lines: [] });
-            if (p.cls === 'main') g.cls = 'main';
-            g.lines.push(f);
-        });
-        var order = { main: 0, ordinary: 1, road: 2, lane: 3 };
-        Object.keys(groups).sort(function (a, b) { return (order[groups[a].cls] || 4) - (order[groups[b].cls] || 4); }).forEach(function (n) {
-            var g = groups[n], fs = stFs(g.cls, z), isMain = g.cls === 'main';
-            var txt = isMain ? n.toUpperCase() : n, ls = isMain ? fs * 0.05 : 0;
-            var font = (isMain ? '700 ' : '600 ') + fs + 'px "Cormorant Garamond", Georgia, serif';
-            var lines = g.lines.map(function (f) { var pts = linePts(f); return { f: f, pts: pts, len: cum(pts).pop() }; });
-            lines.sort(function (a, b) { return b.len - a.len; });
-            var used = [], gap = Math.max(430, fs * 32), got = 0;
-            lines.forEach(function (l) { if (l.len > 20) got += lineLabel(l.pts, X.jx[l.f.properties.id], txt, fs, ls, font, 'pm-st pm-st-' + g.cls, rect, gap, out, used); });
-            // у щільній сітці відрізки між перехрестями короткі: далі — рядковими літерами, потім трохи дрібніше
-            [[n, fs, 0], [n, Math.max(10, fs * 0.86), 0]].forEach(function (v) {
-                if (got) return;
-                var f2 = font.replace(/[\d.]+px/, v[1] + 'px');
-                lines.forEach(function (l) { if (l.len > 20) got += lineLabel(l.pts, X.jx[l.f.properties.id], v[0], v[1], v[2], f2, 'pm-st pm-st-' + g.cls, rect, gap, out, used); });
-            });
-        });
-        // 4) річка й залізниці
-        if (z >= 13.75) (D.river_line.features || []).forEach(function (f) {
-            var fs = Math.max(15, Math.min(26, 17 * Math.pow(2, (z - 16) * 0.35)));
-            lineLabel(linePts(f), null, 'Горинь', fs, fs * 0.3, 'italic 500 ' + fs + 'px "Cormorant Garamond", Georgia, serif', 'pm-river', rect, 900, out, []);
-        });
-        if (z >= 15.5) {
-            var fsr = Math.max(11, Math.min(15, 12 * Math.pow(2, (z - 17) * 0.3))), fnt = 'italic 600 ' + fsr + 'px "Cormorant Garamond", Georgia, serif';
-            (D.rail_narrow.features || []).forEach(function (f) { lineLabel(linePts(f), null, 'вузькоколійка', fsr, 0.3, fnt, 'pm-rl', rect, 700, out, []); });
-            (D.rail_main.features || []).forEach(function (f) { lineLabel(linePts(f), null, 'залізниця Сарни — Лунінець', fsr, 0.3, fnt, 'pm-rl', rect, 900, out, []); });
-        }
-    }
-    labHost.innerHTML = '<svg class="pm-labsvg" width="' + size.x + '" height="' + size.y + '"><defs></defs>' + out.s + '</svg>';
+    var key = layoutKey();
+    if (!layoutCache[key]) { layoutCache = {}; layoutCache[key] = computeLayout(); }
+    LAYOUT = layoutCache[key];
+    var size = map.getSize(), o = map.containerPointToLayerPoint([0, 0]), A = o.add(map.getPixelOrigin()).subtract(LAYOUT.r0), pad = 400, vb = { x0: A.x - pad, y0: A.y - pad, x1: A.x + size.x + pad, y1: A.y + size.y + pad }, s = '';
+    LAYOUT.items.forEach(function (it) { var b = it.b; if (b.x1 < vb.x0 || b.x0 > vb.x1 || b.y1 < vb.y0 || b.y0 > vb.y1) return; s += it.svg; });
+    L.DomUtil.setPosition(labHost, o);
+    labHost.innerHTML = '<svg class="pm-labsvg" width="' + size.x + '" height="' + size.y + '"><g transform="translate(' + (-A.x).toFixed(1) + ' ' + (-A.y).toFixed(1) + ')">' + s + '</g></svg>';
 }
+function relayout() { layoutCache = {}; placeLabels(); }
 labHost.addEventListener('click', function (e) { var g = e.target.closest('[data-lm]'); if (g) { L.DomEvent.stop(e); showLandmark(g.getAttribute('data-lm')); } });
-labHost.addEventListener('mouseover', function (e) { var g = e.target.closest('[data-lm]'); if (!g) return; g.classList.add('is-hot'); var b = X.lm[g.getAttribute('data-lm')]; if (b && b.b && BLD[b.b]) BLD[b.b].setStyle({ color: '#c9a227', weight: 2.4 }); });
-labHost.addEventListener('mouseout', function (e) { var g = e.target.closest('[data-lm]'); if (!g) return; g.classList.remove('is-hot'); var b = X.lm[g.getAttribute('data-lm')]; if (b && b.b && BLD[b.b]) bLayer.resetStyle(BLD[b.b]); });
+labHost.addEventListener('mouseover', function (e) { var g = e.target.closest('[data-lm]'); if (!g) return; hoverLandmark(g.getAttribute('data-lm'), true); var b = X.lm[g.getAttribute('data-lm')]; if (b && b.b && BLD[b.b]) BLD[b.b].setStyle({ color: '#c9a227', weight: 2.4 }); });
+labHost.addEventListener('mouseout', function (e) { var g = e.target.closest('[data-lm]'); if (!g) return; hoverLandmark(g.getAttribute('data-lm'), false); var b = X.lm[g.getAttribute('data-lm')]; if (b && b.b && BLD[b.b]) bLayer.resetStyle(BLD[b.b]); });
 map.on('moveend zoomend resize', placeLabels);
 map.on('zoomstart', function () { labHost.style.visibility = 'hidden'; });
 map.on('zoomend', function () { labHost.style.visibility = ''; });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+/* перевірка (для автоматичних знімків): значки й підписи в пікселях контейнера + центри будівель, обчислені окремо з геометрії */
+function labelReport() {
+    var mr = mapEl.getBoundingClientRect(), pins = [], labels = [];
+    [].forEach.call(labHost.querySelectorAll('[data-pin]'), function (g) {
+        var r = g.querySelector('circle').getBoundingClientRect(), t = g.getAttribute('data-pin'), m = LMKS.filter(function (q) { return q.t === t; })[0];
+        var ref = m.bf ? centroidLL(m.bf) : m.ll, cp = map.latLngToContainerPoint(ref);
+        pins.push({ t: t, key: m.key, x: r.left + r.width / 2 - mr.left, y: r.top + r.height / 2 - mr.top, cx: cp.x, cy: cp.y, ref: m.bf ? 'centroid of ' + m.bf.properties.id : 'anchor' });
+    });
+    [].forEach.call(labHost.querySelectorAll('text'), function (t) {
+        var boxes = [], n = t.getNumberOfChars ? t.getNumberOfChars() : 0, ctm = t.getScreenCTM();
+        for (var i = 0; i < n; i++) { try { var e = t.getExtentOfChar(i), p0 = L.point(e.x, e.y), p1 = L.point(e.x + e.width, e.y + e.height); var q0 = new DOMPoint(p0.x, p0.y).matrixTransform(ctm), q1 = new DOMPoint(p1.x, p1.y).matrixTransform(ctm); boxes.push([Math.min(q0.x, q1.x) - mr.left, Math.min(q0.y, q1.y) - mr.top, Math.max(q0.x, q1.x) - mr.left, Math.max(q0.y, q1.y) - mr.top]); } catch (er) {} }
+        labels.push({ t: t.textContent, cls: t.getAttribute('class'), boxes: boxes });
+    });
+    return { z: map.getZoom(), size: [map.getSize().x, map.getSize().y], pins: pins, labels: labels };
+}
 function countNamed(per) { var s = {}; (D.street_lines.features || []).forEach(function (f) { var n = nameIn(f.properties, per); if (n) s[n] = 1; }); return Object.keys(s).length; }
 
 /* ── картуш: масштабна лінійка, згортання ── */
@@ -586,15 +653,20 @@ function showLandmark(k, fly) {
     var M = X.lm[k]; if (!M) return;
     state.lm = k; state.street = null; selectStreet(null);
     var h = '<h2>' + esc(M.t) + '</h2>';
-    if (M.b && BLD[M.b]) { var p = BLD[M.b].feature.properties; h += '<dl><dt>На плані</dt><dd>' + Math.round(p.area_m2) + ' м², контур — з плану власника сайту</dd></dl>'; if (fly) map.flyTo(BLD[M.b].getBounds().getCenter(), Math.max(map.getZoom(), 17), { duration: 0.7 }); }
-    if (k === 'rynok') h += lmBody(k) + addrLists(X.market || {}) + '<p class="pm-small">Адреси «Rynek, №» не ставимо в точку: як ішла нумерація довкола площі, невідомо.</p>';
+    if (M.b && BLD[M.b]) { var p = BLD[M.b].feature.properties; h += '<dl><dt>На плані</dt><dd>' + Math.round(p.area_m2) + ' м², ' + (p.num === '19' ? 'восьмикутник на місці фігури з плану власника сайту, розмір орієнтовний' : 'контур — з плану власника сайту') + '</dd></dl>'; if (fly) map.flyTo(BLD[M.b].getBounds().getCenter(), Math.max(map.getZoom(), 17.5), { duration: 0.7 }); }
+    else if (fly) { var it = LMKS.filter(function (q) { return q.key === k; })[0]; if (it) map.flyTo(it.ll, Math.max(map.getZoom(), 17), { duration: 0.7 }); }
+    if (k === 'rynok') {
+        h += lmBody(k);
+        if (M.legend) h += '<p class="pm-h2">Легенда плану-спогаду ринку</p><ol class="pm-leg25">' + M.legend.map(function (r) { return '<li><span class="pm-a">' + esc(r[0]) + '.</span> ' + (r[3] ? '<a href="#" data-lmk="' + esc(r[3]) + '">' : '') + esc(r[1]) + (r[3] ? '</a>' : '') + ' <span class="pm-a">— ' + esc(r[2]) + '</span></li>'; }).join('') + '</ol><p class="pm-small">' + esc(M.legend_note || '') + '</p>';
+        h += addrLists(X.market || {}) + '<p class="pm-small">Адреси «Rynek, №» не ставимо в точку: як ішла нумерація довкола площі, невідомо.</p>';
+    }
     else h += lmBody(k);
     if (k === 'mist') h += '<p class="pm-small">На плані власника міст має 420 × 20 м. Торги 1937 року описують міст завдовжки 407,58 м з проїжджою частиною 6 м і двома тротуарами по 1 м.</p>';
-    openCard(k === 'rynok' ? 'Площа' : (k === 'mist' || k === 'zaliznytsia') ? 'Об\'єкт' : 'Місце', h); writeURL();
+    openCard(k === 'rynok' || k === 'plac' ? 'Площа' : (k === 'mist' || k === 'zaliznytsia') ? 'Об\'єкт' : M.num ? 'Будівля' : 'Місце', h); writeURL();
 }
 function showPlace(p) {
     var nm = p.name || '';
-    var k = /Костел/.test(nm) ? 'kostel' : /Різдва/.test(nm) ? 'rizdva' : /Миколаїв/.test(nm) ? 'mykolai' : null;
+    var k = /Костел/.test(nm) ? 'kostel' : /Різдва/.test(nm) ? 'rizdva' : /Миколаїв/.test(nm) ? 'mykolai' : nm === 'Православне кладовище' ? 'cem_orth' : nm === 'Католицьке кладовище' ? 'cem_cath' : null;
     if (k) { showLandmark(k); return; }
     openCard('Місце', '<h2>' + esc(nm) + '</h2>' + (p.note ? '<p>' + esc(p.note[0].toUpperCase() + p.note.slice(1)) + '.</p>' : '') + '<p>Контур — з плану власника сайту, накресленого за аерофотознімком.</p>' +
         (/єврейськ/.test(nm) ? '<p class="pm-h2">На сайті</p><ul class="pm-links"><li><a href="jewish-history.html">Єврейська спадщина →</a></li><li><a href="holokost.html">Голокост у Дубровиці →</a></li></ul>' : ''));
@@ -710,7 +782,7 @@ var TOG = { buildings: LAY.buildings, plots: LAY.plots, fields: L.layerGroup([LA
 document.querySelectorAll('[data-lay]').forEach(function (inp) {
     var k = inp.dataset.lay;
     function apply() {
-        if (k === 'labels') { mapEl.classList.toggle('no-labels', !inp.checked); placeLabels(); return; }
+        if (k === 'labels') { mapEl.classList.toggle('no-labels', !inp.checked); relayout(); return; }
         if (k === 'photo') { if (inp.checked) photo.addTo(map); else { map.removeLayer(photo); if (swipeOn) setSwipe(false); } $('pmPhotoR').hidden = !inp.checked; return; }
         if (k === 'osm') { if (inp.checked) osm.addTo(map); else map.removeLayer(osm); return; }
         if (k === 'markphoto') { markPhoto = inp.checked; bLayer.setStyle(bStyle); return; }
@@ -771,5 +843,5 @@ updateScale();
     urlReady = true;
 })();
 window.PM_MAP = map;
-window.PM_API = { layers: { ownPlots: ownPlots, masses: masses, bLayer: bLayer }, setRelStyle: function (f, c, w) { REL_STYLE = { fillColor: f, color: c, weight: w }; bLayer.setStyle(bStyle); }, openStreet: openStreet, showLandmark: showLandmark, setSwipe: setSwipe, hoverStreet: hoverStreet, placeLabels: placeLabels, showUnplaced: showUnplaced };
+window.PM_API = { layers: { ownPlots: ownPlots, masses: masses, bLayer: bLayer }, setRelStyle: function (f, c, w) { REL_STYLE = { fillColor: f, color: c, weight: w }; bLayer.setStyle(bStyle); }, openStreet: openStreet, showLandmark: showLandmark, setSwipe: setSwipe, hoverStreet: hoverStreet, placeLabels: placeLabels, relayout: relayout, labelReport: labelReport, showUnplaced: showUnplaced };
 })();

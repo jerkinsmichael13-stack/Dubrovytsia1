@@ -245,20 +245,29 @@
 .pm-labs { position: absolute; left: 0; top: 0; pointer-events: none; }
 .pm-labsvg { overflow: visible; }
 .pm-labsvg path { fill: none; stroke: none; }
-.pm-labsvg text { paint-order: stroke fill; stroke-linejoin: round; font-family: 'Cormorant Garamond', Georgia, serif; }
-.pm-st { font-weight: 600; fill: #3b2a1a; stroke: #f8f1df; stroke-width: 3.6px; }
-.pm-st-main { font-weight: 700; fill: #2e2014; stroke-width: 4px; }
-.pm-st-lane, .pm-st-road { fill: #46331f; stroke-width: 3.2px; }
-.pm-pl { font-style: italic; font-weight: 600; fill: #33200f; stroke: #f8f1df; stroke-width: 3.8px; }
+.pm-labsvg text { paint-order: stroke fill; stroke-linejoin: round; font-family: 'Cormorant Garamond', Georgia, serif; stroke: #f8f1df; stroke-opacity: .94; }
+/* ієрархія: головні вулиці > звичайні > провулки й дороги > орієнтири; одна гарнітура, ореол кольору паперу */
+.pm-st { font-weight: 600; fill: #3d2c1b; stroke-width: 3.4px; }
+.pm-st-main { font-weight: 700; fill: #2b1d11; stroke-width: 3.8px; }
+.pm-st-lane, .pm-st-road { font-style: italic; font-weight: 600; fill: #5a4630; stroke-width: 3px; }
+.pm-pl { font-style: italic; font-weight: 600; fill: #2f1f10; stroke-width: 3.6px; }
+.pm-pl-s { fill: #4a3722; font-weight: 600; }
 .pm-sq { font-weight: 600; fill: #4e3219; stroke: #f6ecd3; stroke-width: 4px; }
+.pm-ar { font-style: italic; font-weight: 600; stroke-width: 3.4px; }
+.pm-ar-park { fill: #3f4d22; stroke: #eef0da; }
+.pm-ar-plac { fill: #4e3219; stroke: #f6ecd3; }
 .pm-river { font-style: italic; font-weight: 500; fill: #2c5266; stroke: #c9d9df; stroke-width: 3px; stroke-opacity: .8; }
-.pm-rl { font-style: italic; font-weight: 600; fill: #2a221a; stroke: #f8f1df; stroke-width: 3.2px; }
-.pm-labsvg .pm-ic path { fill: none; stroke: #3b2a1a; stroke-linecap: round; stroke-linejoin: round; }
+.pm-rl { font-style: italic; font-weight: 600; fill: #3a2f24; stroke-width: 3px; }
+.pm-labsvg .pm-ic path, .pm-labsvg .pm-ic circle:not(.pm-ic-bg) { fill: none; stroke: #3b2a1a; stroke-linecap: round; stroke-linejoin: round; }
 .pm-ic .pm-ic-bg { fill: #fbf6ea; stroke: #6b5235; stroke-width: .9; }
+.pm-num circle { fill: #fbf6ea; stroke: #5b4429; stroke-width: 1.1; }
+.pm-labsvg .pm-num text { font-family: Georgia, 'Cormorant Garamond', serif; font-size: 9.5px; font-weight: 700; fill: #3b2a1a; stroke: none; text-anchor: middle; }
 .pm-lmk.is-link { pointer-events: auto; cursor: pointer; }
 .pm-lmk.is-hot text, .pm-lmk.is-link:hover text { fill: #7a4b12; }
 .pm-lmk.is-hot .pm-ic path, .pm-lmk.is-link:hover .pm-ic path { stroke: #6a3f0c; }
-.pm-lmk.is-hot .pm-ic-bg, .pm-lmk.is-link:hover .pm-ic-bg { fill: #f3dc9a; stroke: #b8891f; }
+.pm-lmk.is-hot .pm-ic-bg, .pm-lmk.is-link:hover .pm-ic-bg, .pm-num.is-hot circle, .pm-num.is-link:hover circle { fill: #f3dc9a; stroke: #b8891f; }
+.pm-leg25 { margin: 0 0 .4em; padding-left: 0; list-style: none; font-size: .92em; line-height: 1.45; }
+.pm-leg25 li { margin: .12em 0; }
 #pm-map.no-labels .pm-labs { display: none; }
 .pm-sl, .pm-lm { display: none !important; }
 .pm-tip.pm-tip-st { font-variant: normal; letter-spacing: 0; font: 600 .9rem/1.3 var(--font-display); width: max-content; max-width: 320px; white-space: normal; }
