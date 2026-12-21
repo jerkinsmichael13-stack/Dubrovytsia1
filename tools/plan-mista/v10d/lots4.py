@@ -206,6 +206,170 @@ for i in ord_:
     if not ps: del LOT[i]; continue
     LOT[i]=max(ps,key=lambda q:q.area); taken2=LOT[i] if taken2 is None else taken2.union(LOT[i])
 print('buildings freed from boundaries',fixed)
+# ---- clean-up pass 1: irregular lots -> largest clean rectangle in the lot frame that keeps every building of the lot
+def frame_of(i):
+    pa_,pb_,nm_,DD_=INFO[i]; q_=(pa_+pb_)/2; tv_=(pb_-pa_)/np.linalg.norm(pb_-pa_); return q_,tv_,nm_
+def rect(q_,tv_,nm_,t0,t1,n0,n1): return Polygon([q_+tv_*t0+nm_*n0,q_+tv_*t1+nm_*n0,q_+tv_*t1+nm_*n1,q_+tv_*t0+nm_*n1])
+def own_bld(L):
+    return [B[jj][1] for jj in BT.query(L) if L.intersection(B[jj][1]).area>=0.5*B[jj][1].area]
+nrect=0
+for i in list(LOT):
+    L=LOT[i]
+    if L.geom_type!='Polygon' or L.area/L.minimum_rotated_rectangle.area>=0.9 or i not in INFO: continue
+    q_,tv_,nm_=frame_of(i); cs=np.array(L.exterior.coords); tt_=(cs-q_)@tv_; nn_=(cs-q_)@nm_
+    bl=own_bld(L); bc=np.vstack([np.array(g.exterior.coords) for g in bl]) if bl else np.array(B[i][1].exterior.coords)
+    bt=(bc-q_)@tv_; bn=(bc-q_)@nm_
+    t0,t1,n0,n1=tt_.min(),tt_.max(),min(nn_.min(),-6),nn_.max()
+    for _ in range(400):
+        R_=rect(q_,tv_,nm_,t0,t1,n0,n1); out=R_.difference(L.union(ROAD.buffer(0.5)))
+        if out.area<0.01*R_.area+0.5: break
+        best=None
+        for k,(a,b_) in enumerate([(0.5,0),(0,-0.5)]):
+            pass
+        cand=[]
+        if t0+0.5<bt.min()-1: cand.append(('t0',rect(q_,tv_,nm_,t0+0.5,t1,n0,n1)))
+        if t1-0.5>bt.max()+1: cand.append(('t1',rect(q_,tv_,nm_,t0,t1-0.5,n0,n1)))
+        if n1-0.5>bn.max()+3: cand.append(('n1',rect(q_,tv_,nm_,t0,t1,n0,n1-0.5)))
+        if not cand: break
+        k,_=min(cand,key=lambda x:x[1].difference(L.union(ROAD.buffer(0.5))).area)
+        if k=='t0': t0+=0.5
+        elif k=='t1': t1-=0.5
+        else: n1-=0.5
+    R_=rect(q_,tv_,nm_,t0,t1,n0,n1)
+    g=shapely.make_valid(R_.intersection(L))
+    ps=[p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon']
+    if ps:
+        g=max(ps,key=lambda p:p.area)
+        if all(g.intersection(b).area>=0.97*b.area for b in bl) and g.area/g.minimum_rotated_rectangle.area>=0.9:
+            LOT[i]=g; nrect+=1
+print('irregular lots made rectangular',nrect)
+# ---- clean-up pass 2: houses by a street without a lot -> own rectangular yard (street .. house back + 5 m)
+cover=unary_union(list(LOT.values())); nyard=0
+for i in cand_front if 'cand_front' in dir() else []: pass
+for i,(p_,g_) in enumerate(B):
+    if p_.get('special') or p_['origin']=='план-спогад ринку' or OBST.contains(g_.centroid): continue
+    if g_.distance(S)>12 or g_.intersection(cover).area>0.5*g_.area: continue
+    q0=np.array(nearest_points(g_,S)[1].coords[0]); d_=r_=None
+    # local frame: tangent of the street edge at the nearest point
+    rb=S.boundary if S.geom_type=='Polygon' else unary_union([pp.boundary for pp in S.geoms])
+    dd=rb.project(Point(q0)); a=np.array(rb.interpolate(dd-3).coords[0]); b=np.array(rb.interpolate(dd+3).coords[0])
+    tv_=(b-a)/max(np.linalg.norm(b-a),1e-6); nm_=np.array([-tv_[1],tv_[0]])
+    if (np.array(g_.centroid.coords[0])-q0)@nm_<0: nm_=-nm_
+    hc=np.array(g_.exterior.coords); ht=(hc-q0)@tv_; hn=(hc-q0)@nm_
+    for m in (4,3,2,1.2):
+        R_=rect(q0,tv_,nm_,ht.min()-m,ht.max()+m,-6,hn.max()+5)
+        g=shapely.make_valid(R_.intersection(Z).difference(cover))
+        ps=[pp for pp in getattr(g,'geoms',[g]) if pp.geom_type=='Polygon' and pp.intersection(g_).area>=0.97*g_.area]
+        if ps:
+            pp=max(ps,key=lambda x:x.area)
+            if pp.area/pp.minimum_rotated_rectangle.area>=0.88:
+                LOT[i]=pp; INFO[i]=(q0+tv_*(ht.min()-m),q0+tv_*(ht.max()+m),nm_,hn.max()+5); cover=cover.union(pp); nyard+=1; break
+print('own yards for houses without a lot',nyard)
+# ---- clean-up pass 3: a lot boundary may not cut a building -> the building leaves the lots that hold the smaller part
+ids=list(LOT); LT=STRtree([LOT[i] for i in ids]); nfree=0
+for jj,(p_,g_) in enumerate(B):
+    hits=[ids[k] for k in LT.query(g_) if LOT[ids[k]].intersection(g_).area>0.05]
+    if not hits or (len(hits)==1 and LOT[hits[0]].intersection(g_).area>=0.97*g_.area): continue
+    main=max(hits,key=lambda i:LOT[i].intersection(g_).area)
+    for i in hits:
+        if i==main: continue
+        LOT[i]=shapely.make_valid(LOT[i].difference(g_.minimum_rotated_rectangle.buffer(1.0,join_style=2)))
+        ps=[q for q in getattr(LOT[i],'geoms',[LOT[i]]) if q.geom_type=='Polygon' and q.intersects(B[i][1])]
+        if ps: LOT[i]=max(ps,key=lambda q:q.area)
+    if LOT[main].intersection(g_).area<0.97*g_.area:
+        LOT[main]=shapely.make_valid(LOT[main].union(g_.minimum_rotated_rectangle.buffer(1.0,join_style=2).intersection(Z)))
+        ps=[q for q in getattr(LOT[main],'geoms',[LOT[main]]) if q.geom_type=='Polygon']
+        LOT[main]=max(ps,key=lambda q:q.area)
+    nfree+=1
+print('buildings freed (pass 3)',nfree)
+# ---- clean-up pass 4: every lot that is still not a clean rectangle gets one (street frame or house frame), or no lot at all
+def shrink_rect(L,q_,tv_,nm_,bl):
+    cs=np.array(L.exterior.coords); tt=(cs-q_)@tv_; nn=(cs-q_)@nm_
+    bc=np.vstack([np.array(g.exterior.coords) for g in bl]); bt=(bc-q_)@tv_; bn=(bc-q_)@nm_
+    t0,t1,n0,n1=tt.min(),tt.max(),nn.min(),nn.max()
+    for _ in range(600):
+        R_=rect(q_,tv_,nm_,t0,t1,n0,n1)
+        if R_.difference(L).area<0.01*R_.area+0.3: return R_
+        c=[]
+        if t0+0.5<bt.min()-0.8: c.append((0,rect(q_,tv_,nm_,t0+0.5,t1,n0,n1)))
+        if t1-0.5>bt.max()+0.8: c.append((1,rect(q_,tv_,nm_,t0,t1-0.5,n0,n1)))
+        if n0+0.5<bn.min()-0.8: c.append((2,rect(q_,tv_,nm_,t0,t1,n0+0.5,n1)))
+        if n1-0.5>bn.max()+0.8: c.append((3,rect(q_,tv_,nm_,t0,t1,n0,n1-0.5)))
+        if not c: return None
+        k,_=min(c,key=lambda x:x[1].difference(L).area)
+        if k==0: t0+=0.5
+        elif k==1: t1-=0.5
+        elif k==2: n0+=0.5
+        else: n1-=0.5
+    return None
+nfix=0; ndrop=0
+def fix4(i):
+    global nfix,ndrop
+    L=LOT[i]
+    if L.geom_type!='Polygon':
+        ps=[p for p in getattr(L,'geoms',[]) if p.geom_type=='Polygon']
+        if not ps: del LOT[i]; return
+        L=LOT[i]=max(ps,key=lambda p:p.area)
+    if L.area/max(L.minimum_rotated_rectangle.area,1e-6)>=0.9: return
+    bl=own_bld(L) or [B[i][1]]
+    others_=unary_union([LOT[j] for j in LOT if j!=i and LOT[j].distance(L)<1])
+    frames=[]
+    if i in INFO: frames.append(frame_of(i))
+    mr=B[i][1].minimum_rotated_rectangle; cs=np.array(mr.exterior.coords)[:3]; e=cs[1]-cs[0]
+    tv2=e/np.linalg.norm(e); frames.append((np.array(B[i][1].centroid.coords[0]),tv2,np.array([-tv2[1],tv2[0]])))
+    best=None
+    for q_,tv_,nm_ in frames:
+        R_=shrink_rect(L,q_,tv_,nm_,bl)
+        if R_ is not None:
+            g=shapely.make_valid(R_.intersection(L))
+            ps=[p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon']
+            if ps:
+                g=max(ps,key=lambda p:p.area)
+                if all(g.intersection(b).area>=0.97*b.area for b in bl) and g.area/g.minimum_rotated_rectangle.area>=0.92 and (best is None or g.area>best.area): best=g
+        bc=np.vstack([np.array(b.exterior.coords) for b in bl]); bt=(bc-q_)@tv_; bn=(bc-q_)@nm_
+        for m in (3,2,1.2):
+            R_=rect(q_,tv_,nm_,bt.min()-m,bt.max()+m,bn.min()-m,bn.max()+m)
+            g=shapely.make_valid(R_.intersection(Z).difference(others_).difference(ROAD))
+            ps=[p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon']
+            if not ps: continue
+            g=max(ps,key=lambda p:p.area)
+            if all(g.intersection(b).area>=0.97*b.area for b in bl) and g.area/g.minimum_rotated_rectangle.area>=0.92 and (best is None or g.area>best.area): best=g; break
+    if best is not None: LOT[i]=best; nfix+=1
+    else: del LOT[i]; ndrop+=1
+for i in list(LOT):
+    try: fix4(i)
+    except Exception as ex_: print('pass4 skip',i,ex_)
+print('pass 4: rectangles',nfix,'lots removed (no clean shape possible)',ndrop)
+# ---- pass 5: final consistency — no overlaps, no building cut by a boundary (rectangles stay rectangles: cut whole strips, not notches)
+for i in list(LOT):
+    if LOT[i].geom_type!='Polygon':
+        ps=[p for p in getattr(LOT[i],'geoms',[]) if p.geom_type=='Polygon']
+        if ps: LOT[i]=max(ps,key=lambda p:p.area)
+        else: del LOT[i]
+ordr=sorted(LOT,key=lambda i:-LOT[i].area); tk=None; n5=0
+for i in ordr:
+    g=LOT[i]
+    if tk is not None and g.intersection(tk).area>0.3:
+        g=shapely.make_valid(g.difference(tk)); ps=[p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon' and p.intersects(B[i][1])]
+        if not ps: del LOT[i]; continue
+        g=max(ps,key=lambda p:p.area); n5+=1
+    LOT[i]=g; tk=g if tk is None else tk.union(g)
+ids=list(LOT); LT=STRtree([LOT[i] for i in ids]); n6=0
+for jj,(p_,g_) in enumerate(B):
+    hits=[ids[k] for k in LT.query(g_) if LOT[ids[k]].intersection(g_).area>0.05]
+    if not hits or (len(hits)==1 and LOT[hits[0]].intersection(g_).area>=0.97*g_.area): continue
+    main=max(hits,key=lambda i:LOT[i].intersection(g_).area)
+    for i in hits:
+        if i==main: continue
+        LOT[i]=shapely.make_valid(LOT[i].difference(g_.minimum_rotated_rectangle.buffer(1.0,join_style=2)))
+        ps=[q for q in getattr(LOT[i],'geoms',[LOT[i]]) if q.geom_type=='Polygon' and q.intersects(B[i][1])]
+        if ps: LOT[i]=max(ps,key=lambda q:q.area)
+        else: del LOT[i]
+    n6+=1
+print('pass 5: overlaps cut',n5,'buildings freed',n6)
+
+
+
 print('runs',len(RUNS),'lots',len(LOT),'shortened at corners',shortened,'dropped',dropped,WHY)
 # yards and gardens (straight across the lot)
 rears={}; info={}
@@ -238,7 +402,7 @@ for i_,(pa_,pb_,nm_,DD_) in INFO.items():
     st=Polygon([pa_+nm_*(DD_-0.5),pb_+nm_*(DD_-0.5),pb_+nm_*(DD_+12),pa_+nm_*(DD_+12)])
     strips.append(st)
 gap=unary_union(strips).difference(LOTS).difference(FU).difference(ROAD.buffer(1)).difference(OBST).difference(BU.buffer(3))
-gparts=[p for p in getattr(gap,'geoms',[gap]) if p.geom_type=='Polygon' and p.area>2 and p.distance(FU)<0.5]
+gparts=[p for p in getattr(gap,'geoms',[gap]) if p.geom_type=='Polygon' and p.area>2 and p.distance(FU)<0.5 and p.boundary.intersection(unary_union([FU,LOTS]).buffer(0.6)).length>=0.75*p.boundary.length]
 nfill=0
 for k_,f in enumerate(D['fields']['features']):
     add=[p for p in gparts if p.distance(FLD[k_])<0.5 and p.distance(LOTS)<0.5]
