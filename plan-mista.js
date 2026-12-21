@@ -46,9 +46,8 @@ function furrowPattern(b) {
     if (!furrowDone[id]) {
         furrowDone[id] = 1;
         defs.insertAdjacentHTML('beforeend',
-            '<pattern id="' + id + '" patternUnits="userSpaceOnUse" width="40" height="5" patternTransform="rotate(' + (a - 90) + ')">' +
-            '<rect width="40" height="5" fill="#ead8a9"/><path d="M0 2.5H40" stroke="#bc9f5e" stroke-width=".75" opacity=".85"/>' +
-            '<path d="M7 .4H21M26 4.6H35" stroke="#d9c38c" stroke-width=".5" opacity=".7"/></pattern>');
+            '<pattern id="' + id + '" patternUnits="userSpaceOnUse" width="256" height="255" patternTransform="rotate(' + (a - 90) + ')">' +
+            '<image href="plan-mista/tex/field.webp" width="256" height="256"/><path d="M0 2.5H256M0 7.5H256M0 12.5H256M0 17.5H256M0 22.5H256M0 27.5H256M0 32.5H256M0 37.5H256M0 42.5H256M0 47.5H256M0 52.5H256M0 57.5H256M0 62.5H256M0 67.5H256M0 72.5H256M0 77.5H256M0 82.5H256M0 87.5H256M0 92.5H256M0 97.5H256M0 102.5H256M0 107.5H256M0 112.5H256M0 117.5H256M0 122.5H256M0 127.5H256M0 132.5H256M0 137.5H256M0 142.5H256M0 147.5H256M0 152.5H256M0 157.5H256M0 162.5H256M0 167.5H256M0 172.5H256M0 177.5H256M0 182.5H256M0 187.5H256M0 192.5H256M0 197.5H256M0 202.5H256M0 207.5H256M0 212.5H256M0 217.5H256M0 222.5H256M0 227.5H256M0 232.5H256M0 237.5H256M0 242.5H256M0 247.5H256M0 252.5H256M0 257.5H256" stroke="#9c7c3c" stroke-width=".7" opacity=".38"/></pattern>');
     }
     return 'url(#' + id + ')';
 }
@@ -59,10 +58,8 @@ function bedPattern(a) {
     if (!bedDone[id]) {
         bedDone[id] = 1;
         defs.insertAdjacentHTML('beforeend',
-            '<pattern id="' + id + '" patternUnits="userSpaceOnUse" width="18" height="6" patternTransform="rotate(' + a + ')">' +
-            '<rect width="18" height="6" fill="#e4dbb2"/><path d="M0 1.8H18" stroke="#7f8f4a" stroke-width="2.1" opacity=".9"/>' +
-            '<path d="M1 1.8h1.2M7 1.8h1.4M13 1.8h1" stroke="#6f7d42" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
-            '<path d="M0 4.6H18" stroke="#c9b98a" stroke-width=".7" opacity=".7"/></pattern>');
+            '<pattern id="' + id + '" patternUnits="userSpaceOnUse" width="256" height="256" patternTransform="rotate(' + a + ')">' +
+            '<image href="plan-mista/tex/kitchen.webp" width="256" height="256"/><path d="M0 2H256M0 10H256M0 18H256M0 26H256M0 34H256M0 42H256M0 50H256M0 58H256M0 66H256M0 74H256M0 82H256M0 90H256M0 98H256M0 106H256M0 114H256M0 122H256M0 130H256M0 138H256M0 146H256M0 154H256M0 162H256M0 170H256M0 178H256M0 186H256M0 194H256M0 202H256M0 210H256M0 218H256M0 226H256M0 234H256M0 242H256M0 250H256" stroke="#6f7d3c" stroke-width="1.6" opacity=".42"/></pattern>');
     }
     return 'url(#' + id + ')';
 }
@@ -79,27 +76,27 @@ function gj(data, opt) { return L.geoJSON(data, opt); }
 /* ── шари ── */
 var LAY = {};
 LAY.fields = gj(D.fields, { pane: 'ground', renderer: R.ground, interactive: false,
-    style: function (f) { return { fillColor: furrowPattern(f.properties.furrow), fillOpacity: 1, color: '#b49a62', weight: 0.6, opacity: 0.8 }; } });
-LAY.meadows = gj(D.meadows, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: 'url(#pmMeadow)', fillOpacity: 0.95, stroke: false } });
-var ownPlots = gj(D.plots, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: '#f6efe0', fillOpacity: 0.85, color: '#9a8662', weight: 0.7, opacity: 0.9 } });
-var masses = gj(D.masses, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: '#ebe1cb', fillOpacity: 0.45, stroke: false } });
+    style: function (f) { return { fillColor: furrowPattern(f.properties.furrow), fillOpacity: 1, color: '#9c7a3e', weight: 0.9, opacity: 0.45 }; } });
+LAY.meadows = gj(D.meadows, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: 'url(#pmTmeadow)', fillOpacity: 1, color: '#6e7f4a', weight: 0.9, opacity: 0.35 } });
+var ownPlots = gj(D.plots, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillOpacity: 0, stroke: false } });
+var masses = gj(D.masses, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillOpacity: 0, stroke: false } });
 var kitchen = gj(D.kitchen || { type: 'FeatureCollection', features: [] }, { pane: 'ground', renderer: R.ground, interactive: false, style: function (f) { return { fillColor: bedPattern(f.properties.a), fillOpacity: 1, stroke: false }; } });
-var parcels = gj(D.parcels, { pane: 'ground', renderer: R.ground, interactive: false, style: { color: '#6e5c3e', weight: 0.8, opacity: 0.75 } });
-var gardens = gj(D.gardens, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: 'url(#pmOrchard)', fillOpacity: 1, stroke: false } });
+var parcels = gj(D.parcels, { pane: 'ground', renderer: R.ground, interactive: false, style: { color: '#3d2a1a', weight: 0.7, opacity: 0.45 } });
+var gardens = gj(D.gardens, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: 'url(#pmTgarden)', fillOpacity: 1, color: '#5c7536', weight: 1, opacity: 0.45 } });
 LAY.plots = L.layerGroup([ownPlots, masses, kitchen, gardens, parcels]);
 /* хрестики — лише на кладовищах; подвір'я храмів — рівна світла заливка */
 function relStyle(f) {
     var k = f.properties.kind;
     if (k === 'jewish_cemetery') return { fillColor: 'url(#pmMatzevot)', fillOpacity: 1, color: '#5d5141', weight: 1, dashArray: '3 2' };
     if (k === 'christian_cemetery') return { fillColor: 'url(#pmCrosses)', fillOpacity: 1, color: '#4f3d29', weight: 1.1, dashArray: '3 2' };
-    return { fillColor: 'url(#pmChurchGround)', fillOpacity: 1, color: '#8a7350', weight: 0.9 };
+    return { fillColor: 'url(#pmTground)', fillOpacity: 1, color: '#7f6a48', weight: 0.9, opacity: 0.6 };
 }
 var rel = gj(D.religious, { pane: 'ground', renderer: R.ground, style: relStyle,
     onEachFeature: function (f, l) {
         l.on('click', function (e) { L.DomEvent.stop(e); showPlace(f.properties); });
         if (HOVER) { l.on('mouseover', function () { l.setStyle({ color: '#b8891f', weight: 2.2 }); }); l.on('mouseout', function () { rel.resetStyle(l); }); }
     } });
-var water = gj(D.water, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: '#a7bfc9', fillOpacity: 1, color: '#4b7084', weight: 1.2 } });
+var water = gj(D.water, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: 'url(#pmTwater)', fillOpacity: 1, color: '#2a4d6b', weight: 1.3, opacity: 0.75 } });
 var ripples = gj(D.ripples, { pane: 'ground', renderer: R.ground, interactive: false, style: { color: '#6c91a4', weight: 0.6, fill: false } });
 var bridgeLayer = gj(D.bridges, { pane: 'rail', renderer: R.rail, style: { fillColor: '#e3cf97', fillOpacity: 1, stroke: false },
     onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark(f.properties.id === 'path5' ? 'zaliznytsia' : 'mist'); }); } });
@@ -114,11 +111,11 @@ var GROUND_ORDER = [LAY.meadows, LAY.fields, ownPlots, masses, gardens, parcels,
 function restack() { GROUND_ORDER.forEach(function (l) { if (l && map.hasLayer(l)) l.bringToFront(); }); }
 
 var roads = L.layerGroup([
-    L.geoJSON(D.fieldpaths, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#a38d66', weight: 0.8, fillColor: '#f3e9d0', fillOpacity: 1, lineJoin: 'round' } }),
-    L.geoJSON(D.streets, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#4a3826', weight: 1.4, fillColor: '#fcf7ea', fillOpacity: 1, lineJoin: 'round' } }),
-    L.geoJSON(D.market, { pane: 'roads', renderer: R.roads, style: { color: '#4f3d29', weight: 1.2, fillColor: 'url(#pmCobble)', fillOpacity: 1 },
+    L.geoJSON(D.fieldpaths, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#8f7550', weight: 0.7, opacity: 0.7, fillColor: 'url(#pmTstreet)', fillOpacity: 1, lineJoin: 'round' } }),
+    L.geoJSON(D.streets, { pane: 'roads', renderer: R.roads, interactive: false, style: { color: '#3d2a1a', weight: 1.3, fillColor: 'url(#pmTstreet)', fillOpacity: 1, lineJoin: 'round' } }),
+    L.geoJSON(D.market, { pane: 'roads', renderer: R.roads, style: { color: '#5a4630', weight: 1.1, opacity: 0.7, fillColor: 'url(#pmTmarket)', fillOpacity: 1 },
         onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('rynok'); }); } }),
-    L.geoJSON(D.park || { type: 'FeatureCollection', features: [] }, { pane: 'roads', renderer: R.roads, style: { color: '#6f7d4c', weight: 0.9, fillColor: 'url(#pmPark)', fillOpacity: 1 },
+    L.geoJSON(D.park || { type: 'FeatureCollection', features: [] }, { pane: 'roads', renderer: R.roads, style: { color: '#4f6a30', weight: 1.1, opacity: 0.6, fillColor: 'url(#pmTpark)', fillOpacity: 1 },
         onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('park'); }); } }),
     L.geoJSON(D.squares || { type: 'FeatureCollection', features: [] }, { pane: 'roads', renderer: R.roads, style: { color: '#4f3d29', weight: 1, fillColor: 'url(#pmCobble)', fillOpacity: 1 },
         onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('plac'); }); } })
@@ -141,12 +138,12 @@ var ORIGIN = {
     'ескіз власника': 'домальовано за ескізом власника сайту на аерофото (18.12.2026)'
 };
 var REL_RX = /(Костел|церква|Церква|синагога|каплиця)/;
-var REL_STYLE = { fillColor: '#56636c', color: '#1e2529', weight: 0.9 };    // див. звіт v8: обрано з трьох варіантів
+var REL_STYLE = { fillColor: 'url(#pmTchurch)', color: '#1e2529', weight: 0.9 };    // див. звіт v8: обрано з трьох варіантів
 var markPhoto = false;
 function bStyle(f) {
     var p = f.properties, photo = p.origin.indexOf('за аерофото') === 0;
     if (p.special && REL_RX.test(p.special)) return { fillColor: REL_STYLE.fillColor, fillOpacity: 1, color: REL_STYLE.color, weight: REL_STYLE.weight, dashArray: null };
-    return { fillColor: '#b9694d', fillOpacity: 1, color: markPhoto && photo ? '#e6c35c' : '#4a2618', weight: markPhoto && photo ? 1.6 : 0.7, dashArray: markPhoto && photo ? '3 2' : null };
+    return { fillColor: 'url(#pmTbld)', fillOpacity: 1, color: markPhoto && photo ? '#e6c35c' : '#4d140c', weight: markPhoto && photo ? 1.6 : 0.9, dashArray: markPhoto && photo ? '3 2' : null };
 }
 var BLD = {};
 var bShadow = gj(D.buildings, { pane: 'bshadow', renderer: R.bshadow, interactive: false, style: { stroke: false, fillColor: '#3b2614', fillOpacity: 0.28 } });
@@ -162,7 +159,7 @@ var bLayer = gj(D.buildings, { pane: 'bld', renderer: R.bld, style: bStyle, onEa
 } });
 /* торгові гали: суцільні будівлі іншого тону, з тінню */
 var stallsShadow = gj(D.halls, { pane: 'bshadow', renderer: R.bshadow, interactive: false, style: { stroke: false, fillColor: '#3b2614', fillOpacity: 0.24 } });
-var stalls = gj(D.halls, { pane: 'bld', renderer: R.bld, style: { fillColor: '#d2ad74', fillOpacity: 1, color: '#5a3f1e', weight: 0.8 },
+var stalls = gj(D.halls, { pane: 'bld', renderer: R.bld, style: { fillColor: 'url(#pmThall)', fillOpacity: 1, color: '#5f3d18', weight: 0.7 },
     onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('rynok'); });
         if (HOVER) l.bindTooltip(esc(f.properties.part || 'Торгова гала'), { sticky: true, className: 'pm-tip', direction: 'top', offset: [0, -8] }); } });
 LAY.buildings = L.layerGroup([bShadow, stallsShadow, bLayer, stalls]);
