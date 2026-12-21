@@ -4,6 +4,10 @@ R=pickle.load(open(sys.argv[1] if len(sys.argv)>1 else 'rears.pkl','rb'))
 final,info=R['final'],R['info']
 rows=[]
 for i,L in final.items():
+    if L.geom_type!='Polygon':
+        ps=[p for p in getattr(L,'geoms',[]) if p.geom_type=='Polygon']
+        if not ps: continue
+        L=max(ps,key=lambda p:p.area)
     q,tv,nv=info[i]
     mr=L.minimum_rotated_rectangle; rect=L.area/mr.area
     s=L.simplify(0.5); nvx=len(s.exterior.coords)-1

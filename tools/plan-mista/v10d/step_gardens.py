@@ -9,7 +9,7 @@ for i,g in R['rears'].items():
     dens,mu,dk=st[i]
     if dens>0.15: nc+=1; continue
     nv=R['info'][i][2]
-    if dk is not None and dk>=0.35: orch.append(g)
+    if dk is not None and dk>=float(__import__('os').environ.get('ORCH','0.35')): orch.append(g)
     else:
         a=round(math.degrees(math.atan2(nv[1],nv[0]))/5)*5%180
         kit.append((a,g))
