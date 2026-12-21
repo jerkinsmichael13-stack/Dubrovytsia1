@@ -122,8 +122,10 @@ for k,lst in seeds.items():
 for run in RUNS:
     lim=[min(DEPTH,L_['allow']) for L_ in run]
     DD=math.floor(float(np.median(lim)))
+    need=max(L_['hback']+8 for L_ in run)
+    if need<=max(lim)+0.01: DD=max(DD,math.ceil(need))      # one depth for the whole row
     for L_,lm in zip(run,lim):
-        L_['D']=max(min(DD,lm), L_['hback']+8)
+        L_['D']=max(min(DD,lm), L_['hback']+8) if lm<DD-0.5 else DD
 RUNS.sort(key=lambda run:-sum(L_['hi']-L_['lo'] for L_ in run))
 taken=None; placed=0; shortened=0; dropped=0; WHY={}
 for run in RUNS:
@@ -227,8 +229,23 @@ def fill_empty_holes(geom):
         keep=[rr for rr in p.interiors if Polygon(rr).area>1500 or Polygon(rr).intersects(BU) or Polygon(rr).intersection(OBST).area>1]
         out.append(Polygon(p.exterior,keep))
     return unary_union(out)
-for f in D['fields']['features']:
-    g=loc(to_m(f['geometry'])); g=fill_empty_holes(g).difference(LOTS).difference(BU.buffer(1.0)).difference(ROAD).buffer(-0.2).buffer(0.2)
+FLD=[loc(to_m(f['geometry'])) for f in D['fields']['features']]
+FU=unary_union(FLD)
+PLOTREG=unary_union(FC('plots')+FC('masses'))
+strips=[]
+for i_,(pa_,pb_,nm_,DD_) in INFO.items():
+    if i_ not in LOT: continue
+    st=Polygon([pa_+nm_*(DD_-0.5),pb_+nm_*(DD_-0.5),pb_+nm_*(DD_+12),pa_+nm_*(DD_+12)])
+    strips.append(st)
+gap=unary_union(strips).difference(LOTS).difference(FU).difference(ROAD.buffer(1)).difference(OBST).difference(BU.buffer(3))
+gparts=[p for p in getattr(gap,'geoms',[gap]) if p.geom_type=='Polygon' and p.area>2 and p.distance(FU)<0.5]
+nfill=0
+for k_,f in enumerate(D['fields']['features']):
+    add=[p for p in gparts if p.distance(FLD[k_])<0.5 and p.distance(LOTS)<0.5]
+    if add: FLD[k_]=unary_union([FLD[k_]]+[p.buffer(0.3) for p in add]); nfill+=len(add)
+print('paper gaps between lots and fields filled:',nfill)
+for k_,f in enumerate(D['fields']['features']):
+    g=FLD[k_]; g=fill_empty_holes(g).difference(LOTS).difference(BU.buffer(1.0)).difference(ROAD).buffer(-0.2).buffer(0.2)
     f['geometry']=to_ll(from_local(g))
 ME2=fill_empty_holes(ME).difference(LOTS).difference(BU.buffer(1.0)).difference(ROAD).buffer(-0.2).buffer(0.2)
 D['meadows']['features'][0]['geometry']=to_ll(from_local(ME2))
