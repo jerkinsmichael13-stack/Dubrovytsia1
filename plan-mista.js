@@ -52,6 +52,20 @@ function furrowPattern(b) {
     }
     return 'url(#' + id + ')';
 }
+/* городи: грядки вздовж ділянки (кут — від вулиці вглиб) */
+var bedDone = {};
+function bedPattern(a) {
+    var id = 'pmBed' + a;
+    if (!bedDone[id]) {
+        bedDone[id] = 1;
+        defs.insertAdjacentHTML('beforeend',
+            '<pattern id="' + id + '" patternUnits="userSpaceOnUse" width="18" height="6" patternTransform="rotate(' + a + ')">' +
+            '<rect width="18" height="6" fill="#e4dbb2"/><path d="M0 1.8H18" stroke="#7f8f4a" stroke-width="2.1" opacity=".9"/>' +
+            '<path d="M1 1.8h1.2M7 1.8h1.4M13 1.8h1" stroke="#6f7d42" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
+            '<path d="M0 4.6H18" stroke="#c9b98a" stroke-width=".7" opacity=".7"/></pattern>');
+    }
+    return 'url(#' + id + ')';
+}
 
 /* ── аркуш ── */
 L.geoJSON(D.outside, { pane: 'neat', renderer: R.neat, interactive: false, style: { stroke: false, fillColor: '#231b12', fillOpacity: 1 } }).addTo(map);
@@ -68,10 +82,11 @@ LAY.fields = gj(D.fields, { pane: 'ground', renderer: R.ground, interactive: fal
     style: function (f) { return { fillColor: furrowPattern(f.properties.furrow), fillOpacity: 1, color: '#b49a62', weight: 0.6, opacity: 0.8 }; } });
 LAY.meadows = gj(D.meadows, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: 'url(#pmMeadow)', fillOpacity: 0.95, stroke: false } });
 var ownPlots = gj(D.plots, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: '#f6efe0', fillOpacity: 0.85, color: '#9a8662', weight: 0.7, opacity: 0.9 } });
-var masses = gj(D.masses, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: '#ebe1cb', fillOpacity: 0.55, color: '#9b8460', weight: 0.8, dashArray: '4 3', opacity: 0.8 } });
-var parcels = gj(D.parcels, { pane: 'ground', renderer: R.ground, interactive: false, style: { color: '#8f7b58', weight: 0.7, opacity: 0.6 } });
-var gardens = gj(D.gardens, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: 'url(#pmOrchard)', fillOpacity: 1, color: '#8c9a62', weight: 0.5, opacity: 0.6 } });
-LAY.plots = L.layerGroup([ownPlots, masses, gardens, parcels]);
+var masses = gj(D.masses, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: '#ebe1cb', fillOpacity: 0.45, stroke: false } });
+var kitchen = gj(D.kitchen || { type: 'FeatureCollection', features: [] }, { pane: 'ground', renderer: R.ground, interactive: false, style: function (f) { return { fillColor: bedPattern(f.properties.a), fillOpacity: 1, stroke: false }; } });
+var parcels = gj(D.parcels, { pane: 'ground', renderer: R.ground, interactive: false, style: { color: '#6e5c3e', weight: 0.8, opacity: 0.75 } });
+var gardens = gj(D.gardens, { pane: 'ground', renderer: R.ground, interactive: false, style: { fillColor: 'url(#pmOrchard)', fillOpacity: 1, stroke: false } });
+LAY.plots = L.layerGroup([ownPlots, masses, kitchen, gardens, parcels]);
 /* хрестики — лише на кладовищах; подвір'я храмів — рівна світла заливка */
 function relStyle(f) {
     var k = f.properties.kind;
@@ -149,7 +164,7 @@ var bLayer = gj(D.buildings, { pane: 'bld', renderer: R.bld, style: bStyle, onEa
 var stallsShadow = gj(D.halls, { pane: 'bshadow', renderer: R.bshadow, interactive: false, style: { stroke: false, fillColor: '#3b2614', fillOpacity: 0.24 } });
 var stalls = gj(D.halls, { pane: 'bld', renderer: R.bld, style: { fillColor: '#d2ad74', fillOpacity: 1, color: '#5a3f1e', weight: 0.8 },
     onEachFeature: function (f, l) { l.on('click', function (e) { L.DomEvent.stop(e); showLandmark('rynok'); });
-        if (HOVER) l.bindTooltip('Торгова гала', { sticky: true, className: 'pm-tip', direction: 'top', offset: [0, -8] }); } });
+        if (HOVER) l.bindTooltip(esc(f.properties.part || 'Торгова гала'), { sticky: true, className: 'pm-tip', direction: 'top', offset: [0, -8] }); } });
 LAY.buildings = L.layerGroup([bShadow, stallsShadow, bLayer, stalls]);
 
 /* план з пам'яті й межа гетто */
