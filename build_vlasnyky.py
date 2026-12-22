@@ -19,7 +19,7 @@ HEADER = HEADER.replace('<a href="vlasnyky.html" class="nav-doc">', '<a href="vl
 FOOTER = TPL[TPL.index('<footer class="footer">'):TPL.index('</footer>') + 9]
 RUINA = open('akty-ruina.html', encoding='utf-8').read()
 GTAG = RUINA[RUINA.index('<!-- Google tag'):RUINA.index('<meta charset')]
-VER = '3'
+VER = '4'
 MON = ['', 'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']
 esc = lambda s: H.escape(str(s), quote=True)
 plain = lambda s: re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
@@ -117,10 +117,44 @@ def ribbon():
             esc(s['y']), esc(s['t']), links(s['d']), links(s['s']), reflist(s.get('docs', [])))
         if s.get('more'): d += '<p style="margin:1rem 0 0"><a href="%s">%s</a></p>' % s['more']
         return '<button type="button" class="vl-b%s" data-id="%s" aria-pressed="false" aria-controls="d-%s"><span>%s</span><span>%s</span></button><div class="vl-d" id="d-%s">%s</div>' % (
-            ' vl-b--r' if s.get('r') else '', s['id'], s['id'], esc(s['y']), esc(s['t']), s['id'], d)
+            (' vl-b--r' if s.get('r') else ''), s['id'], s['id'], esc(s['y']), esc(s['t']), s['id'], d)
     R = RIBBON
     return '<div class="vl-rib"><div class="vl-line">%s<div class="vl-split"><div><h3>Половина Марії</h3>%s</div><div><h3>Половина Анни</h3>%s</div></div>%s</div><aside class="vl-panel" id="vlPanel" aria-live="polite"></aside></div>' % tuple(
         ''.join(b(s) for s in R[k]) for k in ('top', 'maria', 'anna', 'bottom'))
+
+
+# вузли шкали: рік → відсоток ширини (XV–XVIII століття ширші, бо там більшість записів)
+VUZLY = [(1184, 0), (1223, 6), (1450, 15), (1558, 38), (1674, 66), (1780, 85), (1939, 100)]
+
+
+def xr(y):
+    for (a, p), (b, q) in zip(VUZLY, VUZLY[1:]):
+        if y <= b: return round(p + (y - a) / (b - a) * (q - p), 2)
+
+
+# інші сторінки сайту з документами цих років
+EXTY = {'sumariusz-1642': [1642], 'zhaloba-1650': [1650], 'akty-ruina': range(1654, 1666), 'rejestr-1665': [1665]}
+
+
+def shkala():
+    seg, data = '', []
+    for lane, k in (('w', 'top'), ('m', 'maria'), ('a', 'anna'), ('w', 'bottom')):
+        for s in RIBBON[k]:
+            a, b = s['sp']; k2 = {0: 'd', 1: 'h', 2: 'u'}[s.get('r', 0)]
+            seg += '<i class="vl-g vl-g--%s vl-g--%s" data-i="%d" style="left:%s%%;width:%s%%"></i>' % (lane, k2, len(data), xr(a), round(xr(b) - xr(a), 2))
+            data.append([a, b, lane, s['id'], s['y'], s['t'], k2])
+    docs = [[int(d['sort'][:4]), url(d['id']), date(d), d['title']] for d in sorted(DOCS, key=lambda d: d['sort'])]
+    docs += [[y, *EXT[k]] for k, ys in EXTY.items() for y in ys]
+    docs.sort(key=lambda d: d[0])
+    tick = ''.join('<i style="left:%s%%"></i>' % xr(y) for y in sorted({d[0] for d in docs}))
+    osi = ''.join('<b style="left:%s%%"%s>%d</b>' % (xr(y), ' class="v"' if v else '', y) for y, v in ((1184, 0), (1300, 1), (1450, 0), (1558, 0), (1674, 0), (1780, 0), (1860, 1), (1939, 0)))
+    J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    return '''<div class="vl-shk" id="vlShk">
+<div class="vl-shr"><label for="vlYr">Рік</label><input id="vlYr" type="number" inputmode="numeric" min="1184" max="1939" value="1661"><div class="vl-shb"><button type="button" id="vlDp">Попередній документ</button><button type="button" id="vlDn">Наступний документ</button></div></div>
+<div class="vl-shs" id="vlSt" role="slider" tabindex="0" aria-label="Рік" aria-valuemin="1184" aria-valuemax="1939" aria-valuenow="1661"><div class="vl-sht">%s</div><div class="vl-shl">%s</div><div class="vl-shc" id="vlSc"></div><div class="vl-shy" aria-hidden="true">%s</div></div>
+<p class="vl-shk-l"><span><i class="vl-g--d"></i>є документ або літопис</span><span><i class="vl-g--h"></i>пише лише історик</span><span><i class="vl-g--u"></i>невідомо</span><span><i class="t"></i>роки документів</span></p>
+<div class="vl-sho" id="vlSo" aria-live="polite"></div>
+<script type="application/json" id="vlSd">%s</script></div>''' % (tick, seg, osi, J(dict(v=VUZLY, s=data, d=docs)))
 
 
 def hub():
@@ -128,10 +162,12 @@ def hub():
     sl = ''.join('<li><a href="%s">%s</a><p>%s</p></li>' % (url(s['docs'][0]), esc(s['t']), esc(s['d'])) for s in rest)
     body = '''<div class="vl-w">
 <section class="vl-sec" id="strichka"><h2 class="vl-h">Хто і коли володів Дубровицею</h2>
+<p class="vl-note">Тягніть позначку по шкалі або впишіть рік. Від 1558 до 1674 року місто було поділене на дві половини: верхня смуга — половина Марії, нижня — половина Анни.</p>%s
+<h3 class="vl-h3">Усі власники за порядком</h3>
 <p class="vl-note">Натисніть на власника, щоб побачити, на чому тримається запис. Суцільна рамка означає, що є документ. Пунктир — що про це пише історик або що джерел немає.</p>%s</section>
 <section class="vl-sec"><h2 class="vl-h">Історії з документів</h2><div class="vl-st"><a class="vl-lead" href="%s"><img src="%s" alt="Аркуш книги із записом про дім князя Дубровицького у Вільні" loading="lazy" decoding="async"><span><b>%s</b><i>%s</i></span></a><ul class="vl-sl">%s</ul></div></section>
 <section class="vl-sec"><h2 class="vl-h">Читати далі</h2><div class="vl-ch">%s</div></section>
-</div>''' % (ribbon(), url(lead['docs'][0]), lead['img'], esc(lead['t']), esc(lead['d']), sl,
+</div>''' % (shkala(), ribbon(), url(lead['docs'][0]), lead['img'], esc(lead['t']), esc(lead['d']), sl,
              ''.join('<a class="vl-card" href="%s"><b>%s</b><span>%s</span></a>' % (u, esc(t), esc(d.replace('{n}', str(len(DOCS))))) for u, t, d in CARDS))
     page('vlasnyky.html', 'Князі й власники Дубровиці', HUB['desc'], body,
          dict(img=lead['img'], crumbs=CR + 'Князі й власники', h1='Князі й&nbsp;власники Дубровиці', lede=HUB['lede'],
