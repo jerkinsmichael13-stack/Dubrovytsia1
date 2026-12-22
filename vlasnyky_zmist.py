@@ -125,6 +125,7 @@ CHRONICLES = [dict(
          'J. Kurczewski, «Kościół Zamkowy czyli Katedra wileńska», ч. 2, Вільно, 1910: заповіт Гаштольда, с. 103–107; перелік домів капітули, с. 337–341.',
          'V. Veževičienė, «Bernardinų gatvė 6B», «Archeologiniai tyrinėjimai Lietuvoje 2013 metais», 2014, с. 385–387: розкопки у дворі.',
          '«Акты, издаваемые Виленскою археографическою комиссиею», т. 20, № 27, 28 і 352: двори біля Šv. Mykolo, 1576, 1577 і 1734 роки; № 290: кам’яниця Потоцької на Бернардинській, 1668 рік.',
+         'Книга Вількомирського земського суду 1678 року, Бібліотека Вільнюського університету, [[https://zrodlacyfrowe.pl/vub-wkl/?ksiega=wilkomierz-z-1678&skan=660|скан 660]]: три шлюби Свентослави Раєцької.',
          'M. Nagielski, «Sakowicz Adam Maciej», «Polski Słownik Biograficzny», т. 34, 1992–1993.',
          'A. Vaicekauskas, «Žvalgomieji tyrinėjimai Bernardinų skersgatvyje 8», с. 366–367: розвідка 2005 року.',
          'M. Paknys, «Vilniaus miestas ir miestiečiai 1636 m.», 2006: перепис домів Вільни.',
