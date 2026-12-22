@@ -6,6 +6,7 @@ vlasnyky-akty.json (документи) + vlasnyky_zmist.py (стрічка, і�
 Запуск: python3 build_vlasnyky.py, потім python3 build_index.py"""
 import json, os, re, html as H, glob
 import meta_tags
+from PIL import Image
 from vlasnyky_zmist import *
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -105,9 +106,14 @@ CR = '<a href="metrychni-knyhy.html">Архівні справи</a><span>/</spa
 CR2 = CR + '<a href="vlasnyky.html">Князі й власники</a><span>/</span>'
 
 
+def fig(k):
+    f = PORTRETY[k]; w, h = Image.open(f['src']).size
+    return '<figure class="vl-port"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s <a href="%s" target="_blank" rel="noopener">Національний музей у Варшаві</a></figcaption></figure>' % (f['src'], w, h, esc(f['alt']), esc(f['cap']), f['page'])
+
+
 def ribbon():
     def b(s):
-        d = '<div class="vl-dy">%s</div><h3 class="vl-dt">%s</h3><p class="vl-dp">%s</p><div class="vl-ds"><strong>На чому тримається.</strong> %s</div>%s' % (
+        d = (fig(s['pic']) if s.get('pic') else '') + '<div class="vl-dy">%s</div><h3 class="vl-dt">%s</h3><p class="vl-dp">%s</p><div class="vl-ds"><strong>На чому тримається.</strong> %s</div>%s' % (
             esc(s['y']), esc(s['t']), links(s['d']), links(s['s']), reflist(s.get('docs', [])))
         if s.get('more'): d += '<p style="margin:1rem 0 0"><a href="%s">%s</a></p>' % s['more']
         return '<button type="button" class="vl-b%s" data-id="%s" aria-pressed="false" aria-controls="d-%s"><span>%s</span><span>%s</span></button><div class="vl-d" id="d-%s">%s</div>' % (
@@ -151,7 +157,8 @@ def chronicle(C):
         toc += '<li><a href="#r%d">%s</a></li>' % (k + 1, esc(h))
         txt += '<h2 id="r%d">%s</h2>' % (k + 1, esc(h))
         for p in ps:
-            if isinstance(p, list): txt += reflist(p, 'vl-ref')
+            if isinstance(p, dict): txt += fig(p['pic'])
+            elif isinstance(p, list): txt += reflist(p, 'vl-ref')
             elif p.startswith('# '): txt += '<h3>%s</h3>' % esc(p[2:])
             else: txt += '<p>%s</p>' % links(p)
     txt += '<h2 id="dzh">Джерела</h2><ul class="vl-src">%s</ul>' % ''.join('<li>%s</li>' % links(s) for s in C['src'])
