@@ -19,7 +19,7 @@ HEADER = HEADER.replace('<a href="vlasnyky.html" class="nav-doc">', '<a href="vl
 FOOTER = TPL[TPL.index('<footer class="footer">'):TPL.index('</footer>') + 9]
 RUINA = open('akty-ruina.html', encoding='utf-8').read()
 GTAG = RUINA[RUINA.index('<!-- Google tag'):RUINA.index('<meta charset')]
-VER = '2'
+VER = '3'
 MON = ['', 'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']
 esc = lambda s: H.escape(str(s), quote=True)
 plain = lambda s: re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
@@ -186,7 +186,12 @@ def seals():
         for n, alt, cap in s['pics']:
             src = 'vlasnyky-scans/%s.webp' % n; w, hh = Image.open(src).size
             pics += '<figure class="vl-sf%s"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (' vl-sf--q' if w == hh else '', src, w, hh, esc(alt), esc(cap))
-        h += '<section class="vl-seal" id="%s"><h2>%s</h2>%s<div class="vl-sx">%s%s</div></section>' % (s['id'], esc(s['h']), pics, ''.join('<p>%s</p>' % links(p) for p in s['ps']), reflist([s['doc']], 'vl-ref'))
+        more = ''
+        for n, alt, cap in s.get('more', []):
+            src = 'vlasnyky-scans/%s.webp' % n; w, hh = Image.open(src).size
+            more += '<figure class="vl-sm%s"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (' vl-sm--q' if w < hh * 1.15 else '', src, w, hh, esc(alt), esc(cap))
+        more = more and '<div class="vl-smore">%s</div>' % more
+        h += '<section class="vl-seal" id="%s"><h2>%s</h2>%s<div class="vl-sx">%s%s</div>%s</section>' % (s['id'], esc(s['h']), pics, ''.join('<p>%s</p>' % links(p) for p in s['ps']), reflist([s['doc']], 'vl-ref'), more)
     page('vlasnyky-pechatky.html', PECH['title'], PECH['desc'], '<div class="vl-w vl-txt vl-seals">%s<p class="vl-note">Скани: Archiwum Główne Akt Dawnych, Варшава.</p></div>' % h,
          dict(img='vlasnyky-scans/pechatka-1707-pidpys.webp', crumbs=CR2 + 'Печатки й підписи', h1='Печатки й&nbsp;підписи', lede=PECH['lede']))
 
