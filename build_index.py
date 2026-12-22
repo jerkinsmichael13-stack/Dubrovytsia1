@@ -71,10 +71,10 @@ for _p in W18P:
 SISTER = {'Марія': ['dombrovytsia', 'vorobyn', 'selets', 'kryvytsia', 'krupove', 'kolky', 'berezhky', 'biliatychi', 'liubykovychi'],
           'Анна': ['dombrovytsia', 'berestia', 'strilsk', 'liutynsk', 'zolote', 'veliun', 'mochulyshche', 'zalishany', 'nyvetsk', 'sokhy'],
           'Федора': ['vysotsk', 'luko', 'liudyn']}
-WHO = {'Марія': 'княжни Марії Гольшанської (згодом дружини Андрія Курбського)', 'Анна': 'княжни Анни Гольшанської, дружини Олізара Кердея-Мильського',
+WHO = {'Марія': 'княжни Марії Гольшанської (згодом дружини Андрія Курбського)', 'Анна': 'княжни Анни Гольшанської, дружини Олізара Кирдея-Мильського',
        'Федора': 'княжни Федори Гольшанської-Соломерецької'}
 PLEDGE_1645 = ['berestia', 'orvianytsia', 'nyvetsk', 'pratsiuky', 'kurash', 'zalishany', 'mochulyshche', 'vorobyn', 'liutynsk', 'veliun', 'bila', 'strilsk', 'hlushytsia', 'karpylivka']
-STECKI = 'Т. Є. Стецький, «Z boru i stepu», 1898'
+STECKI = 'Т. Є. Стецький, «Z boru i stepu», 1888'
 EV = {k: [] for k in PLACES}
 for sis, lst in SISTER.items():
     for k in lst:
