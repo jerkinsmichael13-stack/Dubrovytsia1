@@ -122,7 +122,7 @@ def hub():
     sl = ''.join('<li><a href="%s">%s</a><p>%s</p></li>' % (url(s['docs'][0]), esc(s['t']), esc(s['d'])) for s in rest)
     body = '''<div class="vl-w">
 <section class="vl-sec" id="strichka"><h2 class="vl-h">Хто і коли володів Дубровицею</h2>
-<p class="vl-note">Натисніть на власника, щоб побачити, на чому тримається запис. Суцільна рамка означає, що є документ. Пунктир — що про це пише історик, а документа ми не бачили, або що джерел немає.</p>%s</section>
+<p class="vl-note">Натисніть на власника, щоб побачити, на чому тримається запис. Суцільна рамка означає, що є документ. Пунктир — що про це пише історик або що джерел немає.</p>%s</section>
 <section class="vl-sec"><h2 class="vl-h">Історії з документів</h2><div class="vl-st"><a class="vl-lead" href="%s"><img src="%s" alt="Аркуш книги із записом про дім князя Дубровицького у Вільні" loading="lazy" decoding="async"><span><b>%s</b><i>%s</i></span></a><ul class="vl-sl">%s</ul></div></section>
 <section class="vl-sec"><h2 class="vl-h">Читати далі</h2><div class="vl-ch">%s</div></section>
 </div>''' % (ribbon(), url(lead['docs'][0]), lead['img'], esc(lead['t']), esc(lead['d']), sl,
