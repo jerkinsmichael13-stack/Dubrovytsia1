@@ -117,3 +117,13 @@
 .vl-txt .vl-port{float:right;width:min(42%,300px);margin:.4rem 0 1.2rem 1.8rem}.vl-txt h2,.vl-txt ul{clear:both}
 .vl-d .vl-port,.vl-panel .vl-port{display:grid;grid-template-columns:130px minmax(0,1fr);gap:1rem;align-items:end;margin:0 0 1.2rem}.vl-d .vl-port figcaption,.vl-panel .vl-port figcaption{margin:0;font-size:.8rem}
 @media(max-width:640px){.vl-txt .vl-port{float:none;width:100%;max-width:340px;margin:0 auto 1.4rem}}
+
+/* печатки й підписи */
+.vl-seal{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.2rem 2.2rem;align-items:start;padding:0 0 3.2rem;scroll-margin-top:calc(var(--hdr-h) + 1rem)}
+.vl-seal h2{grid-column:1/-1;margin:2.4rem 0 .2rem}
+.vl-sf{margin:0;grid-column:1/-1}.vl-sf--q{grid-column:2;grid-row:3}
+.vl-sf img{display:block;width:100%;height:auto;border-radius:6px}
+.vl-sf figcaption{margin-top:.6rem;font:400 .86rem/1.45 var(--font-body);color:var(--color-text-secondary)}
+.vl-sx{grid-column:1;max-width:44rem}
+@media(max-width:720px){.vl-seal{grid-template-columns:minmax(0,1fr)}.vl-sf--q{grid-column:1;grid-row:auto;max-width:300px}}
+.vl-seals{padding-top:3rem}

@@ -19,7 +19,7 @@ HEADER = HEADER.replace('<a href="vlasnyky.html" class="nav-doc">', '<a href="vl
 FOOTER = TPL[TPL.index('<footer class="footer">'):TPL.index('</footer>') + 9]
 RUINA = open('akty-ruina.html', encoding='utf-8').read()
 GTAG = RUINA[RUINA.index('<!-- Google tag'):RUINA.index('<meta charset')]
-VER = '1'
+VER = '2'
 MON = ['', 'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']
 esc = lambda s: H.escape(str(s), quote=True)
 plain = lambda s: re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
@@ -179,6 +179,18 @@ def person(P):
     page(P['file'], P['title'], P['desc'], body, dict(img=P['img'], crumbs=CR2 + P['crumb'], h1=P['h1'], lede=P['lede']))
 
 
+def seals():
+    h = ''
+    for s in PECH['items']:
+        pics = ''
+        for n, alt, cap in s['pics']:
+            src = 'vlasnyky-scans/%s.webp' % n; w, hh = Image.open(src).size
+            pics += '<figure class="vl-sf%s"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (' vl-sf--q' if w == hh else '', src, w, hh, esc(alt), esc(cap))
+        h += '<section class="vl-seal" id="%s"><h2>%s</h2>%s<div class="vl-sx">%s%s</div></section>' % (s['id'], esc(s['h']), pics, ''.join('<p>%s</p>' % links(p) for p in s['ps']), reflist([s['doc']], 'vl-ref'))
+    page('vlasnyky-pechatky.html', PECH['title'], PECH['desc'], '<div class="vl-w vl-txt vl-seals">%s<p class="vl-note">Скани: Archiwum Główne Akt Dawnych, Варшава.</p></div>' % h,
+         dict(img='vlasnyky-scans/pechatka-1707-pidpys.webp', crumbs=CR2 + 'Печатки й підписи', h1='Печатки й&nbsp;підписи', lede=PECH['lede']))
+
+
 def doc(k):
     d = BY[DOCS[k]['id']]; i = d['id']
     sc = d.get('scans') or []
@@ -212,7 +224,7 @@ def doc(k):
 
 if __name__ == '__main__':
     for f in glob.glob('akt-*.html'): os.remove(f)
-    hub(); catalog()
+    hub(); catalog(); seals()
     for C in CHRONICLES: chronicle(C)
     for P in PERSONS: person(P)
     for k in range(len(DOCS)): doc(k)
