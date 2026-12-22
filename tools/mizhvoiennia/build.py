@@ -1437,6 +1437,11 @@ gnote('yasynets', 'Гурток сільської молоді в Ясинці 
 gnote('pratsiuky', 'Гурток сільської молоді в Працюках вніс 6 зл. на Фонд національної оборони й Позику протиповітряної оборони (список у «Młoda Wieś — Молоде село», 5 травня 1939 року).',
       _MW + ', 5.05.1939', mbc(116367, 107354))
 
+gnote('hrani', 'Довідник 1935 року в переліку землевласників Сарненського повіту називає Теодора Брунса, маєток Грані, пошта Дубровиця.',
+      'Informator Województw … Spis lekarzy i obywateli ziemskich, 1935, с. 64', 'https://zrodlacyfrowe.pl/edycje-drukowane/?zbior=biblioteki&ksiega=biblioteki-pbc-informator-wojewodztw-1935&skan=37')
+gnote('vorobyn', 'Довідник 1935 року в переліку землевласників Сарненського повіту називає графа Броель-Плятера, маєток Воробин, пошта Дубровиця.',
+      'Informator Województw … Spis lekarzy i obywateli ziemskich, 1935, с. 64', 'https://zrodlacyfrowe.pl/edycje-drukowane/?zbior=biblioteki&ksiega=biblioteki-pbc-informator-wojewodztw-1935&skan=37')
+
 # ─── Нотатки до окремих місць ───────────────────────────────────
 NOTES = {
     'litvytsia': 'У переписі 1921 року село записано як Litwisk.',
