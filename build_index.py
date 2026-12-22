@@ -422,8 +422,14 @@ def akt_add(sur, shown, orig, year, title, url, vname, vslug, role):
     b = bucket(k, re.sub(r'(с|ц)ька$', r'\1ький', sur), 'ua')
     b['akt'].append([shown, orig, year, title, url, vname, vslug, role[:140]]); AKT_N += 1
 AKTY = J('akty-data.json')
+# розділ «Князі й власники»: у кожного документа своя сторінка
+VLAS = J('vlasnyky-akty.json')
+def akt_url(a):
+    if a.get('group') in ('kniazi', 'polovyny', 'hrafstvo'): return 'akt-' + a['id'] + '.html'
+    return ('akty-yevrei.html' if a.get('group') == 'yevrei' else 'akty-ruina.html') + '#' + a['id']
+def akt_sub(a): return (a.get('date') or '') + ' · акти пінських гродських книг' if a['group'] in ('ruina', 'yevrei') else (a.get('tocDate') or a.get('yearLabel') or a['sort'][:4]) + ' · князі й власники'
 for a in AKTY:
-    yr = (a.get('sort') or '')[:4]; url = ('akty-yevrei.html' if a.get('group') == 'yevrei' else 'akty-ruina.html') + '#' + a['id']
+    yr = (a.get('sort') or '')[:4]; url = akt_url(a)
     for nm, role in re.findall(r'<li><p><strong>(.*?)</strong>\s*(.*?)</p>', a.get('persons') or '', flags=re.S):
         nm = _txt(nm); role = _txt(role).lstrip('— ').strip()
         m = re.match(r'^(.*?)\s*\((.*)\)\s*$', nm); shown, orig = (m.group(1), m.group(2)) if m else (nm, '')
@@ -760,9 +766,9 @@ def ft(title, sub, url, kind, *texts):
 for d in PRESS:
     ft(d['headline'], '%s · %s' % (d['year'] or 'без дати', d['source']), 'presa.html?id=' + d['id'], 'press',
        d.get('headline'), d.get('subheadline'), d.get('translation'), d.get('historicalNote'), ' '.join(d.get('tags') or []), ' '.join(d.get('themes') or []))
-for a in AKTY:
-    url = ('akty-yevrei.html' if a.get('group') == 'yevrei' else 'akty-ruina.html') + '#' + a['id']
-    ft(a.get('title', ''), (a.get('date') or '') + ' · акти пінських гродських книг', url, 'doc', a.get('title'), a.get('summary'), a.get('translation'), a.get('persons'), a.get('placesIdx'), a.get('subjects'))
+for a in AKTY + VLAS:
+    url = akt_url(a)
+    ft(a.get('title', ''), akt_sub(a), url, 'doc', a.get('title'), a.get('summary'), a.get('translation'), a.get('persons'), a.get('placesIdx'), a.get('subjects'))
 # креслення й плани 1925–1936 (ДАВО, ф. 46): кожна справа окремо — tools/kreslennia/data.json
 _KR = os.path.join(ROOT, 'tools', 'kreslennia', 'data.json')
 KRESL = json.load(open(_KR, encoding='utf-8'))['docs'] if os.path.exists(_KR) else []
@@ -822,9 +828,9 @@ for di, es in sorted(_RAPD.items()):
 json.dump(FT, open(os.path.join(ROOT, 'search-text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('full-text docs:', len(FT), '| bytes:', os.path.getsize(os.path.join(ROOT, 'search-text.json')))
 # архівні справи — окремими пунктами в пошуку (скарги, реляції, маніфестації, присяги)
-for a in AKTY:
-    url = ('akty-yevrei.html' if a.get('group') == 'yevrei' else 'akty-ruina.html') + '#' + a['id']
-    S.append({'t': 'doc', 'n': a.get('title', ''), 's': (a.get('date') or '') + ' · акти пінських гродських книг', 'u': url,
+for a in AKTY + VLAS:
+    url = akt_url(a)
+    S.append({'t': 'doc', 'n': a.get('title', ''), 's': akt_sub(a), 'u': url,
               'k': norm(_txt(a.get('summary')) + ' ' + ' '.join(a.get('places') or []))[:300]})
 for d in KRESL:
     S.append({'t': 'doc', 'n': d['title'], 's': '%s · креслення й плани, ДАВО' % d['sort'][:4], 'u': 'kreslennia.html#' + d['id'],
