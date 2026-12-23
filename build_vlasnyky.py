@@ -241,8 +241,9 @@ def doc(k):
         fig = '<figure class="vl-fig"><button type="button" class="vl-big" id="vlBig" aria-label="Відкрити скан на весь екран"><img src="%s" alt="Скан документа: %s" decoding="async"></button>%s<figcaption>%s Натисніть на скан, щоб збільшити.</figcaption></figure>' % (
             esc(sc[0]), esc(d['title']), '<div class="vl-th" role="group" aria-label="Скани">%s</div>' % th if th else '', esc(d.get('credit', '')))
     orig = ''
+    fol = any(re.match(r'\d+ ?зв', str(s.get('n') or '')) for s in d['screens'])
     for s in d['screens']:
-        orig += ('<span class="vl-pg">с. %s</span>' % esc(s['n']) if s.get('n') not in ('', None) else '') + s['html']
+        orig += ('<span class="vl-pg">%s%s</span>' % ((('арк. ' if fol else 'с. ') if re.match(r'(\d+([–-]\d+)?( ?зв\.?)?|[CXVILM]+)$', str(s['n'])) else ''), esc(s['n'])) if s.get('n') not in ('', None) else '') + s['html']
     story = next((s for s in STORIES if i in s['docs'] and len(s['docs']) > 1), None)
     st = '<div><h2>%s</h2>%s</div>' % (esc(story['t']), reflist([x for x in story['docs'] if x != i], 'vl-ref')) if story else ''
     tn = d.get('trnote') or ''
