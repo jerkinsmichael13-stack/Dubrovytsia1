@@ -44,7 +44,7 @@ def data(i): return B.date(B.BY[i]) if i in B.BY else EXT[i][1]
 def oryhinal(i, n=150):
     """Початок оригінального тексту: ним показуємо документ, коли скана на сайті немає."""
     if i not in B.BY: return B.plain(EXT[i][4] if len(EXT[i]) > 4 else EXT[i][2])[:n]
-    t = B.plain(' '.join(s['html'] for s in B.BY[i]['screens'][:2]))
+    t = B.plain(re.sub(r'<p class="ak-(label|skip|ptitle)">.*?</p>', ' ', ' '.join(s['html'] for s in B.BY[i]['screens'][:2]), flags=re.S)) or nazva(i)
     return t[:n].rsplit(' ', 1)[0]
 
 
@@ -141,7 +141,7 @@ def hero(h1, lede, crumbs, strips, extra='', cls=''):
 
 # ---------- шкала ----------
 # рік → відсоток ширини; роки двох половин і XV–XVIII століття ширші, бо там більшість записів
-VUZLY = [(1005, 0), (1184, 5), (1223, 11), (1450, 18.5), (1558, 38), (1674, 71), (1780, 88), (1939, 100)]
+VUZLY = [(1005, 0), (1184, 5), (1223, 11), (1450, 18.5), (1558, 36), (1674, 72), (1780, 88), (1939, 100)]
 # події над шкалою: рік, підпис, власник (id), вага для показу здалеку
 PODII = [(1005, 'Грамота про Турівську єпископію', 'do-1184', 5), (1184, 'Похід князя Гліба', 'udil', 1), (1223, 'Калка', 'udil', 1), (1481, 'Страта князя Івана', 'ivan', 1),
          (1509, 'Ярмарок при замку', 'yurii', 4), (1528, 'Дім у Вільні', 'yurii', 5), (1537, 'Заповіт князя Юрія', 'yurii', 4), (1556, 'Заповіт князя Семена', 'semen', 3),
@@ -242,7 +242,9 @@ PECHATKY = [('syhnet1701', 'Червона сургучна печатка: щи
 
 
 def shche(ids):
-    return '<ul class="vr-sh">%s</ul>' % ''.join('<li><a href="%s"><time>%s</time> %s</a></li>' % (B.url(i), esc(data(i)), esc(nazva(i))) for i in ids) if ids else ''
+    if not ids: return ''
+    ul = '<ul class="vr-sh">%s</ul>' % ''.join('<li><a href="%s"><time>%s</time> %s</a></li>' % (B.url(i), esc(data(i)), esc(nazva(i))) for i in ids)
+    return ul if len(ids) < 3 else '<details class="vr-shd"><summary>Ще документи про це, %d</summary>%s</details>' % (len(ids), ul)
 
 
 def tekst(n, d=None, z='h3'):
@@ -283,8 +285,8 @@ def holovne():
 
 
 def pytannia():
-    q = ''.join('<div><dt>%s</dt><dd><p>%s</p><p class="vr-qa-l">%s</p></dd></div>' % (esc(x['pytannia']), esc(x['vidpovid']), ''.join('<a href="%s">%s</a>' % (l['url'], esc(l['tekst'])) for l in x['posylannia'])) for x in H['zapytannia'])
-    return '<section class="vr-qa" id="zapytannia" aria-labelledby="h-qa"><div class="vr-w"><h2 id="h-qa">Короткі відповіді</h2><dl>%s</dl></div></section>' % q
+    q = ''.join('<details class="vr-mf" open><summary>%s</summary><p>%s</p><p class="vr-qa-l">%s</p></details>' % (esc(x['pytannia']), esc(x['vidpovid']), ''.join('<a href="%s">%s</a>' % (l['url'], esc(l['tekst'])) for l in x['posylannia'])) for x in H['zapytannia'])
+    return '<section class="vr-qa" id="zapytannia" aria-labelledby="h-qa"><div class="vr-w"><h2 id="h-qa">Короткі відповіді</h2><div class="vr-qa-g">%s</div></div></section>' % q
 
 
 def shche_varto():
@@ -295,12 +297,12 @@ def shche_varto():
 def karta():
     ch = ''
     for C, (u, t, d) in zip(CHRONICLES, CARDS):
-        ch += '<li><h3><a href="%s">%s</a></h3><p>%s</p><ol>%s</ol></li>' % (C['file'], esc(t), esc(d), ''.join('<li><a href="%s#r%d">%s</a></li>' % (C['file'], k + 1, esc(h)) for k, (h, _) in enumerate(C['parts'])))
+        ch += '<li><h3><a href="%s">%s</a></h3><p>%s</p><details class="vr-mf" open><summary>Зміст частини</summary><ol>%s</ol></details></li>' % (C['file'], esc(t), esc(d), ''.join('<li><a href="%s#r%d">%s</a></li>' % (C['file'], k + 1, esc(h)) for k, (h, _) in enumerate(C['parts'])))
     tem = ''.join('<li><a href="vlasnyky-dokumenty.html?t=%s">%s <span>%d</span></a></li>' % (t['id'], esc(t['nazva']), kilkist(t['id'])) for t in TEMY)
     det = {u: (t, d) for u, t, d in CARDS}
     lyudy = ''.join('<li><a href="%s">%s</a><p>%s</p></li>' % (u, esc(det[u][0]), esc(det[u][1])) for u in ('knyaz-yurii.html', 'plater.html', 'vlasnyky-pechatky.html'))
     dov = ''.join('<li><a href="%s"><time>%s</time> %s</a><p>%s</p></li>' % (EXT[i][0], esc(EXT[i][1]), esc(EXT[i][2]), esc(EXT[i][4])) for i in ('sumariusz-1642', 'zhaloba-1650', 'akty-ruina', 'rejestr-1665', 'inventar-1780'))
-    osoby = '<div class="vr-kt-o"><h3>Люди в документах</h3><ul>%s</ul></div>' % ''.join(
+    osoby = '<details class="vr-kt-o vr-mf" open><summary><h3>Люди в документах</h3></summary><ul>%s</ul></details>' % ''.join(
         '<li><a href="%s">%s</a><time>%s</time><p>%s</p><a class="n" href="vlasnyky-dokumenty.html?o=%s">Документи, %d</a></li>' % (x['dali'], esc(x['imia']), esc(x['roky']), esc(x['rol']), x['id'], len(x['dokumenty'])) for x in H['liudy'])
     ist = '<div class="vr-kt-s"><h3>Історії з кількох документів</h3><ul>%s</ul></div>' % ''.join(
         '<li><details><summary>%s<span>%s</span></summary>%s</details></li>' % (esc(x['t']), esc(x['d']), spysok(x['docs'])) for x in STORIES)
@@ -318,7 +320,7 @@ def hub():
               ('kalka6', 'Мальований аркуш: переможці бенкетують на дошках, під якими лежать полонені князі', 'akt-1223-kalka-u-maliunkakh.html', '1223', 'Бенкет після Калки, малюнок XVI століття', 1.7, '50% 60%'),
               ('yelyzaveta', PORTRETY['yelyzaveta']['alt'], 'vlasnyky-do-1558.html#r5', 'XVI ст.', 'Єлизавета Радзивілівна, уявний портрет 1733–1737 років', 1.15, '50% 20%'),
               ('syhnet1701', 'Червона сургучна печатка Михайла Вишневецького з гербом Корибут', 'vlasnyky-pechatky.html#vyshnevetskyi', '1701', 'Печатка Михайла Вишневецького', 1.35, '45% 50%'),
-              ('servatsii', PORTRETY['servatsii']['alt'], 'vlasnyky-1558-1780.html#r7', '1695–1744', 'Михайло Сервацій Вишневецький', 1.1, '50% 20%')]
+              ('servatsii', PORTRETY['servatsii']['alt'], 'vlasnyky-1558-1780.html#r7', '1695–1744', 'Михайло Вишневецький', 1.35, '50% 20%')]
     body = '''<section class="vr-sc" id="strichka" aria-labelledby="h-sc"><div class="vr-w vr-sc-h"><h2 id="h-sc">Хто і коли володів Дубровицею</h2>
 <p>Від 1558 до 1674 року місто було поділене на дві половини: одна належала Марії Гольшанській і її спадкоємцям, друга — Анні.</p></div>%s</section>
 %s%s%s''' % (shkala(), holovne() + shche_varto(), pytannia(), karta())
