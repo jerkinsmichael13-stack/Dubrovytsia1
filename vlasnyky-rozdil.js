@@ -10,9 +10,10 @@ var MINI='vlasnyky-scans/mini/';
 var url=function(u){try{history.replaceState(null,'',u);}catch(e){}};
 $('.vr-nav [aria-current]').forEach(function(a){var p=a.parentNode;p.scrollLeft=a.offsetLeft-p.clientWidth/2+a.offsetWidth/2;});
 /* слова запиту; коротке слово з закінченням шукаємо й за основою */
+function osn(x){return/^\d+$/.test(x)?x:x.slice(0,x.length>6?-2:-1);}
 function slova(q){return norm(q).split(/[\s,.;]+/).filter(Boolean);}
-function ye(t,w){return w.every(function(x){return t.indexOf(x)>-1||(x.length>5&&t.indexOf(x.slice(0,-2))>-1);});}
-function zbih(l,w){var a=(l||'').split('|').filter(function(n){n=norm(n);return n&&w.some(function(x){return n.indexOf(x)>-1||(x.length>5&&n.indexOf(x.slice(0,-2))>-1);});});return a.slice(0,2).join('; ');}
+function ye(t,w){return w.every(function(x){return t.indexOf(x)>-1||(x.length>4&&t.indexOf(osn(x))>-1);});}
+function zbih(l,w){var a=(l||'').split('|').filter(function(n){n=norm(n);return n&&w.some(function(x){return n.indexOf(x)>-1||(x.length>4&&n.indexOf(osn(x))>-1);});});return a.slice(0,2).join('; ');}
 
 /* ── пошук на головній ── */
 var q=id('vrQ');
@@ -154,7 +155,7 @@ if(tl){(function(){
     ui.eb.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.e===state.e));});}
   function panel(focusYear){
     var c=S.s.filter(function(s){return INT(s,state.y);}),src=state.e?id('ep-'+state.e).querySelector('.vr-o'):rec(state.o),b='';
-    var bn=src.cloneNode(true),dd=bn.querySelector('.vr-o-d');$('img',bn).forEach(function(i){i.loading='eager';});
+    var bn=src.cloneNode(true),dd=bn.querySelector('.vr-o-d');$('img',bn).forEach(function(i){i.loading='eager';i.decoding='sync';});
     if(dd&&!state.e){var li=$('li',dd);li.forEach(function(l){if(+l.dataset.y===state.y&&focusYear)l.classList.add('on');});
       if(li.length>6){dd.classList.add('cut');var m=el('button','vr-more','Показати всі документи, '+li.length);m.type='button';m.onclick=function(){dd.classList.remove('cut');m.remove();};dd.appendChild(m);}}
     ui.pc.innerHTML='';ui.pc.appendChild(bn);

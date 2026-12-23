@@ -220,7 +220,7 @@ def shkala():
     segs = [dict(i=s['id'], a=s['sp'][0], b=s['sp'][1], l=l, k='dhu'[s.get('r', 0)], n=VL.get(s['id'], {}).get('imia', s['t']), c=VL.get(s['id'], {}).get('korotko', s['t']), y=s['y'], t=s['t'],
                  v=VL.get(s['id'], {}).get('vazhlyvist', '')) for l, s in vlasnyky()]
     segs[0].update(n='Невідомо', c='Невідомо')
-    allid = [d['id'] for d in B.DOCS] + ['sumariusz-1642', 'zhaloba-1650', 'akty-ruina', 'rejestr-1665', 'inventar-1780']
+    allid = [d['id'] for d in B.DOCS] + [k for k, v in EXT.items() if len(v) > 4]
     docs = sorted([[rik(i), B.url(i), data(i), nazva(i), (M.dokument(B.BY[i]) if i in B.BY else '').replace('vlasnyky-scans/mini/', '')] for i in allid], key=lambda d: d[0])
     D = dict(v=VUZLY, s=segs, d=docs, p=PODII, e=[dict(i=e['id'], a=e['vid'], b=e['do'] if e['id'] != 'dvi-polovyny' else 1613, n=e['nazva'], y=e['roky']) for e in EPOKHY])
     return '''<div class="vr-tl" id="vrTl">
@@ -301,7 +301,7 @@ def karta():
     tem = ''.join('<li><a href="vlasnyky-dokumenty.html?t=%s">%s <span>%d</span></a></li>' % (t['id'], esc(t['nazva']), kilkist(t['id'])) for t in TEMY)
     det = {u: (t, d) for u, t, d in CARDS}
     lyudy = ''.join('<li><a href="%s">%s</a><p>%s</p></li>' % (u, esc(det[u][0]), esc(det[u][1])) for u in ('knyaz-yurii.html', 'plater.html', 'vlasnyky-pechatky.html'))
-    dov = ''.join('<li><a href="%s"><time>%s</time> %s</a><p>%s</p></li>' % (EXT[i][0], esc(EXT[i][1]), esc(EXT[i][2]), esc(EXT[i][4])) for i in ('sumariusz-1642', 'zhaloba-1650', 'akty-ruina', 'rejestr-1665', 'inventar-1780'))
+    dov = ''.join('<li><a href="%s"><time>%s</time> %s</a><p>%s</p></li>' % (EXT[i][0], esc(EXT[i][1]), esc(EXT[i][2]), esc(EXT[i][4])) for i in ('sumariusz-1642', 'akty-yevrei', 'zhaloba-1650', 'akty-ruina', 'rejestr-1665', 'inventar-1780'))
     osoby = '<details class="vr-kt-o vr-mf" open><summary><h3>Люди в документах</h3></summary><ul>%s</ul></details>' % ''.join(
         '<li><a href="%s">%s</a><time>%s</time><p>%s</p><a class="n" href="vlasnyky-dokumenty.html?o=%s">Документи, %d</a></li>' % (x['dali'], esc(x['imia']), esc(x['roky']), esc(x['rol']), x['id'], len(x['dokumenty'])) for x in H['liudy'])
     ist = '<div class="vr-kt-s"><h3>Історії з кількох документів</h3><ul>%s</ul></div>' % ''.join(
@@ -309,7 +309,7 @@ def karta():
     return '''<section class="vr-kt" id="karta" aria-labelledby="h-kt"><div class="vr-w"><h2 id="h-kt">Що є в розділі</h2>
 <div class="vr-kt-c"><h3 class="vr-kt-h">Хроніка</h3><ol class="vr-kt-ch">%s</ol></div>
 <div class="vr-kt-g"><div><h3>Люди й печатки</h3><ul class="vr-kt-l">%s</ul></div><div><h3>Маєток у документах</h3><ul class="vr-kt-l">%s</ul></div>
-<div><h3><a href="vlasnyky-dokumenty.html">Усі документи, %d</a></h3><p>Переклади українською й тексти мовою оригіналу. За темами:</p><ul class="vr-kt-t">%s</ul></div></div>%s</div></section>''' % (ch, lyudy, dov, len(B.DOCS) + 5, tem, ist + osoby)
+<div><h3><a href="vlasnyky-dokumenty.html">Усі документи, %d</a></h3><p>Переклади українською й тексти мовою оригіналу. За темами:</p><ul class="vr-kt-t">%s</ul></div></div>%s</div></section>''' % (ch, lyudy, dov, len(DTEM), tem, ist + osoby)
 
 
 def kilkist(t): return sum(t in x['temy'] for x in DTEM.values())
@@ -318,7 +318,7 @@ def kilkist(t): return sum(t in x['temy'] for x in DTEM.values())
 def hub():
     strips = [('pokhid', 'Мальований аркуш: князі в коронах женуть половців, над ними червоний прапор', 'akt-1184-pokhid-hliba-shist-maliunkiv.html', '1184', 'Похід князя Гліба, малюнок XVI століття', 2.1, '50% 30%'),
               ('kalka6', 'Мальований аркуш: переможці бенкетують на дошках, під якими лежать полонені князі', 'akt-1223-kalka-u-maliunkakh.html', '1223', 'Бенкет після Калки, малюнок XVI століття', 1.7, '50% 60%'),
-              ('yelyzaveta', PORTRETY['yelyzaveta']['alt'], 'vlasnyky-do-1558.html#r5', 'XVI ст.', 'Єлизавета Радзивілівна, уявний портрет 1733–1737 років', 1.15, '50% 20%'),
+              ('yelyzaveta', PORTRETY['yelyzaveta']['alt'], 'vlasnyky-do-1558.html#r5', 'XVI ст.', 'Єлизавета Радзивілівна, уявний портрет', 1.15, '50% 20%'),
               ('syhnet1701', 'Червона сургучна печатка Михайла Вишневецького з гербом Корибут', 'vlasnyky-pechatky.html#vyshnevetskyi', '1701', 'Печатка Михайла Вишневецького', 1.35, '45% 50%'),
               ('servatsii', PORTRETY['servatsii']['alt'], 'vlasnyky-1558-1780.html#r7', '1695–1744', 'Михайло Вишневецький', 1.35, '50% 20%')]
     body = '''<section class="vr-sc" id="strichka" aria-labelledby="h-sc"><div class="vr-w vr-sc-h"><h2 id="h-sc">Хто і коли володів Дубровицею</h2>
@@ -431,9 +431,11 @@ def chronicle(C):
             elif isinstance(p, list): b += dokumenty_chastyny(p)
             elif p.startswith('# '): b += '<h3>%s</h3>' % esc(p[2:])
             else:
-                for a in abzatsy(p):
+                ab = abzatsy(p); tekstovi = [x for x in ps if isinstance(x, str)]
+                for a in ab:
                     ost += 1
-                    if ost >= 2:
+                    kinets = p is tekstovi[-1] and a is ab[-1]          # біля останнього абзацу зображення вилізло б під текст
+                    if ost >= (4 if kinets else 2):
                         f = ilustratsiia(a, used)
                         if f: b += f; ost = 0
                     b += '<p>%s</p>' % B.links(a)
