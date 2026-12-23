@@ -26,7 +26,7 @@ VYRIZY = {
     'syhnet1710': ('pechatka-1710-chorna', None, 280),
     'syhnet1591': ('pechatka-1591-zofiia', None, 480),
     'semen': ('1556-zapovit-semena-pechatky', (.03, .02, .97, .52), 760),
-    'zapovit': ('1537-zapovit-yuriia-2', (.03, .03, .97, .93), 900),
+    'zapovit': ('1537-zapovit-yuriia-1', (.17, .455, .51, .755), 900),
     'vilno': ('1528-dim-u-vilni-1', (.04, .03, .97, .60), 760),
     'avhust': ('1703-okhoronnyi-lyst-avhusta', (.01, .02, .99, .90), 900),
     'zhinka1606': ('1606-dozhyvottia-1', (.02, .01, .98, .50), 700),
@@ -104,6 +104,7 @@ def vyriz(n, force=False):
         im = Image.open(SC + src + '.webp').convert('RGB'); w, h = im.size
         if n.startswith('kalka') or n == 'richka': box = maliunok(im)
         if box: im = im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
+        if n == 'zapovit': im = ImageOps.autocontrast(im, cutoff=(.5, 0), preserve_tone=True)
         if im.width > width: im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
         save(im, 'v-' + n, 74)
     return out

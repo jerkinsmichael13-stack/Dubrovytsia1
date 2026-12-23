@@ -59,6 +59,7 @@ def vstav(h, ev, lo=0, hi=-1):
 def rechennia(t, n=250):
     """Де закінчуються перші одне-два речення (позиція в тексті)."""
     ends = [m.end(1) for m in re.finditer(r'((?:[а-яіїєґ’]{3,}|\d{3,}|[»”)])[.!?]»?)\s+(?=[А-ЯІЇЄҐ«\d])', t)] + [len(t)]
+    ends = [e for e in ends if e == len(t) or not re.search(r'\b(?:арк|спр|стор|фонд|зб|див|прибл|стб|вид|вип|ред|розд)\.$', t[:e])]
     best = ends[0]
     for e in ends[:2]:
         if e <= n: best = e
