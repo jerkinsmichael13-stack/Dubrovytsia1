@@ -235,6 +235,9 @@ def rows(d):
         lo = good[x - 1] if x else None; hi = good[x] if x < len(good) else None
         if lo and hi and hi[1] - lo[1] <= 34 and ab[lo[0]][0] == ab[hi[0]][0]: pg[k] = [ab[hi[0]][0], ab[hi[0]][1]]
         elif lo and hi and hi[1] - lo[1] <= 34: pg[k] = [ab[hi[0]][0], 0]
+    # два екрани на початку одного абзацу: першого в перекладі немає
+    for k in sorted(pg):
+        if pg.get(k + 1) == pg[k]: del pg[k]
     return {'k': kind, 'r': res, 'pg': pg, 'dens': round(dens, 3), 'good': len(good)}
 
 

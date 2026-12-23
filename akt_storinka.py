@@ -158,8 +158,10 @@ def tekst(d, R, T, O, first, hit, smap):
         return '<button type="button" class="ak-pg" data-s="%d" title="%s">%s</button> ' % (s, 'Показати цей аркуш' if not appr else 'Приблизно звідси починається цей аркуш. Показати скан', esc(t))
     for k, (b, p) in R['pg'].items():
         if T[b]['c'] in ('ak-ptitle', 'ak-label') and b + 1 < len(T): b, p = b + 1, 0
+        zag = T[b - 1]['t'] if b and T[b - 1]['c'] == 'ak-ptitle' else ''
+        if smap[k] is None and zag and p == 0 and (sk.pidpys(d, k).split(',')[0].lower() in zag.lower() or zag.lower() in sk.pidpys(d, k).lower()): continue
         if any(a < p < z for a, z, _ in hit.get(b, [])): p = next(a for a, z, _ in hit[b] if a < p < z)
-        ev[b][p] = ev[b].get(p, '') if False else (mark(k, p > 0) if p not in ev[b] else re.sub(r'^((?:</span>)*)', lambda m: m.group(1) + mark(k, p > 0), ev[b][p], count=1))
+        ev[b][p] = (mark(k, p > 0) if p not in ev[b] else re.sub(r'^((?:</span>)*)', lambda m: m.group(1) + mark(k, p > 0), ev[b][p], count=1))
     oe = {}
     for k, f in enumerate(first):
         if f < len(O) and (k + 1 >= len(first) or first[k + 1] > f): oe[f] = mark(k)
@@ -173,7 +175,7 @@ def tekst(d, R, T, O, first, hit, smap):
             uk += 1
             if t['tag'] != 'p': L += '<%s id="uk-%d">%s</%s>' % (t['tag'], uk, x, t['tag'])
             elif c == 'ak-ptitle': L += '<h3 id="uk-%d">%s</h3>' % (uk, x)
-            else: L += '<p id="uk-%d"%s>%s</p>' % (uk, ' class="%s"' % c if c else '', x)
+            else: L += '<p id="uk-%d"%s>%s</p>' % (uk, ' class="%s"' % (c + (' zg' if c == 'ak-label' and len(t['t']) <= 90 and t['t'][-1] not in '.]' else '')) if c else '', x)
         Q = ''
         for i, lo, hi in ps:
             t = O[i]; c = t['c']
@@ -201,7 +203,7 @@ def zmist(T):
     it, n = [], 0
     ch = sum(len(t['t']) for t in T)
     for i, t in enumerate(T):
-        if t['c'] == 'ak-ptitle' or t['c'] == 'ak-label' and len(t['t']) <= 90: it.append((i + 1, t['t']))
+        if t['c'] == 'ak-ptitle' or t['c'] == 'ak-label' and len(t['t']) <= 90: it.append((i + 1, t['t'] if len(t['t']) <= 90 else t['t'][:84].rsplit(' ', 1)[0].rstrip(' ,.;:—') + '…'))
     if len(it) >= 3: return it, False
     ps = [(i + 1, t['t']) for i, t in enumerate(T) if not t['c'] and len(t['t']) > 60]
     if ch < 3800 or len(ps) < 6: return [], False
@@ -270,7 +272,7 @@ def doc(d, k, C):
             '<p>Джерела в мережі</p><ul>%s</ul>' % lk if lk else '', '<ol class="ak-th" id="ak-th" data-hscroll aria-label="Аркуші">%s</ol>' % th if len(S) > 1 else '')
     # ── шапка документа ──
     su = plain(d['summary']); e = rechennia(su); more = su[e:].strip()
-    summ = esc(su[:e]) + (' <span class="ak-more" id="ak-more">%s</span> <button type="button" class="ak-mb" id="ak-mb" aria-expanded="false" aria-controls="ak-more" hidden>Далі</button>' % esc(more) if more else '')
+    summ = esc(su[:e]) + (' <span class="ak-more" id="ak-more">%s</span> <button type="button" class="ak-mb" id="ak-mb" aria-expanded="false" aria-controls="ak-more" hidden>Повністю</button>' % esc(more) if more else '')
     m = re.search(r'<li><p>\s*<strong>(.*?)</strong>(.*?)</p></li>', d['meta'], re.S)
     sh = m.group(2).strip(); pt = plain(sh); cut = rechennia(pt, 170)
     shf = '<b>%s</b> %s' % (m.group(1), vstav(sh, {}, 0, cut if cut < len(pt) else -1))
