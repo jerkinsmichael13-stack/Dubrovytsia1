@@ -991,3 +991,13 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
 .evc-img img { max-height: 220px; width: auto; }
 .ev-img span, .evc-img span { display: block; margin-top: .3rem; font: .72rem/1.45 var(--font-body); color: var(--ink-3); }
 .ev-img:hover img, .evc-img:hover img { border-color: var(--gold); }
+
+/* Підприємства 1930-х */
+.c-ent { margin: 1.6rem 0 0; border-top: 1px solid var(--color-border); }
+.c-ent > div { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .4rem 2.2rem; padding: 1.1rem 0; border-bottom: 1px solid var(--color-border); }
+.c-ent dt { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.25; color: var(--color-text); }
+.c-ent dd { margin: 0; max-width: 68ch; font-family: var(--font-body); font-size: .92rem; line-height: 1.7; color: var(--color-text-secondary); }
+.c-ent-src { display: block; margin-top: .3rem; font-size: .84rem; color: var(--color-text-muted); }
+.c-ent-src a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+.c-ent-src a:hover { color: var(--color-text); }
+@media (max-width: 720px) { .c-ent > div { grid-template-columns: 1fr; } }
