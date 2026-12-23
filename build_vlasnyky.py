@@ -107,35 +107,9 @@ CR2 = CR + '<a href="vlasnyky.html">Князі й власники</a><span>/</s
 
 
 def doc(k):
-    d = BY[DOCS[k]['id']]; i = d['id']
-    sc = d.get('scans') or []
-    fig = ''
-    if sc:
-        th = ''.join('<button type="button" data-src="%s" aria-pressed="%s" aria-label="Скан %d">%d</button>' % (esc(u), 'true' if n == 0 else 'false', n + 1, n + 1) for n, u in enumerate(sc)) if len(sc) > 1 else ''
-        fig = '<figure class="vl-fig"><button type="button" class="vl-big" id="vlBig" aria-label="Відкрити скан на весь екран"><img src="%s" alt="Скан документа: %s" decoding="async"></button>%s<figcaption>%s Натисніть на скан, щоб збільшити.</figcaption></figure>' % (
-            esc(sc[0]), esc(d['title']), '<div class="vl-th" role="group" aria-label="Скани">%s</div>' % th if th else '', esc(d.get('credit', '')))
-    orig = ''
-    fol = any(re.match(r'\d+ ?зв', str(s.get('n') or '')) for s in d['screens'])
-    for s in d['screens']:
-        orig += ('<span class="vl-pg">%s%s</span>' % ((('арк. ' if fol else 'с. ') if re.match(r'(\d+([–-]\d+)?( ?зв\.?)?|[CXVILM]+)$', str(s['n'])) else ''), esc(s['n'])) if s.get('n') not in ('', None) else '') + s['html']
-    story = next((s for s in STORIES if i in s['docs'] and len(s['docs']) > 1), None)
-    st = '<div><h2>%s</h2>%s</div>' % (esc(story['t']), reflist([x for x in story['docs'] if x != i], 'vl-ref')) if story else ''
-    tn = d.get('trnote') or ''
-    if tn and not tn.startswith('<p'): tn = '<p>%s</p>' % tn
-    body = '''<div class="vl-w"><p class="vl-sum">%s</p>
-<div class="vl-doc%s">%s<div>
-<div class="vl-sw" role="tablist" aria-label="Мова тексту"><button type="button" role="tab" id="t-uk" aria-selected="true" aria-controls="p-uk">Переклад</button><button type="button" role="tab" id="t-or" aria-selected="false" aria-controls="p-or">Оригінал</button></div>
-<div class="vl-t" id="p-uk" role="tabpanel" aria-labelledby="t-uk">%s<div class="vl-tn">%s<p>Переклад зроблено для «Цифрового архіву Дубровиці».</p></div></div>
-<div class="vl-t" id="p-or" role="tabpanel" aria-labelledby="t-or" hidden><p class="ak-label">%s</p>%s</div>
-</div></div>
-<div class="vl-idx">%s<div><h2>Люди</h2>%s</div><div><h2>Місця</h2>%s</div><div><h2>Терміни</h2>%s</div><div><h2>Про документ</h2>%s</div></div>
-<nav class="vl-pn" aria-label="Сусідні документи">%s%s</nav></div>''' % (
-        esc(d['summary']), '' if fig else ' vl-doc--t', fig, d['translation'], tn, esc(d.get('label') or ''), orig, st, d['persons'], d['placesIdx'], d['subjects'], d['meta'],
-        '<a class="vl-card" href="%s"><span>Раніше, %s</span><b>%s</b></a>' % (url(DOCS[k-1]['id']), esc(date(DOCS[k-1])), esc(DOCS[k-1]['title'])) if k else '<span></span>',
-        '<a class="vl-card" href="%s"><span>Далі, %s</span><b>%s</b></a>' % (url(DOCS[k+1]['id']), esc(date(DOCS[k+1])), esc(DOCS[k+1]['title'])) if k < len(DOCS) - 1 else '')
-    lb = '<div class="vl-lb" id="vlLb" role="dialog" aria-modal="true" aria-label="Скан документа"><div><button type="button" id="vlP" aria-label="Попередній скан">←</button><button type="button" id="vlN" aria-label="Наступний скан">→</button><button type="button" id="vlX">Закрити</button></div><div><img alt="Скан документа, натисніть, щоб збільшити"></div></div>' if sc else ''
-    img = sc[0] if sc and not sc[0].startswith('http') else ''
-    page(url(i), d['title'], plain(d['summary']), body, dict(img=img, crumbs=CR2 + '<a href="vlasnyky-dokumenty.html">Документи</a>', h1=esc(d['title']), lede='%s. %s' % (date(d), d['kick'])), lb)
+    """Сторінка документа: akt_storinka.py, akt.css, akt.js."""
+    import akt_storinka
+    akt_storinka.doc(DOCS[k], k, globals())
 
 
 if __name__ == '__main__':
