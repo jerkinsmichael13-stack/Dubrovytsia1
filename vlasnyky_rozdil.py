@@ -63,7 +63,7 @@ def spysok(ids, cls=''):
 def pidpys(f):
     """Підпис до зображення за файлом: з якого документа скан."""
     for k, p in PORTRETY.items():
-        if p['src'] == f: return p['cap'], p['page']
+        if p['src'] == f: return p['cap'] + ' Національний музей у Варшаві.', p['page']
     for s in PECH['items']:
         for n, alt, cap in s['pics'] + s.get('more', []):
             if f.endswith('/%s.webp' % n): return cap, 'vlasnyky-pechatky.html#' + s['id']
@@ -194,6 +194,10 @@ def zapys(lane, s):
         '' if fig else ' vr-o--n', fig, '<p class="vr-o-h vr-o-h--%s">%s</p>' % (lane, SMUHY[lane]) if SMUHY[lane] else '', esc(s['y']), esc(s['t']), B.links(s['d']), B.links(s['s']), more, dl)
 
 
+FORK = {'dvi-polovyny': '<svg class="vr-fork" viewBox="0 0 30 24" aria-hidden="true"><path fill="var(--vr-m)" d="M0 0H15C15 12 13 14 13 24H0Z"/><path fill="var(--vr-a)" d="M30 0H15C15 12 17 14 17 24H30Z"/></svg>',
+        'dolskyi-vyshnevetski': '<svg class="vr-fork" viewBox="0 0 30 24" aria-hidden="true"><path fill="var(--vr-m)" d="M0 0H13C13 8 15 10 15 13H0Z"/><path fill="var(--vr-a)" d="M30 0H17C17 8 15 10 15 13H30Z"/><path fill="var(--vr-w)" d="M0 13H30V24H0Z"/></svg>'}
+
+
 def shkala():
     items = {s['id']: (l, s) for l, s in vlasnyky()}
     used, html = set(), ''
@@ -210,8 +214,8 @@ def shkala():
         body = '<div class="vr-o vr-o--e"><figure class="vr-o-f"><a href="%s">%s</a><figcaption>%s</figcaption></figure><div class="vr-o-t"><p class="vr-o-y">%s</p><h3>%s</h3><p class="vr-o-l">%s</p><p class="vr-o-s"><strong>Хто володів.</strong> %s.</p><p class="vr-o-m"><a href="%s">Читати хроніку цих років</a><a href="vlasnyky-dokumenty.html?e=%s">Усі документи цих років</a></p></div><div class="vr-o-d"><h4>Головні документи</h4>%s</div></div>' % (
             u or e['chytaty'], img(M.opys(z, e['id']), z['alt']), esc(cap), esc(e['roky']), esc(e['nazva']), esc(e['tekst']), esc(e['khto'].rstrip('.')), e['chytaty'], e['id'], spysok(kl))
         lane2 = e['id'] in ('dvi-polovyny', 'zastavy')
-        html += '<li class="vr-ep%s%s" id="ep-%s"><details><summary><span class="vr-ep-y">%s</span><span class="vr-ep-n">%s</span><span class="vr-ep-k">%s</span></summary>%s<ol class="vr-ows">%s</ol></details></li>' % (
-            ' vr-ep--2' if lane2 else '', ' vr-ep--f' if e['id'] == 'dvi-polovyny' else ' vr-ep--z' if e['id'] == 'dolskyi-vyshnevetski' else '', e['id'], esc(e['roky']), esc(e['nazva']), esc(e['khto']), body, li)
+        html += '<li class="vr-ep%s%s" id="ep-%s"><details><summary><span class="vr-ep-y">%s</span><span class="vr-ep-n">%s</span><span class="vr-ep-k">%s</span></summary>%s<ol class="vr-ows">%s</ol></details>%s</li>' % (
+            ' vr-ep--2' if lane2 else '', ' vr-ep--f' if e['id'] == 'dvi-polovyny' else ' vr-ep--z' if e['id'] == 'dolskyi-vyshnevetski' else '', e['id'], esc(e['roky']), esc(e['nazva']), esc(e['khto']), body, li, FORK.get(e['id'], ''))
     assert used == set(items), set(items) - used
     segs = [dict(i=s['id'], a=s['sp'][0], b=s['sp'][1], l=l, k='dhu'[s.get('r', 0)], n=VL.get(s['id'], {}).get('imia', s['t']), c=VL.get(s['id'], {}).get('korotko', s['t']), y=s['y'], t=s['t'],
                  v=VL.get(s['id'], {}).get('vazhlyvist', '')) for l, s in vlasnyky()]
@@ -241,10 +245,11 @@ def shche(ids):
     return '<ul class="vr-sh">%s</ul>' % ''.join('<li><a href="%s"><time>%s</time> %s</a></li>' % (B.url(i), esc(data(i)), esc(nazva(i))) for i in ids) if ids else ''
 
 
-def tekst(n, z='h3', lede=True):
+def tekst(n, d=None, z='h3'):
     """Рік, заголовок, кілька речень і пов’язані документи одного сюжету."""
     t = n['tekst'] if len(n['tekst']) > 5 else re.match(r'.{0,320}[.!?](?=\s|$)', B.plain(B.BY[n['id']]['summary']), re.S).group(0)
-    return '<p class="vr-n-y">%s</p><%s><a href="%s">%s</a></%s><p>%s</p>%s' % (esc(n['rik']), z, n['url'], esc(n['zaholovok']), z, esc(t), shche(n.get('shche', [])))
+    dt = '<figure class="vr-nm">%s<figcaption>%s</figcaption></figure>' % (img(M.opys(d['detal'], 'nazva-' + d['rik'], 800), d['detal']['alt']), esc(d['detal']['primitka'].split('; ')[0].split(' Зображення')[0].rstrip('.') + '.')) if d else ''
+    return '<p class="vr-n-y">%s</p><%s><a href="%s">%s</a></%s><p>%s</p>%s%s' % (esc(n['rik']), z, n['url'], esc(n['zaholovok']), z, esc(t), dt, shche(n.get('shche', [])))
 
 
 def holovne():
@@ -269,7 +274,7 @@ def holovne():
 <article class="vr-n vr-syh"><div class="vr-w"><div class="vr-syh-t">%s</div><div class="vr-syh-i">%s</div></div></article>
 <div class="vr-w vr-tri"><article class="vr-n">%s%s</article><article class="vr-n">%s%s</article><article class="vr-n">%s%s</article></div>
 </section>''' % (
-        zvid(a, 'kniazi', a['zobrazhennia']['alt']), tekst(a), tekst(k), film, s81['url'], tekst(s81), tekst(yar), zvid(dim, 'vilno', dim['zobrazhennia']['alt']), tekst(dim),
+        zvid(a, 'kniazi', a['zobrazhennia']['alt']), tekst(a, a), tekst(k, k), film, s81['url'], tekst(s81), tekst(yar), zvid(dim, 'vilno', dim['zobrazhennia']['alt']), tekst(dim),
         zvid(z37, 'zapovit', z37['zobrazhennia']['alt']), tekst(z37), zvid(z56, 'semen', z56['zobrazhennia']['alt']), tekst(z56), tekst(pod), halves,
         tekst(kur), zvid(bor, 'borek', 'Пошкоджений аркуш із переліком речей Марціна Борека'), tekst(bor), tekst(pech), seals,
         zvid(dol, 'dolska', 'Підпис Anna X. Dolska, поруч червона сургучна печатка'), tekst(dol), zvid(inv, 'inventar1712', inv['zobrazhennia']['alt']), tekst(inv), zvid(pl, 'platery', 'Конверт, адресований графові Антонію Плятеру в місто Дубровицю'), tekst(pl))
@@ -278,23 +283,13 @@ def holovne():
 
 
 def pytannia():
-    if not H.get('zapytannia'): return ''
-    q = ''
-    for x in H['zapytannia']:
-        z = x.get('pytannia') or x.get('zapytannia') or x.get('q'); a = x.get('vidpovid') or x.get('tekst') or x.get('a')
-        ln = ''.join('<a href="%s">%s</a>' % (u, esc(t)) for u, t in posylannia(x))
-        q += '<div><dt>%s</dt><dd><p>%s</p>%s</dd></div>' % (esc(z), B.links(a), '<p class="vr-qa-l">%s</p>' % ln if ln else '')
+    q = ''.join('<div><dt>%s</dt><dd><p>%s</p><p class="vr-qa-l">%s</p></dd></div>' % (esc(x['pytannia']), esc(x['vidpovid']), ''.join('<a href="%s">%s</a>' % (l['url'], esc(l['tekst'])) for l in x['posylannia'])) for x in H['zapytannia'])
     return '<section class="vr-qa" id="zapytannia" aria-labelledby="h-qa"><div class="vr-w"><h2 id="h-qa">Короткі відповіді</h2><dl>%s</dl></div></section>' % q
 
 
-def posylannia(x):
-    out = []
-    for i in x.get('dokumenty') or x.get('dzherela') or []:
-        if isinstance(i, dict): out.append((i.get('url'), i.get('nazva') or i.get('tekst')))
-        elif i in B.BY or i in EXT: out.append((B.url(i), '%s, %s' % (nazva(i), data(i))))
-    if x.get('chytaty'): out.append((x['chytaty'], 'Докладніше в хроніці'))
-    elif x.get('url') and not out: out.append((x['url'], 'Докладніше'))
-    return out
+def shche_varto():
+    li = ''.join('<li><time>%s</time><div><h3><a href="%s">%s</a></h3><p>%s</p>%s</div></li>' % (esc(z['rik']), z['url'], esc(z['zaholovok']), esc(z['tekst']), shche(z['shche'])) for z in H['zapas'])
+    return '<section class="vr-zp" aria-labelledby="h-zp"><div class="vr-w"><h2 id="h-zp">Місто, дороги й люди</h2><ol>%s</ol></div></section>' % li
 
 
 def karta():
@@ -305,29 +300,28 @@ def karta():
     det = {u: (t, d) for u, t, d in CARDS}
     lyudy = ''.join('<li><a href="%s">%s</a><p>%s</p></li>' % (u, esc(det[u][0]), esc(det[u][1])) for u in ('knyaz-yurii.html', 'plater.html', 'vlasnyky-pechatky.html'))
     dov = ''.join('<li><a href="%s"><time>%s</time> %s</a><p>%s</p></li>' % (EXT[i][0], esc(EXT[i][1]), esc(EXT[i][2]), esc(EXT[i][4])) for i in ('sumariusz-1642', 'zhaloba-1650', 'akty-ruina', 'rejestr-1665', 'inventar-1780'))
-    osoby = ''
-    if H.get('liudy'):
-        L = H['liudy'] if isinstance(H['liudy'], list) else H['liudy'].get('perelik', [])
-        osoby = '<div class="vr-kt-o"><h3>Люди в документах</h3><ul>%s</ul></div>' % ''.join(
-            '<li><a href="%s">%s</a>%s</li>' % (x.get('url') or 'vlasnyky-dokumenty.html?q=' + x['imia'], esc(x.get('imia') or x.get('nazva')), '<p>%s</p>' % esc(x.get('khto') or x.get('tekst') or '') if x.get('khto') or x.get('tekst') else '') for x in L)
+    osoby = '<div class="vr-kt-o"><h3>Люди в документах</h3><ul>%s</ul></div>' % ''.join(
+        '<li><a href="%s">%s</a><time>%s</time><p>%s</p><a class="n" href="vlasnyky-dokumenty.html?o=%s">Документи, %d</a></li>' % (x['dali'], esc(x['imia']), esc(x['roky']), esc(x['rol']), x['id'], len(x['dokumenty'])) for x in H['liudy'])
+    ist = '<div class="vr-kt-s"><h3>Історії з кількох документів</h3><ul>%s</ul></div>' % ''.join(
+        '<li><details><summary>%s<span>%s</span></summary>%s</details></li>' % (esc(x['t']), esc(x['d']), spysok(x['docs'])) for x in STORIES)
     return '''<section class="vr-kt" id="karta" aria-labelledby="h-kt"><div class="vr-w"><h2 id="h-kt">Що є в розділі</h2>
 <div class="vr-kt-c"><h3 class="vr-kt-h">Хроніка</h3><ol class="vr-kt-ch">%s</ol></div>
 <div class="vr-kt-g"><div><h3>Люди й печатки</h3><ul class="vr-kt-l">%s</ul></div><div><h3>Маєток у документах</h3><ul class="vr-kt-l">%s</ul></div>
-<div><h3><a href="vlasnyky-dokumenty.html">Усі документи, %d</a></h3><p>Переклади українською й тексти мовою оригіналу. За темами:</p><ul class="vr-kt-t">%s</ul></div></div>%s</div></section>''' % (ch, lyudy, dov, len(B.DOCS) + 5, tem, osoby)
+<div><h3><a href="vlasnyky-dokumenty.html">Усі документи, %d</a></h3><p>Переклади українською й тексти мовою оригіналу. За темами:</p><ul class="vr-kt-t">%s</ul></div></div>%s</div></section>''' % (ch, lyudy, dov, len(B.DOCS) + 5, tem, ist + osoby)
 
 
 def kilkist(t): return sum(t in x['temy'] for x in DTEM.values())
 
 
 def hub():
-    strips = [('pokhid', 'Мальований аркуш: князі в коронах женуть половців, над ними червоний прапор', 'akt-1184-pokhid-hliba-shist-maliunkiv.html', '1184', 'Похід князя Гліба на половців', 2.1, '50% 30%'),
-              ('kalka6', 'Мальований аркуш: переможці бенкетують на дошках, під якими лежать полонені князі', 'akt-1223-kalka-u-maliunkakh.html', '1223', 'Бенкет після Калки', 1.7, '50% 60%'),
-              ('yelyzaveta', PORTRETY['yelyzaveta']['alt'], 'vlasnyky-do-1558.html#r5', 'XVI ст.', 'Єлизавета Радзивілівна, дружина князя Івана', 1.15, '50% 20%'),
+    strips = [('pokhid', 'Мальований аркуш: князі в коронах женуть половців, над ними червоний прапор', 'akt-1184-pokhid-hliba-shist-maliunkiv.html', '1184', 'Похід князя Гліба, малюнок XVI століття', 2.1, '50% 30%'),
+              ('kalka6', 'Мальований аркуш: переможці бенкетують на дошках, під якими лежать полонені князі', 'akt-1223-kalka-u-maliunkakh.html', '1223', 'Бенкет після Калки, малюнок XVI століття', 1.7, '50% 60%'),
+              ('yelyzaveta', PORTRETY['yelyzaveta']['alt'], 'vlasnyky-do-1558.html#r5', 'XVI ст.', 'Єлизавета Радзивілівна, уявний портрет 1733–1737 років', 1.15, '50% 20%'),
               ('syhnet1701', 'Червона сургучна печатка Михайла Вишневецького з гербом Корибут', 'vlasnyky-pechatky.html#vyshnevetskyi', '1701', 'Печатка Михайла Вишневецького', 1.35, '45% 50%'),
               ('servatsii', PORTRETY['servatsii']['alt'], 'vlasnyky-1558-1780.html#r7', '1695–1744', 'Михайло Сервацій Вишневецький', 1.1, '50% 20%')]
     body = '''<section class="vr-sc" id="strichka" aria-labelledby="h-sc"><div class="vr-w vr-sc-h"><h2 id="h-sc">Хто і коли володів Дубровицею</h2>
 <p>Від 1558 до 1674 року місто було поділене на дві половини: одна належала Марії Гольшанській і її спадкоємцям, друга — Анні.</p></div>%s</section>
-%s%s%s''' % (shkala(), holovne(), pytannia(), karta())
+%s%s%s''' % (shkala(), holovne() + shche_varto(), pytannia(), karta())
     ex = posh() + '<p class="vr-ex">Наприклад: %s</p>' % ', '.join('<a href="vlasnyky-dokumenty.html?q=%s">%s</a>' % (a, a) for a in ('Курбський', 'Воробин', '1537', 'ярмарок'))
     page('vlasnyky.html', 'Князі й власники Дубровиці', HUB['desc'], body, hero('Князі й власники Дубровиці', HUB['lede'], B.CR + '<span aria-current="page">Князі й власники</span>', strips, ex), og=IMG)
 
@@ -350,8 +344,9 @@ def catalog():
     for so, i in ids:
         y = rik(i); c = (y - 1) // 100 + 1; t = DTEM[i]; p, m = znaky(i)
         s = B.BY[i]['summary'] if i in B.BY else EXT[i][4]
-        li = '<li data-e="%s" data-t="%s" data-y="%d" data-p="%s" data-m="%s"><a href="%s">%s<span class="vr-ct"><time>%s</time><b>%s</b><span>%s</span><em hidden></em></span></a></li>' % (
-            t['epokha'], ' '.join(t['temy']), y, esc('|'.join(p)), esc('|'.join(m)), B.url(i), arkush(i), esc(data(i)), esc(nazva(i)), esc(rechennia(B.plain(s))))
+        o = ' '.join(x['id'] for x in H['liudy'] if i in x['dokumenty'])
+        li = '<li data-o="%s" data-e="%s" data-t="%s" data-y="%d" data-p="%s" data-m="%s"><a href="%s">%s<span class="vr-ct"><time>%s</time><b>%s</b><span>%s</span><em hidden></em></span></a></li>' % (
+            o, t['epokha'], ' '.join(t['temy']), y, esc('|'.join(p)), esc('|'.join(m)), B.url(i), arkush(i), esc(data(i)), esc(nazva(i)), esc(rechennia(B.plain(s))))
         st.setdefault(c, []).append(li)
         poshuk.append([y, B.url(i), data(i), nazva(i), (M.dokument(B.BY[i]) if i in B.BY else '').split('/')[-1], '|'.join(p), '|'.join(m)])
     json.dump(poshuk, open('vlasnyky-poshuk.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
@@ -366,7 +361,7 @@ def catalog():
 <div class="vr-kr"><div class="vr-kb"><form class="vr-ks" role="search" action="vlasnyky-dokumenty.html"><label for="vrK">Шукати в документах</label><input id="vrK" name="q" type="search" autocomplete="off" placeholder="Ім’я, місце, рік або слово"></form>
 <p class="vr-kn"><output id="vrKn">Усі документи, %d</output> <button type="button" id="vrKx" hidden>Скинути</button></p>
 <div class="vr-kv" role="group" aria-label="Вигляд"><button type="button" data-v="" aria-pressed="true">Список</button><button type="button" data-v="skany" aria-pressed="false">Скани</button></div><nav class="vr-kj" aria-label="Століття">%s</nav></div>
-%s<p id="vrK0" class="vr-k0" hidden>За цими умовами документів немає. Спробуйте коротше слово або зніміть фільтр епохи чи теми.</p></div></div>''' % (eps, tem, n, jump, sec)
+%s<script type="application/json" id="vrKo">%s</script><p id="vrK0" class="vr-k0" hidden>За цими умовами документів немає. Спробуйте коротше слово або зніміть фільтр епохи чи теми.</p></div></div>''' % (eps, tem, n, jump, sec, J({x['id']: x['imia'] for x in H['liudy']}))
     strips = [('semen', 'Кінець заповіту князя Семена з печаткою', 'akt-1556-zapovit-kniazia-semena.html', '1556', 'Заповіт князя Семена', 1.2, '50% 45%'),
               ('skarha', 'Пошкоджений аркуш судової книги з великим заголовком', 'akt-1642-skarha-yevfrosynii-vyshnevetskoi.html', '1642', 'Скарга Євфросинії Вишневецької', 1, '50% 10%'),
               ('stryikovskyi', 'Сторінка друкованої хроніки з буквицею', 'akt-1582-stryikovskyi-pro-dubrovytskykh.html', '1582', 'Хроніка Стрийковського', 1, '50% 55%'),
@@ -422,7 +417,7 @@ def portret(k):
 
 def dokumenty_chastyny(ids):
     if len(ids) < 4: return spysok(ids, 'vr-ds--p')
-    return '<details class="vr-dc"><summary>Документи до цієї частини, %d<span>%s</span></summary>%s</details>' % (len(ids), ''.join(arkush(i) for i in ids if i in B.BY and M.dokument(B.BY[i]))[:6 * 400] and ''.join([arkush(i) for i in ids if i in B.BY and M.dokument(B.BY[i])][:7]), spysok(ids, 'vr-ds--p'))
+    return '<details class="vr-dc"><summary>Документи до цієї частини, %d<span>%s</span></summary>%s</details>' % (len(ids), ''.join([arkush(i) for i in ids if i in B.BY and M.dokument(B.BY[i])][:7]), spysok(ids, 'vr-ds--p'))
 
 
 def chronicle(C):
