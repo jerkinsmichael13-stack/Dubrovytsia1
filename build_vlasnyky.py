@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Розділ «Князі й власники».
 vlasnyky-akty.json (документи) + vlasnyky_zmist.py (стрічка, історії, хроніка, люди)
-  → vlasnyky.html, vlasnyky-dokumenty.html, vlasnyky-do-1558.html, knyaz-yurii.html, akt-<id>.html
+  → akt-<id>.html; решту сторінок розділу (головна, каталог, хроніки, князь Юрій, печатки) робить vlasnyky_rozdil.py
 Шапка й підвал — з zhaloba-1650.html, тож меню збігається з рештою сайту.
 Запуск: python3 build_vlasnyky.py, потім python3 build_index.py"""
-import json, os, re, html as H, glob
+import json, os, re, sys, html as H, glob
 import meta_tags
 from PIL import Image
 from vlasnyky_zmist import *
@@ -106,132 +106,6 @@ CR = '<a href="metrychni-knyhy.html">Архівні справи</a><span>/</spa
 CR2 = CR + '<a href="vlasnyky.html">Князі й власники</a><span>/</span>'
 
 
-def fig(k):
-    f = PORTRETY[k]; w, h = Image.open(f['src']).size
-    return '<figure class="vl-port"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s <a href="%s" target="_blank" rel="noopener">Національний музей у Варшаві</a></figcaption></figure>' % (f['src'], w, h, esc(f['alt']), esc(f['cap']), f['page'])
-
-
-def ribbon():
-    def b(s):
-        d = (fig(s['pic']) if s.get('pic') else '') + '<div class="vl-dy">%s</div><h3 class="vl-dt">%s</h3><p class="vl-dp">%s</p><div class="vl-ds"><strong>На чому тримається.</strong> %s</div>%s' % (
-            esc(s['y']), esc(s['t']), links(s['d']), links(s['s']), reflist(s.get('docs', [])))
-        if s.get('more'): d += '<p style="margin:1rem 0 0"><a href="%s">%s</a></p>' % s['more']
-        return '<button type="button" class="vl-b%s" data-id="%s" aria-pressed="false" aria-controls="d-%s"><span>%s</span><span>%s</span></button><div class="vl-d" id="d-%s">%s</div>' % (
-            (' vl-b--r' if s.get('r') else ''), s['id'], s['id'], esc(s['y']), esc(s['t']), s['id'], d)
-    R = RIBBON
-    return '<div class="vl-rib"><div class="vl-line">%s<div class="vl-split"><div><h3>Половина Марії</h3>%s</div><div><h3>Половина Анни</h3>%s</div></div>%s</div><aside class="vl-panel" id="vlPanel" aria-live="polite"></aside></div>' % tuple(
-        ''.join(b(s) for s in R[k]) for k in ('top', 'maria', 'anna', 'bottom'))
-
-
-# вузли шкали: рік → відсоток ширини (XV–XVIII століття ширші, бо там більшість записів)
-VUZLY = [(1184, 0), (1223, 6), (1450, 15), (1558, 38), (1674, 66), (1780, 85), (1939, 100)]
-
-
-def xr(y):
-    for (a, p), (b, q) in zip(VUZLY, VUZLY[1:]):
-        if y <= b: return round(p + (y - a) / (b - a) * (q - p), 2)
-
-
-# інші сторінки сайту з документами цих років
-EXTY = {'sumariusz-1642': [1642], 'zhaloba-1650': [1650], 'akty-ruina': range(1654, 1666), 'rejestr-1665': [1665]}
-
-
-def shkala():
-    seg, data = '', []
-    for lane, k in (('w', 'top'), ('m', 'maria'), ('a', 'anna'), ('w', 'bottom')):
-        for s in RIBBON[k]:
-            a, b = s['sp']; k2 = {0: 'd', 1: 'h', 2: 'u'}[s.get('r', 0)]
-            seg += '<i class="vl-g vl-g--%s vl-g--%s" data-i="%d" style="left:%s%%;width:%s%%"></i>' % (lane, k2, len(data), xr(a), round(xr(b) - xr(a), 2))
-            data.append([a, b, lane, s['id'], s['y'], s['t'], k2])
-    docs = [[int(d['sort'][:4]), url(d['id']), date(d), d['title']] for d in sorted(DOCS, key=lambda d: d['sort'])]
-    docs += [[y, *EXT[k]] for k, ys in EXTY.items() for y in ys]
-    docs.sort(key=lambda d: d[0])
-    tick = ''.join('<i style="left:%s%%"></i>' % xr(y) for y in sorted({d[0] for d in docs}))
-    osi = ''.join('<b style="left:%s%%"%s>%d</b>' % (xr(y), ' class="v"' if v else '', y) for y, v in ((1184, 0), (1300, 1), (1450, 0), (1558, 0), (1674, 0), (1780, 0), (1860, 1), (1939, 0)))
-    J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-    return '''<div class="vl-shk" id="vlShk">
-<div class="vl-shr"><label for="vlYr">Рік</label><input id="vlYr" type="number" inputmode="numeric" min="1184" max="1939" value="1661"><div class="vl-shb"><button type="button" id="vlDp">Попередній документ</button><button type="button" id="vlDn">Наступний документ</button></div></div>
-<div class="vl-shs" id="vlSt" role="slider" tabindex="0" aria-label="Рік" aria-valuemin="1184" aria-valuemax="1939" aria-valuenow="1661"><div class="vl-sht">%s</div><div class="vl-shl">%s</div><div class="vl-shc" id="vlSc"></div><div class="vl-shy" aria-hidden="true">%s</div></div>
-<p class="vl-shk-l"><span><i class="vl-g--d"></i>є документ або літопис</span><span><i class="vl-g--h"></i>пише лише історик</span><span><i class="vl-g--u"></i>невідомо</span><span><i class="t"></i>роки документів</span></p>
-<div class="vl-sho" id="vlSo" aria-live="polite"></div>
-<script type="application/json" id="vlSd">%s</script></div>''' % (tick, seg, osi, J(dict(v=VUZLY, s=data, d=docs)))
-
-
-def hub():
-    lead, rest = STORIES[0], STORIES[1:]
-    sl = ''.join('<li><a href="%s">%s</a><p>%s</p></li>' % (url(s['docs'][0]), esc(s['t']), esc(s['d'])) for s in rest)
-    body = '''<div class="vl-w">
-<section class="vl-sec" id="strichka"><h2 class="vl-h">Хто і коли володів Дубровицею</h2>
-<p class="vl-note">Тягніть позначку по шкалі або впишіть рік. Від 1558 до 1674 року місто було поділене на дві половини: верхня смуга — половина Марії, нижня — половина Анни.</p>%s
-<h3 class="vl-h3">Усі власники за порядком</h3>
-<p class="vl-note">Натисніть на власника, щоб побачити, на чому тримається запис. Суцільна рамка означає, що є документ. Пунктир — що про це пише історик або що джерел немає.</p>%s</section>
-<section class="vl-sec"><h2 class="vl-h">Історії з документів</h2><div class="vl-st"><a class="vl-lead" href="%s"><img src="%s" alt="Аркуш книги із записом про дім князя Дубровицького у Вільні" loading="lazy" decoding="async"><span><b>%s</b><i>%s</i></span></a><ul class="vl-sl">%s</ul></div></section>
-<section class="vl-sec"><h2 class="vl-h">Читати далі</h2><div class="vl-ch">%s</div></section>
-</div>''' % (shkala(), ribbon(), url(lead['docs'][0]), lead['img'], esc(lead['t']), esc(lead['d']), sl,
-             ''.join('<a class="vl-card" href="%s"><b>%s</b><span>%s</span></a>' % (u, esc(t), esc(d.replace('{n}', str(len(DOCS))))) for u, t, d in CARDS))
-    page('vlasnyky.html', 'Князі й власники Дубровиці', HUB['desc'], body,
-         dict(img=lead['img'], crumbs=CR + 'Князі й власники', h1='Князі й&nbsp;власники Дубровиці', lede=HUB['lede'],
-              btn=[('Хто і коли володів', '#strichka'), ('Усі документи', 'vlasnyky-dokumenty.html')]))
-
-
-def catalog():
-    rows = [(d['sort'], date(d), url(d['id']), d['title'], d['summary'], d['group'], plain(d['persons']) + ' ' + ' '.join(d['places'])) for d in DOCS]
-    rows += [(v[3], v[1], v[0], v[2], v[4], v[5], '') for v in EXT.values() if len(v) > 4]
-    li = ''
-    for so, dt, u, t, s, g, k in sorted(rows):
-        s = re.match(r'.{0,230}?[.!?»](?=\s|$)|.{0,230}', s, re.S).group(0)
-        li += '<li data-g="%s" data-k="%s"><a href="%s"><time>%s</time><div><b>%s</b><span>%s</span></div></a></li>' % (g, esc(k[:900]), u, esc(dt), esc(t), esc(s))
-    chips = '<button type="button" class="vl-chip" data-f="" aria-pressed="true">Усі</button>' + ''.join('<button type="button" class="vl-chip" data-f="%s" aria-pressed="false">%s</button>' % (k, esc(v)) for k, v in GROUPS)
-    body = '<div class="vl-w"><section class="vl-sec"><div class="vl-tools"><input id="vlQ" type="search" placeholder="Ім’я, місце або слово" aria-label="Шукати серед документів">%s</div><ul class="vl-cat">%s</ul><p id="vlNone" hidden>Нічого не знайдено. Спробуйте коротше слово.</p></section></div>' % (chips, li)
-    page('vlasnyky-dokumenty.html', 'Документи про князів і власників Дубровиці', CAT['desc'], body,
-         dict(img=STORIES[0]['img'], crumbs=CR2 + 'Документи', h1='Документи', lede=CAT['lede']))
-
-
-def chronicle(C):
-    toc, txt = '', ''
-    for k, (h, ps) in enumerate(C['parts']):
-        toc += '<li><a href="#r%d">%s</a></li>' % (k + 1, esc(h))
-        txt += '<h2 id="r%d">%s</h2>' % (k + 1, esc(h))
-        for p in ps:
-            if isinstance(p, dict): txt += fig(p['pic'])
-            elif isinstance(p, list): txt += reflist(p, 'vl-ref')
-            elif p.startswith('# '): txt += '<h3>%s</h3>' % esc(p[2:])
-            else: txt += '<p>%s</p>' % links(p)
-    txt += '<h2 id="dzh">Джерела</h2><ul class="vl-src">%s</ul>' % ''.join('<li>%s</li>' % links(s) for s in C['src'])
-    toc += '<li><a href="#dzh">Джерела</a></li>'
-    page(C['file'], C['title'], C['desc'], '<div class="vl-w"><div class="vl-art"><nav class="vl-toc" aria-label="Зміст"><ol>%s</ol></nav><article class="vl-txt">%s</article></div></div>' % (toc, txt),
-         dict(img=C['img'], crumbs=CR2 + C['crumb'], h1=C['h1'], lede=C['lede']))
-
-
-def person(P):
-    tabs = [('', 'Усе')] + P['tabs']
-    chips = ''.join('<button type="button" class="vl-chip" data-f="%s" aria-pressed="%s">%s</button>' % (k, 'true' if not k else 'false', esc(v)) for k, v in tabs)
-    ev = ''
-    for y, g, t, d, i in P['events']:
-        tt = '<a href="%s">%s</a>' % (url(i), esc(t)) if i else esc(t)
-        ev += '<li data-g="%s"><time>%s</time><div><b>%s</b><p>%s</p></div></li>' % (g, esc(y), tt, links(d))
-    side = ''.join('<div class="vl-card"><h2>%s</h2>%s</div>' % (esc(h), ''.join('<p>%s</p>' % links(p) for p in ps)) for h, ps in P['side'])
-    body = '<div class="vl-w"><div class="vl-per"><section><h2 class="vl-h">Життя за документами</h2><div class="vl-tools">%s</div><ul class="vl-ev">%s</ul></section><aside class="vl-side">%s</aside></div></div>' % (chips, ev, side)
-    page(P['file'], P['title'], P['desc'], body, dict(img=P['img'], crumbs=CR2 + P['crumb'], h1=P['h1'], lede=P['lede']))
-
-
-def seals():
-    h = ''
-    for s in PECH['items']:
-        pics = ''
-        for n, alt, cap in s['pics']:
-            src = 'vlasnyky-scans/%s.webp' % n; w, hh = Image.open(src).size
-            pics += '<figure class="vl-sf%s"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (' vl-sf--q' if w == hh else '', src, w, hh, esc(alt), esc(cap))
-        more = ''
-        for n, alt, cap in s.get('more', []):
-            src = 'vlasnyky-scans/%s.webp' % n; w, hh = Image.open(src).size
-            more += '<figure class="vl-sm%s"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (' vl-sm--q' if w < hh * 1.15 else '', src, w, hh, esc(alt), esc(cap))
-        more = more and '<div class="vl-smore">%s</div>' % more
-        h += '<section class="vl-seal" id="%s"><h2>%s</h2>%s<div class="vl-sx">%s%s</div>%s</section>' % (s['id'], esc(s['h']), pics, ''.join('<p>%s</p>' % links(p) for p in s['ps']), reflist([s['doc']], 'vl-ref'), more)
-    page('vlasnyky-pechatky.html', PECH['title'], PECH['desc'], '<div class="vl-w vl-txt vl-seals">%s<p class="vl-note">Скани: Archiwum Główne Akt Dawnych, Варшава.</p></div>' % h,
-         dict(img='vlasnyky-scans/pechatka-1707-pidpys.webp', crumbs=CR2 + 'Печатки й підписи', h1='Печатки й&nbsp;підписи', lede=PECH['lede']))
-
-
 def doc(k):
     d = BY[DOCS[k]['id']]; i = d['id']
     sc = d.get('scans') or []
@@ -266,8 +140,6 @@ def doc(k):
 
 if __name__ == '__main__':
     for f in glob.glob('akt-*.html'): os.remove(f)
-    hub(); catalog(); seals()
-    for C in CHRONICLES: chronicle(C)
-    for P in PERSONS: person(P)
+    import vlasnyky_rozdil; vlasnyky_rozdil.vse(sys.modules[__name__])   # головна, каталог, хроніки, князь Юрій, печатки
     for k in range(len(DOCS)): doc(k)
     print('документів', len(DOCS))
