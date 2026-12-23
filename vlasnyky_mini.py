@@ -19,6 +19,7 @@ VYRIZY = {
     'kalka1': ('1223-kalka-svod-1', None, 560), 'kalka2': ('1223-kalka-svod-2', None, 560), 'kalka3': ('1223-kalka-svod-3', None, 560),
     'kalka4': ('1223-kalka-svod-4', None, 560), 'kalka5': ('1223-kalka-svod-5', None, 560), 'kalka6': ('1223-kalka-svod-6', None, 820),
     'yelyzaveta': ('portret-yelyzaveta-radzyvilivna-dubrovytska', (.10, .06, .90, .80), 640),
+    'yelyzaveta-h': ('portret-yelyzaveta-radzyvilivna-dubrovytska', (.015, .01, .985, .86), 970),
     'servatsii': ('portret-mykhailo-servatsii-vyshnevetskyi', (.10, .06, .90, .66), 640),
     'syhnet1701': ('pechatka-1701-vyshnevetskyi', None, 760),
     'syhnet1707': ('pechatka-1707-dolska', None, 560),

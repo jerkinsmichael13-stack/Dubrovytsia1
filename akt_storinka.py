@@ -9,7 +9,7 @@ from PIL import Image
 import meta_tags
 import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl
 
-VER = '1'
+VER = '2'
 esc = lambda s: H.escape(str(s), quote=True)
 plain = par.plain
 TOK = re.compile(r'<[^>]+>|&(?:#\w+|\w+);|\s+|.', re.S)

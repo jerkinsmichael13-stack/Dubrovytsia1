@@ -209,7 +209,7 @@
     sp.addEventListener('keydown', function (e) { var d = { ArrowLeft: -2, ArrowRight: 2 }[e.key]; if (d) setL(L + d, true); else if (e.key === 'Home') setL(28, true); else if (e.key === 'End') setL(72, true); else return; e.preventDefault(); });
     /* мініатюра поточного скана, поки читають текст на телефоні */
     var chip = el('button', 'ak-chip'); chip.type = 'button'; chip.setAttribute('aria-label', 'Відкрити скан'); M.appendChild(chip);
-    function chipUp() { chip.textContent = ''; if (S[cur].t) { var i = el('img'); i.alt = ''; i.src = S[cur].t; chip.appendChild(i); } else chip.textContent = 'Скан'; }
+    function chipUp() { if (!chip) return; chip.textContent = ''; if (S[cur].t) { var i = el('img'); i.alt = ''; i.src = S[cur].t; chip.appendChild(i); } else chip.textContent = 'Скан'; }
     chip.onclick = function () { full(true); };
     var marks = $$('button.ak-pg');
     marks.forEach(function (b) { b.addEventListener('click', function () { hush = Date.now() + 900; var n = +b.dataset.s; if (innerWidth <= 900) { show(n); full(true); } else { if (M.dataset.scan !== '1') { var o = M.dataset.show; setMode('scan', o === 'or' ? 'or' : null, true); } show(n); } }); });
