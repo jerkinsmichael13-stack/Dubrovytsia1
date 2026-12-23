@@ -59,7 +59,9 @@
     function zFit(k) { var p = PAD() * 2; return k === 'width' ? (sw() - p) / bw() : k === 'one' ? 1 / (devicePixelRatio || 1) * 1 : Math.min((sw() - p) / bw(), (sh() - p) / bh()); }
     function lim() { var p = zFit('page'); return [Math.min(p, 1), Math.max(p * 10, 5)]; }
     function mat(px, py, k) { var o = r === 90 ? [H, 0] : r === 180 ? [W, H] : r === 270 ? [0, W] : [0, 0]; return 'translate(' + px + 'px,' + py + 'px) scale(' + k + ') translate(' + o[0] + 'px,' + o[1] + 'px) rotate(' + r + 'deg)'; }
-    function bound() { var w = bw() * z, h = bh() * z, p = PAD(); x = w <= sw() ? (sw() - w) / 2 : clamp(x, sw() - w - p, p); y = h <= sh() ? (sh() - h) / 2 : clamp(y, sh() - h - p, p); }
+    function bound() { /* менший за вікно скан стоїть посередині; щойно його збільшують, може відходити, щоб точка під курсором лишалась на місці */
+      var ax = function (v, s, a) { var p = PAD(), c = (s - a) / 2; if (a >= s - 2 * p) return clamp(v, s - a - p, p); var q = Math.max(0, c - p) * clamp((z / zFit('page') - 1) * 5, 0, 1); return clamp(v, c - q, c + q); };
+      x = ax(x, sw(), bw() * z); y = ax(y, sh(), bh() * z); }
     function draw() {
       var t = mat(x, y, z); im.style.transform = t; if (!lo.hidden) lo.style.transform = t;
       var zoomed = z > zFit('page') * 1.02; st.classList.toggle('z', zoomed);
@@ -209,14 +211,14 @@
     function chipUp() { chip.textContent = ''; if (S[cur].t) { var i = el('img'); i.alt = ''; i.src = S[cur].t; chip.appendChild(i); } else chip.textContent = 'Скан'; }
     chip.onclick = function () { full(true); };
     var marks = $$('button.ak-pg');
-    marks.forEach(function (b) { b.addEventListener('click', function () { var n = +b.dataset.s; if (innerWidth <= 900) { show(n); full(true); } else { if (M.dataset.scan !== '1') { var o = M.dataset.show; setMode('scan', o === 'or' ? 'or' : null, true); } show(n); } }); });
-    var lastM = null;
+    marks.forEach(function (b) { b.addEventListener('click', function () { hush = Date.now() + 900; var n = +b.dataset.s; if (innerWidth <= 900) { show(n); full(true); } else { if (M.dataset.scan !== '1') { var o = M.dataset.show; setMode('scan', o === 'or' ? 'or' : null, true); } show(n); } }); });
+    var lastM = null, hush = 0;
     function scrolled() {
       chip.classList.toggle('on', innerWidth <= 900 && M.dataset.scan === '1' && view.getBoundingClientRect().bottom < 90 && view.parentNode.getBoundingClientRect().bottom > innerHeight * .5);
       if (!follow || M.dataset.scan !== '1' || view.classList.contains('full')) return;
       var t = hdr() + $('bar').offsetHeight + innerHeight * .28, m = null;
       for (var i = 0; i < marks.length; i++) { var b = marks[i].getBoundingClientRect(); if (!b.height) continue; if (b.top > t) break; m = marks[i]; }
-      if (m && m !== lastM) { var first = lastM === null; lastM = m; if (!(first && scrollY < 200) && z <= zFit('page') * 1.05) show(+m.dataset.s, true); }
+      if (m && m !== lastM) { var first = lastM === null; lastM = m; if (Date.now() > hush && !(first && scrollY < 200) && z <= zFit('page') * 1.05) show(+m.dataset.s, true); }
     }
     function init() {
       if (W) { dims(W, H); lo.src = S[0].t; lo.hidden = false; fitTo('page'); }
