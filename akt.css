@@ -267,3 +267,5 @@ button.ak-pg:hover,button.ak-pg.on{background:var(--color-primary);color:var(--p
   .ak-prn{display:block}.ak-prn figure{margin:0;break-before:page;break-inside:avoid;text-align:center}.ak-prn img{display:block;margin:0 auto;max-width:100%;max-height:235mm;width:auto;height:auto}.ak-prn figcaption{margin-top:3mm;font-size:9pt}
   .ak-prn p{margin:6mm 0 0;font-size:9pt}
 }
+/* без JavaScript кнопки, які нічого не роблять, не показуємо */
+html:not(.ak-js) :is(.ak-tools,.ak-nav button,.ak-in,.ak-sep,.ak-lang){display:none!important}

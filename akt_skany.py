@@ -81,6 +81,17 @@ M = {
     '1862-heometrychnyi-inventar': ([0, 1, 2, 3, 4, 5], ['обкладинка', '№ 1, початок', '№ 1, кінець', '№ 5', '№ 6', '№ 7']),
 }
 
+# ті самі документи після уточнень (інша кількість екранів або сканів) і нові документи
+M2 = {
+    '1512-boiary-kniazia-dubrovytskoho': ([0, 0, 1], ['с. 40–41', 'с. 42–43', 'с. 42, рядки про бояр']),
+    '1518-lovy-kniazia-yuriia-holshanskoho': ([0, 0, 1, N], ['с. 44–45', 'с. 46–47', 'рядки про князя Юрія']),
+    '1585-rozdil-mariyi-holshanskoi': ([2, 3, 4, 5, 6, 7], ['рукопис, перший розворот', 'рукопис, другий розворот'] + ['видання, с. %d' % p for p in range(274, 280)]),
+    '1586-zapys-barbary-firleievii': ([0, 1, 1, 2, 2], ['арк. 33 зв.–34', 'арк. 34 зв.–35', 'арк. 35 зв.–36']),
+    '1599-mytna-prykomorka': ([0, 1, 1, 2], ['арк. 769 зв.–770', 'арк. 770 зв.–771', 'арк. 771 зв.–772']),
+    '1606-zapovit-yuriia-kyrdeia': ([0, 1, 1, 2, 2, 3, 3, 4, 4, 5], ['арк. %d зв.–%d' % (a, a + 1) for a in (27, 28, 29, 30, 31, 32)] + ['друга копія, арк. 36 зв.–37']),
+    '1613-prodazh-chaplycha': ([0, 0, 1, 2, 2], ['арк. 213 зв.–214', 'арк. 214 зв.–214а', 'арк. 214а зв.–215']),
+}
+
 plain = lambda s: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s or ''))
 
 
@@ -116,12 +127,12 @@ def skany(d):
     """(екран → скан, підписи сканів)"""
     sc = d.get('scans') or []
     if not sc: return [None] * len(d['screens']), []
-    if d['id'] in M:
-        m, cap = M[d['id']]
-    else:
-        assert len(sc) == len(d['screens']), 'додайте прив’язку сканів для ' + d['id']
-        m, cap = list(range(len(sc))), [pidpys(d, k) or 'скан %d' % (k + 1) for k in range(len(sc))]
-    assert len(m) == len(d['screens']) and len(cap) == len(sc) and all(x is None or x < len(sc) for x in m), d['id']
+    n, k = len(d['screens']), len(sc)
+    for T in (M2, M):
+        if d['id'] in T and len(T[d['id']][0]) == n and len(T[d['id']][1]) == k: return T[d['id']]
+    if n == k and d['id'] not in M: return list(range(k)), [pidpys(d, j) or 'скан %d' % (j + 1) for j in range(k)]
+    print('увага: немає прив’язки сканів до аркушів для', d['id'], '— додайте її в akt_skany.py')
+    m, cap = [None] * n, ['скан %d' % (j + 1) for j in range(k)]
     return m, cap
 
 
