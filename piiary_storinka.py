@@ -8,7 +8,7 @@ import piiary_zmist as Z
 GRUPY = [
     ('khronika', 'Хроніка', ['1702-viina-ochyma-piiariv', '1706-pozhezha-kolehii-piiariv', '1709-khronika-piiariv', '1710-otets-mavrykii', '1711-petro-i-u-dubrovytsi', '1703-dubrovytski-piiary', '1684-liubeshivska-khronika']),
     ('monastyr', 'Монастир', ['1692-kapituly-pro-dubrovytsiu', '1693-dohovir-z-piiaramy', '1705-statut-piiariv', '1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1812-zhyttiepysy-piiariv', '1807-meshkantsi-monastyria', '1809-metryka-ne-znaidena', '1823-tablytsia-monastyria', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho']),
-    ('tvory', 'Твори піарів', ['1685-plach-za-fundatorkoiu', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1764-oda-pidkantsleru', '1771-oda-yepyskopovi-turskomu']),
+    ('tvory', 'Твори піарів', ['1685-plach-za-fundatorkoiu', '1699-yabluko-krasnomovstva', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1764-oda-pidkantsleru', '1771-oda-yepyskopovi-turskomu']),
     ('shkola', 'Школа', ['1798-vizytatsiia-shkoly', '1798-reiestr-uchniv', '1807-shkola-74-uchni', '1819-shkola-i-boreiko', '1822-vykhovanets-dubrovytskykh-shkil', '1799-berezhnytskyi-kostel-opys', '1807-berezhnytskyi-kostel', '1824-berezhnytska-shkola', '1825-stepanska-shkola', '1825-kazymyrska-shkola', '1825-chomu-nema-shkoly-u-volodymyrtsi']),
     ('zemli', 'Землі й борги', ['1774-piiary-proty-brzhostovskykh', '1790-piiary-i-vtikachi', '1790-mezhi-zemel-piiariv', '1833-borh-za-strilsk', '1852-hroshi-piiariv-na-kahali']),
     ('kinets', 'Закриття і костел', ['1832-sud-nad-piiaramy', '1838-prokhannia-plebana', '1844-zaslannia-ksondza-kobylinskoho', '1844-opys-rechei-ksondza', '1844-lyst-z-permi']),
@@ -268,6 +268,7 @@ def kinets():
 
 # короткі описи там, де перше речення анотації нічого не каже
 OPYSY = {
+    '1699-yabluko-krasnomovstva': 'Учень риторики дарує товаришеві зошит віршів: перстень, крук, хрест і підкова з його герба.',
     '1685-plach-za-fundatorkoiu': 'Перший твір колегії: вісім «сліз» за матір’ю-фундаторкою та її дітьми.',
     '1819-shkola-i-boreiko': 'Ревізор пише, що школа занепала й бібліотеки немає, провінціал відповідає, що бібліотека є.',
     '1725-orel-volodar': 'Орел Радзивіллів мостить гніздо серед Зірок: латинський друк двох піарських колегій.',
