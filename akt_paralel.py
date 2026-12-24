@@ -95,10 +95,7 @@ def chain(A, B):
 RUCHNI = {
     '1507-vyrok-yurii-z-oleksandrom': [(2, 'Pater meus Dux Joannes una'), (3, 'et post hoc Patruus meus'), (4, 'At vero Mortua ea'), (5, 'At Dux Alexander et Ducissa'), (6, 'et Dux Georgius dixit'),
                                        (7, 'Pater v[er]o N[oste]r Rex Serenissimus'), (8, 'Nos vero hoc idem'), (9, 'Q[uod] autem attinet'), (10, 'et circa hoc fuer[un]t'), (11, 'et in robur, et Confirmationem')],
-    '1527-bytva-pid-olshanytseiu': [(1, 'In diesem czug vnd schlacht')],
-    '1695-dovichne-pravo-dolski-vyshnevetski': [(2, 'Actum in Castro inferiori'), (4, 'Quia ipse, inhaerendo'), (5, 'Quod si et in quantum'), (6, 'Inscribunt sibi mutuam'), (8, 'sponte, libere, palam'), (10, 'Michael Korybuth Dux Wisniowiecki, Cap'), (11, 'Katarzyna z Dolska')],
     '1701-lyst-z-pechatkoiu': [(1, 'De congruo et de condigno'), (2, 'Quod interest mei officii'), (3, 'Serenitatis Vestrae ad obsequia'), (4, 'Michael Korybuth Princeps'), (5, 'Rozanae d. 2'), (6, 'Напис на конверті')],
-    '1704-dolska-potochnyi': [(2, 'Quae te, inhaerendo'), (3, 'verum maiora et graviora'), (4, 'Позов на Януша'), (7, '[…] Raytaros tuos'), (8, '[…] et ipsam Illustrem'), (10, 'Pauco deinde interiecto'), (11, 'hospitium et residentiam'), (12, 'Illustrem et Magnificam Actricem, Mensae')],
 }
 
 
