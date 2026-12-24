@@ -151,7 +151,7 @@ def liudy():
     return '''<section class="p-lu" id="liudy" aria-labelledby="h-lu"><div class="p-w"><div class="p-2"><h2 id="h-lu">Люди</h2><div class="p-tx"><p>%s</p></div></div>
 <div class="p-lu-g"><div><h3>Ректори</h3>%s</div>%s</div>
 <div class="p-lu-m"><div class="p-tx"><h3>Монастир на початку 1807 року</h3>%s</div>%s</div></div></section>''' % (
-        B.links(ps[0]), Z.rektory(B.url), fig('https://i.imgur.com/DRaB4CW.jpeg', 'Живописний портрет священника Мацея Купсця', 'Мацей Купсць, 1807 року префект школи, згодом ректор. Портрет, написаний у дубровицькому костелі', cls='p-f--po'), teksty(ps[1:]), meshkantsi())
+        B.links(ps[0]), Z.rektory(B.url), '<div class="p-po">' + fig('https://i.imgur.com/DRaB4CW.jpeg', 'Портрет священника з книжкою', 'Мацей Купсць. 1807 року префект школи, 1809-го ректор', cls='p-f--po') + fig('https://i.imgur.com/xUe22Gn.jpeg', 'Портрет священника в темному вбранні й шапочці', 'Константи Якуцевич, провінціал ордену. 1798 року шість днів слухав уроки в дубровицькій школі', cls='p-f--po') + '<p>Обидва портрети колись висіли в дубровицькому костелі.</p></div>', teksty(ps[1:]), meshkantsi())
 
 
 def zemli():
@@ -194,22 +194,23 @@ def storinka(r, b):
     miss = PI - set(B.BY)
     if miss: raise SystemExit('немає документів: %s' % miss)
     P = Z.PIIARY; pro = [p for p in chastyna('Хто такі піари') if isinstance(p, str)]
-    hero = '''<header class="p-h"><div class="p-h-i">%s</div><div class="p-h-t"><nav class="p-cr" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><span aria-current="page">Піари</span></nav><h1>Піари в&nbsp;Дубровиці</h1><p>%s</p></div><p class="p-h-c">Костел і колегія піарів. Наполеон Орда, літографія, 1875–1876</p></header>
+    hero = '''<header class="p-h"><div class="p-h-i"><img src="https://i.imgur.com/dHKnHPp.jpeg" width="2547" height="1536" alt="Костел усередині: білі стіни з ліпниною, золочені вівтарі, над бічним вівтарем золотий знак ордену" fetchpriority="high" decoding="async"><a class="p-zn" href="#znak"><span>Знак піарів над вівтарем</span></a></div>
+<div class="p-h-t"><nav class="p-cr" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><span aria-current="page">Піари</span></nav><h1>Піари <br>в&nbsp;Дубровиці</h1><p>%s</p></div></header>
 <nav class="p-n" aria-label="Розділи сторінки"><ol data-hscroll>%s</ol></nav>''' % (
-        R.img('piiary-orda.webp', 'Літографія: двовежовий костел, поруч довгий будинок колегії, на площі віз і жінка з дитиною', lazy=False), esc(P['lede']), ''.join('<li><a href="#%s">%s</a></li>' % x for x in NAV))
+        esc(P['lede']), ''.join('<li><a href="#%s">%s</a></li>' % x for x in NAV))
     roky = ''.join('<li><b>%s</b><p>%s</p></li>' % (y, '<a href="%s">%s</a>' % (B.url(i), esc(t)) if i else esc(t)) for y, t, i in ROKY)
     ist = rozd('Заснування', teksty(chastyna('Заснування, 1681–1693')), fig('vlasnyky-scans/szk-1.webp', 'Рукописний аркуш з описом школи та її фундушу', 'Опис школи й фундушу, 1798 рік', B.url('1798-vizytatsiia-shkoly'))) \
         + rozd('Пожежа й відбудова', teksty(chastyna('Пожежа 1706 року й відбудова')), fig('vlasnyky-scans/piiary-khronika-07.webp', 'Сторінка латинського рукопису із заголовком Anno Domini 1706', 'Запис про пожежу в хроніці колегії', B.url('1706-pozhezha-kolehii-piiariv')), mir=True) \
-        + rozd('Мурований костел і монастир', teksty(chastyna('Мурований костел і монастир')), fig('photo-img/ogniwa-1933-kosciol-wnetrze.jpg', 'Чорно-біла фотографія інтер’єру костелу з вівтарем', 'Костел усередині, 1933 рік') + fig('vlasnyky-scans/szyrma-1.webp', 'Рукописний лист', 'Лист про молодого піара Павла Ширму', B.url('1746-syn-piiar-u-dubrovytsi')), ['1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1823-tablytsia-monastyria', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho'])
-    body = '''<section class="p-in p-w"><div class="p-tx">%s</div><figure class="p-pe"><a href="%s">%s</a><figcaption>Печатка дубровицької колегії, 1807 рік. Посередині знак ордену: літери імені Марія під короною і грецьке скорочення «Матір Божа».</figcaption></figure></section>
+        + rozd('Мурований костел і монастир', teksty(chastyna('Мурований костел і монастир')), fig('https://i.imgur.com/Ru7uTkK.jpeg', 'Білий двовежовий костел із черепичним дахом', 'Костел Івана Хрестителя сьогодні', 'architecture.html') + fig('vlasnyky-scans/szyrma-1.webp', 'Рукописний лист', 'Лист про молодого піара Павла Ширму', B.url('1746-syn-piiar-u-dubrovytsi')), ['1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1823-tablytsia-monastyria', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho'])
+    body = '''<section class="p-in p-w"><div class="p-tx">%s</div><figure class="p-pe" id="znak"><img src="https://i.imgur.com/lkab4i5.jpeg" width="2000" height="2000" alt="Металева печатка з ручкою і її відбиток у темному воску" loading="lazy" decoding="async"><figcaption>Печатка дубровицької колегії та її відбиток. Посередині знак ордену: літери імені Марія під короною і грецьке скорочення «Матір Божа». Такий самий відбиток стоїть на <a href="%s">рапорті 1807 року</a>.</figcaption></figure></section>
 <section class="p-ro" id="roky" aria-labelledby="h-ro"><div class="p-w"><h2 id="h-ro">Роки</h2><ol>%s</ol></div></section>
 <section class="p-se" id="istoriia" aria-labelledby="h-is"><div class="p-w"><h2 id="h-is">Історія</h2>%s</div></section>
 %s%s%s%s%s%s
 <section class="p-w p-dz" aria-labelledby="h-dz"><h2 id="h-dz">Джерела</h2><ul>%s</ul></section>
 <nav class="p-w p-da" aria-label="Що дивитися далі"><a href="architecture.html">%s<span><b>Костел Івана Хрестителя</b>Архітектура, 3D-модель, вівтарі</span></a><a href="inventar-1780.html#kameni">%s<span><b>Сім каменів 1776 року</b>Де стояли й що на них вирізьблено</span></a></nav>''' % (
-        teksty(pro), B.url('1807-meshkantsi-monastyria'), R.img('vlasnyky-scans/mon1807-3.webp', 'Чорна овальна печатка на блакитному папері'), roky, ist, khronika(), shkola(), liudy(), zemli(), kinets(), dokumenty(),
+        teksty(pro), B.url('1807-meshkantsi-monastyria'), roky, ist, khronika(), shkola(), liudy(), zemli(), kinets(), dokumenty(),
         ''.join('<li>%s</li>' % B.links(s) for s in P['src']), R.img('kostel-land-day.webp', ''), R.img(R.M.vyriz('kameni'), ''))
-    R.page('piiary.html', P['title'], P['desc'], body, hero, og='piiary-orda.webp')
+    R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     f = open('piiary.html', encoding='utf-8').read()
     f = f.replace('<main class="vr">', '<main class="vr p">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=1">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=1"></script>\n</body>')
     open('piiary.html', 'w', encoding='utf-8').write(f)
