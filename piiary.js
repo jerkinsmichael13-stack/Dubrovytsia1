@@ -56,9 +56,11 @@
 
   // сім каменів
   (function () {
-    var all = A('#pKa [data-k]');
-    function on(k) { all.forEach(function (x) { x.classList.toggle('on', x.dataset.k === k) }) }
-    all.forEach(function (x) { ['mouseenter', 'click'].forEach(function (e) { x.addEventListener(e, function () { on(x.dataset.k) }) }) }); on('A');
+    ['#pKa', '#pPl'].forEach(function (id) {
+      var all = A(id + ' [data-k]');
+      function on(k) { all.forEach(function (x) { x.classList.toggle('on', x.dataset.k === k) }) }
+      all.forEach(function (x) { ['mouseenter', 'click', 'focus'].forEach(function (e) { x.addEventListener(e, function () { on(x.dataset.k) }) }) }); if (all[0]) on(all[0].dataset.k);
+    });
   })();
 
   // документи

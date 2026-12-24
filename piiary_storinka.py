@@ -40,6 +40,10 @@ SELA = [('Стрільськ', 120), ('Глушиця', 110), ('Клесів', 4
 RAKHUNOK = [('Лікареві', '80 злотих'), ('Сукно на вовчу шубу й рясу', '75 злотих'), ('Вино, віл і масло на свято обітів', '150 злотих'), ('Нова валізка, оббита шкірою', '12 злотих'), ('Капелюх', '8 злотих'), ('Хрестик із тасьмою', '5 злотих'), ('Бритви з Вільна', '2 злоті 16 грошів'), ('Рушничка, полагоджена', '4 злоті')]
 # що нарахував візитатор у листопаді 1690 року
 RIK1690 = [('Коні у стайні', '5'), ('Корови', '12'), ('Свині', '6'), ('Телята', '3'), ('Бочки з пивом у льоху', '5'), ('Великі образи святих', '23'), ('Портрети піарів', '20'), ('Меси, які ще мали відправити', '1081'), ('Гроші в касі', '785 злотих')]
+# план монастиря: (№, x, y у частках зображення, напис, пояснення)
+PLAN = [('1', 75, 120, 'Porta', 'Брама з боку міста.'), ('2', 60, 62, 'Hospitium', 'Кімната для гостей, біля самої брами.'), ('3', 172, 62, 'Cubiculum P. Provincialis', 'Келія для провінціала, коли він приїздив.'), ('4', 262, 72, 'P. Rectoris', 'Келія ректора.'), ('5', 372, 62, 'Oratorium', 'Молитовня. Хрестиком позначено вівтар.'),
+        ('6', 500, 72, 'Bibliotheca', 'Бібліотека.'), ('7', 500, 144, 'Vestiarium', 'Комора для одягу й білизни.'), ('8', 500, 214, 'Dispensa', 'Комора для їжі.'), ('9', 500, 342, 'Coquina', 'Кухня.'), ('10', 500, 398, 'Camera pro rebus coquinae', 'Комірчина для кухонного начиння.'), ('11', 500, 486, 'Refectorium', 'Їдальня.'),
+        ('12', 300, 494, 'Cubicula', 'Келії ченців, у два ряди: унизу й ліворуч. Квадратики між ними — печі.'), ('13', 44, 408, 'Curritorium quo itur ad Ecclesiam', 'Коридор до костелу.'), ('14', 254, 286, '', 'Двір, оточений коридорами. Квадрат із крапкою — імовірно, криниця.')]
 KAMENI = [('A', 78, 330, 'На розі ринкових площ, біля дороги до річки й млинів.'), ('B', 78, 92, 'На розі валу Воробинського передмістя, за 4 шнури 3 прути 8 прутиків від першого.'), ('C', 300, 92, 'Над самою Прервою, рукавом Горині, за 8 шнурів 7 прутів від другого.'),
           ('D', 452, 48, 'Біля млина, де стара Горинь сходиться з Прервою.'), ('E', 540, 318, 'На березі старої Горині, вище за течією.'), ('F', 322, 312, 'Над Прервою, по той бік річкових заростей.'), ('G', 196, 338, 'На повороті дороги з ринку. Далі межа вертається до першого каменя.')]
 
@@ -167,7 +171,7 @@ def shkola():
 def monastyr():
     rk = ''.join('<li><span>%s</span><b>%s</b></li>' % (esc(a), esc(b)) for a, b in RAKHUNOK)
     r90 = ''.join('<li><span>%s</span><b>%s</b></li>' % (esc(a), esc(b)) for a, b in RIK1690)
-    v90 = '<div class="p-ra p-r90"><div><h3>Монастир усередині, 1690 рік</h3><div class="p-tx">%s</div></div><div><h4>Що нарахував візитатор</h4><ul>%s</ul></div></div>' % (teksty(chastyna('Монастир усередині, 1690 рік')), r90)
+    v90 = '<div class="p-ra p-r90"><div><h3>Монастир усередині, 1690 рік</h3><div class="p-tx">%s</div></div><div><h4>Що нарахував візитатор</h4><ul>%s</ul></div></div>' % (teksty(chastyna('Монастир усередині, 1690 рік')), r90) + plan()
     return '''<section class="p-se" id="istoriia" aria-labelledby="h-is"><div class="p-w"><h2 id="h-is">Монастир і костел</h2>%s%s%s%s
 <a class="p-td" href="kostel-3d.html">%s<span><b>Обійти костел у&nbsp;3D</b>Модель за давніми фотографіями та обмірним кресленням. Її можна обертати й наближати.<em>Відкрити модель</em></span></a>
 <div class="p-ra"><div><h3>Скільки коштував син-піар</h3><p class="p-tx">Павло Ширма склав обіти 1745 року, а потім жив і вчив у Дубровиці. Його батько <a href="%s">записував усі витрати</a>. Ось кілька рядків.</p></div><ul>%s</ul></div>%s</div></section>''' % (
@@ -193,6 +197,12 @@ def kameni():
         pt, ''.join('<g class="k" data-k="%s"><circle cx="%d" cy="%d" r="17"/><text x="%d" y="%d">%s</text></g>' % (k, x, y, x, y + 7, k) for k, x, y, _ in KAMENI))
     return '<div class="p-ka" id="pKa"><figure>%s<figcaption>Схема за описом землеміра, без масштабу</figcaption></figure><div><ol>%s</ol><p class="p-kn">У книзі єврейської громади згадано камінь із вирізаними словами й цифрами «17…» у провулку біля лазні. Чи був це один із семи, <a href="inventar-1780.html#kameni">невідомо</a>. Якщо ви бачили в місті такий камінь, <a href="contacts.html">напишіть нам</a>.</p></div></div>' % (
         svg, ''.join('<li data-k="%s"><b>%s</b><span>%s</span></li>' % (k, k, esc(t)) for k, _, _, t in KAMENI))
+
+
+def plan():
+    mk = ''.join('<button type="button" data-k="%s" style="left:%.2f%%;top:%.2f%%" aria-label="%s">%s</button>' % (k, x / 8.01, y / 5.58, esc(t), k) for k, x, y, _, t in PLAN)
+    ls = ''.join('<li data-k="%s"><b>%s</b><span>%s%s</span></li>' % (k, k, esc(t), ' <i lang="la">%s</i>' % esc(n) if n else '') for k, _, _, n, t in PLAN)
+    return '<div class="p-pl"><h3>План монастиря</h3><p class="p-tx">Рукописний план із латинськими підписами. Кімнати на ньому йдуть у тому самому порядку, у якому їх обходив візитатор 1690 року: молитовня, бібліотека, комора для одягу, кухня. Назви міста й року на плані не видно; його надруковано разом із дубровицькими документами римського архіву піарів.</p><div class="p-ka" id="pPl"><figure><div class="p-pl-i">%s%s</div><figcaption>План із <a href="https://wiki.scolopi.net/w/index.php?title=HB23C/DABROWICA">WikiPía</a>, вікі ордену піарів, CC BY-NC-SA 3.0</figcaption></figure><div><ol>%s</ol></div></div></div>' % (R.img('vlasnyky-scans/piiary-plan-monastyria.webp', 'Старовинний план монастиря чорнилом: квадратний двір, довкола коридори й кімнати з латинськими підписами'), mk, ls)
 
 
 def zemli():
@@ -277,5 +287,5 @@ def storinka(r, b):
         teksty(pro[:-1]), roky, khronika(), shkola(), monastyr(), liudy(), zemli(), kinets(), dokumenty(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     f = open('piiary.html', encoding='utf-8').read()
-    f = f.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('<body class="vr-body">', '<body class="vr-body"><a class="p-skip" href="#khronika">До змісту сторінки</a>').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=5">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=2"></script>\n</body>')
+    f = f.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('<body class="vr-body">', '<body class="vr-body"><a class="p-skip" href="#khronika">До змісту сторінки</a>').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=6">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=3"></script>\n</body>')
     open('piiary.html', 'w', encoding='utf-8').write(f)
