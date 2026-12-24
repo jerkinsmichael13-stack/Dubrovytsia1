@@ -33,7 +33,7 @@ EPIZODY = [
 ]
 CHASTYNY = [('1702-viina-ochyma-piiariv', '1–6'), ('1706-pozhezha-kolehii-piiariv', '7–10'), ('1709-khronika-piiariv', '11–19'), ('1710-otets-mavrykii', '20–28'), ('1711-petro-i-u-dubrovytsi', '29–40')]
 
-UCHNI = [('1688', 30, None), ('1735', 120, None), ('1798', 127, '1798-vizytatsiia-shkoly'), ('1807', 74, '1807-shkola-74-uchni'), ('1823', 80, '1823-tablytsia-monastyria'), ('1827', 30, '1827-kolehiia-piiariv'), ('1829', 40, '1829-raport-rektora-kulikovskoho')]
+UCHNI = [('1688', 30, None), ('1735', 120, None), ('1782', 50, None), ('1784', 121, None), ('1786', 121, None), ('1787', 107, None), ('1788', 112, None), ('1789', 106, None), ('1798', 127, '1798-vizytatsiia-shkoly'), ('1807', 74, '1807-shkola-74-uchni'), ('1823', 80, '1823-tablytsia-monastyria'), ('1827', 30, '1827-kolehiia-piiariv'), ('1829', 40, '1829-raport-rektora-kulikovskoho')]
 DIM = [('pinska', 'Пінська вулиця'), ('volynska', 'Волинська вулиця'), ('pansion', 'Пансіон при монастирі'), ('skib', 'Дім пана Скібінського'), ('prefekt', 'Під наглядом префекта'), ('monastyr', 'Монастир')]
 SELA = [('Стрільськ', 120), ('Глушиця', 110), ('Клесів', 47), ('Руденка', 3)]
 # витрати батька на сина-піара, реєстр 1745–1753 років
@@ -270,5 +270,5 @@ def storinka(r, b):
         teksty(pro[:-1]), roky, khronika(), shkola(), monastyr(), liudy(), zemli(), kinets(), dokumenty(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     f = open('piiary.html', encoding='utf-8').read()
-    f = f.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('<body class="vr-body">', '<body class="vr-body"><a class="p-skip" href="#khronika">До змісту сторінки</a>').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=3">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=2"></script>\n</body>')
+    f = f.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('<body class="vr-body">', '<body class="vr-body"><a class="p-skip" href="#khronika">До змісту сторінки</a>').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=4">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=2"></script>\n</body>')
     open('piiary.html', 'w', encoding='utf-8').write(f)
