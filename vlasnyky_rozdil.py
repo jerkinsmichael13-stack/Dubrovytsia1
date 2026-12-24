@@ -276,7 +276,7 @@ def ilustratsiia(p, used):
 
 def portret(k):
     f = PORTRETY[k]
-    return '<figure class="vr-mg vr-mg--p">%s<figcaption>%s <a href="%s" target="_blank" rel="noopener">Національний музей у Варшаві</a></figcaption></figure>' % (img(f['src'], f['alt']), esc(f['cap']), f['page'])
+    return '<figure class="vr-mg vr-mg--p">%s<figcaption>%s <a href="%s" target="_blank" rel="noopener">%s</a></figcaption></figure>' % (img(f['src'], f['alt']), esc(f['cap']), f['page'], esc(f.get('de', 'Національний музей у Варшаві')))
 
 
 def dokumenty_chastyny(ids):
