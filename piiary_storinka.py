@@ -6,7 +6,7 @@ import akt_paralel as par
 import piiary_zmist as Z
 
 GRUPY = [
-    ('khronika', 'Хроніка', ['1702-viina-ochyma-piiariv', '1706-pozhezha-kolehii-piiariv', '1709-khronika-piiariv', '1710-otets-mavrykii', '1711-petro-i-u-dubrovytsi', '1703-dubrovytski-piiary']),
+    ('khronika', 'Хроніка', ['1702-viina-ochyma-piiariv', '1706-pozhezha-kolehii-piiariv', '1709-khronika-piiariv', '1710-otets-mavrykii', '1711-petro-i-u-dubrovytsi', '1703-dubrovytski-piiary', '1684-liubeshivska-khronika']),
     ('monastyr', 'Монастир', ['1692-kapituly-pro-dubrovytsiu', '1693-dohovir-z-piiaramy', '1705-statut-piiariv', '1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1764-oda-pidkantsleru', '1812-zhyttiepysy-piiariv', '1807-meshkantsi-monastyria', '1809-metryka-ne-znaidena', '1823-tablytsia-monastyria', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho']),
     ('shkola', 'Школа', ['1798-vizytatsiia-shkoly', '1798-reiestr-uchniv', '1807-shkola-74-uchni', '1822-vykhovanets-dubrovytskykh-shkil', '1807-berezhnytskyi-kostel', '1824-berezhnytska-shkola', '1825-stepanska-shkola', '1825-kazymyrska-shkola', '1825-chomu-nema-shkoly-u-volodymyrtsi']),
     ('zemli', 'Землі й борги', ['1774-piiary-proty-brzhostovskykh', '1790-piiary-i-vtikachi', '1790-mezhi-zemel-piiariv', '1833-borh-za-strilsk', '1852-hroshi-piiariv-na-kahali']),
@@ -267,6 +267,7 @@ def kinets():
 
 # короткі описи там, де перше речення анотації нічого не каже
 OPYSY = {
+    '1684-liubeshivska-khronika': 'Хроніка сусіднього монастиря: шведи в Дубровиці, полон князя, весілля його доньок і похорон у Вишнівці.',
     '1702-viina-ochyma-piiariv': 'Карл XII переходить Віслу, саксонці тонуть у болотах, у Кракові чума, а ченців б’ють і саджають до в’язниць.',
     '1706-pozhezha-kolehii-piiariv': 'Ротмістр попередив ченців про вогонь, але заступник ректора не повірив. Згоріли костел, школа й книги.',
     '1709-khronika-piiariv': 'Ченці живуть у хатах, зводять нову колегію, а князя Вишневецького беруть у полон.',
