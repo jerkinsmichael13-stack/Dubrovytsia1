@@ -123,7 +123,7 @@ def dali():
 def hub():
     p = R.PORTRETY['yelyzaveta']
     st = ''.join('<li><a href="#%s"><b>%s</b><span>%s</span></a></li>' % (i, y, esc(t)) for i, y, t in STRIBKY)
-    hero = '''<header class="g-h"><div class="g-h-i">%s</div><div class="g-in"><div class="g-h-t"><nav class="vr-cr" aria-label="Навігаційний ланцюжок">%s<span aria-current="page">Князі й власники</span></nav><h1>Князі й <br>власники <br>Дубровиці</h1><p>%s</p>%s</div></div><p class="g-h-c">Єлизавета Радзивілівна, дружина князя Івана Дубровицького. Уявний портрет, Національний музей у Варшаві</p></header>''' % (
+    hero = '''<header class="g-h"><div class="g-h-i">%s</div><div class="g-in"><div class="g-h-t"><nav class="vr-cr" aria-label="Навігаційний ланцюжок">%s<span aria-current="page">Князі й власники</span></nav><h1>Князі й <br>власники <br>Дубровиці</h1><p>%s</p>%s</div></div><p class="g-h-c">Єлизавета Радзивілівна, дружина князя Івана Дубровицького. Національний музей у Варшаві</p></header>''' % (
         R.img(V('yelyzaveta-h'), p['alt'], lazy=False), R.B.CR, esc('Кому належало місто від удільних князів до 1939 року, як воно ділилося навпіл і знову збиралося в одних руках.'), R.posh())
     body = '''<nav class="g-j" aria-label="Роки"><div class="g-in"><ol data-hscroll>%s</ol><form class="g-jy"><label for="gY">Хто володів у році</label><input id="gY" type="number" inputmode="numeric" min="1005" max="1939" placeholder="1590"></form></div></nav>
 <section id="strichka" aria-label="Хто і коли володів Дубровицею">%s</section>

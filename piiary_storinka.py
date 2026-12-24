@@ -169,7 +169,7 @@ def monastyr():
 <div class="p-ra"><div><h3>Скільки коштував син-піар</h3><p class="p-tx">Павло Ширма склав обіти 1745 року, а потім жив і вчив у Дубровиці. Його батько <a href="%s">записував усі витрати</a>. Ось кілька рядків.</p></div><ul>%s</ul></div>%s</div></section>''' % (
         rozd('Заснування', teksty(chastyna('Заснування, 1681–1693')), fig('vlasnyky-scans/szk-1.webp', 'Рукописний аркуш з описом школи та її фундушу', 'Опис школи й фундушу, 1798 рік', B.url('1798-vizytatsiia-shkoly'))),
         rozd('Після пожежі', teksty(chastyna('Пожежа 1706 року й відбудова')[:2]), fig('vlasnyky-scans/piiary-khronika-07.webp', 'Сторінка латинського рукопису із заголовком Anno Domini 1706', 'Запис про пожежу в хроніці колегії', B.url('1706-pozhezha-kolehii-piiariv')), mir=True),
-        rozd('Мурований костел', teksty(chastyna('Мурований костел і монастир')), fig('https://i.imgur.com/Ru7uTkK.jpeg', 'Білий двовежовий костел із черепичним дахом', 'Костел Івана Хрестителя', 'architecture.html') + fig('photo-img/orda-1875-dabrowica-nad-horyniem.jpg', 'Літографія: костел, ліворуч за деревами довгий будинок колегії, на площі віз', 'Ліворуч від костелу видно будинки колегії. Літографія за рисунком Наполеона Орди, 1875–1876')),
+        rozd('Мурований костел', teksty(chastyna('Мурований костел і монастир')), fig('https://i.imgur.com/Ru7uTkK.jpeg', 'Білий двовежовий костел із черепичним дахом', 'Костел Івана Хрестителя', 'architecture.html')),
         R.img('kostel-land-eve.webp', 'Тривимірна модель костелу у вечірньому світлі'), B.url('1746-syn-piiar-u-dubrovytsi'), rk, filtr('monastyr'))
 
 
@@ -269,5 +269,5 @@ def storinka(r, b):
         teksty(pro[:-1]), roky, khronika(), shkola(), monastyr(), liudy(), zemli(), kinets(), dokumenty(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     f = open('piiary.html', encoding='utf-8').read()
-    f = f.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('<body class="vr-body">', '<body class="vr-body"><a class="p-skip" href="#khronika">До змісту сторінки</a>').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=1">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=1"></script>\n</body>')
+    f = f.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('<body class="vr-body">', '<body class="vr-body"><a class="p-skip" href="#khronika">До змісту сторінки</a>').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=2">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=2"></script>\n</body>')
     open('piiary.html', 'w', encoding='utf-8').write(f)

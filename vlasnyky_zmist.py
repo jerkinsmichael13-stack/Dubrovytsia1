@@ -28,7 +28,7 @@ CARDS = [
 ]
 
 PORTRETY = {
-    'yelyzaveta': dict(src='vlasnyky-scans/portret-yelyzaveta-radzyvilivna-dubrovytska.webp', alt='Портрет молодої жінки в сукні з білим рюшевим коміром, унизу сувій із латинським написом', cap='Єлизавета Радзивілівна, дружина князя Івана (Януша) Дубровицького. Уявний портрет, 1733–1737 роки, невідомий художник.', page='https://cyfrowe.mnw.pl/pl/zbiory/446845'),
+    'yelyzaveta': dict(src='vlasnyky-scans/portret-yelyzaveta-radzyvilivna-dubrovytska.webp', alt='Портрет молодої жінки в сукні з білим рюшевим коміром, унизу сувій із латинським написом', cap='Єлизавета Радзивілівна, дружина князя Івана (Януша) Дубровицького. Портрет 1733–1737 років, невідомий художник.', page='https://cyfrowe.mnw.pl/pl/zbiory/446845'),
     'servatsii': dict(src='vlasnyky-scans/portret-mykhailo-servatsii-vyshnevetskyi.webp', alt='Гравюра: чоловік з вусами, в обладунку й плащі, в овальній рамі', cap='Князь Михайло Сервацій Вишневецький. Гравюра Ґеорґа Пауля Буша, 1735–1756 роки.', page='https://cyfrowe.mnw.pl/pl/zbiory/1033728'),
 }
 
