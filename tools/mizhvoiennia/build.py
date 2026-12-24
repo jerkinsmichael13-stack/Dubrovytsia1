@@ -217,7 +217,7 @@ SURNAMES = {k: [[p, n] for p, n in v.most_common()] for k, v in sorted(SUR.items
 
 # ─── Преса 1921–1939 ─────────────────────────────────────────────
 PRESS_ALL = json.load(open(rp('press-data.json'), encoding='utf-8'))
-PLACE_KW = [('ст. Дубровиця', 'zarichchia'), ('станція Дубровиця', 'zarichchia'), ('станції Дубровиця', 'zarichchia'), ('Заріччя', 'zarichchia'), ('Закордот', 'vysotsk'), ('вбивстві Плятерів', 'vorobyn'), ('Сохів', 'sokhy'), ('Сохи', 'sokhy'), ('Лютинськ', 'liutynsk'), ('Сельцях', 'selets'), ('Сельці', 'selets'),
+PLACE_KW = [('ст. Дубровиця', 'zarichchia'), ('станція Дубровиця', 'zarichchia'), ('станції Дубровиця', 'zarichchia'), ('Заріччя', 'zarichchia'), ('Закордот', 'vysotsk'), ('вбивстві Плятерів', 'vorobyn'), ('Сохів', 'sokhy'), ('Сохи', 'sokhy'), ('Лютинськ', 'liutynsk'), ('Селець', 'selets'), ('Сельцях', 'selets'), ('Сельці', 'selets'),
             ('Воробин', 'vorobyn'), ('Висоцьк', 'vysotsk'), ('Колки', 'kolky'), ('Бережниц', 'berezhnytsia'),
             ('Миляч', 'myliach'), ('Жадень', 'zhaden'), ('Біле', 'bile'), ('Білому', 'bile')]
 # публікації 1921–1939 років про події 1918–1920 років не показуємо на мапі міжвоєння
