@@ -38,6 +38,8 @@ DIM = [('pinska', 'Пінська вулиця'), ('volynska', 'Волинськ
 SELA = [('Стрільськ', 120), ('Глушиця', 110), ('Клесів', 47), ('Руденка', 3)]
 # витрати батька на сина-піара, реєстр 1745–1753 років
 RAKHUNOK = [('Лікареві', '80 злотих'), ('Сукно на вовчу шубу й рясу', '75 злотих'), ('Вино, віл і масло на свято обітів', '150 злотих'), ('Нова валізка, оббита шкірою', '12 злотих'), ('Капелюх', '8 злотих'), ('Хрестик із тасьмою', '5 злотих'), ('Бритви з Вільна', '2 злоті 16 грошів'), ('Рушничка, полагоджена', '4 злоті')]
+# що нарахував візитатор у листопаді 1690 року
+RIK1690 = [('Коні у стайні', '5'), ('Корови', '12'), ('Свині', '6'), ('Телята', '3'), ('Бочки з пивом у льоху', '5'), ('Великі образи святих', '23'), ('Портрети піарів', '20'), ('Меси, які ще мали відправити', '1081'), ('Гроші в касі', '785 злотих')]
 KAMENI = [('A', 78, 330, 'На розі ринкових площ, біля дороги до річки й млинів.'), ('B', 78, 92, 'На розі валу Воробинського передмістя, за 4 шнури 3 прути 8 прутиків від першого.'), ('C', 300, 92, 'Над самою Прервою, рукавом Горині, за 8 шнурів 7 прутів від другого.'),
           ('D', 452, 48, 'Біля млина, де стара Горинь сходиться з Прервою.'), ('E', 540, 318, 'На березі старої Горині, вище за течією.'), ('F', 322, 312, 'Над Прервою, по той бік річкових заростей.'), ('G', 196, 338, 'На повороті дороги з ринку. Далі межа вертається до першого каменя.')]
 
@@ -164,11 +166,14 @@ def shkola():
 
 def monastyr():
     rk = ''.join('<li><span>%s</span><b>%s</b></li>' % (esc(a), esc(b)) for a, b in RAKHUNOK)
-    return '''<section class="p-se" id="istoriia" aria-labelledby="h-is"><div class="p-w"><h2 id="h-is">Монастир і костел</h2>%s%s%s
+    r90 = ''.join('<li><span>%s</span><b>%s</b></li>' % (esc(a), esc(b)) for a, b in RIK1690)
+    v90 = '<div class="p-ra p-r90"><div><h3>Монастир усередині, 1690 рік</h3><div class="p-tx">%s</div></div><div><h4>Що нарахував візитатор</h4><ul>%s</ul></div></div>' % (teksty(chastyna('Монастир усередині, 1690 рік')), r90)
+    return '''<section class="p-se" id="istoriia" aria-labelledby="h-is"><div class="p-w"><h2 id="h-is">Монастир і костел</h2>%s%s%s%s
 <a class="p-td" href="kostel-3d.html">%s<span><b>Обійти костел у&nbsp;3D</b>Модель за давніми фотографіями та обмірним кресленням. Її можна обертати й наближати.<em>Відкрити модель</em></span></a>
 <div class="p-ra"><div><h3>Скільки коштував син-піар</h3><p class="p-tx">Павло Ширма склав обіти 1745 року, а потім жив і вчив у Дубровиці. Його батько <a href="%s">записував усі витрати</a>. Ось кілька рядків.</p></div><ul>%s</ul></div>%s</div></section>''' % (
         rozd('Заснування', teksty(chastyna('Заснування, 1681–1693')), fig('vlasnyky-scans/szk-1.webp', 'Рукописний аркуш з описом школи та її фундушу', 'Опис школи й фундушу, 1798 рік', B.url('1798-vizytatsiia-shkoly'))),
-        rozd('Після пожежі', teksty(chastyna('Пожежа 1706 року й відбудова')[:2]), fig('vlasnyky-scans/piiary-khronika-07.webp', 'Сторінка латинського рукопису із заголовком Anno Domini 1706', 'Запис про пожежу в хроніці колегії', B.url('1706-pozhezha-kolehii-piiariv')), mir=True),
+        v90,
+        rozd('Після пожежі', teksty(chastyna('Пожежа 1706 року й відбудова')[:3]), fig('vlasnyky-scans/piiary-khronika-07.webp', 'Сторінка латинського рукопису із заголовком Anno Domini 1706', 'Запис про пожежу в хроніці колегії', B.url('1706-pozhezha-kolehii-piiariv')), mir=True),
         rozd('Мурований костел', teksty(chastyna('Мурований костел і монастир')), fig('https://i.imgur.com/Ru7uTkK.jpeg', 'Білий двовежовий костел із черепичним дахом', 'Костел Івана Хрестителя', 'architecture.html')),
         R.img('kostel-3d-poster.webp', 'Тривимірна модель костелу: жовто-білий фасад із двома вежами'), B.url('1746-syn-piiar-u-dubrovytsi'), rk, filtr('monastyr'))
 
@@ -178,7 +183,7 @@ def liudy():
     po = lambda f, alt, cap, k: '<figure class="p-f p-f--po p-f--%s"><div><img src="https://i.imgur.com/%s.jpeg" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"></div><figcaption>%s</figcaption></figure>' % ((k, f) + ROZM[f] + (esc(alt), cap))
     return '''<section class="p-lu" id="liudy" aria-labelledby="h-lu"><div class="p-w"><h2 id="h-lu">Люди</h2>
 <div class="p-lu-g"><div><h3>Ректори</h3><p class="p-lu-p">%s</p>%s</div><div class="p-po">%s%s<p>Обидва портрети колись висіли в дубровицькому костелі. Тут їхні знімки з книжки.</p></div></div>
-<div class="p-lu-m"><div><h3>Монастир на початку 1807 року</h3><div class="p-tx">%s</div></div>%s</div></div></section>''' % (
+<div class="p-lu-m"><div><h3>Хто жив у монастирі</h3><div class="p-tx">%s</div></div>%s</div></div></section>''' % (
         B.links(ps[0]), Z.rektory(B.url), po('DRaB4CW', 'Портрет священника з книжкою', '<b>Мацей Купсць</b>1807 року префект школи, 1809-го ректор', 'k'), po('xUe22Gn', 'Портрет священника в темному вбранні й шапочці', '<b>Константи Якуцевич</b>провінціал ордену; 1798 року шість днів слухав уроки в дубровицькій школі', 'y'), teksty(ps[1:]), meshkantsi())
 
 
@@ -272,5 +277,5 @@ def storinka(r, b):
         teksty(pro[:-1]), roky, khronika(), shkola(), monastyr(), liudy(), zemli(), kinets(), dokumenty(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     f = open('piiary.html', encoding='utf-8').read()
-    f = f.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('<body class="vr-body">', '<body class="vr-body"><a class="p-skip" href="#khronika">До змісту сторінки</a>').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=4">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=2"></script>\n</body>')
+    f = f.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('<body class="vr-body">', '<body class="vr-body"><a class="p-skip" href="#khronika">До змісту сторінки</a>').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=5">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=2"></script>\n</body>')
     open('piiary.html', 'w', encoding='utf-8').write(f)
