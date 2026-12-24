@@ -1,15 +1,19 @@
 """Сторінки розділу «Князі й власники», крім сторінок документів: головна зі шкалою, каталог, хроніки, князь Юрій, печатки.
 Викликає build_vlasnyky.py; B — його модуль (дати, адреси, посилання). Тексти: vlasnyky_zmist.py і vlasnyky_holovne.json.
 Стилі vlasnyky-rozdil.css, скрипт vlasnyky-rozdil.js, мініатюри vlasnyky_mini.py."""
-import json, os, re
+import json, os, re, sys
 from PIL import Image
 import meta_tags
-import piiary_zmist
+import piiary_storinka
+from piiary_storinka import PI
 import vlasnyky_mini as M
 from vlasnyky_zmist import *
 
 B = None                       # модуль build_vlasnyky, задається при запуску
 H = json.load(open('vlasnyky_holovne.json', encoding='utf-8'))
+H['tematy']['dokumenty'] = {k: v for k, v in H['tematy']['dokumenty'].items() if k not in PI}      # піари мають власну сторінку
+for _x in H['liudy']: _x['dokumenty'] = [i for i in _x['dokumenty'] if i not in PI]
+for _x in STORIES: _x['docs'] = [i for i in _x['docs'] if i not in PI]
 VER = '3'
 EPOKHY = H['period']
 TEMY = H['tematy']['perelik']
@@ -162,9 +166,9 @@ def dok_vlasnyka(lane, s):
     ids = list(s.get('docs', [])) + DODATKOVI.get(s['id'], [])
     if lane == 'w':
         a, b = s['sp']
-        ids += [d['id'] for d in B.DOCS if a <= int(d['sort'][:4]) < b or (b == 1939 and int(d['sort'][:4]) >= a)]
+        ids += [d['id'] for d in B.DOCS if d['id'] not in PI and a <= int(d['sort'][:4]) < b or (b == 1939 and int(d['sort'][:4]) >= a)]
         ids += [k for k in ('inventar-1780',) if a <= rik(k) < b]
-    return sorted(set(ids), key=lambda i: B.BY[i]['sort'] if i in B.BY else EXT[i][3] if len(EXT[i]) > 3 else '1775')
+    return sorted(set(ids) - PI, key=lambda i: B.BY[i]['sort'] if i in B.BY else EXT[i][3] if len(EXT[i]) > 3 else '1775')
 
 
 SMUHY = {'w': '', 'm': 'Половина Марії', 'a': 'Половина Анни'}
@@ -199,7 +203,7 @@ def rechennia(s, n=230):
 
 
 def catalog():
-    ids = sorted([(d['sort'], d['id']) for d in B.DOCS] + [(v[3], k) for k, v in EXT.items() if len(v) > 4])
+    ids = sorted([(d['sort'], d['id']) for d in B.DOCS if d['id'] not in PI] + [(v[3], k) for k, v in EXT.items() if len(v) > 4])
     st, poshuk = {}, []
     for so, i in ids:
         y = rik(i); c = (y - 1) // 100 + 1; t = DTEM[i]; p, m = znaky(i)
@@ -276,6 +280,8 @@ def portret(k):
 
 
 def dokumenty_chastyny(ids):
+    ids = [i for i in ids if i not in PI]
+    if not ids: return ''
     if len(ids) < 4: return spysok(ids, 'vr-ds--p')
     return '<details class="vr-dc"><summary>Документи до цієї частини, %d<span>%s</span></summary>%s</details>' % (len(ids), ''.join([arkush(i) for i in ids if i in B.BY and M.dokument(B.BY[i])][:7]), spysok(ids, 'vr-ds--p'))
 
@@ -287,7 +293,6 @@ def chronicle(C):
         for p in ps:
             if isinstance(p, dict): b += portret(p['pic']); ost = 0
             elif isinstance(p, list): b += dokumenty_chastyny(p)
-            elif isinstance(p, tuple): b += piiary_zmist.rektory(B.url)
             elif p.startswith('# '): b += '<h3>%s</h3>' % esc(p[2:])
             else:
                 ab = abzatsy(p); tekstovi = [x for x in ps if isinstance(x, str)]
@@ -307,11 +312,7 @@ def chronicle(C):
             c = CHRONICLES[j]; f, alt, _, _, _, _, pos = OBKL[c['file']][0]
             nx += '<a class="vr-nx vr-nx--%s" href="%s">%s<span>%s<b>%s</b><i>%s</i></span></a>' % ('n' if j > k else 'p', c['file'], img(M.vyriz(f), '', pos=pos), lab, c['h1'], esc(c['lede']))
     body = '<div class="vr-w vr-art" id="vrArt"><nav class="vr-toc" aria-label="Зміст"><button type="button" class="vr-toc-b" aria-expanded="false" aria-controls="vrToc"><span>Зміст</span><b></b></button><div id="vrToc"><ol>%s</ol></div></nav><article class="vr-txt">%s</article></div><nav class="vr-w vr-nxs" aria-label="Інші частини хроніки">%s</nav>' % (toc, txt, nx)
-    if k < 0:                                                # сторінка поза хронікою власників: «Піари в Дубровиці»
-        for cl, u, v, lab, h, i in piiary_zmist.DALI:
-            nx += '<a class="vr-nx vr-nx--%s" href="%s">%s<span>%s<b>%s</b><i>%s</i></span></a>' % (cl, u, img(v if '.' in v else M.vyriz(v), ''), lab, h, i)
-        body = body[:body.rindex('<nav class="vr-w vr-nxs"')] + '<nav class="vr-w vr-nxs" aria-label="Що дивитися далі">%s</nav>' % nx
-    page(C['file'], C['title'], C['desc'], body, hero(C['h1'], C['lede'], (B.CR2 if k >= 0 else B.CR) + '<span aria-current="page">%s</span>' % C['crumb'], OBKL.get(C['file']) or piiary_zmist.STRICHKA, cls=' vr-hero--s'), og=C['img'])
+    page(C['file'], C['title'], C['desc'], body, hero(C['h1'], C['lede'], (B.CR2 if k >= 0 else B.CR) + '<span aria-current="page">%s</span>' % C['crumb'], OBKL.get(C['file']) , cls=' vr-hero--s'), og=C['img'])
 
 
 # ---------- людина ----------
@@ -357,5 +358,5 @@ def vse(b):
     M.usi(B.DOCS)
     import vlasnyky_golovna; vlasnyky_golovna.hub(); catalog(); seals()
     for C in CHRONICLES: chronicle(C)
-    chronicle(piiary_zmist.PIIARY)
+    piiary_storinka.storinka(sys.modules[__name__], B)
     for P in PERSONS: person(P)

@@ -8,6 +8,7 @@ import re, os, json, html as H, collections, math
 from PIL import Image
 import meta_tags
 import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl
+from piiary_storinka import PI
 
 VER = '2'
 esc = lambda s: H.escape(str(s), quote=True)
@@ -283,7 +284,8 @@ def doc(d, k, C):
     if L['m'][1]: jump.append(('#mistsia', cnt(L['m'][1], 'місце', 'місця', 'місць')))
     if L['t'][1]: jump.append(('#terminy', cnt(L['t'][1], 'термін', 'терміни', 'термінів')))
     jump.append(('#pro-dokument', 'Про документ'))
-    head = '''<header class="ak-head"><nav class="ak-cr" aria-label="Навігаційний ланцюжок"><a href="vlasnyky.html">Князі й власники</a><span>/</span><a href="vlasnyky-dokumenty.html">Документи</a></nav>
+    pi = i in PI
+    head = '''<header class="ak-head"><nav class="ak-cr" aria-label="Навігаційний ланцюжок">''' + ('<a href="piiary.html">Піари в Дубровиці</a><span>/</span><a href="piiary.html#dokumenty">Документи</a>' if pi else '<a href="vlasnyky.html">Князі й власники</a><span>/</span><a href="vlasnyky-dokumenty.html">Документи</a>') + '''</nav>
 <div class="ak-y" aria-hidden="true">%s</div><div class="ak-hh"><h1>%s</h1><p class="ak-k">%s. %s</p><p class="ak-sum">%s</p><p class="ak-shf">%s</p><p class="ak-jump">%s</p></div></header>''' % (
         esc(big), esc(d['title']), esc(date(d)), esc(kick), summ, shf, ''.join('<a href="%s">%s</a>' % x for x in jump))
     # ── панель ──
@@ -314,7 +316,8 @@ def doc(d, k, C):
         for s in C['RIBBON'][lane]:
             if s['sp'][0] <= y < s['sp'][1] or lane == 'top' and s is C['RIBBON'][lane][0] and y < s['sp'][0] and y >= 1184: own.append((s, w))
     ways = ''.join('<li><a href="vlasnyky.html#%s"><span>Хто володів Дубровицею %s року%s</span><b>%s</b></a></li>' % (s['id'], y, ', ' + w if w else '', esc(s['t'])) for s, w in own)
-    if not own: ways += '<li><a href="vlasnyky.html#strichka"><span>Шкала років</span><b>Хто і коли володів Дубровицею</b></a></li>'
+    if pi: ways = '<li><a href="piiary.html"><span>Уся історія монастиря</span><b>Піари в Дубровиці</b></a></li>' + ways
+    elif not own: ways += '<li><a href="vlasnyky.html#strichka"><span>Шкала років</span><b>Хто і коли володів Дубровицею</b></a></li>'
     for Ch in C['CHRONICLES']:
         for n, (h, ps) in enumerate(Ch['parts']):
             if any((isinstance(p, list) and i in p) or (isinstance(p, str) and '[[%s|' % i in p) for p in ps):
@@ -327,9 +330,11 @@ def doc(d, k, C):
         why = [x for x in ('Спільні імена: ' + ', '.join(ns[:3]) if ns else '', ('Спільні місця: ' if not ns else 'місця: ') + ', '.join(pl[:3]) if pl else '') if x]
         rl += '<li><a href="akt-%s.html"><time>%s</time><span>%s<small>%s</small></span></a></li>' % (e_['id'], esc(date(e_)), esc(e_['title']), esc('; '.join(why)))
     rel = '<section><h2>Пов’язані документи</h2><ul class="ak-rl">%s</ul></section>' % rl if rl else ''
+    ryad = [j for j, x in enumerate(DOCS) if (x['id'] in PI) == pi]; m_ = ryad.index(k)       # сусіди в межах свого розділу
+    sus = (ryad[m_ - 1] if m_ else None, ryad[m_ + 1] if m_ < len(ryad) - 1 else None)
     pn = lambda j, w: '<a class="ak-%s" href="akt-%s.html" rel="%s"><span>%s, %s</span><b>%s</b></a>' % (w, DOCS[j]['id'], w, 'Раніше' if w == 'prev' else 'Далі', esc(date(DOCS[j])), esc(DOCS[j]['title']))
     end = '<div class="ak-end"><div class="ak-w"><nav class="ak-pn" aria-label="Сусідні документи">%s%s</nav><div class="ak-rels">%s%s<section class="ak-ways"><h2>Де це в історії міста</h2><ul>%s</ul></section></div></div></div>' % (
-        pn(k - 1, 'prev') if k else '<span></span>', pn(k + 1, 'next') if k < len(DOCS) - 1 else '', st, rel, ways)
+        pn(sus[0], 'prev') if sus[0] is not None else '<span></span>', pn(sus[1], 'next') if sus[1] is not None else '', st, rel, ways)
     dat = dict(id=i, scans=S, title=d['title'], date=date(d), src=pt[:cut])
     desc = su[:300]
     out = '''<!DOCTYPE html>
@@ -367,5 +372,5 @@ def doc(d, k, C):
 <script src="akt.js?v=%s"></script>
 </body>
 </html>
-''' % (C['GTAG'], esc(desc), esc(d['title']), '    <meta property="og:image" content="%s">\n' % esc(sc[0]) if sc and not sc[0].startswith('http') else '', VER, C['HEADER'], 1 if S else 0, view, bar, head, body, ref, end, J(dat), C['FOOTER'], VER)
+''' % (C['GTAG'], esc(desc), esc(d['title']), '    <meta property="og:image" content="%s">\n' % esc(sc[0]) if sc and not sc[0].startswith('http') else '', VER, C['HEADER'].replace('<a href="vlasnyky.html" class="nav-doc is-current" aria-current="page">', '<a href="vlasnyky.html" class="nav-doc">').replace('<a href="piiary.html" class="nav-doc">', '<a href="piiary.html" class="nav-doc is-current" aria-current="true">') if pi else C['HEADER'], 1 if S else 0, view, bar, head, body, ref, end, J(dat), C['FOOTER'], VER)
     open(fn, 'w', encoding='utf-8').write(meta_tags.fix(out, fn))
