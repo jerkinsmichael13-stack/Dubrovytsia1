@@ -4,12 +4,13 @@
 import json, os, re
 from PIL import Image
 import meta_tags
+import piiary_zmist
 import vlasnyky_mini as M
 from vlasnyky_zmist import *
 
 B = None                       # модуль build_vlasnyky, задається при запуску
 H = json.load(open('vlasnyky_holovne.json', encoding='utf-8'))
-VER = '2'
+VER = '3'
 EPOKHY = H['period']
 TEMY = H['tematy']['perelik']
 DTEM = {**H['tematy']['dokumenty'], **H['tematy']['inshi_storinky']}
@@ -130,7 +131,7 @@ def page(fn, title, desc, body, hero, og=None):
 <script src="vlasnyky-rozdil.js?v=%s"></script>
 </body>
 </html>
-''' % (B.GTAG, esc(desc[:300]), esc(title), '\n    <meta property="og:image" content="%s">' % og if og else '', VER, B.HEADER, secnav(fn), hero, body, B.FOOTER, VER)
+''' % (B.GTAG, esc(desc[:300]), esc(title), '\n    <meta property="og:image" content="%s">' % og if og else '', VER, B.HEADER.replace('<a href="vlasnyky.html" class="nav-doc is-current" aria-current="page">', '<a href="vlasnyky.html" class="nav-doc">').replace('<a href="piiary.html" class="nav-doc">', '<a href="piiary.html" class="nav-doc is-current" aria-current="page">') if fn == 'piiary.html' else B.HEADER, '' if fn == 'piiary.html' else secnav(fn), hero, body, B.FOOTER, VER)
     open(fn, 'w', encoding='utf-8').write(meta_tags.fix(out, fn))
 
 
@@ -286,6 +287,7 @@ def chronicle(C):
         for p in ps:
             if isinstance(p, dict): b += portret(p['pic']); ost = 0
             elif isinstance(p, list): b += dokumenty_chastyny(p)
+            elif isinstance(p, tuple): b += piiary_zmist.rektory(B.url)
             elif p.startswith('# '): b += '<h3>%s</h3>' % esc(p[2:])
             else:
                 ab = abzatsy(p); tekstovi = [x for x in ps if isinstance(x, str)]
@@ -299,13 +301,17 @@ def chronicle(C):
         txt += '<section class="vr-pt" aria-labelledby="r%d"><h2 id="r%d">%s</h2><div class="vr-pt-b">%s</div></section>' % (n, n, esc(h), b)
     txt += '<section class="vr-pt vr-pt--dzh" aria-labelledby="dzh"><h2 id="dzh">Джерела</h2><div class="vr-pt-b"><ul class="vr-src">%s</ul></div></section>' % ''.join('<li>%s</li>' % B.links(s) for s in C['src'])
     toc += '<li><a href="#dzh">Джерела</a></li>'
-    k = CHRONICLES.index(C); nx = ''
+    k = CHRONICLES.index(C) if C in CHRONICLES else -9; nx = ''
     for j, lab in ((k - 1, 'Попередня частина'), (k + 1, 'Наступна частина')):
         if 0 <= j < len(CHRONICLES):
             c = CHRONICLES[j]; f, alt, _, _, _, _, pos = OBKL[c['file']][0]
             nx += '<a class="vr-nx vr-nx--%s" href="%s">%s<span>%s<b>%s</b><i>%s</i></span></a>' % ('n' if j > k else 'p', c['file'], img(M.vyriz(f), '', pos=pos), lab, c['h1'], esc(c['lede']))
     body = '<div class="vr-w vr-art" id="vrArt"><nav class="vr-toc" aria-label="Зміст"><button type="button" class="vr-toc-b" aria-expanded="false" aria-controls="vrToc"><span>Зміст</span><b></b></button><div id="vrToc"><ol>%s</ol></div></nav><article class="vr-txt">%s</article></div><nav class="vr-w vr-nxs" aria-label="Інші частини хроніки">%s</nav>' % (toc, txt, nx)
-    page(C['file'], C['title'], C['desc'], body, hero(C['h1'], C['lede'], B.CR2 + '<span aria-current="page">%s</span>' % C['crumb'], OBKL[C['file']], cls=' vr-hero--s'), og=C['img'])
+    if k < 0:                                                # сторінка поза хронікою власників: «Піари в Дубровиці»
+        for cl, u, v, lab, h, i in piiary_zmist.DALI:
+            nx += '<a class="vr-nx vr-nx--%s" href="%s">%s<span>%s<b>%s</b><i>%s</i></span></a>' % (cl, u, img(v if '.' in v else M.vyriz(v), ''), lab, h, i)
+        body = body[:body.rindex('<nav class="vr-w vr-nxs"')] + '<nav class="vr-w vr-nxs" aria-label="Що дивитися далі">%s</nav>' % nx
+    page(C['file'], C['title'], C['desc'], body, hero(C['h1'], C['lede'], (B.CR2 if k >= 0 else B.CR) + '<span aria-current="page">%s</span>' % C['crumb'], OBKL.get(C['file']) or piiary_zmist.STRICHKA, cls=' vr-hero--s'), og=C['img'])
 
 
 # ---------- людина ----------
@@ -351,4 +357,5 @@ def vse(b):
     M.usi(B.DOCS)
     import vlasnyky_golovna; vlasnyky_golovna.hub(); catalog(); seals()
     for C in CHRONICLES: chronicle(C)
+    chronicle(piiary_zmist.PIIARY)
     for P in PERSONS: person(P)
