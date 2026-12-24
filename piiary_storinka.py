@@ -14,48 +14,42 @@ GRUPY = [
 ]
 PI = {i for _, _, L in GRUPY for i in L}
 
-NAV = [('roky', 'Роки'), ('istoriia', 'Історія'), ('khronika', 'Хроніка'), ('shkola', 'Школа'), ('liudy', 'Люди'), ('zemli', 'Землі'), ('kinets', 'Закриття'), ('dokumenty', 'Документи')]
+NAV = [('khronika', 'Хроніка'), ('shkola', 'Школа'), ('istoriia', 'Монастир і костел'), ('liudy', 'Люди'), ('zemli', 'Землі'), ('kinets', 'Закриття'), ('dokumenty', 'Документи')]
 
-ROKY = [
-    ('1681', 'Ян Кароль Дольський і Єлизавета з Остророгів засновують у Дубровиці колегію і школу.', None),
-    ('1693', 'У Дубровиці підписують договір про другий монастир, у Любешеві.', '1693-dohovir-z-piiaramy'),
-    ('1706', 'Під час шведської війни згоріли колегія, костел, школа й книги.', '1706-pozhezha-kolehii-piiariv'),
-    ('1709', 'Ченці зводять нову колегію і піднімають на дзвіницю три дзвони.', '1709-khronika-piiariv'),
-    ('1711', 'У дворі біля костелу зупиняється Петро I.', '1711-petro-i-u-dubrovytsi'),
-    ('1726', 'Піари беруть і католицьку парафію міста.', None),
-    ('1740', 'Збудовано мурований костел і колегію; освячено костел 1742 року.', None),
-    ('1776', 'Монастирську землю в місті позначають сімома каменями.', '1790-mezhi-zemel-piiariv'),
-    ('1779', 'Піари купують Стрільськ та інші села у вічну власність.', '1833-borh-za-strilsk'),
-    ('1798', 'У школі 115 учнів. Провінціал шість днів слухає уроки.', '1798-vizytatsiia-shkoly'),
-    ('1807', 'Дерев’яна школа з дзвоником на даху, 74 учні.', '1807-shkola-74-uchni'),
-    ('1823', 'Школа вже мурована.', '1823-tablytsia-monastyria'),
-    ('1831', 'У монастирі шиють мундири для повстанців. Генерал Гельвіг проводить обшук.', '1832-sud-nad-piiaramy'),
-    ('1832', 'Монастир скасовано, села забирає держава. Костел стає парафіяльним.', '1838-prokhannia-plebana'),
-    ('1844', 'Настоятеля костелу Францішека Кобилінського висилають до Пермі.', '1844-zaslannia-ksondza-kobylinskoho'),
-]
+ROKY = [('1681', 'засновано колегію'), ('1706', 'пожежа'), ('1711', 'приїзд Петра I'), ('1742', 'освячено мурований костел'), ('1798', 'у школі 127 учнів'), ('1831', 'обшук після повстання'), ('1832', 'монастир скасовано')]
 
-# епізоди хроніки: (сторінка рукопису, дата, назва, цитата з перекладу, документ)
+# записи хроніки: (сторінка рукопису, дата, назва, пояснення, цитата з перекладу, документ, що видно на скані)
 EPIZODY = [
-    (7, '1706', 'Попередження', 'Отець Андрій від Святого Хреста, заступник настоятеля, не повірив попередженню Бобровницького. Він сказав: «Не був би я Гнєвошем, якби таке мало статися».', '1706-pozhezha-kolehii-piiariv'),
-    (14, '8 вересня 1709', 'Полон князя', '8 вересня цього року наповнило серця ченців тяжким болем. Нашого фундатора, найяснішого князя Михайла Корибута Вишневецького, виманили в дорогу підступними листами пана Потія.', '1709-khronika-piiariv'),
-    (16, '28 лютого 1710', 'Затемнення сонця', 'сім частин сонця потемніли. Що віщувало це згасання великого світила, видно з наслідків нам, які серед тіней лиха прагнемо світла миру.', '1709-khronika-piiariv'),
-    (22, 'червень 1710', 'Блискавка біля борті', 'Тож один несправедливий претендент присягнув, що борть його, і додав: «Хай мене вдарить грім, якщо я кажу неправду».', '1710-otets-mavrykii'),
-    (28, 'літо 1710', 'Утеча отця Маврикія', 'Пташка вилетіла й знайшла гніздо в отців василіян у Мильцях.', '1710-otets-mavrykii'),
-    (32, '3 квітня 1711', 'Петро I', 'Усе місто вийшло назустріч і на самому в’їзді з найнижчим поклоном вітало величність. Вона їхала не в тріумфальній колісниці, а в найпростішій теліжці.', '1711-petro-i-u-dubrovytsi'),
-    (34, '21 квітня 1711', 'Шереметєв на ринку', 'Він оглядав хліб, який там продавали, роздав милостиню вбогим, купив бублики й прості ложки, шукав огірків, але його слуги вже взяли їх у колегії.', '1711-petro-i-u-dubrovytsi'),
-    (38, '20 і 21 травня 1711', 'Град', '20 і 21 травня велика буря принесла в околиці Дубровиці блискавиці, грім, громові удари і град завбільшки з куряче яйце.', '1711-petro-i-u-dubrovytsi'),
+    (7, '1706', 'Пожежа', 'Ротмістр Бобровницький мав наказ спалити місто і заздалегідь попередив ченців.', 'він пропонував солдатів, щоб розкидати найближчі будівлі. Йому не повірили, порадою знехтували, і настала руїна.', '1706-pozhezha-kolehii-piiariv'),
+    (13, '1709', 'Утікач на краденому коні', 'Брат Даміан розпродав збіжжя, огірки й капусту колегії, а тоді зник.', 'Коли всі звичайної нічної пори спали, він один не спав, бо збирався в дорогу. І дорога була швидка, адже їхав він на коні, украденому в колегії.', '1709-khronika-piiariv'),
+    (14, '8 вересня 1709', 'Полон князя', 'Власника Дубровиці, князя Михайла Вишневецького, заманили в пастку.', 'Нашого фундатора, найяснішого князя Михайла Корибута Вишневецького, виманили в дорогу підступними листами пана Потія. У маєтку Скоморохи, за милю від містечка Сокаля, його перехопили московити.', '1709-khronika-piiariv'),
+    (16, '28 лютого 1710', 'Затемнення сонця', 'Хроніст побачив у ньому лиху прикмету, а хтось інший дописав збоку: «Неуцтво того часу».', 'сталося затемнення сонця: сім частин сонця потемніли. Що віщувало це згасання великого світила, ми бачимо з наслідків: серед тіней лиха ми прагнемо світла миру.', '1709-khronika-piiariv'),
+    (22, 'червень 1710', 'Блискавка', 'Селяни зі Стрільська сперечалися за дерево з дикими бджолами.', 'Тож один несправедливий претендент присягнув, що борть його, і додав: «Хай мене вдарить грім, якщо я кажу неправду».', '1710-otets-mavrykii', 'Невдовзі він із сином оглядав бджіл, і в обох ударила блискавка.'),
+    (28, 'літо 1710', 'Утеча отця Маврикія', 'Ченця, який бився й пив, закували й замкнули в льоху. Він зламав кайдани, повісив їх на дереві в саду й утік.', 'Пташка вилетіла й знайшла гніздо в отців василіян у Мильцях. Після стількох злочинів він сказав, що постраждав невинно, і йому повірили.', '1710-otets-mavrykii'),
+    (28, '13 липня 1710', 'Слюсар у Горині', 'У спеку слюсар, який працював на колегію, пішов купатися й потонув.', 'Півтори години він пролежав на дні. Його витягли й повернули до життя, п’ять днів він ходив, приготувався, прийняв таїнства і спокійно спочив у Господі.', '1710-otets-mavrykii'),
+    (32, '3 квітня 1711', 'Петро I', 'Цар пробув у ченців дві години.', 'Він часто підходив до вікон і виглядав, часто хапав своїх слуг і жартував, часто пив пиво, яке ми принесли.', '1711-petro-i-u-dubrovytsi'),
+    (34, '21 квітня 1711', 'Шереметєв на ринку', 'Російський фельдмаршал переночував у місті, а вранці пішов на ринок.', 'Він оглядав хліб, який там продавали, роздав милостиню вбогим, купив бублики й прості ложки, шукав огірків, але його слуги вже взяли їх у колегії.', '1711-petro-i-u-dubrovytsi'),
+    (38, '20 і 21 травня 1711', 'Град', 'Буря пройшла від Любиковичів до Карпилівки.', '20 і 21 травня велика буря принесла в околиці Дубровиці блискавиці, грім, громові удари і град завбільшки з куряче яйце.', '1711-petro-i-u-dubrovytsi'),
 ]
 CHASTYNY = [('1702-viina-ochyma-piiariv', '1–6'), ('1706-pozhezha-kolehii-piiariv', '7–10'), ('1709-khronika-piiariv', '11–19'), ('1710-otets-mavrykii', '20–28'), ('1711-petro-i-u-dubrovytsi', '29–40')]
 
-UCHNI = [('1688', 30, None), ('1735', 120, None), ('1798', 115, '1798-reiestr-uchniv'), ('1807', 74, '1807-shkola-74-uchni'), ('1823', 80, '1823-tablytsia-monastyria'), ('1827', 30, '1827-kolehiia-piiariv'), ('1829', 40, '1829-raport-rektora-kulikovskoho')]
+UCHNI = [('1688', 30, None), ('1735', 120, None), ('1798', 127, '1798-vizytatsiia-shkoly'), ('1807', 74, '1807-shkola-74-uchni'), ('1823', 80, '1823-tablytsia-monastyria'), ('1827', 30, '1827-kolehiia-piiariv'), ('1829', 40, '1829-raport-rektora-kulikovskoho')]
+DIM = [('pinska', 'Пінська вулиця'), ('volynska', 'Волинська вулиця'), ('pansion', 'Пансіон при монастирі'), ('skib', 'Дім пана Скібінського'), ('prefekt', 'Під наглядом префекта'), ('monastyr', 'Монастир')]
 SELA = [('Стрільськ', 120), ('Глушиця', 110), ('Клесів', 47), ('Руденка', 3)]
+# витрати батька на сина-піара, реєстр 1745–1753 років
+RAKHUNOK = [('Лікареві', '80 злотих'), ('Сукно на вовчу шубу й рясу', '75 злотих'), ('Вино, віл і масло на свято обітів', '150 злотих'), ('Нова валізка, оббита шкірою', '12 злотих'), ('Капелюх', '8 злотих'), ('Хрестик із тасьмою', '5 злотих'), ('Бритви з Вільна', '2 злоті 16 грошів'), ('Рушничка, полагоджена', '4 злоті')]
+KAMENI = [('A', 78, 330, 'На розі ринкових площ, біля дороги до річки й млинів.'), ('B', 78, 92, 'На розі валу Воробинського передмістя, за 4 шнури 3 прути 8 прутиків від першого.'), ('C', 300, 92, 'Над самою Прервою, рукавом Горині, за 8 шнурів 7 прутів від другого.'),
+          ('D', 452, 48, 'Біля млина, де стара Горинь сходиться з Прервою.'), ('E', 540, 318, 'На березі старої Горині, вище за течією.'), ('F', 322, 312, 'Над Прервою, по той бік річкових заростей.'), ('G', 196, 338, 'На повороті дороги з ринку. Далі межа вертається до першого каменя.')]
 
 R = B = None
 esc = lambda s: R.esc(s)
 
 
+ROZM = {'Ru7uTkK': (1536, 2286), 'DRaB4CW': (636, 997), 'xUe22Gn': (663, 997)}
+
+
 def fig(src, alt, cap, u='', cls='', lazy=True):
-    im = R.img(src, alt, lazy=lazy) if not src.startswith('http') else '<img src="%s" alt="%s" loading="lazy" decoding="async">' % (src, esc(alt))
+    im = R.img(src, alt, lazy=lazy) if not src.startswith('http') else '<img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async">' % ((src,) + ROZM[src.split('/')[-1][:7]] + (esc(alt),))
     return '<figure class="p-f%s">%s<figcaption>%s</figcaption></figure>' % (cls and ' ' + cls, '<a href="%s">%s</a>' % (u, im) if u else im, B.links(cap))
 
 
@@ -67,34 +61,50 @@ def teksty(ps):
     return ''.join('<p>%s</p>' % B.links(a) for p in ps if isinstance(p, str) for a in R.abzatsy(p, 720))
 
 
-def kartky(ids, cls=''):
-    """Ряд документів великими аркушами."""
-    return '<ul class="p-dk%s">%s</ul>' % (cls and ' ' + cls, ''.join('<li><a href="%s">%s<time>%s</time><b>%s</b></a></li>' % (B.url(i), R.arkush(i), esc(R.data(i)), esc(R.nazva(i))) for i in ids))
+def filtr(g):
+    """Посилання на вже відібрані документи внизу сторінки."""
+    n, nz = next((len(L), z) for k, z, L in GRUPY if k == g)
+    return '<p class="p-fl"><a href="#dokumenty" data-g="%s">Документи: %s, %d</a></p>' % (g, esc(nz[:1].lower() + nz[1:]), n)
 
 
-def rozd(h, body, figs, ids=(), h3=True, mir=False):
-    return '<article class="p-ch%s"><h3>%s</h3><div class="p-tx">%s</div><div class="p-fs">%s</div>%s</article>' % (' p-ch--m' if mir else '', esc(h), body, figs, kartky(ids) if ids else '')
+def rozd(h, body, figs, mir=False, cls=''):
+    return '<article class="p-ch%s%s"><h3>%s</h3><div class="p-tx">%s</div><div class="p-fs">%s</div></article>' % (' p-ch--m' if mir else '', cls and ' ' + cls, esc(h), body, figs)
+
+
+def rokiv(n):
+    n = int(n); return '%d %s' % (n, 'рік' if n % 10 == 1 and n != 11 else 'роки' if n % 10 in (2, 3, 4) and not 11 < n < 15 else 'років')
+
+
+def imena(i):
+    """Польські написання імен за порядком: щоб пошук розумів і Moszyński."""
+    o = ' '.join(s['html'] for s in B.BY[i]['screens'])
+    if i.startswith('1798'): return {int(a): b.strip() for a, b in re.findall(r'(\d+)\. ([A-ZŁŚŻJ][^;.\d]+?) \d+\. \d', B.plain(o))}
+    return [re.match(r'\d+\. (.+?)\.? [SX]\b', B.plain(x)) for x in re.findall(r'<p>(\d+\. .*?)</p>', o)]
 
 
 def uchni_dani():
-    """[[рік, ім’я, підпис], …] з реєстру 1798 року й рапорту 1807-го."""
-    out = []; misce = ''
+    """[(рік, ім’я, польське ім’я, підпис, помешкання, оцінки), …] з реєстру 1798 року й рапорту 1807-го."""
+    out = []; misce = ''; pl = imena('1798-reiestr-uchniv')
     for t in par.blocks(B.BY['1798-reiestr-uchniv']['translation']):
         if t['c'] == 'ak-ptitle': misce = t['t']; continue
         for n, im, v, k in re.findall(r'(\d+)\. ([^,;]+), (\d+) (?:років|роки|рік), (\d) клас', t['t']):
-            out.append([1798, im, '%s років, %s клас. %s' % (v, k, pomeshkannia(misce, int(n)))])
+            p, h = pomeshkannia(misce, int(n))
+            out.append((1798, im, pl.get(int(n), ''), '%s, %s клас. %s' % (rokiv(v), k, p), h, ''))
+    pl = imena('1807-shkola-74-uchni'); k = 0
     for t in par.blocks(B.BY['1807-shkola-74-uchni']['translation']):
         if t['c'] == 'ak-ptitle': misce = t['t']; continue
-        m = re.match(r'(\d+)\. ([^,]+), син ([^,]+), ([^,]+), (\d+) рок', t['t'])
-        if m: out.append([1807, m.group(2), '%s років, %s. Син %s, %s' % (m.group(5), misce[:1].lower() + misce[1:], m.group(3), m.group(4))])
+        m = re.match(r'(\d+)\. ([^,]+), син ([^,]+), ([^,]+), (\d+) рок[^.]*\. (.*)', t['t'])
+        if m:
+            bt = m.group(3); bt = 'Син ' + bt if bt[-1] not in '.]…' else 'Ім’я батька скорочено: ' + bt.replace('[…]', '').strip(' .') + '.'
+            out.append((1807, m.group(2), pl[k].group(1) if k < len(pl) and pl[k] else '', '%s, %s. %s, %s' % (rokiv(m.group(5)), misce[:1].lower() + misce[1:], bt, m.group(4)), '', m.group(6))); k += 1
     return out
 
 
 def pomeshkannia(s, n):
-    if 'конвікті' in s: return 'Жив у пансіоні при монастирі'
-    if '24–27' in s: return 'Жив у монастирі' if 24 <= n <= 27 else 'Під наглядом префекта'
+    if 'конвікті' in s: return 'Жив у пансіоні при монастирі', 'pansion'
+    if '24–27' in s: return ('Жив у монастирі', 'monastyr') if 24 <= n <= 27 else ('Під наглядом префекта', 'prefekt')
     s = re.sub(r', (директор|під наглядом).*', '', s)
-    return 'Жив ' + s[:1].lower() + s[1:]
+    return 'Жив ' + s[:1].lower() + s[1:].replace('у Бица', 'у Биця'), 'pinska' if 'Пінськ' in s else 'volynska' if 'Волинськ' in s else 'skib'
 
 
 def meshkantsi():
@@ -111,70 +121,124 @@ def meshkantsi():
 def yakir(i, q):
     """Адреса абзацу перекладу, з якого взято цитату."""
     for n, t in enumerate(par.blocks(B.BY[i]['translation'])):
-        if q in t['t'] or q[:1].upper() + q[1:] in t['t']: return '%s#uk-%d' % (B.url(i), n + 1)
+        if q in t['t']: return '%s#uk-%d' % (B.url(i), n + 1)
     raise SystemExit('цитати немає в перекладі: %s: %s' % (i, q[:60]))
 
 
 def khronika():
-    kn = im = ct = ''
-    for k, (s, dt, h, q, i) in enumerate(EPIZODY):
-        on = 'true' if k == 0 else 'false'
-        kn += '<li><button type="button" id="ke%d" role="tab" aria-selected="%s" aria-controls="kp%d"%s><span>%s</span><b>%s</b></button></li>' % (k, on, k, '' if k == 0 else ' tabindex="-1"', esc(dt), esc(h))
-        f = 'vlasnyky-scans/piiary-khronika-%02d.webp' % s
-        ct += '<div class="p-kp" id="kp%d" role="tabpanel" aria-labelledby="ke%d"%s><figure><a href="%s">%s</a><figcaption>Сторінка %d рукопису</figcaption></figure><blockquote><p>%s</p><a href="%s">Читати далі</a></blockquote></div>' % (
-            k, k, '' if k == 0 else ' hidden', B.url(i), R.img(f, 'Рукописна сторінка латинської хроніки'), s, esc(q), yakir(i, q))
+    kn = ct = ''
+    for k, e in enumerate(EPIZODY):
+        s, dt, h, l, q, i = e[:6]; pisla = e[6] if len(e) > 6 else ''
+        kn += '<li role="presentation"><button type="button" id="ke%d" role="tab" aria-selected="%s" aria-controls="kp%d"%s><span>%s</span><b>%s</b></button></li>' % (k, 'false' if k else 'true', k, ' tabindex="-1"' if k else '', esc(dt), esc(h))
+        f = 'vlasnyky-scans/piiary-khronika-%02d.webp' % s; u = yakir(i, q); qt = q[:1].upper() + q[1:]
+        ct += '<div class="p-kp%s" id="kp%d" role="tabpanel" aria-labelledby="ke%d"><blockquote><p class="p-kl">%s</p><p class="p-kq">%s</p>%s<a href="%s">Читати цю сторінку</a></blockquote><figure><a href="%s">%s</a><figcaption>Сторінка %d рукопису</figcaption></figure></div>' % (
+            '' if k else ' on', k, k, esc(l), esc(qt), '<p class="p-kl">%s</p>' % esc(pisla) if pisla else '', u, u, R.img(f, 'Рукопис хроніки, сторінка %d: %s' % (s, h.lower() if h != 'Петро I' else 'приїзд Петра I')), s)
     ch = ''.join('<li><a href="%s"><span>Сторінки %s</span><b>%s</b><i>%s</i></a></li>' % (B.url(i), p, esc(R.nazva(i)), esc(R.data(i))) for i, p in CHASTYNY)
-    return '''<section class="p-kh" id="khronika" aria-labelledby="h-kh"><div class="p-w"><div class="p-kh-h"><h2 id="h-kh">Хроніка колегії</h2><p>Від 1700 до 1711 року один із ченців, найімовірніше отець Феліціян від святого Петра, записував латиною, що діялося в країні, у місті й у самому монастирі. Копія його рукопису лежить у Національній бібліотеці у Варшаві. Усі сорок сторінок тут прочитано й перекладено повністю.</p></div>
-<div class="p-ke" id="pKe"><ol role="tablist" aria-label="Записи хроніки" aria-orientation="vertical">%s</ol><div class="p-kv">%s</div></div>
-<h3>Уся хроніка за частинами</h3><ol class="p-kc">%s</ol></div></section>''' % (kn, ct, ch)
+    return '''<section class="p-kh" id="khronika" aria-labelledby="h-kh"><div class="p-w"><div class="p-kh-h"><h2 id="h-kh">Що записав чернець</h2><p>Один із піарів, найімовірніше отець Феліціян від святого Петра, записував латиною, що діялося в монастирі, у місті й у країні. Копія рукопису лежить у Національній бібліотеці у Варшаві. Тут усі сорок сторінок перекладено повністю.</p></div>
+<div class="p-ke" id="pKe"><ol role="tablist" aria-label="Записи хроніки" aria-orientation="vertical">%s</ol><div class="p-kv">%s<button type="button" class="p-nas" id="pNas">Наступний запис</button></div></div>
+<h3>Читати хроніку повністю</h3><ol class="p-kc">%s</ol></div></section>''' % (kn, ct, ch)
 
 
 def shkola():
     mx = max(n for _, n, _ in UCHNI)
     st = ''.join('<li style="--n:%.3f"><b>%d</b><i></i>%s</li>' % (n / mx, n, '<a href="%s">%s</a>' % (B.url(i), y) if i else '<span>%s</span>' % y) for y, n, i in UCHNI)
     U = uchni_dani(); n98 = sum(x[0] == 1798 for x in U); n07 = len(U) - n98
-    ls = ''.join('<li data-y="%d"><b>%s</b><span>%s</span></li>' % (y, esc(a), esc(b)) for y, a, b in U)
+    if (n98, n07) != (115, 74): raise SystemExit('учнів %d і %d' % (n98, n07))
+    im07 = {x[1] for x in U if x[0] == 1807}; ls = ''
+    for y, a, p, b, h, o in U:
+        d = '<p class="p-oc">%s</p>' % ''.join('<span>%s</span>' % esc(x.strip()[:1].upper() + x.strip()[1:]) for x in re.split(r'[;,.]', o) if x.strip()) if o else ''
+        t = '<b>%s</b><span>%s%s</span>' % (esc(a), esc(b), '. Таке саме ім’я є і в списку 1807 року' if y == 1798 and a in im07 else '')
+        ls += '<li data-y="%d" data-h="%s" data-p="%s">%s</li>' % (y, h, esc(p), '<details><summary>%s<em>Оцінки</em></summary>%s</details>' % (t, d) if d else t)
+    kil = {k: sum(x[4] == k for x in U) for k, _ in DIM}; mk = max(kil.values())
+    dm = ''.join('<li style="--n:%.3f"><button type="button" data-h="%s"><b>%s</b><i></i><span>%d</span></button></li>' % (kil[k] / mk, k, esc(t), kil[k]) for k, t in DIM)
     ps = [p for p in chastyna('Школа') if isinstance(p, str)]
     return '''<section class="p-sh" id="shkola" aria-labelledby="h-sh"><div class="p-w"><div class="p-2"><h2 id="h-sh">Школа</h2><div class="p-tx">%s</div></div>
-<figure class="p-gr"><figcaption>Скільки було учнів</figcaption><ol>%s</ol></figure>
-<div class="p-uc" id="pUc"><div class="p-uc-h"><h3>Знайти учня</h3><p>Імена з <a href="%s">реєстру 1798 року</a> і <a href="%s">рапорту 1807 року</a>.</p><label for="pUq">Прізвище або ім’я</label><input id="pUq" type="search" autocomplete="off" placeholder="Наприклад, Мошинський"><div role="group" aria-label="Рік"><button type="button" data-y="" aria-pressed="true">Обидва роки</button><button type="button" data-y="1798" aria-pressed="false">1798, %d</button><button type="button" data-y="1807" aria-pressed="false">1807, %d</button></div><output id="pUn">%d імен</output></div><ul id="pUl" tabindex="0" aria-label="Учні">%s</ul></div>
-<div class="p-sh-b"><div class="p-tx">%s</div><div class="p-fs">%s%s</div></div>
-%s</div></section>''' % (
-        teksty(ps[:2]), st, B.url('1798-reiestr-uchniv'), B.url('1807-shkola-74-uchni'), n98, n07, len(U), ls, teksty(ps[2:]),
+<div class="p-gg"><figure class="p-gr"><figcaption>Скільки було учнів</figcaption><ol>%s</ol></figure>
+<figure class="p-dm" id="pDm"><figcaption>Де жили учні 1798 року</figcaption><ol>%s</ol><p>За реєстром на 115 імен. Натисніть, щоб побачити, хто саме.</p></figure></div>
+<div class="p-uc" id="pUc"><div class="p-uc-h"><h3>Знайти учня</h3><p>Тут усі імена з <a href="%s">реєстру 1798 року</a> і <a href="%s">рапорту 1807 року</a>. Рапорт зберіг і оцінки.</p><label for="pUq">Прізвище або ім’я</label><input id="pUq" type="search" autocomplete="off" placeholder="Мошинський або Moszyński"><div role="group" aria-label="Рік"><button type="button" data-y="" aria-pressed="true">Обидва роки</button><button type="button" data-y="1798" aria-pressed="false">1798 рік</button><button type="button" data-y="1807" aria-pressed="false">1807 рік</button></div><p class="p-ud" id="pUd" hidden><span></span><button type="button">Прибрати</button></p><output id="pUn">%d імен</output></div><div><ul id="pUl">%s</ul><button type="button" id="pUv" hidden>Показати ще</button></div></div>
+<div class="p-sh-b"><div class="p-tx">%s</div><div class="p-fs">%s%s</div></div>%s</div></section>''' % (
+        teksty(ps[:2]), st, dm, B.url('1798-reiestr-uchniv'), B.url('1807-shkola-74-uchni'), len(U), ls, teksty(ps[2:]),
         fig('vlasnyky-scans/uch-1.webp', 'Рукописна таблиця з іменами учнів і оцінками', 'Реєстр учнів, 1798 рік', B.url('1798-reiestr-uchniv')),
-        fig('vlasnyky-scans/shk1807-1.webp', 'Блакитна обкладинка рапорту про школу', 'Обкладинка рапорту про школу, 1807 рік', B.url('1807-shkola-74-uchni')),
-        kartky([i for g, _, L in GRUPY if g == 'shkola' for i in L]))
+        fig('vlasnyky-scans/shk1807-1.webp', 'Блакитна обкладинка рапорту про школу', 'Обкладинка рапорту про школу, 1807 рік', B.url('1807-shkola-74-uchni')), filtr('shkola'))
+
+
+def monastyr():
+    rk = ''.join('<li><span>%s</span><b>%s</b></li>' % (esc(a), esc(b)) for a, b in RAKHUNOK)
+    return '''<section class="p-se" id="istoriia" aria-labelledby="h-is"><div class="p-w"><h2 id="h-is">Монастир і костел</h2>%s%s%s
+<a class="p-td" href="kostel-3d.html">%s<span><b>Обійти костел у 3D</b>Модель за сучасним виглядом і давніми фотографіями</span></a>
+<div class="p-ra"><div><h3>Скільки коштував син-піар</h3><p class="p-tx">Павло Ширма склав обіти 1745 року, а потім жив і вчив у Дубровиці. Його батько <a href="%s">записував усі витрати</a>. Ось кілька рядків.</p></div><ul>%s</ul></div>%s</div></section>''' % (
+        rozd('Заснування', teksty(chastyna('Заснування, 1681–1693')), fig('vlasnyky-scans/szk-1.webp', 'Рукописний аркуш з описом школи та її фундушу', 'Опис школи й фундушу, 1798 рік', B.url('1798-vizytatsiia-shkoly'))),
+        rozd('Після пожежі', teksty(chastyna('Пожежа 1706 року й відбудова')[:2]), fig('vlasnyky-scans/piiary-khronika-07.webp', 'Сторінка латинського рукопису із заголовком Anno Domini 1706', 'Запис про пожежу в хроніці колегії', B.url('1706-pozhezha-kolehii-piiariv')), mir=True),
+        rozd('Мурований костел', teksty(chastyna('Мурований костел і монастир')), fig('https://i.imgur.com/Ru7uTkK.jpeg', 'Білий двовежовий костел із черепичним дахом', 'Костел Івана Хрестителя', 'architecture.html') + fig('photo-img/orda-1875-dabrowica-nad-horyniem.jpg', 'Літографія: костел, ліворуч за деревами довгий будинок колегії, на площі віз', 'Ліворуч від костелу видно будинки колегії. Літографія за рисунком Наполеона Орди, 1875–1876')),
+        R.img('kostel-land-eve.webp', 'Тривимірна модель костелу у вечірньому світлі'), B.url('1746-syn-piiar-u-dubrovytsi'), rk, filtr('monastyr'))
 
 
 def liudy():
     ps = [p for p in chastyna('Ректори') if isinstance(p, str)]
-    return '''<section class="p-lu" id="liudy" aria-labelledby="h-lu"><div class="p-w"><div class="p-2"><h2 id="h-lu">Люди</h2><div class="p-tx"><p>%s</p></div></div>
-<div class="p-lu-g"><div><h3>Ректори</h3>%s</div>%s</div>
-<div class="p-lu-m"><div class="p-tx"><h3>Монастир на початку 1807 року</h3>%s</div>%s</div></div></section>''' % (
-        B.links(ps[0]), Z.rektory(B.url), '<div class="p-po">' + fig('https://i.imgur.com/DRaB4CW.jpeg', 'Портрет священника з книжкою', 'Мацей Купсць. 1807 року префект школи, 1809-го ректор', cls='p-f--po') + fig('https://i.imgur.com/xUe22Gn.jpeg', 'Портрет священника в темному вбранні й шапочці', 'Константи Якуцевич, провінціал ордену. 1798 року шість днів слухав уроки в дубровицькій школі', cls='p-f--po') + '<p>Обидва портрети колись висіли в дубровицькому костелі.</p></div>', teksty(ps[1:]), meshkantsi())
+    po = lambda f, alt, cap, k: '<figure class="p-f p-f--po p-f--%s"><div><img src="https://i.imgur.com/%s.jpeg" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"></div><figcaption>%s</figcaption></figure>' % ((k, f) + ROZM[f] + (esc(alt), cap))
+    return '''<section class="p-lu" id="liudy" aria-labelledby="h-lu"><div class="p-w"><h2 id="h-lu">Люди</h2>
+<div class="p-lu-g"><div><h3>Ректори</h3><p class="p-lu-p">%s</p>%s</div><div class="p-po">%s%s<p>Обидва портрети колись висіли в дубровицькому костелі. Тут їхні знімки з книжки.</p></div></div>
+<div class="p-lu-m"><div><h3>Монастир на початку 1807 року</h3><div class="p-tx">%s</div></div>%s</div></div></section>''' % (
+        B.links(ps[0]), Z.rektory(B.url), po('DRaB4CW', 'Портрет священника з книжкою', '<b>Мацей Купсць</b>1807 року префект школи, 1809-го ректор', 'k'), po('xUe22Gn', 'Портрет священника в темному вбранні й шапочці', '<b>Константи Якуцевич</b>провінціал ордену; 1798 року шість днів слухав уроки в дубровицькій школі', 'y'), teksty(ps[1:]), meshkantsi())
+
+
+def kameni():
+    pt = 'M' + 'L'.join('%d %d' % (x, y) for _, x, y, _ in KAMENI) + 'Z'
+    svg = '''<svg viewBox="0 0 620 400" role="img" aria-label="Схема: сім каменів довкола монастиря, від ринку до старої Горині"><path class="r" d="M322 400C330 350 316 320 318 270S300 150 304 92 380 58 452 40"/><path class="r" d="M580 400C560 350 536 330 540 290S566 170 520 110 480 60 452 40 440 10 446 -10"/><path class="v" d="M10 70L78 78 180 78 300 74"/><path class="d" d="M0 352L78 348 196 356 322 330"/><path class="m" d="%s"/><g class="t"><text x="18" y="226">Ринок</text><text x="138" y="60">Вал передмістя</text><text x="150" y="200">Костел,</text><text x="150" y="222">монастир, сад</text><text x="352" y="206">Зарості</text><text x="286" y="394" text-anchor="end">Прерва</text><text x="574" y="224" text-anchor="start" transform="rotate(90 574 224)">Стара Горинь</text></g>%s</svg>''' % (
+        pt, ''.join('<g class="k" data-k="%s"><circle cx="%d" cy="%d" r="17"/><text x="%d" y="%d">%s</text></g>' % (k, x, y, x, y + 7, k) for k, x, y, _ in KAMENI))
+    return '<div class="p-ka" id="pKa"><figure>%s<figcaption>Схема за описом землеміра, без масштабу</figcaption></figure><div><ol>%s</ol><p class="p-kn">У книзі єврейської громади згадано камінь із вирізаними словами й цифрами «17…» у провулку біля лазні. Чи був це один із семи, <a href="inventar-1780.html#kameni">невідомо</a>. Якщо ви бачили в місті такий камінь, <a href="contacts.html">напишіть нам</a>.</p></div></div>' % (
+        svg, ''.join('<li data-k="%s"><b>%s</b><span>%s</span></li>' % (k, k, esc(t)) for k, _, _, t in KAMENI))
 
 
 def zemli():
     mx = max(n for _, n in SELA)
     s = ''.join('<li style="--n:%.3f"><b>%s</b><i></i><span>%d</span></li>' % (n / mx, t, n) for t, n in SELA)
     K = 'Земля за містом: копці й цегельня'; S = 'Стрільськ, Глушиця та інші села'
-    return '''<section class="p-se" id="zemli" aria-labelledby="h-ze"><div class="p-w"><h2 id="h-ze">Землі й села</h2>%s%s%s</div></section>''' % (
-        rozd('Земля в місті: сім каменів', teksty(chastyna('Земля в місті: сім каменів')), fig('vlasnyky-scans/mezhi-1.webp', 'Аркуш опису меж із червоним заголовком', 'Опис монастирських меж', B.url('1790-mezhi-zemel-piiariv'))),
-        rozd(K, teksty(chastyna(K)), fig('vlasnyky-scans/mezhi-3.webp', 'Аркуш опису меж монастирської землі', 'Продовження опису меж', B.url('1790-mezhi-zemel-piiariv')), mir=True),
-        rozd(S, teksty(chastyna(S)), '<figure class="p-f p-dv"><figcaption>Скільки димів було в піарських селах 1827 року. Дим — одна господарська садиба.</figcaption><ol>%s</ol></figure>' % s + fig('vlasnyky-scans/likv-1.webp', 'Розгорнута судова справа', 'Справа про борги за Стрільськ, 1833 рік', B.url('1833-borh-za-strilsk')), ['1774-piiary-proty-brzhostovskykh', '1790-piiary-i-vtikachi', '1790-mezhi-zemel-piiariv', '1833-borh-za-strilsk']))
+    vl = [p for p in chastyna('Хто такі піари') if isinstance(p, str)][-1]
+    return '''<section class="p-se" id="zemli" aria-labelledby="h-ze"><div class="p-w"><div class="p-2"><h2 id="h-ze">Землі й села</h2><div class="p-tx">%s</div></div>
+<article class="p-k7"><h3>Сім каменів у місті</h3><div class="p-tx">%s</div>%s</article>%s%s%s</div></section>''' % (
+        teksty([vl]), teksty(chastyna('Земля в місті: сім каменів')), kameni(),
+        rozd(S, teksty(chastyna(S)), '<figure class="p-f p-dv"><figcaption>Скільки димів було в піарських селах 1827 року. Дим — одна господарська садиба.</figcaption><ol>%s</ol></figure>' % s + fig('vlasnyky-scans/likv-1.webp', 'Розгорнута судова справа', 'Справа про борги за Стрільськ, 1833 рік', B.url('1833-borh-za-strilsk'))),
+        rozd(K, teksty(chastyna(K)), fig('vlasnyky-scans/mezhi-1.webp', 'Аркуш опису меж із червоним заголовком', 'Опис монастирських меж', B.url('1790-mezhi-zemel-piiariv')), mir=True), filtr('zemli'))
 
 
 def kinets():
     ps = [p for p in chastyna('Повстання 1831 року і закриття') if isinstance(p, str)]
-    k = next(n for n, p in enumerate(ps) if p.startswith('Костел став'))
-    return '''<section class="p-se p-ki" id="kinets" aria-labelledby="h-ki"><div class="p-w"><h2 id="h-ki">Закриття</h2>%s%s</div></section>''' % (
-        rozd('Повстання 1831 року', teksty(ps[:k]), fig('vlasnyky-scans/sud1832-1.webp', 'Рукописний вирок церковного суду', 'Вирок трьом піарам, 1832 рік', B.url('1832-sud-nad-piiaramy')), ['1832-sud-nad-piiaramy', '1852-hroshi-piiariv-na-kahali']),
-        rozd('Костел після піарів', teksty(ps[k:]), fig('vlasnyky-scans/kob-30r.webp', 'Перша сторінка опису речей ксьондза', 'Опис речей Кобилінського, 1844 рік', B.url('1844-opys-rechei-ksondza')), ['1838-prokhannia-plebana', '1844-zaslannia-ksondza-kobylinskoho', '1844-opys-rechei-ksondza', '1844-lyst-z-permi'], mir=True))
+    k = next(n for n, p in enumerate(ps) if p.startswith('Костел лишився'))
+    return '''<section class="p-se p-ki" id="kinets" aria-labelledby="h-ki"><div class="p-w"><h2 id="h-ki">Закриття</h2>%s%s%s</div></section>''' % (
+        rozd('Повстання 1831 року', teksty(ps[:k]), fig('vlasnyky-scans/sud1832-1.webp', 'Рукописний вирок церковного суду', 'Вирок трьом піарам, 1832 рік', B.url('1832-sud-nad-piiaramy'))),
+        rozd('Костел після піарів', teksty(ps[k:]), fig('vlasnyky-scans/kob-30r.webp', 'Перша сторінка опису речей ксьондза', 'Опис речей Кобилінського, 1844 рік', B.url('1844-opys-rechei-ksondza')), mir=True), filtr('kinets'))
 
 
-def korotko(s, n=170):
-    p = R.rechennia(s, n)
+# короткі описи там, де перше речення анотації нічого не каже
+OPYSY = {
+    '1702-viina-ochyma-piiariv': 'Карл XII переходить Віслу, саксонці тонуть у болотах, у Кракові чума, а ченців б’ють і саджають до в’язниць.',
+    '1706-pozhezha-kolehii-piiariv': 'Ротмістр попередив ченців про вогонь, але заступник ректора не повірив. Згоріли костел, школа й книги.',
+    '1709-khronika-piiariv': 'Ченці живуть у хатах, зводять нову колегію, а князя Вишневецького беруть у полон.',
+    '1710-otets-mavrykii': 'Він бив брата Миколая цеглиною, співав під бандуру непристойні пісні й утік із льоху.',
+    '1711-petro-i-u-dubrovytsi': 'Цар приїхав простою теліжкою, розпитував про орден, пив пиво і їв міноги.',
+    '1807-shkola-74-uchni': 'Декан описав дерев’яну школу з дзвоником і записав оцінки кожного з 74 учнів.',
+    '1807-berezhnytskyi-kostel': 'Крокви костелу зітліли, шпитальний дім розвалився, а в школі вчиться п’ятеро дітей.',
+    '1809-metryka-ne-znaidena': 'Ректор Купсць не знайшов у книгах хрещення офіцерського сина, а на парафіяльну школу немає грошей.',
+    '1822-vykhovanets-dubrovytskykh-shkil': 'Юзеф Пясковський почав учитися в Дубровиці, а закінчив у Краківському університеті.',
+    '1825-chomu-nema-shkoly-u-volodymyrtsi': 'Плебан пояснює: грошей немає, парафіяни живуть у лісах, а в повінь до них не дістатися.',
+    '1838-prokhannia-plebana': 'Настоятель скаржиться єпископові, що піари лишили гірше вбрання, а найкраще вивезли.',
+    '1833-borh-za-strilsk': 'Орден вимагає повернути тисячу червінців, які 1778 року позичив ректор Хлебовський.',
+}
+
+
+def korotko(i, n=180):
+    if i in OPYSY: return OPYSY[i]
+    s = B.plain(B.BY[i]['summary']); p = R.rechennia(s, n)
     return p if p[-1] in '.!?»' else p.rsplit(' ', 1)[0].rstrip(' ,;:—') + '…'
+
+
+def den(i):
+    """Дати 18.05.1730 і 1774-12-31 тут пишемо словами."""
+    d = B.BY[i]['sort']; t = R.data(i)
+    if re.fullmatch(r'\d\d\.\d\d\.\d{4}|\d{4}-\d\d-\d\d', t):
+        y, m, a = d.split('-'); return '%d %s %s року' % (int(a), B.MON[int(m)], y)
+    return t
 
 
 def dokumenty():
@@ -183,9 +247,8 @@ def dokumenty():
     gr = {i: g for g, _, L in GRUPY for i in L}
     li = ''
     for i in sorted(PI, key=lambda i: B.BY[i]['sort']):
-        s = B.plain(B.BY[i]['summary'])
-        li += '<li data-g="%s"><a href="%s">%s<span><time>%s</time><b>%s</b><em>%s</em></span></a></li>' % (gr[i], B.url(i), R.arkush(i), esc(R.data(i)), esc(R.nazva(i)), esc(korotko(s)))
-    return '''<section class="p-do" id="dokumenty" aria-labelledby="h-do"><div class="p-w"><h2 id="h-do">Документи</h2><div class="p-do-b"><div role="group" aria-label="Тема" id="pDg">%s</div><label for="pDq">Шукати в назвах і описах</label><input id="pDq" type="search" autocomplete="off" placeholder="Ім’я, місце або рік"></div><ul class="p-dl" id="pDl">%s</ul><p id="pD0" hidden>За цими словами документів немає.</p><button type="button" id="pDv" hidden>Показати всі, %d</button></div></section>''' % (b, li, n)
+        li += '<li data-g="%s"><a href="%s">%s<span><time>%s</time><b>%s</b><em>%s</em></span></a></li>' % (gr[i], B.url(i), R.arkush(i), esc(den(i)), esc(R.nazva(i)), esc(korotko(i)))
+    return '''<section class="p-do" id="dokumenty" aria-labelledby="h-do"><div class="p-w"><h2 id="h-do">Документи</h2><div class="p-do-b"><div role="group" aria-label="Тема" id="pDg">%s</div><label for="pDq">Шукати в назвах і описах</label><input id="pDq" type="search" autocomplete="off" placeholder="Ім’я, місце або рік"><output id="pDn"></output></div><ul class="p-dl" id="pDl">%s</ul><p id="pD0" hidden>За цими словами документів немає.</p><button type="button" id="pDv" hidden>Показати всі, %d</button></div></section>''' % (b, li, n)
 
 
 def storinka(r, b):
@@ -198,19 +261,13 @@ def storinka(r, b):
 <div class="p-h-t"><nav class="p-cr" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><span aria-current="page">Піари</span></nav><h1>Піари <br>в&nbsp;Дубровиці</h1><p>%s</p></div></header>
 <nav class="p-n" aria-label="Розділи сторінки"><ol data-hscroll>%s</ol></nav>''' % (
         esc(P['lede']), ''.join('<li><a href="#%s">%s</a></li>' % x for x in NAV))
-    roky = ''.join('<li><b>%s</b><p>%s</p></li>' % (y, '<a href="%s">%s</a>' % (B.url(i), esc(t)) if i else esc(t)) for y, t, i in ROKY)
-    ist = rozd('Заснування', teksty(chastyna('Заснування, 1681–1693')), fig('vlasnyky-scans/szk-1.webp', 'Рукописний аркуш з описом школи та її фундушу', 'Опис школи й фундушу, 1798 рік', B.url('1798-vizytatsiia-shkoly'))) \
-        + rozd('Пожежа й відбудова', teksty(chastyna('Пожежа 1706 року й відбудова')), fig('vlasnyky-scans/piiary-khronika-07.webp', 'Сторінка латинського рукопису із заголовком Anno Domini 1706', 'Запис про пожежу в хроніці колегії', B.url('1706-pozhezha-kolehii-piiariv')), mir=True) \
-        + rozd('Мурований костел і монастир', teksty(chastyna('Мурований костел і монастир')), fig('https://i.imgur.com/Ru7uTkK.jpeg', 'Білий двовежовий костел із черепичним дахом', 'Костел Івана Хрестителя сьогодні', 'architecture.html') + fig('vlasnyky-scans/szyrma-1.webp', 'Рукописний лист', 'Лист про молодого піара Павла Ширму', B.url('1746-syn-piiar-u-dubrovytsi')), ['1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1823-tablytsia-monastyria', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho'])
-    body = '''<section class="p-in p-w"><div class="p-tx">%s</div><figure class="p-pe" id="znak"><img src="https://i.imgur.com/lkab4i5.jpeg" width="2000" height="2000" alt="Металева печатка з ручкою і її відбиток у темному воску" loading="lazy" decoding="async"><figcaption>Печатка дубровицької колегії та її відбиток. Посередині знак ордену: літери імені Марія під короною і грецьке скорочення «Матір Божа». Такий самий відбиток стоїть на <a href="%s">рапорті 1807 року</a>.</figcaption></figure></section>
-<section class="p-ro" id="roky" aria-labelledby="h-ro"><div class="p-w"><h2 id="h-ro">Роки</h2><ol>%s</ol></div></section>
-<section class="p-se" id="istoriia" aria-labelledby="h-is"><div class="p-w"><h2 id="h-is">Історія</h2>%s</div></section>
-%s%s%s%s%s%s
-<section class="p-w p-dz" aria-labelledby="h-dz"><h2 id="h-dz">Джерела</h2><ul>%s</ul></section>
-<nav class="p-w p-da" aria-label="Що дивитися далі"><a href="architecture.html">%s<span><b>Костел Івана Хрестителя</b>Архітектура, 3D-модель, вівтарі</span></a><a href="inventar-1780.html#kameni">%s<span><b>Сім каменів 1776 року</b>Де стояли й що на них вирізьблено</span></a></nav>''' % (
-        teksty(pro), B.url('1807-meshkantsi-monastyria'), roky, ist, khronika(), shkola(), liudy(), zemli(), kinets(), dokumenty(),
-        ''.join('<li>%s</li>' % B.links(s) for s in P['src']), R.img('kostel-land-day.webp', ''), R.img(R.M.vyriz('kameni'), ''))
+    roky = ''.join('<li><b>%s</b><span>%s</span></li>' % (y, esc(x)) for y, x in ROKY)
+    body = '''<section class="p-in p-w"><div class="p-tx">%s</div><figure class="p-pe" id="znak"><img src="https://i.imgur.com/lkab4i5.jpeg" width="2000" height="2000" alt="Металева печатка з ручкою і її відбиток у темному воску" loading="lazy" decoding="async"><figcaption>Печатка дубровицької колегії та її відбиток. Посередині знак ордену: літери імені Марія під короною і грецьке скорочення «Матір Божа». Повна назва ордену латиною: Ordo Clericorum Regularium Pauperum Matris Dei Scholarum Piarum.</figcaption></figure></section>
+<ol class="p-ro p-w" aria-label="Головні роки">%s</ol>
+%s%s%s%s%s%s%s
+<section class="p-w p-dz" aria-labelledby="h-dz"><h2 id="h-dz">Джерела</h2><ul>%s</ul></section>''' % (
+        teksty(pro[:-1]), roky, khronika(), shkola(), monastyr(), liudy(), zemli(), kinets(), dokumenty(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     f = open('piiary.html', encoding='utf-8').read()
-    f = f.replace('<main class="vr">', '<main class="vr p">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=1">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=1"></script>\n</body>')
+    f = f.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('<body class="vr-body">', '<body class="vr-body"><a class="p-skip" href="#khronika">До змісту сторінки</a>').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=1">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body">').replace('</body>', '<script src="piiary.js?v=1"></script>\n</body>')
     open('piiary.html', 'w', encoding='utf-8').write(f)
