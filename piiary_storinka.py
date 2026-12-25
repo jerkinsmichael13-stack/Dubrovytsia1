@@ -10,7 +10,7 @@ KH = kh.ID
 
 GRUPY = [
     ('khronika', 'Хроніка', ['1700-khronika-dubrovytskykh-piiariv', '1703-dubrovytski-piiary', '1684-liubeshivska-khronika']),
-    ('monastyr', 'Монастир', ['1692-kapituly-pro-dubrovytsiu', '1693-dohovir-z-piiaramy', '1705-statut-piiariv', '1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1812-zhyttiepysy-piiariv', '1807-meshkantsi-monastyria', '1809-metryka-ne-znaidena', '1823-tablytsia-monastyria', '1823-spysok-chentsiv', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho']),
+    ('monastyr', 'Монастир', ['1692-kapituly-pro-dubrovytsiu', '1693-dohovir-z-piiaramy', '1705-statut-piiariv', '1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1768-nekrolohy-dubrovytskykh-piiariv', '1775-nekrolohy-liubeshivskykh-piiariv', '1812-zhyttiepysy-piiariv', '1807-meshkantsi-monastyria', '1809-metryka-ne-znaidena', '1823-tablytsia-monastyria', '1823-spysok-chentsiv', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho']),
     ('tvory', 'Твори піарів', ['1685-plach-za-fundatorkoiu', '1699-yabluko-krasnomovstva', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1736-na-smert-anny-ohinskoi', '1736-triumf-vid-liubeshivskykh-piariv', '1743-vesillia-ohinskoi-i-brzhostovskoho', '1764-oda-korolevi', '1764-oda-pidkantsleru', '1771-oda-yepyskopovi-turskomu']),
     ('shkola', 'Школа', ['1764-kurs-narbutta', '1783-holembiovskyi-u-shkoli-piiariv', '1798-vizytatsiia-shkoly', '1798-reiestr-uchniv', '1803-vidomist-pro-shkolu', '1807-shkola-74-uchni', '1819-shkola-i-boreiko', '1822-vykhovanets-dubrovytskykh-shkil', '1830-pokhvala-uchnevi', '1799-berezhnytskyi-kostel-opys', '1807-berezhnytskyi-kostel', '1824-berezhnytska-shkola', '1825-stepanska-shkola', '1825-kazymyrska-shkola', '1825-chomu-nema-shkoly-u-volodymyrtsi']),
     ('zemli', 'Землі й борги', ['1774-piiary-proty-brzhostovskykh', '1790-piiary-i-vtikachi', '1790-mezhi-zemel-piiariv', '1833-borh-za-strilsk', '1852-hroshi-piiariv-na-kahali']),
@@ -196,8 +196,8 @@ POMERLI = [
     ('Бартоломей Житкевич', (4, 6, 1733), (5, 6, 1753), 'клірик з Інфлянт, потонув'),
     ('Гіполіт Жеглицький', (11, 5, 1691), (8, 9, 1755), 'священник, колишній ректор у Вороново'),
     ('Леопольд Лігензинський', (11, 2, 1702), (23, 3, 1759), 'священник; помер у Luchcz, похований у Дубровиці'),
-    ('Гордіан Сковронський', (17, 3, 1690), (5, 3, 1768), 'священник, родом із Белзького воєводства'),
-    ('Каспер Тшещковський', (1, 1, 1704), (25, 4, 1776), 'тричі провінціал Литви, вихователь князя Радзивілла'),
+    ('Гордіан Сковронський', (17, 3, 1690), (5, 3, 1768), 'ректор, родом із Белзького воєводства'),
+    ('Каспер Тшещковський', (1, 1, 1704), (25, 4, 1776), 'ректор, збудував колегію; тричі провінціал Литви'),
     ('Онуфрій Войтковський', (10, 3, 1714), (12, 4, 1777), 'священник, родом із Віленського воєводства'),
     ('Ян Непомуцен Фолгерд', (29, 12, 1727), (18, 9, 1777), 'священник, родом із Плоцького воєводства'),
     ('Ігнацій Ромер', (19, 1, 1732), (30, 4, 1778), 'ректор'),
@@ -272,6 +272,8 @@ def kinets():
 
 # короткі описи там, де перше речення анотації нічого не каже
 OPYSY = {
+    '1768-nekrolohy-dubrovytskykh-piiariv': 'Десять життєписів: хто збудував колегію з цегли, хто завершив костел і хто помер через зламану ногу.',
+    '1775-nekrolohy-liubeshivskykh-piiariv': 'Перший провінціал Литви, хірург із Австрії, два кухарі й ректор, який добудував любешівський костел.',
     '1783-holembiovskyi-u-shkoli-piiariv': 'Учень згадує нічну риболовлю, сад на три тераси, різки для всього класу й медаль від пані Плятерової.',
     '1699-yabluko-krasnomovstva': 'Учень риторики дарує товаришеві зошит віршів: перстень, крук, хрест і підкова з його герба.',
     '1685-plach-za-fundatorkoiu': 'Перший твір колегії: вісім «сліз» за матір’ю-фундаторкою та її дітьми.',
