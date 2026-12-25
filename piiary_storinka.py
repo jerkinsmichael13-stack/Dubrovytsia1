@@ -9,9 +9,9 @@ GRUPY = [
     ('khronika', 'Хроніка', ['1702-viina-ochyma-piiariv', '1706-pozhezha-kolehii-piiariv', '1709-khronika-piiariv', '1710-otets-mavrykii', '1711-petro-i-u-dubrovytsi', '1703-dubrovytski-piiary', '1684-liubeshivska-khronika']),
     ('monastyr', 'Монастир', ['1692-kapituly-pro-dubrovytsiu', '1693-dohovir-z-piiaramy', '1705-statut-piiariv', '1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1812-zhyttiepysy-piiariv', '1807-meshkantsi-monastyria', '1809-metryka-ne-znaidena', '1823-tablytsia-monastyria', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho']),
     ('tvory', 'Твори піарів', ['1685-plach-za-fundatorkoiu', '1699-yabluko-krasnomovstva', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1764-oda-pidkantsleru', '1771-oda-yepyskopovi-turskomu']),
-    ('shkola', 'Школа', ['1798-vizytatsiia-shkoly', '1798-reiestr-uchniv', '1807-shkola-74-uchni', '1819-shkola-i-boreiko', '1822-vykhovanets-dubrovytskykh-shkil', '1799-berezhnytskyi-kostel-opys', '1807-berezhnytskyi-kostel', '1824-berezhnytska-shkola', '1825-stepanska-shkola', '1825-kazymyrska-shkola', '1825-chomu-nema-shkoly-u-volodymyrtsi']),
+    ('shkola', 'Школа', ['1783-holembiovskyi-u-shkoli-piiariv', '1798-vizytatsiia-shkoly', '1798-reiestr-uchniv', '1803-vidomist-pro-shkolu', '1807-shkola-74-uchni', '1819-shkola-i-boreiko', '1822-vykhovanets-dubrovytskykh-shkil', '1799-berezhnytskyi-kostel-opys', '1807-berezhnytskyi-kostel', '1824-berezhnytska-shkola', '1825-stepanska-shkola', '1825-kazymyrska-shkola', '1825-chomu-nema-shkoly-u-volodymyrtsi']),
     ('zemli', 'Землі й борги', ['1774-piiary-proty-brzhostovskykh', '1790-piiary-i-vtikachi', '1790-mezhi-zemel-piiariv', '1833-borh-za-strilsk', '1852-hroshi-piiariv-na-kahali']),
-    ('kinets', 'Закриття і костел', ['1832-sud-nad-piiaramy', '1838-prokhannia-plebana', '1844-zaslannia-ksondza-kobylinskoho', '1844-opys-rechei-ksondza', '1844-lyst-z-permi']),
+    ('kinets', 'Закриття і костел', ['1831-dopyt-piiara-tatura', '1832-sud-nad-piiaramy', '1838-prokhannia-plebana', '1844-zaslannia-ksondza-kobylinskoho', '1844-opys-rechei-ksondza', '1844-lyst-z-permi']),
 ]
 PI = {i for _, _, L in GRUPY for i in L}
 
@@ -34,7 +34,7 @@ EPIZODY = [
 ]
 CHASTYNY = [('1702-viina-ochyma-piiariv', '1–6'), ('1706-pozhezha-kolehii-piiariv', '7–10'), ('1709-khronika-piiariv', '11–19'), ('1710-otets-mavrykii', '20–28'), ('1711-petro-i-u-dubrovytsi', '29–40')]
 
-UCHNI = [('1688', 30, None), ('1735', 120, None), ('1782', 50, None), ('1784', 121, None), ('1786', 121, None), ('1787', 107, None), ('1788', 112, None), ('1789', 106, None), ('1798', 127, '1798-vizytatsiia-shkoly'), ('1807', 74, '1807-shkola-74-uchni'), ('1823', 80, '1823-tablytsia-monastyria'), ('1827', 30, '1827-kolehiia-piiariv'), ('1829', 40, '1829-raport-rektora-kulikovskoho')]
+UCHNI = [('1688', 30, None), ('1735', 120, None), ('1782', 50, None), ('1784', 121, None), ('1786', 121, None), ('1787', 107, None), ('1788', 112, None), ('1789', 106, None), ('1798', 127, '1798-vizytatsiia-shkoly'), ('1803', 140, '1803-vidomist-pro-shkolu'), ('1807', 74, '1807-shkola-74-uchni'), ('1823', 80, '1823-tablytsia-monastyria'), ('1827', 30, '1827-kolehiia-piiariv'), ('1829', 40, '1829-raport-rektora-kulikovskoho')]
 DIM = [('pinska', 'Пінська вулиця'), ('volynska', 'Волинська вулиця'), ('pansion', 'Пансіон при монастирі'), ('skib', 'Дім пана Скібінського'), ('prefekt', 'Під наглядом префекта'), ('monastyr', 'Монастир')]
 SELA = [('Стрільськ', 120), ('Глушиця', 110), ('Клесів', 47), ('Руденка', 3)]
 # витрати батька на сина-піара, реєстр 1745–1753 років
@@ -268,6 +268,7 @@ def kinets():
 
 # короткі описи там, де перше речення анотації нічого не каже
 OPYSY = {
+    '1783-holembiovskyi-u-shkoli-piiariv': 'Учень згадує нічну риболовлю, сад на три тераси, різки для всього класу й медаль від пані Плятерової.',
     '1699-yabluko-krasnomovstva': 'Учень риторики дарує товаришеві зошит віршів: перстень, крук, хрест і підкова з його герба.',
     '1685-plach-za-fundatorkoiu': 'Перший твір колегії: вісім «сліз» за матір’ю-фундаторкою та її дітьми.',
     '1819-shkola-i-boreiko': 'Ревізор пише, що школа занепала й бібліотеки немає, провінціал відповідає, що бібліотека є.',
@@ -284,6 +285,8 @@ OPYSY = {
     '1692-kapituly-pro-dubrovytsiu': 'Хто давав гроші на костел і каплицю, хто їздив від Дубровиці на збори і який архітектор радив усім домам.',
     '1705-statut-piiariv': 'П’ятнадцять пунктів про навчання, одяг, пияцтво, наклепи й карцер. За цими правилами жила й дубровицька колегія.',
     '1812-zhyttiepysy-piiariv': 'Капелан Дольського, двоє ректорів, що померли в Дубровиці, і Казимир Пнєвський, який збудував костел.',
+    '1803-vidomist-pro-shkolu': '140 учнів у чотирьох класах, ректор Хлебовський і шестеро вчителів.',
+    '1831-dopyt-piiara-tatura': 'Адам Татур переїхав із Дубровиці до Лужків і став секретарем повстанського комітету. Його допит повністю.',
     '1807-shkola-74-uchni': 'Декан описав дерев’яну школу з дзвоником і записав оцінки кожного з 74 учнів.',
     '1807-berezhnytskyi-kostel': 'Крокви костелу зітліли, шпитальний дім розвалився, а в школі вчиться п’ятеро дітей.',
     '1809-metryka-ne-znaidena': 'Ректор Купсць не знайшов у книгах хрещення офіцерського сина, а на парафіяльну школу немає грошей.',
