@@ -68,7 +68,7 @@ def spysok(ids, cls=''):
 def pidpys(f):
     """Підпис до зображення за файлом: з якого документа скан."""
     for k, p in PORTRETY.items():
-        if p['src'] == f: return p['cap'] + ' Національний музей у Варшаві.', p['page']
+        if p['src'] == f: return '%s %s.' % (p['cap'], p.get('de', 'Національний музей у Варшаві')), p['page']
     for s in PECH['items']:
         for n, alt, cap in s['pics'] + s.get('more', []):
             if f.endswith('/%s.webp' % n): return cap, 'vlasnyky-pechatky.html#' + s['id']
