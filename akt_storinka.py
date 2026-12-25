@@ -7,10 +7,10 @@
 import re, os, json, html as H, collections, math
 from PIL import Image
 import meta_tags
-import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl
+import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl, khronika_tekst as kh
 from piiary_storinka import PI
 
-VER = '2'
+VER = '3'
 esc = lambda s: H.escape(str(s), quote=True)
 plain = par.plain
 TOK = re.compile(r'<[^>]+>|&(?:#\w+|\w+);|\s+|.', re.S)
@@ -230,16 +230,20 @@ def doc(d, k, C):
     """C — простір імен build_vlasnyky: DOCS, date, reflist, STORIES, RIBBON, CHRONICLES, HEADER, FOOTER, GTAG."""
     DOCS, date = C['DOCS'], C['date']; i = d['id']; fn = 'akt-%s.html' % i
     Z = zviazky(DOCS)
-    R = par.rows(d); T = par.blocks(d['translation']); O, first = [], []
+    kr = i == kh.ID            # хроніка: власний набір рядків із розділами й поясненнями
+    R = par.rows(d) if not kr else dict(k='x', r=[], pg={}); T = par.blocks(d['translation']); O, first = [], []
     for s in d['screens']: first.append(len(O)); O += par.blocks(s['html'])
     E, hit = sl.zhadky(d, [t['t'] for t in T])
     used = {g for v in hit.values() for _, _, g in v}
     smap, caps = sk.skany(d)
     sc = d.get('scans') or []
-    txt = tekst(d, R, T, O, first, hit, smap)
+    if kr and len(T) != len(kh.D): raise SystemExit('хроніка: %d абзаців замість %d' % (len(T), len(kh.D)))
+    if kr: hit = kh.ZH; used = {g for v in hit.values() for _, _, g in v}
+    txt = tekst(d, R, T, O, first, hit, smap) if not kr else kh.riadky(hit, vstav)
     L = spysky(d, Z['inshi'][i], used, T)
     links, per = dzherela(d, sum('рядки' not in c and 'зблизька' not in c for c in caps))
-    toc, inc = zmist(T)
+    toc, inc = zmist(T) if not kr else ([x[:2] for x in kh.zmist()], False)
+    tkl = {n: ' class="kh-tp"' for n, _, p, _ in kh.zmist() if p} if kr else {}
     kick = d['kick'].replace(' · ', ', ')
     S = []; wide = 0
     for n, u in enumerate(sc):
@@ -297,7 +301,7 @@ def doc(d, k, C):
         ''.join('<button type="button" data-m="%s" aria-pressed="false">%s</button>' % x for x in modes), esc(d['title']),
         '<button type="button" id="ak-tb" aria-label="Зміст" title="Зміст" aria-expanded="false">%s</button>' % ic('toc') if toc else '', ic('find'), ic('more'), ic('left'), ic('right'), ic('x'),
         '<nav class="ak-pop ak-tocp" id="ak-tm" aria-label="Зміст" hidden></nav>' if toc else '', ic('minus'), ic('plus'), '<label><input type="checkbox" id="ak-p-sc" checked>Скани</label>' if S else '')
-    tocn = '<nav class="ak-toc" id="ak-toc" aria-label="Зміст%s"><h2>%s</h2><ol>%s</ol></nav>' % ('' if not inc else ' за першими словами абзаців', 'Зміст' if not inc else 'Перші слова абзаців', ''.join('<li><a href="#uk-%d">%s</a></li>' % (n, esc(t)) for n, t in toc)) if toc else ''
+    tocn = '<nav class="ak-toc" id="ak-toc" aria-label="Зміст%s"><h2>%s</h2><ol>%s</ol></nav>' % ('' if not inc else ' за першими словами абзаців', 'Зміст' if not inc else 'Перші слова абзаців', ''.join('<li%s><a href="#uk-%d">%s</a></li>' % (tkl.get(n, ''), n, esc(t)) for n, t in toc)) if toc else ''
     tn = d.get('trnote') or ''
     if tn and not tn.startswith('<p'): tn = '<p>%s</p>' % tn
     lab = d.get('label') or ''

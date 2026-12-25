@@ -116,4 +116,5 @@ if __name__ == '__main__':
     for f in glob.glob('akt-*.html'): os.remove(f)
     import vlasnyky_rozdil; vlasnyky_rozdil.vse(sys.modules[__name__])   # головна, каталог, хроніки, князь Юрій, печатки
     for k in range(len(DOCS)): doc(k)
+    import khronika_tekst; khronika_tekst.stari(GTAG)
     print('документів', len(DOCS))

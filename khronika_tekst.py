@@ -1,0 +1,94 @@
+"""Суцільний текст хроніки дубровицьких піарів (khronika_dani.json): розділи, пояснення, позначки сторінок рукопису.
+
+akt_storinka.doc() бере звідси рядки «переклад | оригінал» і зміст замість звичайних, коли id документа — ID.
+Кожен блок даних дорівнює одному абзацу поля translation, тож номери uk-N однакові тут, у пошуку й у цитатах.
+"""
+import json, re, html as H, os
+
+ID = '1700-khronika-dubrovytskykh-piiariv'
+D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'khronika_dani.json'), encoding='utf-8'))
+ZH = {int(k): [tuple(x) for x in v] for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'khronika_zhadky.json'))).items()}   # згадки людей і місць
+esc = lambda s: H.escape(str(s), quote=True)
+
+
+def posyl(s):
+    """[[адреса|слова]] → посилання; адреса без http — id документа на сайті."""
+    return re.sub(r'\[\[([^|\]]+)\|([^\]]+)\]\]', lambda m: '<a href="%s"%s>%s</a>' % (
+        (m.group(1), ' target="_blank" rel="noopener"', m.group(2)) if m.group(1).startswith('http') else ('akt-%s.html' % m.group(1), '', m.group(2))), H.escape(s, quote=False))
+
+
+def pereklad():
+    """Поле translation: один <p> на блок."""
+    o = ''
+    for b in D:
+        k = b['k']
+        if k == 'part': o += '<p class="kh-part">%s</p>' % esc(b['uk'])
+        elif k == 'h': o += '<p class="ak-ptitle">%s</p>' % esc(b['uk'])
+        elif k == 'rem': o += '<p class="kh-rem">%s</p>' % ' '.join(posyl(x) for x in b['l'])
+        else: o += '<p>%s</p>' % esc(b['uk'])
+    return o
+
+
+def nomer(yak):
+    """Номер блока (uk-N) для якоря розділу."""
+    return next(i + 1 for i, b in enumerate(D) if b.get('id') == yak)
+
+
+def zmist():
+    return [(i + 1, b['uk'], b['k'] == 'part', b.get('d', '')) for i, b in enumerate(D) if b['k'] in ('part', 'h')]
+
+
+def riadky(hit, vstav):
+    """hit: {номер блока: [(від, до, номер у довідці)]} — згадки людей і місць у перекладі."""
+    seen, out, orr = set(), '', 0
+    pg = lambda p: '<button type="button" class="ak-pg" data-s="%d" title="Показати цей аркуш">с. %d</button> ' % (p - 1, p)
+    for i, b in enumerate(D):
+        n, k = i + 1, b['k']
+        if k == 'part':
+            u = '<h2 class="kh-part" id="uk-%d">%s<span>%s</span></h2>' % (n, esc(b['uk']), esc(b['d'])); o = '<p class="kh-part" aria-hidden="true">%s</p>' % esc(b['uk'])
+        elif k == 'h':
+            u = '<h3 id="uk-%d"><span class="kh-a" id="%s"></span>%s</h3><p class="kh-d"><b>%s.</b> %s</p>' % (n, b['id'], esc(b['uk']), esc(b['d']), posyl(b['pro']))
+            o = '<h3 class="kh-o">%s</h3><p class="kh-d kh-o"><b>%s</b></p>' % (esc(b['uk']), esc(b['d']))
+        elif k == 'rem':
+            u = '<div class="kh-rem" id="uk-%d"><b>Пояснення</b>%s</div>' % (n, ''.join('<p>%s</p>' % posyl(x) for x in b['l'])); o = ''
+        else:
+            ev = {}
+            for a, z, g in hit.get(i, []):
+                c = ' f' if g not in seen else ''; seen.add(g)
+                ev[z] = ev.get(z, '') + '</span>'
+                ev[a] = ev.get(a, '') + '<span class="g%s" data-g="%d"%s>' % (c, g, ' tabindex="0" role="button"' if c else '')
+            for p, s in b['pu']:
+                if any(a < p < z for a, z, _ in hit.get(i, [])): p = next(a for a, z, _ in hit[i] if a < p < z)
+                m = re.match(r'(?:</span>)*', ev.get(p, '')).group(0)
+                ev[p] = m + pg(s) + ev.get(p, '')[len(m):]
+            u = '<p id="uk-%d">%s</p>' % (n, vstav(esc(b['uk']), ev))
+            orr += 1
+            o = '<p id="or-%d">%s</p>' % (orr, vstav(esc(b['la']), {p: pg(s) for p, s in b['pl']}))
+        out += '<div class="ak-row%s"><div class="uk" lang="uk">%s</div><div class="or" lang="la">%s</div></div>\n' % ('' if k == 'p' else ' kh-r', u, o)
+    return out
+
+
+# хроніку колись було поділено на п'ять сторінок: старі адреси ведуть до відповідних розділів
+STARI = {'1702-viina-ochyma-piiariv': 'pochatok', '1706-pozhezha-kolehii-piiariv': 'pozhezha', '1709-khronika-piiariv': 'stan',
+         '1710-otets-mavrykii': 'postachalnyk', '1711-petro-i-u-dubrovytsi': 'petro'}
+
+
+def stari(gtag=''):
+    for old, yak in STARI.items():
+        b = next(x for x in D if x.get('id') == yak); u = 'akt-%s.html#uk-%d' % (ID, nomer(yak))
+        open('akt-%s.html' % old, 'w', encoding='utf-8').write("""<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>%s — Хроніка дубровицьких піарів</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://dubrovytsia.site/akt-%s.html">
+<meta http-equiv="refresh" content="0; url=%s">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body style="font:18px/1.6 Georgia,serif;margin:3rem auto;max-width:36rem;padding:0 1.2rem">
+<p>Хроніку дубровицьких піарів зібрано на одній сторінці. <a href="%s">Перейти до розділу «%s»</a></p>
+</body>
+</html>
+""" % (esc(b['uk']), ID, u, u, esc(b['uk'])))

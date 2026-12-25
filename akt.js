@@ -332,15 +332,16 @@
   function seen(p) { if (!p || p.getClientRects().length) return p; return $$('.or p,.or h3', p.closest('.ak-row')).filter(function (x) { return x.getClientRects().length; })[0] || null; }
 
   /* ── прокрутка, якорі, клавіші ── */
-  var tl = $$('.ak-toc a'), tick = false, bar = $('bar');
+  var tl = $$('.ak-toc a'), tlon, tick = false, bar = $('bar');
   function onScroll() {
     if (tick) return; tick = true; requestAnimationFrame(function () {
       tick = false; var h1 = M.querySelector('h1').getBoundingClientRect(); bar.classList.toggle('st', h1.bottom < hdr() + bar.offsetHeight); if (V) V.scrolled();
-      if (tl.length && tl[0].offsetParent) { var t = hdr() + bar.offsetHeight + 60, on = null; tl.forEach(function (a) { var p = seen(document.getElementById(a.getAttribute('href').slice(1))); if (p && p.getBoundingClientRect().top < t) on = a; }); tl.forEach(function (a) { a.classList.toggle('on', a === on); }); }
+      if (tl.length && tl[0].offsetParent) { var t = hdr() + bar.offsetHeight + 60, on = null; tl.forEach(function (a) { var p = seen(document.getElementById(a.getAttribute('href').slice(1))); if (p && p.getBoundingClientRect().top < t) on = a; }); if (on !== tlon) { tlon = on; tl.forEach(function (a) { a.classList.toggle('on', a === on); }); if (on) { var bx = $('toc'), ar = on.getBoundingClientRect(), br = bx.getBoundingClientRect(); if (ar.top < br.top + 40 || ar.bottom > br.bottom - 40) bx.scrollTop += ar.top - br.top - bx.clientHeight / 2; } } }
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
   function jump(h) {
+    var ka = h && document.getElementById(h.slice(1)); if (ka && ka.className === 'kh-a') h = '#' + ka.parentNode.id;   // іменовані розділи хроніки
     var m = /^#skan-(\d+)$/.exec(h); if (m && V && S[m[1] - 1]) { if (M.dataset.scan !== '1') setMode('scan', null, true); V.show(m[1] - 1, true); return; }
     if (h === '#p-or') { setMode('or', null, true); return; }
     m = /^#(uk|or)-\d+$/.exec(h); if (!m) return; var p = document.getElementById(h.slice(1)); if (!p) return;
