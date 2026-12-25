@@ -11,7 +11,7 @@ KH = kh.ID
 GRUPY = [
     ('khronika', 'Хроніка', ['1700-khronika-dubrovytskykh-piiariv', '1703-dubrovytski-piiary', '1684-liubeshivska-khronika']),
     ('monastyr', 'Монастир', ['1692-kapituly-pro-dubrovytsiu', '1693-dohovir-z-piiaramy', '1705-statut-piiariv', '1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1812-zhyttiepysy-piiariv', '1807-meshkantsi-monastyria', '1809-metryka-ne-znaidena', '1823-tablytsia-monastyria', '1823-spysok-chentsiv', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho']),
-    ('tvory', 'Твори піарів', ['1685-plach-za-fundatorkoiu', '1699-yabluko-krasnomovstva', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1764-oda-pidkantsleru', '1771-oda-yepyskopovi-turskomu']),
+    ('tvory', 'Твори піарів', ['1685-plach-za-fundatorkoiu', '1699-yabluko-krasnomovstva', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1736-na-smert-anny-ohinskoi', '1736-triumf-vid-liubeshivskykh-piariv', '1743-vesillia-ohinskoi-i-brzhostovskoho', '1764-oda-pidkantsleru', '1771-oda-yepyskopovi-turskomu']),
     ('shkola', 'Школа', ['1783-holembiovskyi-u-shkoli-piiariv', '1798-vizytatsiia-shkoly', '1798-reiestr-uchniv', '1803-vidomist-pro-shkolu', '1807-shkola-74-uchni', '1819-shkola-i-boreiko', '1822-vykhovanets-dubrovytskykh-shkil', '1799-berezhnytskyi-kostel-opys', '1807-berezhnytskyi-kostel', '1824-berezhnytska-shkola', '1825-stepanska-shkola', '1825-kazymyrska-shkola', '1825-chomu-nema-shkoly-u-volodymyrtsi']),
     ('zemli', 'Землі й борги', ['1774-piiary-proty-brzhostovskykh', '1790-piiary-i-vtikachi', '1790-mezhi-zemel-piiariv', '1833-borh-za-strilsk', '1852-hroshi-piiariv-na-kahali']),
     ('kinets', 'Закриття і костел', ['1831-dopyt-piiara-tatura', '1832-sud-nad-piiaramy', '1838-prokhannia-plebana', '1844-zaslannia-ksondza-kobylinskoho', '1844-opys-rechei-ksondza', '1844-lyst-z-permi']),
@@ -276,6 +276,9 @@ OPYSY = {
     '1699-yabluko-krasnomovstva': 'Учень риторики дарує товаришеві зошит віршів: перстень, крук, хрест і підкова з його герба.',
     '1685-plach-za-fundatorkoiu': 'Перший твір колегії: вісім «сліз» за матір’ю-фундаторкою та її дітьми.',
     '1819-shkola-i-boreiko': 'Ревізор пише, що школа занепала й бібліотеки немає, провінціал відповідає, що бібліотека є.',
+    '1736-triumf-vid-liubeshivskykh-piariv': 'Любешівські піари дякують князеві за обидві колегії, свою й дубровицьку: «обидві цілком Твої».',
+    '1736-na-smert-anny-ohinskoi': 'Донька фундатора щодня годувала трьох убогих і носила волосяницю під княжим одягом.',
+    '1743-vesillia-ohinskoi-i-brzhostovskoho': 'Юпітер, Марс і Юнона домовляються про шлюб онуки фундатора: весільна поема любешівської колегії.',
     '1725-orel-volodar': 'Орел Радзивіллів мостить гніздо серед Зірок: латинський друк двох піарських колегій.',
     '1771-oda-yepyskopovi-turskomu': 'Муза хоче співати, а Калліопа каже, що поети відвикли, і радить дати єпископові молитви.',
     '1725-poema-dubrovytskykh-piariv': 'Піари прославляють шлюб княжни Вишневецької з Радзивіллом: 65 строф про Місяць, Орла й цілий рід.',
