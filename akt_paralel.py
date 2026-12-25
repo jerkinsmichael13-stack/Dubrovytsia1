@@ -11,6 +11,9 @@ rows(d) → {'k': 'p'|'s'|'x', 'r': [[t0, t1, [[блок, від, до], ...]], 
 """
 import re, html as H, collections, bisect
 
+# переклад складено абзац до абзацу (druk.zbir): порядок певний, опорних слів не треба
+PARNI = set('''1764-oda-korolevi 1783-holembiovskyi-u-shkoli-piiariv 1725-orel-volodar 1521-doroha-z-pinska-do-dubrovytsi 1550-borh-illi-markovycha 1784-pozyka-platera-pid-dubrovytsiu 1685-plach-za-fundatorkoiu 1736-triumf-vid-liubeshivskykh-piariv 1736-na-smert-anny-ohinskoi 1743-vesillia-ohinskoi-i-brzhostovskoho 1566-dubrovytsia-u-pinskomu-poviti 1803-vidomist-pro-shkolu 1745-zhal-za-vyshnevetskym 1699-yabluko-krasnomovstva 1559-zviryni-perekhody 1831-dopyt-piiara-tatura 1725-poema-dubrovytskykh-piariv 1764-kurs-narbutta 1701-zhyttia-yana-karolia-dolskoho 1676-polit-dolskoi-strily 1750-kliuch-do-kniazhykh-domiv 1706-shchodennyk-radzyvilla 1726-vidhomin-denysevycha 1701-strila-kateryny-dolskoi'''.split())
+
 BL = re.compile(r'<(p|ul|ol)\b([^>]*)>(.*?)</\1>', re.S)
 plain = lambda s: re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', '', s or ''))).strip()
 
@@ -165,7 +168,7 @@ def rows(d):
         # опори мають лежати на діагоналі «абзац — абзац»
         ix = {i: n for n, i in enumerate(ti)}; iy = {i: n for n, i in enumerate(oi)}
         off = sum(ix[ab[i][0]] != iy[bb[j][0]] for i, j in good)
-        if bad == 0 and (not good or off / len(good) < .12): res = [[ti[n], ti[n] + 1, [[oi[n], 0, -1]]] for n in range(len(ti))]; kind = 'p'
+        if d['id'] in PARNI or bad == 0 and (not good or off / len(good) < .12): res = [[ti[n], ti[n] + 1, [[oi[n], 0, -1]]] for n in range(len(ti))]; kind = 'p'
     if d['id'] in RUCHNI:
         kind = 's'; res = []; at = [(0, 0, 0)]
         for t, sn in RUCHNI[d['id']]:
