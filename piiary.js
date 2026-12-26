@@ -16,6 +16,10 @@
   // адреса розділу в рядку браузера, щоб ним можна було поділитися
   A('a[href^="#"]').forEach(function (a) { a.addEventListener('click', function () { if (a.hash.length > 1) try { history.replaceState(null, '', a.hash) } catch (e) {} }) });
 
+  // учителі за роками
+  var vb = A('#pVc button');
+  vb.forEach(function (b) { b.addEventListener('click', function () { vb.forEach(function (x) { var on = x === b; x.setAttribute('aria-pressed', on); document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on) }) }) });
+
   // записи хроніки
   var tb = A('#pKe [role=tab]'), tek = 0;
   function pick(i, f) {
