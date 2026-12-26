@@ -4,6 +4,7 @@
 Викликає vlasnyky_rozdil.py. Стилі: vlasnyky-golovna.css, поведінка: vlasnyky-golovna.js"""
 import re
 import vlasnyky_rozdil as R
+import vlasnyky_shkala as T
 
 esc = R.esc
 H = R.H
@@ -123,13 +124,14 @@ def dali():
 def hub():
     p = R.PORTRETY['yelyzaveta']
     st = ''.join('<li><a href="#%s"><b>%s</b><span>%s</span></a></li>' % (i, y, esc(t)) for i, y, t in STRIBKY)
-    hero = '''<header class="g-h"><div class="g-h-i">%s</div><div class="g-in"><div class="g-h-t"><nav class="vr-cr" aria-label="Навігаційний ланцюжок">%s<span aria-current="page">Князі й власники</span></nav><h1>Князі й <br>власники <br>Дубровиці</h1><p>%s</p>%s</div></div><p class="g-h-c">Єлизавета Радзивілівна, дружина князя Івана Дубровицького. Національний музей у Варшаві</p></header>''' % (
-        R.img(V('yelyzaveta-h'), p['alt'], lazy=False), R.B.CR, esc('Кому належало місто від удільних князів до 1939 року, як воно ділилося навпіл і знову збиралося в одних руках.'), R.posh())
-    body = '''<nav class="g-j" aria-label="Роки"><div class="g-in"><ol data-hscroll>%s</ol><form class="g-jy"><label for="gY">Хто володів у році</label><input id="gY" type="number" inputmode="numeric" min="1005" max="1939" placeholder="1590"></form></div></nav>
+    hero = '''<header class="g-h"><div class="g-h-i">%s</div><div class="g-in"><div class="g-h-t"><nav class="vr-cr" aria-label="Навігаційний ланцюжок">%s<span aria-current="page">Князі й власники</span></nav><h1>Князі й&nbsp;власники Дубровиці</h1><p>%s</p>%s</div></div><p class="g-h-c">Єлизавета Радзивілівна, дружина князя Івана Дубровицького. Національний музей у Варшаві</p></header>''' % (
+        R.img(V('yelyzaveta-h'), p['alt'], lazy=False), R.B.CR, esc('Кому належало місто від удільних князів до 1939 року і в якій державі воно тоді було.'), R.posh())
+    body = '''%s
+<nav class="g-j" aria-label="Власники за порядком"><div class="g-in"><ol data-hscroll>%s</ol></div></nav>
 <section id="strichka" aria-label="Хто і коли володів Дубровицею">%s</section>
 %s
-<script src="vlasnyky-golovna.js?v=1" defer></script>''' % (st, shkala(), dali())
+<script src="vlasnyky-golovna.js?v=2" defer></script><script src="vlasnyky-shkala.js?v=1" defer></script>''' % (T.shkala(), st, shkala(), dali())
     R.page('vlasnyky.html', 'Князі й власники Дубровиці', R.HUB['desc'], body, hero, og=R.IMG)
     f = open('vlasnyky.html', encoding='utf-8').read()
-    f = f.replace('<main class="vr">', '<main class="vr g">').replace('</head>', '    <link rel="stylesheet" href="vlasnyky-golovna.css?v=1">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body g-body">')
+    f = f.replace('<main class="vr">', '<main class="vr g">').replace('</head>', '    <link rel="stylesheet" href="vlasnyky-golovna.css?v=2">\n    <link rel="stylesheet" href="vlasnyky-shkala.css?v=1">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body g-body">')
     open('vlasnyky.html', 'w', encoding='utf-8').write(f)
