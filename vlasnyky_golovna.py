@@ -40,7 +40,7 @@ KADRY = {
     'udil': lambda: kadr(V('kniazi'), N['1184-knyaz-hlib-u-litopysi']['zobrazhennia']['alt'], 'akt-1184-pokhid-hliba-shist-maliunkiv.html', 'Князі йдуть на половців. Малюнок XVI століття', 'g-f--xl'),
     'yurii': lambda: kadr(V('zapovit'), N['1537-zapovit-kniazia-yuriia']['zobrazhennia']['alt'], 'akt-1537-zapovit-kniazia-yuriia.html', 'Заповіт князя Юрія в Литовській метриці', 'g-f--l'),
     'semen': lambda: kadr(V('semen'), N['1556-zapovit-kniazia-semena']['zobrazhennia']['alt'], 'akt-1556-zapovit-kniazia-semena.html', 'Кінець заповіту князя Семена, 1556 рік', 'g-f--l'),
-    'vyshnevetskyi': lambda: kadr(V('servatsii'), R.PORTRETY['servatsii']['alt'], 'vlasnyky-1558-1780.html#r7', 'Князь Михайло Вишневецький, гравюра', 'g-f--p'),
+    'vyshnevetskyi': lambda: kadr(V('servatsii'), R.PORTRETY['servatsii']['alt'], 'vlasnyky-1674-1780.html#r2', 'Князь Михайло Вишневецький, гравюра', 'g-f--p'),
     'syny': lambda: kadr(V('volodymyr'), 'Рукописний аркуш із листом князя Володимира', 'akt-1540-lyst-volodymyra-dubrovytskoho.html', 'Лист князя Володимира, 1540 рік', 'g-f--l'),
     'dolskyi': lambda: kadr(V('dolskyi'), 'Рукописний лист, папір у темних плямах', 'akt-1693-lyst-z-dubrovytsi.html', 'Лист Дольського з Дубровиці, 1693 рік', 'g-f--l'),
     'bzhostovski': lambda: kadr(R.M.opys(R.VL['bzhostovski']['zobrazhennia'], 'bzhostovski'), R.VL['bzhostovski']['zobrazhennia']['alt'], R.VL['bzhostovski']['url'], 'Лист Михайла Бжостовського, 1760 рік', 'g-f--l'),

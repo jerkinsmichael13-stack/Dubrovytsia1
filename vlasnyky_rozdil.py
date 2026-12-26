@@ -80,7 +80,7 @@ def pidpys(f):
 
 
 # ---------- каркас сторінки ----------
-NAV = [('vlasnyky.html', 'Шкала часу'), ('vlasnyky-do-1558.html', 'До 1558'), ('vlasnyky-1558-1780.html', '1558–1780'), ('vlasnyky-1780-1939.html', '1780–1939'),
+NAV = [('vlasnyky.html', 'Шкала часу'), ('vlasnyky-do-1558.html', 'До 1558'), ('vlasnyky-1558-1780.html', '1558–1674'), ('vlasnyky-1674-1780.html', '1674–1780'), ('vlasnyky-1780-1939.html', '1780–1939'),
        ('knyaz-yurii.html', 'Князь Юрій'), ('vlasnyky-pechatky.html', 'Печатки й підписи'), ('vlasnyky-dokumenty.html', 'Усі документи')]
 
 
@@ -135,7 +135,7 @@ def page(fn, title, desc, body, hero, og=None):
 <script src="vlasnyky-rozdil.js?v=%s"></script>
 </body>
 </html>
-''' % (B.GTAG, esc(desc[:300]), esc(title), '\n    <meta property="og:image" content="%s">' % og if og else '', VER, B.HEADER.replace('<a href="vlasnyky.html" class="nav-doc is-current" aria-current="page">', '<a href="vlasnyky.html" class="nav-doc">').replace('<a href="piiary.html" class="nav-doc">', '<a href="piiary.html" class="nav-doc is-current" aria-current="page">') if fn == 'piiary.html' else B.HEADER, '' if fn == 'piiary.html' else secnav(fn), hero, body, B.FOOTER, VER)
+''' % (B.GTAG, esc(desc[:300]), esc(title), '\n    <meta property="og:image" content="%s">' % og if og else '', VER, B.HEADER.replace('<a href="vlasnyky.html" class="nav-doc is-current" aria-current="page">', '<a href="vlasnyky.html" class="nav-doc">').replace('<a href="piiary.html" class="nav-doc">', '<a href="piiary.html" class="nav-doc is-current" aria-current="page">') if fn.startswith('piiary') else B.HEADER, '' if fn.startswith('piiary') else secnav(fn), hero, body, B.FOOTER, VER)
     open(fn, 'w', encoding='utf-8').write(meta_tags.fix(out, fn))
 
 
@@ -238,8 +238,11 @@ OBKL = {'vlasnyky-do-1558.html': [('bytva', 'Малюнок із літопис�
                                   ('kalka4', 'Мальований аркуш: воєвода присягає князям', 'akt-1223-kalka-u-maliunkakh.html', '1223', 'Присяга над Калкою', 1.2, '50% 75%'),
                                   ('semen', 'Кінець заповіту з печаткою', 'akt-1556-zapovit-kniazia-semena.html', '1556', 'Заповіт князя Семена', 1.1, '50% 45%')],
         'vlasnyky-1558-1780.html': [('zhinka1606', 'Перший аркуш рукопису з великим ініціалом', 'akt-1606-dozhyvottia-kyrdei-myl-skoi.html', '1606', 'Запис Юрія Кирдея дружині', 1.3, '20% 20%'),
+                                    ('skarha', 'Пошкоджений аркуш судової книги з великим заголовком', 'akt-1642-skarha-yevfrosynii-vyshnevetskoi.html', '1642', 'Скарга Євфросинії Вишневецької', 1.2, '50% 10%'),
+                                    ('borek', 'Пошкоджений аркуш із переліком речей Марціна Борека', 'akt-1650-rechi-boreka-pinsk.html', '1650', 'Речі вбитого Борека', 1.1, '50% 10%')],
+        'vlasnyky-1674-1780.html': [('servatsii', PORTRETY['servatsii']['alt'], '#r2', '1695–1744', 'Михайло Вишневецький', 1.2, '50% 25%'),
                                     ('syhnet1701', 'Червона сургучна печатка', 'vlasnyky-pechatky.html#vyshnevetskyi', '1701', 'Печатка Михайла Вишневецького', 1.4, '45% 50%'),
-                                    ('servatsii', PORTRETY['servatsii']['alt'], '#r7', '1695–1744', 'Михайло Вишневецький', 1.2, '50% 25%')],
+                                    ('dolskyi', 'Рукописний лист, папір у темних плямах', 'akt-1693-lyst-z-dubrovytsi.html', '1693', 'Лист Дольського з Дубровиці', 1.2, '50% 20%')],
         'vlasnyky-1780-1939.html': [('platery', 'Конверт, адресований графові Плятеру в місто Дубровицю', 'akt-1780-istoriia-odnoho-dvoryka.html', '1780–1808', 'Папери одного дворика', 1.8, '40% 50%'),
                                     ('muzyka', 'Рукописний список музичних інструментів', 'akt-1866-instrumenty-vorobynskoi-muzyky.html', '1866', 'Інструменти воробинської музики', 1, '30% 0%'),
                                     ('heometr', 'Таблиця з назвами урочищ і площами', 'akt-1862-heometrychnyi-inventar.html', '1862', 'Землі фільварку Воробин', 1.2, '20% 0%')]}
@@ -312,6 +315,8 @@ def chronicle(C):
             c = CHRONICLES[j]; f, alt, _, _, _, _, pos = OBKL[c['file']][0]
             nx += '<a class="vr-nx vr-nx--%s" href="%s">%s<span>%s<b>%s</b><i>%s</i></span></a>' % ('n' if j > k else 'p', c['file'], img(M.vyriz(f), '', pos=pos), lab, c['h1'], esc(c['lede']))
     body = '<div class="vr-w vr-art" id="vrArt"><nav class="vr-toc" aria-label="Зміст"><button type="button" class="vr-toc-b" aria-expanded="false" aria-controls="vrToc"><span>Зміст</span><b></b></button><div id="vrToc"><ol>%s</ol></div></nav><article class="vr-txt">%s</article></div><nav class="vr-w vr-nxs" aria-label="Інші частини хроніки">%s</nav>' % (toc, txt, nx)
+    if C['file'] == 'vlasnyky-1558-1780.html':       # частини 6–9 переїхали на сторінку 1674–1780
+        body = "<script>(function(){var m=/^#r([6-9])$/.exec(location.hash);if(m)location.replace('vlasnyky-1674-1780.html#r'+(m[1]-5))})()</script>" + body
     page(C['file'], C['title'], C['desc'], body, hero(C['h1'], C['lede'], (B.CR2 if k >= 0 else B.CR) + '<span aria-current="page">%s</span>' % C['crumb'], OBKL.get(C['file']) , cls=' vr-hero--s'), og=C['img'])
 
 
