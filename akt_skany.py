@@ -80,7 +80,7 @@ M = {
     '1556-zapovit-kniazia-semena': ([N, N, N, N], ['скан 16, кінець кириличного примірника й печатки']),
     '1565-kozynskyi-tomakhiv': ([0, 0, 1], ['арк. 24 зв.–25', 'арк. 25 зв.–26']),
     '1568-kyrdeieva-zabrala-vozy': ([0, 0], ['арк. 286 зв.–287']),
-    '1569-borh-kniazia-kurtsevycha': ([0, 1, 1, 2, 2], ['арк. 74 зв.–75', 'арк. 75 зв.–76', 'арк. 76 зв.–77']),
+    '1569-borh-kniazia-kurtsevycha': ([None] * 8 + [0, 1, 1, 2, 2], ['арк. 74 зв.–75', 'арк. 75 зв.–76', 'арк. 76 зв.–77']),
     '1578-kurbskyi-bere-dubrovytsiu-v-zastavu': ([0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 7], ['арк. 138 зв.–139', 'арк. 139 зв.–140', 'арк. 140 зв.–141'] + ['видання, с. %d' % p for p in range(111, 116)]),
     '1578-kurbskyi-vidmovliaietsia-vid-dubrovytsi': ([1, 2], ['арк. 147 зв.–148', 'видання, с. 123', 'видання, с. 124']),
     '1578-reiestr-maina-mariyi-holshanskoi': ([8 + i for i in range(18)], ['арк. %d зв.–%d' % (230 + i, 231 + i) for i in range(8)] + ['видання, с. %d' % p for p in range(146, 164)]),
