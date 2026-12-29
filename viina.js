@@ -256,10 +256,19 @@ function baseLayers(P) {
     label('river-n', 'waterway', ['any', big, ['==', ['get', 'class'], 'river']], { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': ['Noto Sans Italic'], 'text-size': z([8, 11, 13, 15]), 'text-letter-spacing': 0.16, 'symbol-spacing': 320 }, halo(P.wlabel)),
     label('water-n', 'water_name', ['==', ['geometry-type'], 'Point'], { 'text-field': NAME, 'text-font': ['Noto Sans Italic'], 'text-size': 11 }, halo(P.wlabel), { minzoom: 10 }),
     label('hamlet', 'place', cls(['hamlet', 'isolated_dwelling', 'neighbourhood']), { 'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-padding': 4 }, halo(P.label2), { minzoom: 11.5 }),
-    label('village', 'place', cls(['village']), { 'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': z([8, 10.5, 12, 13.5]), 'text-padding': 3, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.95 }, halo(P.label), { minzoom: 7.8 }),
+    { id: 'gz-n', type: 'symbol', source: 'gz', minzoom: 7.8, maxzoom: 11, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': z([8, 10.5, 11, 12.5]), 'text-padding': 3, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.6, 'symbol-sort-key': ['get', 'r'] }, paint: halo(P.label) },
+    label('village', 'place', cls(['village']), { 'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': z([8, 10.5, 12, 13.5]), 'text-padding': 3, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.95 }, halo(P.label), { minzoom: 11 }),
     label('town-n', 'place', cls(['city', 'town']), { 'text-field': NAME, 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7, ['match', NAME, 'Дубровиця', 14, 11], 12, ['match', NAME, 'Дубровиця', 21, 16]],
       'text-transform': 'uppercase', 'text-letter-spacing': 0.08, 'text-variable-anchor': ['top', 'bottom'], 'text-radial-offset': ['match', NAME, 'Дубровиця', 1.25, 0.9], 'symbol-sort-key': ['match', NAME, 'Дубровиця', 0, 1] }, halo(P.label))
   ];
+}
+
+/* наші села: основа на малому збільшенні показує лише частину з них */
+function villagePoints() {
+  var towns = { 'Дубровиця': 1, 'Столін': 1, 'Сарни': 1, 'Пінськ': 1 }, near = [51.62, 26.6];
+  return { type: 'FeatureCollection', features: (D.places || []).map(function (p) {
+    return { type: 'Feature', geometry: { type: 'Point', coordinates: [p[1], p[0]] }, properties: { n: String(p[2]).replace(/\s*\(.*\)$/, ''), r: Math.hypot(p[0] - near[0], (p[1] - near[1]) * 0.62) } };
+  }).filter(function (f) { return !towns[f.properties.n]; }) };
 }
 
 var EMPTY = { type: 'FeatureCollection', features: [] };
@@ -339,6 +348,7 @@ function initMap() {
           omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © OpenMapTiles, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' },
           dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
           sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 17, attribution: 'Супутник: Esri, Maxar, Earthstar Geographics' },
+          gz: { type: 'geojson', data: villagePoints() },
           front: { type: 'geojson', data: EMPTY, tolerance: 0.2 },
           trail: { type: 'geojson', data: EMPTY },
           evl: { type: 'geojson', data: EMPTY },
