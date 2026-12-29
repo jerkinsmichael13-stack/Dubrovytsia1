@@ -357,7 +357,7 @@ def storinka(r, b):
     miss = PI - set(B.BY)
     if miss: raise SystemExit('немає документів: %s' % miss)
     nu, _ = RZ.uchni(); RZ.shkola(); RZ.monastyr(); RZ.liudy(); RZ.zemli(); RZ.kinets()
-    import piiary_den, piiary_dok as DK, piiary_sad; piiary_den.den(); piiary_sad.sad(); DK.dokumenty()
+    import piiary_den, piiary_dok as DK, piiary_sad, piiary_kabinet; piiary_kabinet.kabinet(); piiary_den.den(); piiary_sad.sad(); DK.dokumenty()
     P = Z.PIIARY; pro = [p for p in chastyna('Хто такі піари') if isinstance(p, str)]
     hero = '''<header class="p-h"><div class="p-h-i"><img src="https://i.imgur.com/dHKnHPp.jpeg" width="2547" height="1536" alt="Костел усередині: білі стіни з ліпниною, золочені вівтарі, над бічним вівтарем золотий знак ордену" fetchpriority="high" decoding="async"><a class="p-zn" href="#znak"><span>Знак піарів над вівтарем</span></a></div>
 <div class="p-h-t"><nav class="p-cr" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><span aria-current="page">Піари</span></nav><h1>Піари <br>в&nbsp;Дубровиці</h1><p>%s</p></div></header>%s''' % (esc(P['lede']), RZ.nav('piiary.html'))
