@@ -5,6 +5,7 @@ akt_storinka.doc() бере звідси рядки «переклад | ори�
 """
 import json, re, html as H, os
 
+T0 = 10 ** 6
 ID = '1700-khronika-dubrovytskykh-piiariv'
 D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'khronika_dani.json'), encoding='utf-8'))
 ZH = {int(k): [tuple(x) for x in v] for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'khronika_zhadky.json'))).items()}   # згадки людей і місць
@@ -54,9 +55,9 @@ def riadky(hit, vstav):
         else:
             ev = {}
             for a, z, g in hit.get(i, []):
-                c = ' f' if g not in seen else ''; seen.add(g)
+                f_ = g not in seen; c = (' f' if f_ else '') + (' tm' if g >= T0 else ''); seen.add(g)
                 ev[z] = ev.get(z, '') + '</span>'
-                ev[a] = ev.get(a, '') + '<span class="g%s" data-g="%d"%s>' % (c, g, ' tabindex="0" role="button"' if c else '')
+                ev[a] = ev.get(a, '') + '<span class="g%s" data-g="%d"%s>' % (c, g, ' tabindex="0" role="button"' if f_ else '')
             for p, s in b['pu']:
                 if any(a < p < z for a, z, _ in hit.get(i, [])): p = next(a for a, z, _ in hit[i] if a < p < z)
                 m = re.match(r'(?:</span>)*', ev.get(p, '')).group(0)

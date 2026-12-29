@@ -1,6 +1,6 @@
 /* Підказки до давніх слів: підкреслення крапками й віконце */
-.sl{cursor:help;text-decoration:underline dotted 1.5px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:.22em}
-.sl:hover,.sl[aria-describedby]{text-decoration-color:currentColor}
+.sl{cursor:help;background:color-mix(in srgb,#c9a227 20%,transparent);border-radius:3px;box-shadow:0 0 0 .1em color-mix(in srgb,#c9a227 20%,transparent);text-decoration:underline dotted 1.5px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:.22em}
+.sl:hover,.sl[aria-describedby]{background:color-mix(in srgb,#c9a227 42%,transparent);text-decoration-color:currentColor}
 .sl:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
 .sl-tip{position:absolute;z-index:60;width:min(320px,calc(100vw - 1.6rem));padding:.85rem 1rem .5rem;border-radius:12px;background:#211a10;color:#efe6d2;box-shadow:0 18px 44px rgba(0,0,0,.35);font:400 .93rem/1.5 var(--font-body)}
 .sl-tip[hidden]{display:none}
@@ -17,4 +17,5 @@
 @media(max-width:900px){#slL>li:not(.a){grid-template-columns:minmax(0,1fr)}}
 .sl-s #slL .d{display:block;margin-top:.25rem;font-size:.88rem;opacity:.75}
 .sl-s #slL .d a{text-decoration:underline;text-underline-offset:.2em}
-@media print{.sl{text-decoration:none}.sl-tip{display:none}}
+.sl-h{display:block;margin-top:.7rem;font:400 .92rem/1.4 var(--font-body);opacity:.75}.sl-ok .sl-h{display:none}
+@media print{.sl-h{display:none}.sl{text-decoration:none;background:none;box-shadow:none}.sl-tip{display:none}}

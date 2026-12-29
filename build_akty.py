@@ -280,6 +280,7 @@ def page(key):
     <link rel="stylesheet" href="app.css?v=15">
 <style>{css}</style>
 <link rel="stylesheet" href="ds.css?v=3">
+<link rel="stylesheet" href="slovnyk.css?v=2">
 </head>
 <body class="ak-page">
 
@@ -327,6 +328,8 @@ def page(key):
 {footer}
 
 <script src="app.js?v=20"></script>
+<script src="slovnyk-dani.js?v=1" defer></script>
+<script src="slovnyk.js?v=2" defer></script>
 <script>{js}</script>
 <script src="reader.js?v=4" defer></script>
 </body>

@@ -11,7 +11,8 @@ import slovnyk
 import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl, khronika_tekst as kh
 from piiary_storinka import PI
 
-VER = '4'
+VER = '5'
+T0 = 0      # номер першого терміна в довідці документа: перед ним люди й місця
 esc = lambda s: H.escape(str(s), quote=True)
 plain = par.plain
 TOK = re.compile(r'<[^>]+>|&(?:#\w+|\w+);|\s+|.', re.S)
@@ -150,9 +151,9 @@ def tekst(d, R, T, O, first, hit, smap):
     ev = collections.defaultdict(dict); seen = set()
     for b in sorted(hit):
         for a, z, i in hit[b]:
-            c = ' f' if i not in seen else ''; seen.add(i)
+            c = (' f' if i not in seen else '') + (' tm' if i >= T0 else ''); f_ = i not in seen; seen.add(i)
             ev[b][z] = ev[b].get(z, '') + '</span>'
-            ev[b][a] = ev[b].get(a, '') + '<span class="g%s" data-g="%d"%s>' % (c, i, ' tabindex="0" role="button"' if c else '')
+            ev[b][a] = ev[b].get(a, '') + '<span class="g%s" data-g="%d"%s>' % (c, i, ' tabindex="0" role="button"' if f_ else '')
     def mark(k, appr=False):
         t = sk.pidpys(d, k)
         if not t: return ''
@@ -234,13 +235,18 @@ def doc(d, k, C):
     kr = i == kh.ID            # хроніка: власний набір рядків із розділами й поясненнями
     R = par.rows(d) if not kr else dict(k='x', r=[], pg={}); T = par.blocks(d['translation']); O, first = [], []
     for s in d['screens']: first.append(len(O)); O += par.blocks(s['html'])
-    if not kr: d = slovnyk.dopovnyty(d, [t['t'] for t in T])      # у хроніки свій набір термінів
+    d = slovnyk.dopovnyty(d, [t['t'] for t in T]); global T0; T0 = kh.T0 = len(sl.spysok(d['persons'], 'o')) + len(sl.spysok(d['placesIdx'], 'm'))
     E, hit = sl.zhadky(d, [t['t'] for t in T])
     used = {g for v in hit.values() for _, _, g in v}
     smap, caps = sk.skany(d)
     sc = d.get('scans') or []
     if kr and len(T) != len(kh.D): raise SystemExit('хроніка: %d абзаців замість %d' % (len(T), len(kh.D)))
-    if kr: hit = kh.ZH; used = {g for v in hit.values() for _, _, g in v}
+    if kr:          # люди й місця хроніки записано окремо, до них додаємо терміни
+        tm = hit; hit = {b: list(v) for b, v in kh.ZH.items()}
+        for b, v in tm.items():
+            for a, z, g in v:
+                if g >= T0 and all(z <= x or a >= y for x, y, _ in hit.get(b, [])): hit.setdefault(b, []).append((a, z, g))
+        hit = {b: sorted(v) for b, v in hit.items()}; used = {g for v in hit.values() for _, _, g in v}
     txt = tekst(d, R, T, O, first, hit, smap) if not kr else kh.riadky(hit, vstav)
     L = spysky(d, Z['inshi'][i], used, T)
     links, per = dzherela(d, sum('рядки' not in c and 'зблизька' not in c for c in caps))
@@ -292,7 +298,7 @@ def doc(d, k, C):
     jump.append(('#pro-dokument', 'Про документ'))
     pi = i in PI
     head = '''<header class="ak-head"><nav class="ak-cr" aria-label="Навігаційний ланцюжок">''' + ('<a href="piiary.html">Піари в Дубровиці</a><span>/</span><a href="piiary.html#dokumenty">Документи</a>' if pi else '<a href="vlasnyky.html">Князі й власники</a><span>/</span><a href="vlasnyky-dokumenty.html">Документи</a>') + '''</nav>
-<div class="ak-y" aria-hidden="true">%s</div><div class="ak-hh"><h1>%s</h1><p class="ak-k">%s. %s</p><p class="ak-sum">%s</p><p class="ak-shf">%s</p><p class="ak-jump">%s</p></div></header>''' % (
+<div class="ak-y" aria-hidden="true">%s</div><div class="ak-hh"><h1>%s</h1><p class="ak-k">%s. %s</p><p class="ak-sum">%s</p><p class="ak-shf">%s</p><p class="ak-jump">%s</p><p class="ak-pid">Виділені слова можна натиснути: поруч з’явиться пояснення.</p></div></header>''' % (
         esc(big), esc(d['title']), esc(date(d)), esc(kick), summ, shf, ''.join('<a href="%s">%s</a>' % x for x in jump))
     # ── панель ──
     modes = ([('scan', 'Скан<i> і текст</i>')] if S else []) + [('uk', 'Переклад'), ('or', 'Оригінал'), ('par', 'Паралельно')]

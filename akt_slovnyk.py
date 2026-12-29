@@ -171,11 +171,11 @@ def zhadky(d, B):
     # терміни: усі слова підряд
     for k, e in enumerate(T):
         i = len(P) + len(M) + k
-        g = slovnyk.rx(e['n'])
-        if g is not None:          # слово є в словнику сайту: шукаємо його виразом
+        g = slovnyk.shuk(e['n'])
+        if g:          # слово зі словника сайту або з приміток: шукаємо його виразом, у кожному абзаці один раз
             for b, t in enumerate(B):
-                for a, z in slovnyk.znaity(g, t):
-                    if free(b, a, z): hit[b].append((a, z, i))
+                for a, z in g(t):
+                    if free(b, a, z): hit[b].append((a, z, i)); break
             continue
         s = re.sub(r'\(.*?\)|«|»|\[.*?\]', ' ', e['n'])
         for part in re.split(r',|/| або ', s):
