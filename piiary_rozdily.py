@@ -6,7 +6,7 @@ import piiary_uchni as U
 import piiary_storinka as S
 
 esc = S.esc
-STOR = [('piiary.html', 'Огляд'), ('piiary-shkola.html', 'Школа'), ('piiary-kabinet.html', 'Фізичний кабінет'), ('piiary-uchni.html', 'Учні'), ('piiary-klas.html', 'Твій клас'), ('piiary-monastyr.html', 'Монастир і костел'), ('piiary-sad.html', 'Сад'), ('piiary-den.html', 'Один день'), ('piiary-liudy.html', 'Люди'), ('piiary-zemli.html', 'Землі й села'), ('piiary-kinets.html', 'Закриття'), ('piiary-dokumenty.html', 'Документи'), ('slovnyk.html', 'Словник')]
+STOR = [('piiary.html', 'Огляд'), ('piiary-shkola.html', 'Школа'), ('piiary-kabinet.html', 'Фізичний кабінет'), ('piiary-uchni.html', 'Учні'), ('piiary-klas.html', 'Твій клас'), ('piiary-biblioteka.html', 'Бібліотека'), ('piiary-monastyr.html', 'Монастир і костел'), ('piiary-sad.html', 'Сад'), ('piiary-den.html', 'Один день'), ('piiary-liudy.html', 'Люди'), ('piiary-zemli.html', 'Землі й села'), ('piiary-kinets.html', 'Закриття'), ('piiary-dokumenty.html', 'Документи'), ('slovnyk.html', 'Словник')]
 
 # розділи сторінки «Школа»: (ключ, заголовок, початки абзаців із «Школа» в piiary_zmist, ілюстрація або цитата)
 SHKOLA = [
@@ -41,10 +41,11 @@ VARTO = [
     ('1805', 'Один день у монастирі', 'Година за годиною від п’ятої ранку: молитва, уроки, обід під читання, вечеря, платня слуг.', '', 'piiary-den.html'),
     ('1805', 'Коні проти повітря', 'Магдебурзькі півкулі, фонтан Герона, невидиме чорнило: десять дослідів, які можна повторити на екрані.', '', 'piiary-kabinet.html'),
     ('1798 і 1807', 'Якби ти тут учився', 'Обери вік і сядь за парту: справжні однокласники, їхні оцінки, хата, де наймали кімнату, й розклад дня.', '', 'piiary-klas.html'),
+    ('1805', 'Бібліотека за склом', 'Усі 740 назв на полицях. Зніми будь-яку: «Енциклопедія», Мольєр, порадник про коней, комета 1770 року.', '', 'piiary-biblioteka.html'),
     ('до 1832', 'Рослини з Мадагаскару', 'В оранжереї монастиря росли лимони, агави, лаври й кактус, який цвіте одну ніч. Куди їх хотіли вивезти, коли піарів не стало.', '', 'piiary-sad.html#oranzhereia'),
     ('1834–1861', 'Дубровицький піар у Нью-Йорку', 'Віцеректор Людвік Єжикович став скарбником вигнанців і служив при костелі Святого Андрія.', '', 'piiary-kinets.html'),
 ]
-ZOBR = {'piiary-klas.html': 'vlasnyky-scans/shk1807-3.webp', 'piiary-kabinet.html': 'vlasnyky-scans/fk-retorta.webp', 'piiary-monastyr.html#rik-1690': 'vlasnyky-scans/piiary-plan-monastyria.webp', 'piiary-sad.html#oranzhereia': '', 'piiary-kinets.html': '', 'piiary-den.html': 'vlasnyky-scans/viz1805-111.webp'}
+ZOBR = {'piiary-biblioteka.html': 'vlasnyky-scans/kn-frn.webp', 'piiary-klas.html': 'vlasnyky-scans/shk1807-3.webp', 'piiary-kabinet.html': 'vlasnyky-scans/fk-retorta.webp', 'piiary-monastyr.html#rik-1690': 'vlasnyky-scans/piiary-plan-monastyria.webp', 'piiary-sad.html#oranzhereia': '', 'piiary-kinets.html': '', 'piiary-den.html': 'vlasnyky-scans/viz1805-111.webp'}
 
 adr = lambda u: u if '.html' in u or u.startswith('http') else S.B.url(u)
 
