@@ -297,7 +297,7 @@ def doc(d, k, C):
     if L['t'][1]: jump.append(('#terminy', cnt(L['t'][1], 'термін', 'терміни', 'термінів')))
     jump.append(('#pro-dokument', 'Про документ'))
     pi = i in PI
-    head = '''<header class="ak-head"><nav class="ak-cr" aria-label="Навігаційний ланцюжок">''' + ('<a href="piiary.html">Піари в Дубровиці</a><span>/</span><a href="piiary.html#dokumenty">Документи</a>' if pi else '<a href="vlasnyky.html">Князі й власники</a><span>/</span><a href="vlasnyky-dokumenty.html">Документи</a>') + '''</nav>
+    head = '''<header class="ak-head"><nav class="ak-cr" aria-label="Навігаційний ланцюжок">''' + ('<a href="piiary.html">Піари в Дубровиці</a><span>/</span><a href="piiary-dokumenty.html">Документи</a>' if pi else '<a href="vlasnyky.html">Князі й власники</a><span>/</span><a href="vlasnyky-dokumenty.html">Документи</a>') + '''</nav>
 <div class="ak-y" aria-hidden="true">%s</div><div class="ak-hh"><h1>%s</h1><p class="ak-k">%s. %s</p><p class="ak-sum">%s</p><p class="ak-shf">%s</p><p class="ak-jump">%s</p><p class="ak-pid">Виділені слова можна натиснути: поруч з’явиться пояснення.</p></div></header>''' % (
         esc(big), esc(d['title']), esc(date(d)), esc(kick), summ, shf, ''.join('<a href="%s">%s</a>' % x for x in jump))
     # ── панель ──

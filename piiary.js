@@ -1,4 +1,4 @@
-/* «Піари в Дубровиці»: записи хроніки, список учнів, учителі за роками, добірка документів */
+/* «Піари в Дубровиці»: записи хроніки, список учнів, учителі за роками, пошук у документах */
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s) }, A = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)) };
   var norm = function (s) { return s.toLowerCase().replace(/[’'ʼ]/g, '').replace(/ґ/g, 'г') };
@@ -61,21 +61,91 @@
     });
   })();
 
-  // документи
+  // документи: пошук у повних перекладах і порядок за роками
   (function () {
-    if (!$('#pDl')) return;
-    var li = A('#pDl li'), q = $('#pDq'), gb = A('#pDg button'), dv = $('#pDv'), g = '', usi = false, max = tel ? 6 : 12, tx = li.map(function (l) { return norm(l.textContent) });
-    function run() {
-      var w = norm(q.value).split(/\s+/).filter(Boolean), n = 0, vs = usi || g || w.length;
-      li.forEach(function (l, i) { var ok = (!g || l.dataset.g === g) && w.every(function (s) { return tx[i].indexOf(s) >= 0 }); if (ok) n++; l.hidden = !ok || !vs && n > max });
-      $('#pD0').hidden = n > 0; dv.hidden = !!vs; $('#pDn').textContent = 'Знайдено: ' + n;
-      gb.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.g === g) });
+    var f = $('#kF'); if (!f) return;
+    var q = $('#kQ'), R = $('#kR'), U = $('#kU'), L = $('#kL'), N = $('#kN'), dani = null, li = {}, nm = 0;
+    A('#kP li').forEach(function (l) { li[l.dataset.i] = l });
+    var bukvy = 'а-яіїєґa-ząćęłńóśźż0-9’';
+    // останні літери довгих слів відкидаємо, щоб знаходилися й інші відмінки
+    function osn(w) { w = w.replace(/['ʼ`]/g, '’').replace(/[^а-яіїєґa-ząćęłńóśźż0-9’-]/gi, ''); return /^\d+$/.test(w) ? w : w.length > 7 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w }
+    function vyraz(q) {
+      var w = q.toLowerCase().split(/\s+/).map(osn).filter(function (x) { return x.length > 1 });
+      return w.map(function (x) { return new RegExp('(^|[^' + bukvy + '])(' + x.replace(/[-]/g, '[-‑ ]?') + '[' + bukvy + ']*)', 'gi') });
     }
-    q.addEventListener('input', run);
-    gb.forEach(function (b) { b.addEventListener('click', function () { g = b.dataset.g; run() }) });
-    var pg = /[?&]g=(\w+)/.exec(location.search); if (pg && gb.some(function (b) { return b.dataset.g === pg[1] })) g = pg[1];
-    dv.addEventListener('click', function () { usi = true; run(); $('a', li[max]).focus({ preventScroll: true }) });
-    run();
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;') }
+    function pidsv(t, W) { t = esc(t); W.forEach(function (r) { r.lastIndex = 0; t = t.replace(r, '$1<mark>$2</mark>') }); return t }
+    function uryvky(x, W) {
+      var o = [], kin = -1, n = 0, m, r = W[0];
+      r.lastIndex = 0;
+      while ((m = r.exec(x))) {
+        n++; if (m.index < kin || o.length > 2) continue;
+        var a = Math.max(0, m.index - 110), b = Math.min(x.length, m.index + 170); kin = b;
+        while (a > 0 && !/\s/.test(x[a - 1])) a--; while (b < x.length && !/\s/.test(x[b])) b++;
+        o.push({ a: a, t: (a ? '… ' : '') + x.slice(a, b).replace(/\n/g, ' ') + (b < x.length ? ' …' : '') });
+      }
+      return { n: n, o: o };
+    }
+    function vid(n, a, b, c) { var x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x > 1 && x < 5 && (y < 12 || y > 14) ? b : c }
+    function run(v, adr) {
+      v = v.trim(); q.value = v; var W = vyraz(v), my = ++nm;
+      if (adr) try { history.replaceState(null, '', v ? '?q=' + encodeURIComponent(v) : location.pathname) } catch (e) {}
+      if (!W.length) { R.hidden = true; U.hidden = false; return }
+      R.hidden = false; U.hidden = true;
+      if (!dani) {
+        N.textContent = 'Шукаємо…'; L.innerHTML = '';
+        fetch('piiary-poshuk.json?v=1').then(function (r) { if (!r.ok) throw 0; return r.json() }).then(function (d) { dani = d; if (my === nm) run(v) })
+          .catch(function () { N.textContent = 'Тексти не завантажилися. Перевірте з’єднання й натисніть «Знайти» ще раз.' });
+        return;
+      }
+      var zn = [];
+      dani.forEach(function (d) {
+        var l = li[d.i], h = l.textContent, vse = h + '\n' + d.x;
+        if (!W.every(function (r) { r.lastIndex = 0; return r.test(vse) })) return;
+        var u = uryvky(d.x, W), hb = $('b', l).textContent, zg = W.every(function (r) { r.lastIndex = 0; return r.test(hb) });
+        zn.push({ l: l, u: u, b: hb, v: (zg ? 1000 : 0) + Math.min(u.n, 60) });
+      });
+      zn.sort(function (a, b) { return b.v - a.v });
+      N.textContent = zn.length ? zn.length + ' ' + vid(zn.length, 'документ', 'документи', 'документів') + ' зі словом «' + v + '»' : 'Слова «' + v + '» в перекладах немає. Спробуйте коротше слово або інше написання прізвища.';
+      L.innerHTML = zn.map(function (z) {
+        var a = $('a', z.l);
+        return '<li><a href="' + a.getAttribute('href') + '"><time>' + $('time', z.l).innerHTML + '</time><b>' + pidsv(z.b, W) + '</b></a>' + z.u.o.map(function (o) { return '<p>' + pidsv(o.t, W) + '</p>' }).join('') + (z.u.n > z.u.o.length ? '<i>Усього в тексті ' + z.u.n + ' ' + vid(z.u.n, 'раз', 'рази', 'разів') + '</i>' : '') + '</li>';
+      }).join('');
+    }
+    f.addEventListener('submit', function (e) { e.preventDefault(); run(q.value, 1) });
+    var tm; q.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { run(q.value, 1) }, dani ? 160 : 450) });
+    q.addEventListener('focus', function () { if (!dani) fetch('piiary-poshuk.json?v=1').then(function (r) { return r.json() }).then(function (d) { dani = d }).catch(function () {}) }, { once: true });
+    A('.k-pi button').forEach(function (b) { b.addEventListener('click', function () { run(b.textContent, 1) }) });
+    try { var p = new URLSearchParams(location.search).get('q'); if (p) run(p) } catch (e) {}
+
+    // за темами або за роками
+    var tb = A('.k-t button'), P = $('#kP'), Y = $('#kY'), Z = $('#kZ'), tema = Z.innerHTML, rik = '';
+    var DOBA = [[1684, 1705, 'Перші роки', '1684–1705'], [1706, 1772, 'Від пожежі до нового монастиря', '1706–1772'], [1773, 1794, 'За Едукаційної комісії', '1773–1794'], [1795, 1808, 'Перші роки під Росією', '1795–1808'], [1809, 1831, 'Останні двадцять років школи', '1809–1831'], [1832, 1900, 'Після закриття', '1832–1852']];
+    tb.forEach(function (b) { b.addEventListener('click', function () {
+      var r = b.dataset.t === 'rik'; tb.forEach(function (x) { x.setAttribute('aria-pressed', x === b) });
+      if (r && !rik) {
+        var vs = A('#kP li').sort(function (a, b) { return a.dataset.s < b.dataset.s ? -1 : 1 });
+        DOBA.forEach(function (d, k) {
+          var m = vs.filter(function (l) { var y = +l.dataset.s.slice(0, 4); return y >= d[0] && y <= d[1] });
+          rik += '<li><a href="#doba-' + k + '"><span>' + d[3] + '</span><i>' + m.length + '</i></a></li>';
+          var s = document.createElement('section'); s.className = 'k-po'; s.id = 'doba-' + k; s.innerHTML = '<h2>' + d[2] + '</h2><p>' + d[3] + '</p>';
+          var o = document.createElement('ol'); m.forEach(function (l) { o.appendChild(l.cloneNode(true)) }); s.appendChild(o); Y.appendChild(s);
+        });
+      }
+      P.hidden = r; Y.hidden = !r; Z.innerHTML = r ? rik : tema; stezh();
+    }) });
+    // тема, яку зараз читають
+    var io;
+    function stezh() {
+      if (io) io.disconnect(); if (!window.IntersectionObserver) return;
+      var a = {}; A('#kZ a').forEach(function (x) { a[x.hash.slice(1)] = x });
+      io = new IntersectionObserver(function (E) { E.forEach(function (e) { if (e.isIntersecting) { for (var k in a) a[k].removeAttribute('aria-current'); if (a[e.target.id]) a[e.target.id].setAttribute('aria-current', 'true') } }) }, { rootMargin: '-25% 0px -65% 0px' });
+      A('.k-po').forEach(function (s) { io.observe(s) });
+    }
+    stezh();
+    // на телефоні в полиці видно перші чотири документи
+    function kn() { A('.k-po').forEach(function (s) { var n = A('li', s).length; if (n < 5 || $('.k-bi', s)) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'k-bi'; b.textContent = 'Показати ще ' + (n - 4); b.addEventListener('click', function () { s.classList.add('usi'); $('li:nth-child(5) a', s).focus({ preventScroll: true }) }); s.appendChild(b) }) }
+    kn(); tb.forEach(function (b) { b.addEventListener('click', kn) });
   })();
 
   // на телефоні довгий розділ відкривається кнопкою

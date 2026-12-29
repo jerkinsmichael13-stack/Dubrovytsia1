@@ -67,10 +67,11 @@ def teksty(ps):
     return ''.join('<p>%s</p>' % B.links(a) for p in ps if isinstance(p, str) for a in R.abzatsy(p, 720))
 
 
-def filtr(g, f='piiary.html'):
-    """Посилання на вже відібрані документи внизу головної."""
-    n, nz = next((len(L), z) for k, z, L in GRUPY if k == g)
-    return '<p class="p-fl"><a href="%s?g=%s#dokumenty">Документи: %s, %d</a></p>' % (f, g, esc(nz[:1].lower() + nz[1:]), n)
+def filtr(g, f=''):
+    """Посилання на полицю з документами цієї теми."""
+    import piiary_dok as DK
+    k = DK.STARI[g]; h, L = next((h, L) for a, h, _, L in DK.POLYTSI if a == k)
+    return '<p class="p-fl"><a href="piiary-dokumenty.html#%s">Документи: %s, %d</a></p>' % (k, esc(h[:1].lower() + h[1:]), len(L))
 
 
 def rozd(h, body, figs, mir=False, cls='', i=''):
@@ -340,19 +341,9 @@ def den(i):
     return t
 
 
-def dokumenty():
-    n = len(PI)
-    b = '<button type="button" data-g="" aria-pressed="true">Усі <i>%d</i></button>' % n + ''.join('<button type="button" data-g="%s" aria-pressed="false">%s <i>%d</i></button>' % (g, esc(t), len(L)) for g, t, L in GRUPY)
-    gr = {i: g for g, _, L in GRUPY for i in L}
-    li = ''
-    for i in sorted(PI, key=lambda i: B.BY[i]['sort']):
-        li += '<li data-g="%s"><a href="%s">%s<span><time>%s</time><b>%s</b><em>%s</em></span></a></li>' % (gr[i], B.url(i), R.arkush(i), esc(den(i)), esc(R.nazva(i)), esc(korotko(i)))
-    return '''<section class="p-do" id="dokumenty" aria-labelledby="h-do"><div class="p-w"><h2 id="h-do">Документи</h2><div class="p-do-b"><div role="group" aria-label="Тема" id="pDg">%s</div><label for="pDq">Шукати в назвах і описах</label><input id="pDq" type="search" autocomplete="off" placeholder="Ім’я, місце або рік"><output id="pDn"></output></div><ul class="p-dl" id="pDl">%s</ul><p id="pD0" hidden>За цими словами документів немає.</p><button type="button" id="pDv" hidden>Показати всі, %d</button></div></section>''' % (b, li, n)
-
-
 def dooform(f):
     t = open(f, encoding='utf-8').read()
-    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=10">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=5"></script>\n</body>')
+    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=11">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=6"></script>\n</body>')
     open(f, 'w', encoding='utf-8').write(t)
 
 
@@ -362,16 +353,17 @@ def storinka(r, b):
     import sys
     sys.modules['piiary_storinka'].R, sys.modules['piiary_storinka'].B = r, b
     import piiary_rozdily as RZ
+    sys.modules['piiary_storinka'].RZ = RZ
     miss = PI - set(B.BY)
     if miss: raise SystemExit('немає документів: %s' % miss)
     nu, _ = RZ.uchni(); RZ.shkola(); RZ.monastyr(); RZ.liudy(); RZ.zemli(); RZ.kinets()
-    import piiary_den; piiary_den.den()
+    import piiary_den, piiary_dok as DK, piiary_sad; piiary_den.den(); piiary_sad.sad(); DK.dokumenty()
     P = Z.PIIARY; pro = [p for p in chastyna('Хто такі піари') if isinstance(p, str)]
     hero = '''<header class="p-h"><div class="p-h-i"><img src="https://i.imgur.com/dHKnHPp.jpeg" width="2547" height="1536" alt="Костел усередині: білі стіни з ліпниною, золочені вівтарі, над бічним вівтарем золотий знак ордену" fetchpriority="high" decoding="async"><a class="p-zn" href="#znak"><span>Знак піарів над вівтарем</span></a></div>
 <div class="p-h-t"><nav class="p-cr" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><span aria-current="page">Піари</span></nav><h1>Піари <br>в&nbsp;Дубровиці</h1><p>%s</p></div></header>%s''' % (esc(P['lede']), RZ.nav('piiary.html'))
     body = '''<section class="p-in p-w"><div class="p-tx">%s</div><figure class="p-pe" id="znak"><img src="https://i.imgur.com/lkab4i5.jpeg" width="2000" height="2000" alt="Металева печатка з ручкою і її відбиток у темному воску" loading="lazy" decoding="async"><figcaption>Печатка дубровицької колегії та її відбиток. Посередині знак ордену: літери імені Марія під короною і грецьке скорочення «Матір Божа». Повна назва ордену латиною: Ordo Clericorum Regularium Pauperum Matris Dei Scholarum Piarum.</figcaption></figure></section>
 %s%s%s%s%s
 <section class="p-w p-dz" aria-labelledby="h-dz"><h2 id="h-dz">Джерела</h2><ul>%s</ul></section>''' % (
-        teksty(pro[:-1]), RZ.lita(), RZ.varto(), khronika(), RZ.ohliad(nu), dokumenty(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
+        teksty(pro[:-1]), RZ.lita(), RZ.varto(), khronika(), RZ.ohliad(nu), DK.korotko(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     dooform('piiary.html')
