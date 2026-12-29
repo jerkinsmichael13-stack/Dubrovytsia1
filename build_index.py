@@ -451,6 +451,10 @@ for a in AKTY:
         if alt: sur = alt.group(1); shown = alt.group(1) + ' ' + alt.group(3) + ' (' + alt.group(2) + ')'
         if len(parts) >= 2 and parts[0] in NOT_SURNAME: continue
         akt_add(sur, shown, orig.split(' / ')[-1] if orig else '', yr, a.get('title', ''), url, '', '', role)
+# двори піарських сіл і слуги монастиря, генеральна візитація 1805 р. (ДАЖО, ф. 90, оп. 1, спр. 213б)
+for h_ in J('hospodari-1805.json'):
+    vs = VILL.get(h_[3], '') or VKEY0.get(skey(h_[3]), '')
+    akt_add(h_[0], h_[1], h_[2], '1805', 'Монастир піарів 1805 року' if len(h_) > 5 else 'Піарські двори 1805 року', 'akt-1805-liudy-monastyria.html' if len(h_) > 5 else 'akt-1805-hospodari-piiarskykh-sil.html', h_[3], vs, h_[4])
 RJ = open(os.path.join(ROOT, 'rejestr-1665.html'), encoding='utf-8').read()
 RJV = {'дубровиця': 'Дубровиця', 'велюнь': 'Велюнь', 'біле': 'Біла', 'людинь': 'Людинь', 'берестя': 'Берестя', "орв'яниця": "Орв'яниця", 'стрільськ': 'Стрільськ',
        'карпилівка': 'Карпилівка', 'нивецьк': 'Нивецьк', 'залішани': 'Залішани', 'мочулища': 'Мочулище', 'позні': 'Позні', 'кунцівці': 'Кунцівці', 'шахи': 'Шахи', 'бровки': 'Бровки', 'лютиничі': 'Лютинськ', 'клесів': 'Клесів', 'глушиця': 'Глушиця', 'працюки': 'Працюки'}

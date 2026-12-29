@@ -10,7 +10,7 @@ import meta_tags
 import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl, khronika_tekst as kh
 from piiary_storinka import PI
 
-VER = '3'
+VER = '4'
 esc = lambda s: H.escape(str(s), quote=True)
 plain = par.plain
 TOK = re.compile(r'<[^>]+>|&(?:#\w+|\w+);|\s+|.', re.S)
@@ -175,7 +175,7 @@ def tekst(d, R, T, O, first, hit, smap):
             t = T[i]; c = t['c']
             x = vstav(t['h'], ev.get(i, {}))
             uk += 1
-            if t['tag'] != 'p': L += '<%s id="uk-%d">%s</%s>' % (t['tag'], uk, x, t['tag'])
+            if t['tag'] != 'p': L += '<%s id="uk-%d"%s>%s</%s>' % (t['tag'], uk, ' class="%s"' % c if c else '', x, t['tag'])
             elif c == 'ak-ptitle': L += '<h3 id="uk-%d">%s</h3>' % (uk, x)
             else: L += '<p id="uk-%d"%s>%s</p>' % (uk, ' class="%s"' % (c + (' zg' if c == 'ak-label' and len(t['t']) <= 90 and t['t'][-1] not in '.]' else '')) if c else '', x)
         Q = ''

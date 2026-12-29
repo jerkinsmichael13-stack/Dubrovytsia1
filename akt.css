@@ -191,6 +191,33 @@ button.ak-pg:hover,button.ak-pg.on{background:var(--color-primary);color:var(--p
 .ak[data-show="par"] .or{color:var(--color-text-secondary)}
 @media(max-width:899px){.ak[data-show="par"] .ak-row{padding:.9rem 0 .2rem;border-top:1px solid var(--color-border)}.ak[data-show="par"] .or{padding-left:.9rem;border-left:3px solid var(--color-border-hover);font-size:.94em}}
 
+/* таблиці документа: двори, слуги, речі */
+.ak-txt table.ak-t{display:block;max-width:100%;overflow-x:auto;margin:.2em 0 1.5em;border-collapse:collapse;font:400 .95rem/1.4 var(--font-body);font-variant-numeric:tabular-nums lining-nums;scrollbar-width:thin;scroll-margin-top:calc(var(--hdr-h) + var(--barh) + 1.2rem)}
+.ak-t th{padding:.45rem .55rem;border-bottom:2px solid var(--color-text);font-weight:600;font-size:.8rem;line-height:1.25;text-align:right;vertical-align:bottom;color:var(--color-text-secondary)}
+.ak-t td{padding:.42rem .55rem;border-bottom:1px solid var(--color-border);text-align:right;vertical-align:baseline}
+.ak-t :is(th,td):nth-child(2){text-align:left}
+.ak-t td:first-child{color:var(--color-text-light);font-size:.84rem}
+.ak-t--dv td:nth-child(2),.ak-t--par td:nth-child(2),.ak-t--sl td:nth-child(2){min-width:9.5em;font:500 1.16rem/1.25 var(--font-display)}
+.ak-t--dv tbody tr:hover,.ak-t--par tbody tr:hover,.ak-t--sl tbody tr:hover,.ak-t--re tbody tr:hover{background:var(--color-bg-alt)}
+.ak-t tfoot td{border-top:2px solid var(--color-text);border-bottom:0;font-weight:700}
+.ak-t tfoot td:nth-child(2){font:600 .88rem var(--font-body)}
+.ak-t--par .ak-t-x,.uk .ak-t--par td:nth-child(3),.uk .ak-t--par th:nth-child(3){text-align:left}.uk .ak-t--par td:nth-child(3){min-width:12em}
+.ak-t--re :is(th,td):first-child{text-align:left;color:inherit;font-size:1em}.ak-t--re td:first-child{font:500 1.12rem/1.35 var(--font-display)}.ak-t--re :is(th,td):nth-child(2){text-align:right}
+.ak-t--sl :is(th,td):first-child,.ak-t--sl :is(th,td):last-child{text-align:left}.ak-t--sl td:last-child{min-width:13em}
+
+@media(min-width:700px){
+  .ak-txt table.ak-t{display:table;width:100%}
+  .ak-txt :is(.ak-t--par,.ak-t--sh){font-size:.88rem}.ak-t--par :is(th,td),.ak-t--sh :is(th,td){padding-left:.32rem;padding-right:.32rem}
+  .ak-t--par td:nth-child(2),.ak-t--sh td:nth-child(2){min-width:7.4em;font-size:1.08rem}.uk .ak-t--par td:nth-child(3){min-width:0}
+  .ak-t--par th,.ak-t--sh th{font-size:.72rem}
+  .ak[data-show="par"] .ak-txt :is(.ak-t--par,.ak-t--sh,.ak-t--sl){display:block}
+}
+
+@media(max-width:640px){
+  .ak-t :is(th,td){padding-left:.3rem;padding-right:.3rem}.ak-t th{font-size:.7rem}.ak-txt table.ak-t{font-size:.9rem}
+  .ak-t--dv td:nth-child(2){min-width:7.2em;font-size:1.1rem}.uk .ak-t--par td:nth-child(3){min-width:9.5em}
+}
+
 /* хроніка піарів: частини, розділи, пояснення */
 .ak-txt h2.kh-part{margin:3.2em 0 .2em;padding-top:.7em;border-top:2px solid var(--color-text);font:400 2em/1.1 var(--font-display);text-wrap:balance;scroll-margin-top:calc(var(--hdr-h) + var(--barh) + 1.2rem)}
 .ak-hd+.ak-row h2.kh-part{margin-top:.4em}
@@ -243,7 +270,7 @@ button.ak-pg:hover,button.ak-pg.on{background:var(--color-primary);color:var(--p
   /* на телефоні шапка сайту їде вгору разом зі сторінкою: місце потрібне тексту */
   :root{--hdr-h:0px}.header{position:relative}
   .ak .ak-split{display:flex;flex-direction:column}.ak .ak-paper{display:contents}
-  .ak .ak-head{order:1}.ak .ak-view{order:2}.ak .ak-bar{order:3}.ak .ak-body{order:4}
+  .ak .ak-head{order:1}.ak .ak-view{order:2}.ak .ak-bar{order:3}.ak .ak-body{order:4;width:100%;min-width:0}
   .ak-view{height:min(62svh,600px)}
   .ak-vb{padding:.1rem .35rem}.ak-tools{flex:1 1 auto;justify-content:space-between}
   .ak-th{padding:.45rem .6rem}.ak .ak-th a{width:50px}.ak .ak-ti{height:52px}
