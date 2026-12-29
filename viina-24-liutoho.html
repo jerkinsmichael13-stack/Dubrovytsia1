@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WGBZ0BD23K"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent','default',{analytics_storage:(function(){try{return localStorage.getItem('dx-consent')==='yes'?'granted':'denied'}catch(e){return 'denied'}})(),ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('js', new Date());
+  gtag('config', 'G-WGBZ0BD23K');
+</script>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>24 лютого 1944 на карті: німецький удар на Дубровицю | Цифровий архів Дубровиці</title>
+<meta name="description" content="Рухома карта бою за Дубровицю 24 лютого 1944 року: радянська оборона, маршрути німецьких дивізіонів і години за донесеннями обох сторін.">
+<link rel="canonical" href="https://dubrovytsia.site/viina-24-liutoho.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/maplibre-gl-5.24.2/maplibre-gl.css">
+<link rel="stylesheet" href="viina-24.css">
+</head>
+<body>
+<main id="ep">
+  <div id="stage">
+    <div id="map" role="img" aria-label="Карта подій 24 лютого 1944 року довкола Дубровиці"></div>
+    <svg id="ov" aria-hidden="true"></svg>
+    <div id="tools">
+      <button id="t-orig" type="button" aria-pressed="false">Німецька карта 1944 року</button>
+      <button id="t-key" type="button" aria-expanded="false" aria-controls="key">Позначення</button>
+    </div>
+    <div id="key" hidden></div>
+  </div>
+  <section id="story" aria-live="polite">
+    <a class="home" href="bii-24-liutoho-1944.html">Дубровиця, цифровий архів</a>
+    <h1>24 лютого 1944. Німецький удар на Дубровицю</h1>
+    <div id="card">
+      <p id="when"></p>
+      <h2 id="title"></h2>
+      <div id="text"></div>
+    </div>
+    <div id="nav">
+      <button id="prev" type="button">Назад</button>
+      <button id="next" type="button" class="main">Далі</button>
+      <button id="play" type="button" aria-pressed="false">Показати все підряд</button>
+    </div>
+    <details id="src"><summary>Звідки взято і наскільки точно</summary>
+      <p>Радянську оборону й німецькі рубежі перенесено з карти штабу 77-го стрілецького корпусу (ЦАМО РФ, ф. 237, оп. 2757, спр. 31). Маршрути проведено за німецькою картою до плану нападу (NARA, T-314, плівка 695, знімок 1173) і годинами з донесень.</p>
+      <p>Похибка положення — до кількох сотень метрів. Дороги між відомими пунктами проведено приблизно. Місця нападу УПА й бомбардування позначено умовно.</p>
+      <p>Час німецький. За московським, яким писали радянські штаби, було на дві години більше.</p>
+      <p><a href="bii-24-liutoho-1944.html#svidchennia">Усі документи про цей день повністю</a></p>
+    </details>
+  </section>
+  <nav id="clock" aria-label="Година доби"></nav>
+</main>
+<script src="vendor/maplibre-gl-5.24.2/maplibre-gl.js"></script>
+<script src="viina-24-geo.js"></script>
+<script src="viina-24.js"></script>
+</body>
+</html>

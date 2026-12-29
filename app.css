@@ -615,6 +615,34 @@ html[data-theme="dark"] .moon-icon { display: none; }
 .mobile-toggle.active span:nth-child(1) { transform: rotate(45deg); }
 .mobile-toggle.active span:nth-child(3) { transform: rotate(-45deg); }
 
+/* Меню архіву: на всю ширину шапки, у три колонки; якщо екран низький, прокручується всередині */
+@media (min-width: 1081px) {
+    .nav-item:has(> .nav-menu) { position: static; }
+    .header .nav-menu {
+        left: 50%;
+        top: calc(100% - 1px);
+        width: min(1240px, calc(100vw - 2rem));
+    }
+    .nav-menu-inner {
+        grid-template-columns: 1fr 250px;
+        max-height: calc(100vh - 96px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+    .nav-menu-main { padding: 1.1rem 1.1rem .9rem; }
+    .nav-menu-main .nav-menu-label { margin-bottom: .35rem; }
+    .nav-menu-main .nav-menu-label--gap {
+        margin: .65rem 0 .35rem;
+        padding: .8rem .65rem 0;
+        border-top: 1px solid var(--color-border-light);
+    }
+    .nav-docs { grid-template-columns: repeat(3, 1fr); gap: 0 .4rem; }
+    .nav-doc { padding: .42rem .65rem; }
+    .nav-doc-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-menu-side { padding-top: 1.1rem; }
+}
+
 /* Ноутбуки: трохи щільніше */
 @media (min-width: 1081px) and (max-width: 1260px) {
     .header-container { padding: 0 1.25rem; gap: 1rem; }
