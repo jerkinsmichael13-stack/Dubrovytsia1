@@ -100,7 +100,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
       <button id="play" type="button" aria-pressed="false">Показати все підряд</button>
     </div>
     <details id="src"><summary>Звідки взято і наскільки точно</summary>
-      <p>Радянську оборону й німецькі позиції о 17.00 перенесено з карти штабу 77-го стрілецького корпусу (ЦАМО РФ, ф. 237, оп. 2757, спр. 31). Маршрути проведено за німецькою картою до плану нападу (NARA, T-314, плівка 695, знімок 1173) і годинами з донесень.</p>
+      <p>Радянську оборону й німецькі рубежі перенесено з карти штабу 77-го стрілецького корпусу (ЦАМО РФ, ф. 237, оп. 2757, спр. 31). Маршрути проведено за німецькою картою до плану нападу (NARA, T-314, плівка 695, знімок 1173) і годинами з донесень.</p>
       <p>Похибка положення — до кількох сотень метрів. Дороги між відомими пунктами проведено приблизно. Місця нападу УПА й бомбардування позначено умовно.</p>
       <p>Час німецький. За московським, яким писали радянські штаби, було на дві години більше.</p>
       <p><a href="https://dubrovytsia.site/bii-24-liutoho-1944.html#svidchennia">Усі документи про цей день повністю</a></p>
@@ -236,7 +236,7 @@ var GER17=[G.g_pos17a,G.g_pos17b,G.g_pos17c].map(function(p){return{p:p,own:ll(2
 
 var u=function(t,at,c,dx,dy,an){return{t:t,at:at,c:c||'',dx:dx||0,dy:dy||0,an:an||'middle'}};
 var STEPS=[
-{key:'eve',when:'21–23 лютого',title:'Напередодні',bounds:[[26.40,51.545],[26.80,51.885]],
+{key:'eve',when:'21–23 лютого',title:'Напередодні',bounds:[[26.40,51.505],[26.80,51.88]],
  def:DEF.concat(NORTH,OUT,ZOL),
  units:[u('німці',[26.4985,51.8711],'blue',-12,4,'end'),u('1107-й полк',[26.567,51.571],'red',16,30,'start'),
    u('397-ма дивізія',[26.722,51.768],'red',0,0),u('партизани',[26.4933,51.5913],'red',-10,-22,'end')],
@@ -253,7 +253,7 @@ var STEPS=[
   'Золоте план велів обійти. Командування корпусу дозволило, якщо трапиться нагода, увірватися в саме місто.']},
 {key:'zolote',when:'24 лютого, 8.00–10.20',title:'Бій за Золоте',bounds:[[26.385,51.625],[26.69,51.735]],
  def:ZOL.concat(OUT),
- arrows:[{p:G.i_north,c:'blue',w:9},{p:G.iii_north,c:'blue',w:9},{p:G.co9,c:'red',w:5,d:.45}],
+ arrows:[{p:G.i_north,c:'blue',w:13},{p:G.iii_north,c:'blue',w:12},{p:G.co9,c:'red',w:7,d:.45}],
  units:[u('I дивізіон',G.i_north[1],'blue',12,-4,'start'),u('III дивізіон',G.iii_north[1],'blue',-10,-6,'end'),
   u('9-та рота відходить',G.co9[5],'red',0,22),u('напад УПА',G.upa,'upa',8,-12,'start'),u('10.10 Золоте взято',[26.4808,51.6721],'blue',-14,28,'end'),
   u('10.20 бомби',[26.6602,51.7237],'fire',0,30)],
@@ -261,7 +261,7 @@ var STEPS=[
  text:['Бій почався раніше, ніж писав план: I дивізіон атакував Золоте і о 10.10 узяв його. III дивізіон ішов через Озерськ на Заморочення.',
   '9-та рота 1107-го полку відійшла. Дорогою на неї напали повстанці: за звітом загону УПА, не більш як десять осіб.',
   'Близько 10.20 німецькі пікірувальники бомбили Висоцьк.']},
-{key:'ostr',when:'24 лютого, 13.15–14.00',title:'Острівці й Мочулище',bounds:[[26.39,51.555],[26.60,51.68]],
+{key:'ostr',when:'24 лютого, 13.15–14.00',title:'Острівці й Мочулище',bounds:[[26.39,51.54],[26.60,51.68]],
  def:DEF,
  arrows:[{p:G.i_ostr,c:'blue',w:10},{p:G.iii_moch,c:'blue',w:10},{p:G.part,c:'red',w:5,d:.5}],
  units:[u('I дивізіон',G.i_ostr[9],'blue',12,0,'start'),u('III дивізіон',G.iii_moch[6],'blue',-12,0,'end'),
@@ -272,12 +272,14 @@ var STEPS=[
   'Танки не пройшли: міст за 4 км на захід від Мочулища був зруйнований, машини грузли в болоті.',
   'Партизани відійшли з Острівців у місто й зайняли оборону разом із червоноармійцями.']},
 {key:'att',when:'24 лютого, 15.11–18.00',title:'Наступ на місто',bounds:[[26.455,51.545],[26.615,51.605]],
- def:DEF.concat(GER17),
- arrows:[{p:G.att1,c:'blue',w:14},{p:G.att2,c:'blue',w:11},{p:G.cover,c:'blue',w:7,d:.4}],
- units:[u('I дивізіон',G.att1[2],'blue',0,-16),u('III дивізіон прикриває',G.cover[3],'blue',12,6,'start'),u('1107-й полк',[26.567,51.571],'red',20,-18,'start'),
-  u('17.00 німецькі позиції',G.g_pos17a[0],'blue',6,-10,'start'),u('станція горить',G.station,'fire',14,18,'start'),u('місто горить',[26.566,51.571],'fire',20,4,'start')],
- dots:[{at:[26.5655,51.5705],k:'fire',r:22},{at:[26.563,51.5755],k:'fire',r:13},{at:G.station,k:'fire',r:16}],
- text:['О 15.11 I дивізіон пішов на Дубровицю, III прикривав із півдня. 1107-й полк тримав дві дуги оборони на західному боці міста.',
+ def:DEF.concat(GER17,[{p:G.g_krupove,own:ll(26.46,51.58),side:'ger',faint:1}]),
+ arrows:[{p:G.att1,c:'blue',w:15},{p:G.cover,c:'blue',w:9,d:.3},
+   {p:[[26.536,51.590],[26.5635,51.5728]],c:'fire',dash:1,d:.5},{p:[[26.536,51.590],[26.590,51.5605]],c:'fire',dash:1,d:.55}],
+ units:[u('I дивізіон',G.att1[2],'blue',0,-16),u('III дивізіон прикриває',G.cover[3],'blue',12,6,'start'),u('1107-й полк',[26.5535,51.5555],'red',16,8,'start'),
+  u('гармати',[26.536,51.590],'blue',0,-14),u('німці о 14.00',G.g_krupove[2],'blue',-12,0,'end'),
+  u('рубіж перед наступом',G.g_pos17a[0],'blue',6,-10,'start'),u('станція горить',G.station,'fire',14,18,'start'),u('місто горить',[26.566,51.571],'fire',20,4,'start')],
+ dots:[{at:[26.536,51.590],k:'gun'},{at:[26.5655,51.5705],k:'fire',r:22},{at:[26.563,51.5755],k:'fire',r:13},{at:G.station,k:'fire',r:16}],
+ text:['О 15.11 I дивізіон пішов на Дубровицю, III прикривав із півдня. На радянській карті біля Острівців і Крупового на 14.00 показано до батальйону німців. 1107-й полк тримав дві дуги оборони на західному боці міста.',
   'Гармати запалили місто й станцію. О 17.45 німецький полк радирував:',
   {q:'«Противник уперто обороняє Дубровицю».'},
   'Близько 18.00 наступ зупинився. За німецьким донесенням, дійшли до західного краю міста; за журналом 47-ї армії, були за 2 км від нього.']},
@@ -319,8 +321,9 @@ var path=function(p){return'M'+p.map(function(q){return q[0].toFixed(1)+' '+q[1]
 function arrow(a,frac,k){
   var all=smooth(a.p.map(P)),c=cut(all,frac),col=a.c==='red'?css('--mred'):css('--mblue');
   if(c.len<8)return;
+  if(a.c==='fire')col='#c4500c';
   if(a.dash){el('path',{d:path(c.p),fill:'none',stroke:css('--halo'),'stroke-width':6.5,'stroke-linecap':'round',opacity:.85});
-    el('path',{d:path(c.p),fill:'none',stroke:col,'stroke-width':3,'stroke-dasharray':'11 7'});
+    el('path',{d:path(c.p),fill:'none',stroke:col,'stroke-width':a.c==='fire'?2:3,'stroke-dasharray':a.c==='fire'?'3 6':'11 7'});
     var e=c.p[c.p.length-1],b=c.p[Math.max(0,c.p.length-5)],an=Math.atan2(e[1]-b[1],e[0]-b[0]);
     el('path',{d:path([[e[0]-12*Math.cos(an-.5),e[1]-12*Math.sin(an-.5)],e,[e[0]-12*Math.cos(an+.5),e[1]-12*Math.sin(an+.5)]]),fill:'none',stroke:col,'stroke-width':3});return}
   var w=(a.w||9)*k/2,H=Math.min(w*3.4,c.len*.6),stop=c.len-H,L=[],R=[],i,base=null,bn=null;
@@ -337,11 +340,12 @@ function defence(o,k){
   for(i=1;i<p.length;i++){while(c.l[i]>=next){var n=nrm(p,i),s=((own[0]-p[i][0])*n[0]+(own[1]-p[i][1])*n[1])>0?-1:1;
     ticks+='M'+p[i][0].toFixed(1)+' '+p[i][1].toFixed(1)+'l'+(n[0]*s*7*k).toFixed(1)+' '+(n[1]*s*7*k).toFixed(1);next+=10*k}}
   el('path',{d:path(p),fill:'none',stroke:css('--halo'),'stroke-width':8*k,'stroke-linecap':'round'});
-  el('path',{d:path(p)+ticks,fill:'none',stroke:col,'stroke-width':3.4*k,'stroke-linecap':'butt','stroke-linejoin':'round'});
+  el('path',{d:path(p)+ticks,fill:'none',stroke:col,opacity:o.faint?.55:1,'stroke-width':3.4*k,'stroke-linecap':'butt','stroke-linejoin':'round'});
 }
 function dot(o,k){var q=P(o.at);
   if(o.k==='fire'){var r=(o.r||13)*k,g=el('g',{'class':'fire-g'});el('circle',{cx:q[0],cy:q[1],r:r*1.5,fill:'url(#glow)'},g);
     el('path',{d:'M'+q[0]+' '+(q[1]-r*.8)+'c'+r*.2+' '+r*.45+' '+r*.7+' '+r*.55+' '+r*.55+' '+r*1.1+'c-'+r*.1+' '+r*.55+' -'+r*1+' '+r*.55+' -'+r*1.1+' 0c-'+r*.1+' -'+r*.4+' '+r*.2+' -'+r*.6+' '+r*.3+' -'+r*.8+'c'+r*.05+' '+r*.3+' '+r*.2+' '+r*.3+' '+r*.3+' '+r*.3+'c-'+r*.1+' -'+r*.25+' -'+r*.15+' -'+r*.4+' -'+r*.05+' -'+r*.6+'Z',fill:'#d9520f',stroke:'#fff3d6','stroke-width':1},g)}
+  else if(o.k==='gun'){[-9,9].forEach(function(dx){el('path',{d:'M'+(q[0]+dx-5)+' '+(q[1]+6)+'h10M'+(q[0]+dx)+' '+(q[1]+6)+'v-13m-4 4l4 -5l4 5',stroke:css('--halo'),'stroke-width':6,fill:'none'});el('path',{d:'M'+(q[0]+dx-5)+' '+(q[1]+6)+'h10M'+(q[0]+dx)+' '+(q[1]+6)+'v-13m-4 4l4 -5l4 5',stroke:css('--mblue'),'stroke-width':2.4,fill:'none'})})}
   else if(o.k==='x'){el('path',{d:'M'+(q[0]-7)+' '+(q[1]-7)+'l14 14m0 -14l-14 14',stroke:css('--halo'),'stroke-width':7,fill:'none'});el('path',{d:'M'+(q[0]-7)+' '+(q[1]-7)+'l14 14m0 -14l-14 14',stroke:css('--mapink'),'stroke-width':3,fill:'none'})}
   else{var pts=[],i;for(i=0;i<16;i++){var a=i*Math.PI/8,rr=(i%2?5:11)*k;if(o.k==='part')rr=6*k;pts.push([q[0]+rr*Math.cos(a),q[1]+rr*Math.sin(a)])}
     el('path',{d:path(pts)+'Z',fill:o.k==='upa'?'#c38a0c':css('--mred'),stroke:css('--halo'),'stroke-width':2})}
@@ -355,7 +359,7 @@ function label(txt,x,y,cls,an,force){
 }
 function draw(){
   var s=STEPS[cur],k=mobile?.72:Math.max(.8,Math.min(1.25,(map.getZoom()-7.5)/3.6));
-  ov.textContent='';boxes=[];
+  ov.textContent='';var tb=$('#tools');boxes=[{x:ov.clientWidth-tb.offsetWidth-14,y:0,width:tb.offsetWidth+14,height:tb.offsetHeight+16}];
   var defs=el('defs',{}),gr=el('radialGradient',{id:'glow'},defs);el('stop',{offset:'0','stop-color':'#ff8a1f','stop-opacity':'.75'},gr);el('stop',{offset:'1','stop-color':'#ff8a1f','stop-opacity':'0'},gr);
   (s.def||[]).forEach(function(o){defence(o,k)});
   var arr=s.arrows||[];arr.forEach(function(a){var d=a.d||0,f=Math.max(0,Math.min(1,(grow-d)/(1-d)));if(f>0)arrow(a,f,k)});
@@ -363,7 +367,7 @@ function draw(){
   // спершу місто, потім частини, потім села: хто раніше, той не поступається місцем
   var town=P(V['Дубровиця']);
   label('Дубровиця',town[0]+V['Дубровиця'][2],town[1]+V['Дубровиця'][3]+(s.key==='att'?26:0),'town','start',true);
-  (s.units||[]).forEach(function(x){var q=P(x.at),dx=x.dx*(mobile?.8:1),dy=x.dy*(mobile?.8:1);label(x.t,q[0]+dx,q[1]+dy,(x.t.match(/^\d/)?'note ':'unit ')+x.c,x.an,true)});
+  (s.units||[]).forEach(function(x){var q=P(x.at),dx=x.dx*(mobile?.8:1),dy=x.dy*(mobile?.8:1);label(x.t,q[0]+dx,q[1]+dy,(x.t.match(/^\d+\.\d\d$/)?'note ':'unit ')+x.c,x.an,true)});
   Object.keys(V).forEach(function(n){if(n==='Дубровиця')return;var v=V[n],q=P(v);
     el('circle',{cx:q[0],cy:q[1],r:2.6,fill:css('--mapink'),stroke:css('--halo'),'stroke-width':1});
     label(n,q[0]+v[2],q[1]+v[3],'vil',v[4])});
