@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WGBZ0BD23K"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent','default',{analytics_storage:(function(){try{return localStorage.getItem('dx-consent')==='yes'?'granted':'denied'}catch(e){return 'denied'}})(),ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('js', new Date());
+  gtag('config', 'G-WGBZ0BD23K');
+</script>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Рухома карта Дубровиччини 1941–1945: фронт, частини сторін і записи з документів по днях, з посиланнями на джерела.">
+<title>Війна на карті: Дубровиччина 1941–1945 — Дубровиця</title>
+<meta property="og:title" content="Війна на карті: Дубровиччина 1941–1945">
+<meta property="og:description" content="Рухома карта Дубровиччини 1941–1945: фронт, частини сторін і записи з документів по днях, з посиланнями на джерела.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://dubrovytsia.site/viina-na-karti.html">
+<meta property="og:image" content="https://dubrovytsia.site/viina-preview.jpg">
+<meta property="og:site_name" content="Дубровиця · цифровий архів">
+<meta property="og:locale" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dubrovytsia.site/viina-na-karti.html">
+<script>!function(){var t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t)}()</script>
+<link rel="stylesheet" href="app.css?v=15">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css?v=3">
+<link rel="stylesheet" href="vendor/maplibre-gl-5.24.2/maplibre-gl.css">
+<link rel="stylesheet" href="viina.css?v=1">
+</head>
+<body class="vk-body">
+
+<!-- Header -->
+<header class="header">
+    <div class="header-container">
+        <a href="index.html" class="logo" aria-label="Дубровиця — Цифровий архів, головна сторінка">
+            <img src="https://i.imgur.com/mXCrjjG.png" alt="" class="logo-img" width="40" height="40" decoding="async">
+            <span class="logo-text">
+                <span class="logo-city">Дубровиця</span>
+                <span class="logo-subtitle">Цифровий архів</span>
+            </span>
+        </a>
+
+        <nav class="nav" id="mainNav" aria-label="Головне меню">
+            <ul class="nav-list">
+                <li class="nav-item nav-item--home" style="--i:0"><a href="index.html" class="nav-link">Головна</a></li>
+                <li class="nav-item" style="--i:1"><a href="history.html" class="nav-link">Історія</a></li>
+                <li class="nav-item" style="--i:2"><a href="photo-archive.html" class="nav-link">Фотоархів</a></li>
+                <li class="nav-item" style="--i:3"><a href="architecture.html" class="nav-link">Пам'ятки</a></li>
+                <li class="nav-item has-menu" style="--i:4">
+                    <a href="metrychni-knyhy.html" class="nav-link active">Архівні справи</a>
+                    <button type="button" class="nav-caret" aria-expanded="false" aria-controls="navArchive" aria-label="Показати документи архіву"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    <div class="nav-menu" id="navArchive">
+                        <div class="nav-menu-inner">
+                            <div class="nav-menu-main">
+                                <p class="nav-menu-label">Документи за роками</p>
+                                <div class="nav-docs">
+                                    <a href="vlasnyky.html" class="nav-doc"><span class="nav-doc-year">1184</span><span class="nav-doc-name">Князі й власники</span><span class="nav-doc-note">Хто володів містом, документи з перекладом</span></a>
+                                        <a href="sumariusz-1642.html" class="nav-doc"><span class="nav-doc-year">1642</span><span class="nav-doc-name">Сумаріуш маєтку</span><span class="nav-doc-note">Доходи маєтку Дубровиця</span></a>
+                                    <a href="zhaloba-1650.html" class="nav-doc"><span class="nav-doc-year">1650</span><span class="nav-doc-name">Скарга про спустошення</span><span class="nav-doc-note">Гродські книги Пінські</span></a>
+                                    <a href="akty-ruina.html" class="nav-doc"><span class="nav-doc-year">1654</span><span class="nav-doc-name">Акти Руїни</span><span class="nav-doc-note">Дубровиця, Воробин, Кураш</span></a>
+                                    <a href="rejestr-1665.html" class="nav-doc"><span class="nav-doc-year">1665</span><span class="nav-doc-name">Реєстр збитків</span><span class="nav-doc-note">Скарги на панів Бореків</span></a>
+                                    <a href="piiary.html" class="nav-doc"><span class="nav-doc-year">1681</span><span class="nav-doc-name">Піари в Дубровиці</span><span class="nav-doc-note">Монастир, школа й маєтки</span></a>
+                                    <a href="inventar-1780.html" class="nav-doc"><span class="nav-doc-year">1780</span><span class="nav-doc-name">Інвентар маєтку</span><span class="nav-doc-note">Містечко, вулиці, мешканці</span></a>
+                                    <a href="inventar-naselennia.html" class="nav-doc"><span class="nav-doc-year">1780</span><span class="nav-doc-name">Мешканці маєтку</span><span class="nav-doc-note">Місто й села поіменно</span></a>
+                                    <a href="atlas-1798.html" class="nav-doc"><span class="nav-doc-year">1798</span><span class="nav-doc-name">Атлас губернії</span><span class="nav-doc-note">Інтерактивна мапа сіл</span></a>
+                                    <a href="atlas-1798-analityka.html" class="nav-doc"><span class="nav-doc-year">1798</span><span class="nav-doc-name">Край у цифрах</span><span class="nav-doc-note">Аналітика атласу</span></a>
+                                    <a href="persha-svitova.html" class="nav-doc"><span class="nav-doc-year">1914</span><span class="nav-doc-name">Перша світова війна</span><span class="nav-doc-note">Мобілізовані мешканці</span></a>
+                                    <a href="worobin-1918.html" class="nav-doc"><span class="nav-doc-year">1918</span><span class="nav-doc-name">Дубровицьке повстання</span><span class="nav-doc-note">Воробин і справа Луцького суду</span></a>
+                                    <a href="mapa-1929.html" class="nav-doc"><span class="nav-doc-year">1921</span><span class="nav-doc-name">Міжвоєнний період</span><span class="nav-doc-note">Мапа: перепис, виборці, фірми</span></a>
+                                    <a href="napady-1922.html" class="nav-doc"><span class="nav-doc-year">1922</span><span class="nav-doc-name">Напади в повіті</span><span class="nav-doc-note">Поліційний список · Сарненський повіт</span></a>
+                                    <a href="kreslennia.html" class="nav-doc"><span class="nav-doc-year">1925</span><span class="nav-doc-name">Креслення й плани</span><span class="nav-doc-note">Школи, тартак, ліс, міст</span></a>
+                                    <a href="plan-mista.html" class="nav-doc"><span class="nav-doc-year">1930</span><span class="nav-doc-name">План міста</span><span class="nav-doc-note">Будинки, вулиці, аерофото</span></a>
+                                    <a href="raporty.html" class="nav-doc"><span class="nav-doc-year">1930</span><span class="nav-doc-name">Ситуаційні рапорти</span><span class="nav-doc-note">Поліція й староство · Сарненський повіт</span></a>
+                                    <a href="biudzhet-1934.html" class="nav-doc"><span class="nav-doc-year">1934</span><span class="nav-doc-name">Бюджет міста 1933/34</span><span class="nav-doc-note">Звіт і протоколи ради</span></a>
+                                    <a href="vyborchi-1938.html" class="nav-doc"><span class="nav-doc-year">1938</span><span class="nav-doc-name">Список виборців</span><span class="nav-doc-note">8 619 записів</span></a>
+                                    <a href="rady-1938.html" class="nav-doc"><span class="nav-doc-year">1938</span><span class="nav-doc-name">Гмінні ради й управи</span><span class="nav-doc-note">383 особи · Сарненський повіт</span></a>
+                                    <a href="nimecki-donesennia-1941.html" class="nav-doc"><span class="nav-doc-year">1941</span><span class="nav-doc-name">Німецькі папери</span><span class="nav-doc-note">Як зайняли Дубровицю · 7 липня</span></a>
+                                    <a href="holokost.html" class="nav-doc"><span class="nav-doc-year">1942</span><span class="nav-doc-name">Голокост у Дубровиці</span><span class="nav-doc-note">Книга пам'яті і слідча справа</span></a>
+                                    <a href="nimecki-donesennia-1944.html" class="nav-doc"><span class="nav-doc-year">1944</span><span class="nav-doc-name">Німецькі донесення</span><span class="nav-doc-note">Напад 24 лютого й бомбардування</span></a>
+                                </div>
+                            </div>
+                            <div class="nav-menu-side">
+                                <p class="nav-menu-label">Постаті</p>
+                                <a href="plater.html" class="nav-person"><img src="nav-plater.jpg" alt="" width="40" height="40" loading="lazy" decoding="async"><span><span class="nav-person-name">Граф Юзеф Плятер</span><span class="nav-person-role">Власник Дубровиці</span></span></a>
+                                <a href="radzyvil.html" class="nav-person"><img src="nav-radzyvil.jpg" alt="" width="40" height="40" loading="lazy" decoding="async"><span><span class="nav-person-name">Князь Домінік Радзивіл</span><span class="nav-person-role">Власник сіл над Горинню</span></span></a>
+                                <p class="nav-menu-label nav-menu-label--gap">Каталоги</p>
+                                    <a href="karty.html" class="nav-cat"><span>Карти й аерофото</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="poselennia.html" class="nav-cat"><span>Поселення Дубровиччини</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                                    <a href="prizvyshcha.html" class="nav-cat"><span>Прізвища й родини</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                                <a href="metrychni-knyhy.html#booksCatalog" class="nav-cat"><span>Книги про Дубровицю</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                                <a href="jewish-history.html" class="nav-cat"><span>Єврейська спадщина</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                                <a href="metrychni-knyhy.html" class="nav-menu-all">Усі архівні справи <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li class="nav-item" style="--i:5"><a href="atlas-1798.html" class="nav-link">Атлас 1798</a></li>
+                <li class="nav-item" style="--i:6"><a href="mapa-1929.html" class="nav-link">Міжвоєння</a></li>
+                <li class="nav-item" style="--i:7"><a href="presa.html" class="nav-link">Преса</a></li>
+                <li class="nav-item" style="--i:8"><a href="doslidnyk.html" class="nav-link">Дослідникам</a></li>
+                <li class="nav-item" style="--i:9"><a href="contacts.html" class="nav-link">Про проєкт</a></li>
+            </ul>
+            <p class="nav-foot">Цифровий архів історичної спадщини Дубровиці · <a href="contacts.html">Написати нам</a></p>
+        </nav>
+
+        <div class="header-actions">
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Перемкнути тему">
+                <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg>
+            </button>
+            <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Відкрити меню" aria-expanded="false" aria-controls="mainNav">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+</header>
+<main class="vk">
+<div class="vk-app" id="vkApp">
+
+  <section class="vk-stage" aria-label="Карта війни">
+    <div id="vkMap" class="vk-map"></div>
+
+    <div class="vk-plate">
+      <h1 class="vk-h1">Війна на карті <span>Дубровиччина 1941–1945</span></h1>
+      <p class="vk-date" id="vkDate" aria-live="off"><span class="vk-d">22 червня</span> <span class="vk-y">1941</span></p>
+      <p class="vk-front" id="vkFront"></p>
+    </div>
+
+    <div class="vk-tools" role="group" aria-label="Керування картою">
+      <button type="button" id="vkZin" aria-label="Наблизити" title="Наблизити"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+      <button type="button" id="vkZout" aria-label="Віддалити" title="Віддалити"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+      <button type="button" id="vkHome" aria-label="Показати весь район" title="Показати весь район"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="M10 1.5v4M10 14.500v4M1.500 10h4M14.500 10h4"/></svg></button>
+      <button type="button" id="vkSat" aria-pressed="false" aria-label="Супутниковий знімок" title="Супутниковий знімок"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 2.500 7 10 11l7.500-4zM2.500 10.500 10 14.500l7.500-4M2.500 14 10 18l7.500-4"/></svg></button>
+      <button type="button" id="vkFull" aria-pressed="false" aria-label="На весь екран" title="На весь екран"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+    </div>
+
+    <p class="vk-toast" id="vkToast" role="status" hidden></p>
+    <p class="vk-nobase" id="vkNoBase" hidden>Картографічна основа не завантажилась. Фронт, частини й події показано без неї.</p>
+  </section>
+
+  <section class="vk-dock" aria-label="Шкала часу">
+    <div class="vk-ctl">
+      <button type="button" class="vk-play" id="vkPlay" aria-label="Відтворити" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M8 5.500v13l11-6.500z"/><path class="s" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/></svg>
+      </button>
+      <button type="button" class="vk-speed" id="vkSpeed" title="Швидкість відтворення">6 днів/с</button>
+    </div>
+    <div class="vk-scale" id="vkScale">
+      <svg id="vkChart" class="vk-chart" aria-hidden="true"></svg>
+      <input type="range" id="vkRange" class="vk-range" min="0" max="1417" step="1" value="0" aria-label="Дата на шкалі часу">
+      <div class="vk-tip" id="vkTip" hidden></div>
+    </div>
+    <div class="vk-steps">
+      <button type="button" id="vkPrev" aria-label="Попередній запис"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <span>запис</span>
+      <button type="button" id="vkNext" aria-label="Наступний запис"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+    </div>
+    <p class="vk-cov"><i class="vk-hatch" aria-hidden="true"></i>штриховка — місяці, за які записів у нас нема</p>
+  </section>
+
+  <aside class="vk-panel" id="vkPanel" aria-label="Журнал подій">
+    <button type="button" class="vk-grip" id="vkGrip" aria-expanded="false" aria-controls="vkPanel"><i></i><span>Розгорнути стрічку</span></button>
+    <div class="vk-tabs" role="tablist" aria-label="Розділи панелі">
+      <button type="button" role="tab" id="tabFeed" aria-controls="paneFeed" aria-selected="true">Стрічка</button>
+      <button type="button" role="tab" id="tabChap" aria-controls="paneChap" aria-selected="false" tabindex="-1">Хід війни</button>
+      <button type="button" role="tab" id="tabKey" aria-controls="paneKey" aria-selected="false" tabindex="-1">Позначки</button>
+    </div>
+
+    <div class="vk-pane" id="paneFeed" role="tabpanel" aria-labelledby="tabFeed">
+      <div class="vk-search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="m13 13 4 4"/></svg>
+        <input type="search" id="vkQ" placeholder="Село або слово: Залужжя, міст" aria-label="Пошук записів за селом або словом" autocomplete="off">
+      </div>
+      <div class="vk-now" id="vkNow"></div>
+      <div class="vk-fhead" id="vkFHead"></div>
+      <div class="vk-long" id="vkLong" hidden></div>
+      <ol class="vk-feed" id="vkFeed"></ol>
+    </div>
+
+    <div class="vk-pane" id="paneChap" role="tabpanel" aria-labelledby="tabChap" hidden>
+      <ol class="vk-chaps">
+        <li><button type="button" class="vk-chap" data-id="1941" data-from="1941-06-22" data-to="1941-08-31" data-date="1941-07-07" data-view="51.48,26.72,8.8"><b>Літо 1941</b><small>22 червня – 31 серпня 1941</small><span>На початку липня радянський 15-й корпус відійшов за Случ. За журналом 56-ї німецької піхотної дивізії, 7 липня передовий загін без бою зайняв Дубровицю, міст через Горинь був цілий. Невдовзі німці наказали створити єврейську раду. За свідченням Володимира Логвиновича, в середині липня в місті оголосили нову районну управу й поліцію.</span></button></li>
+        <li><button type="button" class="vk-chap" data-id="okupatsiia" data-from="1941-09-01" data-to="1942-08-25" data-date="1942-04-01" data-view="51.58,26.57,9.4"><b>Окупація і гетто</b><small>вересень 1941 – серпень 1942</small><span>Восени 1941 року прибули жандарми й цивільна адміністрація, місто ввійшло до гебітскомісаріату Сарни. У травні 1942 року євреїв замкнули в гетто: свідки називають різні дні, Іцхак Файґельштейн пише про 10 травня і 4 327 людей. Увечері 25 серпня гетто оточили.</span></button></li>
+        <li><button type="button" class="vk-chap" data-id="26-serpnia" data-from="1942-08-26" data-to="1942-09-30" data-date="1942-08-26" data-view="51.45,26.60,9.6"><b>26 серпня 1942</b><small>26 серпня – вересень 1942</small><span>Людей із гетто погнали на станцію. Біля мосту колона розсипалася, і багато хто втік. Решту повезли товарними вагонами до Сарн, де 27–28 серпня розстрілювали біля ям разом із євреями інших містечок і ромськими родинами. Числа загиблих у джерелах різні: від 10 до 17 тисяч. 9 вересня знищили гетто у Висоцьку, куди встигли дістатися багато втікачів із Дубровиці.</span></button></li>
+        <li><button type="button" class="vk-chap" data-id="1943" data-from="1943-01-01" data-to="1943-12-31" data-date="1943-12-31" data-view="51.62,26.55,9.2"><b>1943: партизани й УПА</b><small>січень – грудень 1943</small><span>У районі діяли радянські партизани й УПА, гарнізони тримали німці та їхні союзники. Партизани нападали на місто, станцію, залізницю й мости. Горіли села: УПА звітує, що 24 квітня німці спалили Трипутню і вбили 43 людей, партизанські накази самі згадують спалені хати й розстріли. Повстанські й партизанські папери записують також убивства поляків і євреїв.</span></button></li>
+        <li><button type="button" class="vk-chap" data-id="sichen-1944" data-from="1944-01-01" data-to="1944-02-23" data-date="1944-01-10" data-view="51.60,26.60,9.6"><b>Січень 1944</b><small>1 січня – 23 лютого 1944</small><span>9 січня Дубровицю зайняв 447-й полк 397-ї стрілецької дивізії разом із партизанами. Бої тривали на північ від міста: біля Удрицька, Туменя, Теребежева й Струги. Німецька авіація бомбила місто, станцію та залізничний міст. Із 20 січня 397-ма дивізія мобілізувала місцевих чоловіків.</span></button></li>
+        <li><button type="button" class="vk-chap" data-id="24-liutoho" data-from="1944-02-24" data-to="1944-02-24" data-date="1944-02-24" data-view="51.60,26.52,10.4"><b>24 лютого 1944</b><small>один день</small><span>Німецький кавалерійський полк «Центр» через Золоте дійшов до західного краю Дубровиці. Місто й станцію підпалили, і того ж дня німці відступили. Бій описують німецькі, радянські, партизанські й повстанські папери.</span></button></li>
+        <li><button type="button" class="vk-chap" data-id="berezen-1944" data-from="1944-03-01" data-to="1944-03-31" data-date="1944-03-20" data-view="51.80,26.66,9.6"><b>Березневий наступ</b><small>березень 1944</small><span>Березень почався нальотами на станцію й місто, 8 березня був бій за Озерськ. 16 березня 9-й гвардійський стрілецький корпус почав наступ із боку Городища й Туменя на Теребежів, Городну й Столін. Ішли важкі бої з контратаками, Столін лишився в німців.</span></button></li>
+        <li><button type="button" class="vk-chap" data-id="oborona-1944" data-from="1944-04-01" data-to="1944-06-30" data-date="1944-05-15" data-view="51.76,26.66,9.4"><b>Весняна оборона</b><small>квітень – червень 1944</small><span>Лінія фронту йшла біля Воронього, Городища й Туменя, Столін лишався по той бік. Станцію Дубровиця й села бомбили, в Бережниці діяв польовий аеродром. Радянське командування наказало виселити прифронтову смугу: 397-ма дивізія звітує про 13 773 людей із 23 сіл і хуторів. Тривали облави на повстанців і тих, хто ухилявся від призову.</span></button></li>
+        <li><button type="button" class="vk-chap" data-id="dali" data-from="1944-07-01" data-to="1945-05-09" data-date="1944-07-10" data-view="51.70,26.50,8.8"><b>Літо 1944 і далі</b><small>липень 1944 – травень 1945</small><span>Столінський райвиконком пише, що 7 липня 397-ма дивізія зайняла Столін. Фронт пішов на північний захід, до Пінська. У селах тривала війна між УПА та радянськими силами: обидві сторони пишуть про бої, облави, вбивства людей і вивезення родин. 15 серпня 1944 року Домбровицький район перейменували на Дубровицький, а місто дістало назву Дубровиця.</span></button></li>
+      </ol>
+    </div>
+
+    <div class="vk-pane" id="paneKey" role="tabpanel" aria-labelledby="tabKey" hidden>
+      <h2 class="vk-kh">Події за типом</h2>
+      <div class="vk-checks" id="vkTypes"></div>
+      <h2 class="vk-kh">Чий це запис</h2>
+      <div class="vk-checks vk-checks--side" id="vkSides"></div>
+      <h2 class="vk-kh">Фронт і сили сторін</h2>
+      <div class="vk-checks" id="vkForces"></div>
+      <h2 class="vk-kh">Точне й приблизне</h2>
+      <p class="vk-keynote">Значки з числом: кружок — стільки записів у цьому місці, умовний знак — стільки частин однієї сторони поруч. Золотий обідок — серед записів є головна подія.</p>
+      <dl class="vk-prec">
+        <div><dt><i class="vk-s-solid"></i></dt><dd>Заповнений значок: відоме село або точка з документа.</dd></div>
+        <div><dt><i class="vk-s-dash"></i></dt><dd>Світлий значок із пунктирним краєм: місце приблизне, наприклад «ліс біля села».</dd></div>
+        <div><dt><i class="vk-l-solid"></i></dt><dd>Суцільний фронт: лінію на цю дату описано в документах.</dd></div>
+        <div><dt><i class="vk-l-dash"></i></dt><dd>Пунктирний фронт: лінія приблизна або проміжна між двома датами. Зуби дивляться в бік тієї сторони, чий це край.</dd></div>
+      </dl>
+    </div>
+
+    <div class="vk-pane vk-card" id="paneCard" hidden tabindex="-1"></div>
+  </aside>
+</div>
+
+<section class="vk-about" aria-labelledby="vkAboutT">
+  <div class="ds-wrap">
+    <h2 id="vkAboutT">Як читати цю карту</h2>
+    <div class="vk-about-grid">
+      <div>
+        <h3>Що тут зібрано</h3>
+        <p>Записи з документів, які вже є на сайті: радянських, німецьких, партизанських і повстанських паперів, свідчень мешканців. Кожен запис має дату, місце, джерело й посилання, якщо повний текст опубліковано.</p>
+        <p id="vkTotals"></p>
+      </div>
+      <div>
+        <h3>Чого тут нема</h3>
+        <p>Записи про тривалі проміжки (понад два місяці) зібрано в стрічці окремо, під назвою «За весь цей період», а на карті вони бліді.</p>
+        <p>Порожній місяць на шкалі не означає, що нічого не відбувалося. Це означає лише, що за нього ми ще не знайшли або не опрацювали документів.</p>
+        <p>Цифри втрат і оцінки в записах належать тим, хто складав документ. Сторони часто подають ту саму подію по-різному.</p>
+      </div>
+      <div>
+        <h3>Повні документи</h3>
+        <ul>
+          <li><a href="nimecki-donesennia-1941.html">Німецькі папери 1941 року</a></li>
+          <li><a href="holokost.html">Голокост у Дубровиці</a></li>
+          <li><a href="partyzany-1943.html">Партизанські документи 1943 року</a></li>
+          <li><a href="nimecki-donesennia-1944.html">Німецькі донесення 1944 року</a></li>
+          <li><a href="radianski-dokumenty-1944.html">Радянські документи 1944 року</a></li>
+          <li><a href="zhurnal-61-armii-1944.html">Журнал 61-ї армії</a></li>
+          <li><a href="bii-24-liutoho-1944.html">Бій за Дубровицю 24 лютого 1944 року</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="vk-attr">Основа карти: © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">учасники OpenStreetMap</a>, <a href="https://openfreemap.org/" rel="noopener" target="_blank">OpenFreeMap</a>, схема © OpenMapTiles. Рельєф: <a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener" target="_blank">Terrain Tiles (AWS)</a>. Супутник: Esri World Imagery. Сучасні дороги, ліси й болота показано для орієнтиру, у 1941–1945 роках вони були іншими.</p>
+    <noscript><p>Щоб побачити карту, увімкніть JavaScript. Документи доступні за посиланнями вище.</p></noscript>
+  </div>
+</section>
+</main>
+<footer class="footer">
+    <div class="ft">
+        <div class="ft-top">
+            <div class="ft-brand">
+                <a href="index.html" class="ft-logo">
+                    <img src="https://i.imgur.com/mXCrjjG.png" alt="" width="44" height="44" loading="lazy" decoding="async">
+                    <span><span class="ft-logo-city">Дубровиця</span><span class="ft-logo-sub">Цифровий архів</span></span>
+                </a>
+                <p class="ft-about">Цифровий архів історичної спадщини міста Дубровиця — Сарненський район, Рівненська область, Україна.</p>
+                <a href="contacts.html" class="ft-cta"><span>Маєте старі фото чи документи?</span><strong>Напишіть нам <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></strong></a>
+            </div>
+            <nav class="ft-col" aria-label="Розділи сайту">
+                <p class="ft-title">Розділи</p>
+                <a href="history.html">Історія</a>
+                <a href="photo-archive.html">Фотоархів</a>
+                <a href="architecture.html">Пам'ятки</a>
+                <a href="jewish-history.html">Єврейська спадщина</a>
+                <a href="presa.html">Преса</a>
+                <a href="doslidnyk.html">Дослідникам</a>
+                <a href="contacts.html">Про проєкт</a>
+            </nav>
+            <nav class="ft-col" aria-label="Архівні справи">
+                <p class="ft-title">Архівні справи</p>
+                <a href="vlasnyky.html"><span class="ft-year">1184</span>Князі й власники</a>
+                    <a href="sumariusz-1642.html"><span class="ft-year">1642</span>Сумаріуш маєтку</a>
+                <a href="zhaloba-1650.html"><span class="ft-year">1650</span>Жалоба про спустошення</a>
+                <a href="akty-ruina.html"><span class="ft-year">1654</span>Акти Руїни</a>
+                <a href="rejestr-1665.html"><span class="ft-year">1665</span>Реєстр збитків</a>
+                <a href="piiary.html"><span class="ft-year">1681</span>Піари в Дубровиці</a>
+                <a href="inventar-1780.html"><span class="ft-year">1780</span>Інвентар маєтку</a>
+                <a href="inventar-naselennia.html"><span class="ft-year">1780</span>Мешканці маєтку</a>
+                <a href="atlas-1798.html"><span class="ft-year">1798</span>Атлас губернії</a>
+                <a href="atlas-1798-analityka.html"><span class="ft-year">1798</span>Край у цифрах</a>
+                <a href="persha-svitova.html"><span class="ft-year">1914</span>Перша світова війна</a>
+                <a href="worobin-1918.html"><span class="ft-year">1918</span>Дубровицьке повстання</a>
+                <a href="mapa-1929.html"><span class="ft-year">1921</span>Міжвоєнний період</a>
+                <a href="napady-1922.html"><span class="ft-year">1922</span>Напади в повіті</a>
+                <a href="kreslennia.html"><span class="ft-year">1925</span>Креслення й плани</a>
+                <a href="plan-mista.html"><span class="ft-year">1930</span>План міста</a>
+                <a href="raporty.html"><span class="ft-year">1930</span>Ситуаційні рапорти</a>
+                <a href="biudzhet-1934.html"><span class="ft-year">1934</span>Бюджет міста 1933/34</a>
+                <a href="vyborchi-1938.html"><span class="ft-year">1938</span>Список виборців</a>
+                <a href="rady-1938.html"><span class="ft-year">1938</span>Гмінні ради й управи</a>
+                <a href="nimecki-donesennia-1941.html"><span class="ft-year">1941</span>Німецькі папери</a>
+                <a href="holokost.html"><span class="ft-year">1942</span>Голокост у Дубровиці</a>
+                <a href="nimecki-donesennia-1944.html"><span class="ft-year">1944</span>Німецькі донесення</a>
+            </nav>
+            <nav class="ft-col" aria-label="Постаті й каталоги">
+                <p class="ft-title">Постаті й каталоги</p>
+                <a href="plater.html">Граф Юзеф Плятер</a>
+                <a href="radzyvil.html">Князь Домінік Радзивіл</a>
+                <a href="metrychni-knyhy.html#booksCatalog">Книги про Дубровицю</a>
+                <a href="metrychni-knyhy.html">Усі архівні справи</a>
+            </nav>
+        </div>
+        <div class="ft-bottom">
+            <p class="ft-copy">&copy; 2026 <a href="https://dubrovytsia.site">dubrovytsia.site</a> — Цифровий архів Дубровиці, Рівненська область, Україна. Некомерційний краєзнавчий проєкт.</p>
+            <p class="ft-notice">Публікуючи ці матеріали, ми прагнемо зберегти та популяризувати культурну й історичну спадщину міста Дубровиця для нинішніх і майбутніх поколінь. Усі фотографії, документи та архівні матеріали розміщено виключно в освітніх, краєзнавчих і науково-дослідних цілях. Відтворення, поширення або комерційне використання будь-яких матеріалів без письмового дозволу адміністрації сайту — заборонено. При цитуванні або використанні матеріалів у будь-якому форматі — обов'язкове активне посилання на <em>dubrovytsia.site</em>. Якщо ви є власником авторських прав на будь-які з опублікованих матеріалів і маєте заперечення щодо їх розміщення — будь ласка, <a href="contacts.html">зв'яжіться з нами</a>, і ми негайно розглянемо ваш запит. Фотографії, завантажені з архіву, містять водяний знак сайту і не можуть публікуватись без нього.</p>
+        </div>
+    </div>
+</footer>
+<script src="app.js?v=20"></script>
+<script src="vendor/maplibre-gl-5.24.2/maplibre-gl.js"></script>
+<script src="viina-data.js?v=1"></script>
+<script src="viina.js?v=1"></script>
+</body>
+</html>
