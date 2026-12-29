@@ -256,7 +256,7 @@ function baseLayers(P) {
     label('river-n', 'waterway', ['any', big, ['==', ['get', 'class'], 'river']], { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': ['Noto Sans Italic'], 'text-size': z([8, 11, 13, 15]), 'text-letter-spacing': 0.16, 'symbol-spacing': 320 }, halo(P.wlabel)),
     label('water-n', 'water_name', ['==', ['geometry-type'], 'Point'], { 'text-field': NAME, 'text-font': ['Noto Sans Italic'], 'text-size': 11 }, halo(P.wlabel), { minzoom: 10 }),
     label('hamlet', 'place', cls(['hamlet', 'isolated_dwelling', 'neighbourhood']), { 'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-padding': 4 }, halo(P.label2), { minzoom: 11.5 }),
-    label('village', 'place', cls(['village']), { 'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': z([8, 10, 12, 13.5]), 'text-padding': 3, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.95 }, halo(P.label), { minzoom: 8.6 }),
+    label('village', 'place', cls(['village']), { 'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': z([8, 10.5, 12, 13.5]), 'text-padding': 3, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.95 }, halo(P.label), { minzoom: 7.8 }),
     label('town-n', 'place', cls(['city', 'town']), { 'text-field': NAME, 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7, ['match', NAME, 'Дубровиця', 14, 11], 12, ['match', NAME, 'Дубровиця', 21, 16]],
       'text-transform': 'uppercase', 'text-letter-spacing': 0.08, 'text-variable-anchor': ['top', 'bottom'], 'text-radial-offset': ['match', NAME, 'Дубровиця', 1.25, 0.9], 'symbol-sort-key': ['match', NAME, 'Дубровиця', 0, 1] }, halo(P.label))
   ];
