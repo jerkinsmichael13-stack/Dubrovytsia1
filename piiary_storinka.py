@@ -4,6 +4,7 @@ PI — документи про піарів: вони живуть тут, а 
 import json, re
 import akt_paralel as par
 import piiary_zmist as Z
+import piiary_opovid as OP
 import khronika_tekst as kh
 
 KH = kh.ID
@@ -72,10 +73,6 @@ def filtr(g, f=''):
     import piiary_dok as DK
     k = DK.STARI[g]; h, L = next((h, L) for a, h, _, L in DK.POLYTSI if a == k)
     return '<p class="p-fl"><a href="piiary-dokumenty.html#%s">Документи: %s, %d</a></p>' % (k, esc(h[:1].lower() + h[1:]), len(L))
-
-
-def rozd(h, body, figs, mir=False, cls='', i=''):
-    return '<article class="p-ch%s%s"%s><h3>%s</h3><div class="p-tx">%s</div><div class="p-fs">%s</div></article>' % (' p-ch--m' if mir else '', cls and ' ' + cls, ' id="%s"' % i if i else '', esc(h), body, figs)
 
 
 def rokiv(n):
@@ -191,18 +188,20 @@ def dimy():
     return '<figure class="p-dm"><figcaption>Де жили учні 1798 року</figcaption><ol>%s</ol><p>За <a href="%s">реєстром</a> на %d імен.</p></figure>' % (dm, B.url('1798-reiestr-uchniv'), len(D_))
 
 
-def monastyr():
-    rk = ''.join('<li><span>%s</span><b>%s</b></li>' % (esc(a), esc(b)) for a, b in RAKHUNOK)
-    r90 = ''.join('<li><span>%s</span><b>%s</b></li>' % (esc(a), esc(b)) for a, b in RIK1690)
-    v90 = '<div class="p-ra p-r90" id="rik-1690"><div><h3>Монастир усередині, 1690 рік</h3><div class="p-tx">%s</div></div><div><h4>Що нарахував візитатор</h4><ul>%s</ul></div></div>' % (teksty(chastyna('Монастир усередині, 1690 рік')), r90) + plan()
-    return '''<section class="p-se" aria-label="Монастир і костел"><div class="p-w">%s%s%s%s
-<a class="p-td" href="kostel-3d.html">%s<span><b>Обійти костел у&nbsp;3D</b>Модель за давніми фотографіями та обмірним кресленням. Її можна обертати й наближати.<em>Відкрити модель</em></span></a>
-<div class="p-ra"><div><h3>Скільки коштував син-піар</h3><p class="p-tx">Павло Ширма склав обіти 1745 року, а потім жив і вчив у Дубровиці. Його батько <a href="%s">записував усі витрати</a>. Ось кілька рядків.</p></div><ul>%s</ul></div>%s</div></section>''' % (
-        rozd('Заснування', teksty(chastyna('Заснування, 1681–1693')), fig('vlasnyky-scans/kalasantsii-z-uchniamy.webp', 'Гравюра: літній священник із німбом показує двом хлопцям літери абетки', 'Йосиф Каласанцій, засновник ордену піарів, учить дітей читати. Гравюра Клауберів для піарів Польської провінції, 1765–1767 роки. Національний музей у Кракові', 'https://zbiory.mnk.pl/pl/wyniki-wyszukiwania/katalog/445981') + fig('vlasnyky-scans/szk-1.webp', 'Рукописний аркуш з описом школи та її фундушу', 'Опис школи й фундушу, 1798 рік', B.url('1798-vizytatsiia-shkoly'))),
-        v90,
-        rozd('Після пожежі', teksty(chastyna('Пожежа 1706 року й відбудова')[:3]), fig('vlasnyky-scans/piiary-khronika-07.webp', 'Сторінка латинського рукопису із заголовком Anno Domini 1706', 'Запис про пожежу в хроніці колегії', B.url('1700-khronika-dubrovytskykh-piiariv') + '#pozhezha'), mir=True),
-        rozd('Мурований костел', teksty(chastyna('Мурований костел і монастир')), fig('https://i.imgur.com/Ru7uTkK.jpeg', 'Білий двовежовий костел із черепичним дахом', 'Костел Івана Хрестителя', 'architecture.html'), i='kostel'),
-        R.img('kostel-3d-poster.webp', 'Тривимірна модель костелу: жовто-білий фасад із двома вежами'), B.url('1746-syn-piiar-u-dubrovytsi'), rk, filtr('monastyr'))
+def spysok(L):
+    return '<ul>%s</ul>' % ''.join('<li><span>%s</span><b>%s</b></li>' % (esc(a), esc(b)) for a, b in L)
+
+
+def rik1690():
+    return '<div class="p-r90"><h4>Що нарахував візитатор</h4>%s</div>' % spysok(RIK1690)
+
+
+def tryd():
+    return '<a class="p-td" href="kostel-3d.html">%s<span><b>Обійти костел у&nbsp;3D</b>Модель за давніми фотографіями та обмірним кресленням. Її можна обертати й наближати.<em>Відкрити модель</em></span></a>' % R.img('kostel-3d-poster.webp', 'Тривимірна модель костелу: жовто-білий фасад із двома вежами')
+
+
+def shyrma():
+    return '<div class="p-ra"><div><h3>Скільки коштував син-піар</h3><p class="p-tx">Павло Ширма склав обіти 1745 року, а потім жив і вчив у Дубровиці. Ось кілька рядків із <a href="%s">рахунків його батька</a>.</p></div>%s</div>' % (B.url('1746-syn-piiar-u-dubrovytsi'), spysok(RAKHUNOK))
 
 
 POMERLI = [
@@ -247,13 +246,12 @@ def pomerly():
 
 def liudy():
     import piiary_sklad
-    ps = [p for p in chastyna('Ректори') if isinstance(p, str)]
     po = lambda f, alt, cap, k: '<figure class="p-f p-f--po p-f--%s"><div><img src="https://i.imgur.com/%s.jpeg" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"></div><figcaption>%s</figcaption></figure>' % ((k, f) + ROZM[f] + (esc(alt), cap))
     return '''<section class="p-lu" aria-label="Люди"><div class="p-w">
 <div class="p-lu-g"><div><h3>Ректори</h3><p class="p-lu-p">%s</p>%s</div><div class="p-po">%s%s<p>Обидва портрети колись висіли в дубровицькому костелі. Тут їхні знімки з книжки.</p></div></div>
 %s
-<div class="p-lu-x"><h3>Хто ще тут жив</h3><div class="p-tx">%s</div></div>%s</div></section>''' % (
-        B.links(ps[0]), Z.rektory(B.url), po('DRaB4CW', 'Портрет священника з книжкою', '<b>Мацей Купсць</b>1807 року префект школи, 1809-го ректор', 'k'), po('xUe22Gn', 'Портрет священника в темному вбранні й шапочці', '<b>Константи Якуцевич</b>провінціал ордену; 1798 року шість днів слухав уроки в дубровицькій школі', 'y'), piiary_sklad.sklad(), teksty(ps[1:]), pomerly())
+%s%s</div></section>''' % (
+        'Повного списку ректорів немає. Тут двадцять сім імен із хроніки, документів і книжок.', Z.rektory(B.url), po('DRaB4CW', 'Портрет священника з книжкою', '<b>Мацей Купсць</b>1807 року префект школи, 1809-го ректор', 'k'), po('xUe22Gn', 'Портрет священника в темному вбранні й шапочці', '<b>Константи Якуцевич</b>провінціал ордену; 1798 року шість днів слухав уроки в дубровицькій школі', 'y'), piiary_sklad.sklad(), RZ.opovid(OP.LIUDY), pomerly())
 
 
 def kameni():
@@ -270,24 +268,13 @@ def plan():
     return '<div class="p-pl" id="plan"><h3>План монастиря</h3><p class="p-tx">Рукописний план із латинськими підписами. Кімнати на ньому йдуть у тому самому порядку, у якому їх обходив візитатор 1690 року: молитовня, бібліотека, комора для одягу, кухня. Назви міста й року на плані не видно; його надруковано разом із дубровицькими документами римського архіву піарів.</p><div class="p-ka" id="pPl"><figure><div class="p-pl-i">%s%s</div><figcaption>План із <a href="https://wiki.scolopi.net/w/index.php?title=HB23C/DABROWICA">WikiPía</a>, вікі ордену піарів, CC BY-NC-SA 3.0</figcaption></figure><div><ol>%s</ol></div></div></div>' % (R.img('vlasnyky-scans/piiary-plan-monastyria.webp', 'Старовинний план монастиря чорнилом: квадратний двір, довкола коридори й кімнати з латинськими підписами'), mk, ls)
 
 
-def zemli():
+def dymy():
     mx = max(n for _, n in SELA)
-    s = ''.join('<li style="--n:%.3f"><b>%s</b><i></i><span>%d</span></li>' % (n / mx, t, n) for t, n in SELA)
-    K = 'Земля за містом: копці й цегельня'; S = 'Стрільськ, Глушиця та інші села'
-    vl = [p for p in chastyna('Хто такі піари') if isinstance(p, str)][-1]
-    return '''<section class="p-se" aria-label="Землі й села"><div class="p-w"><div class="p-tx">%s</div>
-<article class="p-k7"><h3>Сім каменів у місті</h3><div class="p-tx">%s</div>%s</article>%s%s%s</div></section>''' % (
-        teksty([vl]), teksty(chastyna('Земля в місті: сім каменів')), kameni(),
-        rozd(S, teksty(chastyna(S)), '<figure class="p-f p-dv"><figcaption>Скільки димів було в піарських селах 1827 року. Дим — одна господарська садиба.</figcaption><ol>%s</ol></figure>' % s + fig('vlasnyky-scans/likv-1.webp', 'Розгорнута судова справа', 'Справа про борги за Стрільськ, 1833 рік', B.url('1833-borh-za-strilsk'))),
-        rozd(K, teksty(chastyna(K)), fig('vlasnyky-scans/mezhi-1.webp', 'Аркуш опису меж із червоним заголовком', 'Опис монастирських меж', B.url('1790-mezhi-zemel-piiariv')), mir=True), filtr('zemli'))
+    return '<figure class="p-f p-dv"><figcaption>Скільки димів було в піарських селах 1827 року. Дим — одна господарська садиба.</figcaption><ol>%s</ol></figure>' % ''.join('<li style="--n:%.3f"><b>%s</b><i></i><span>%d</span></li>' % (n / mx, t, n) for t, n in SELA)
 
 
-def kinets():
-    ps = [p for p in chastyna('Повстання 1831 року і закриття') if isinstance(p, str)]
-    k = next(n for n, p in enumerate(ps) if p.startswith('Костел лишився'))
-    return '''<section class="p-se" aria-label="Закриття"><div class="p-w">%s%s%s</div></section>''' % (
-        rozd('Повстання 1831 року', teksty(ps[:k]), fig('vlasnyky-scans/sud1832-1.webp', 'Рукописний вирок церковного суду', 'Вирок трьом піарам, 1832 рік', B.url('1832-sud-nad-piiaramy'))),
-        rozd('Костел після піарів', teksty(ps[k:]), fig('vlasnyky-scans/kob-30r.webp', 'Перша сторінка опису речей ксьондза', 'Опис речей Кобилінського, 1844 рік', B.url('1844-opys-rechei-ksondza')), mir=True), filtr('kinets'))
+def dolia():
+    return '<dl class="o-do">%s</dl>' % ''.join('<div><dt>%s<span>%s</span></dt><dd>%s</dd></div>' % (esc(a), esc(b), B.links(t)) for a, b, t in OP.DOLIA)
 
 
 # короткі описи там, де перше речення анотації нічого не каже
@@ -343,7 +330,7 @@ def den(i):
 
 def dooform(f):
     t = open(f, encoding='utf-8').read()
-    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=13">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=6"></script>\n</body>')
+    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=14">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=6"></script>\n</body>')
     open(f, 'w', encoding='utf-8').write(t)
 
 
