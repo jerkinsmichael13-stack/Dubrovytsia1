@@ -298,13 +298,13 @@ var LOSSES='<table class="los"><tr><td>1107-й полк, 24–25 лютого</t
 /* ---------- карта ---------- */
 var map=new maplibregl.Map({container:'map',style:style(),bounds:STEPS[0].bounds,attributionControl:false,dragRotate:false,pitchWithRotate:false,minZoom:8,maxZoom:14.5});
 window.__m=map;
-map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'OpenFreeMap © OpenMapTiles, дані OpenStreetMap'}),'bottom-right');
+map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
 map.on('styleimagemissing',function(e){if(e.id==='bog'&&!map.hasImage('bog'))map.addImage('bog',bog(),{pixelRatio:2})});
 map.touchZoomRotate.disableRotation();
 
 var ov=$('#ov'), cur=0, t0=0, grow=1;
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||ov).appendChild(e);return e}
-function P(c){var q=map.project(c);return[q.x,q.y]}
+function P(c){var q=map.project([c[0],c[1]]);return[q.x,q.y]}
 function css(n){return getComputedStyle($('#stage')).getPropertyValue(n).trim()}
 function smooth(pts){ // Catmull-Rom
   var o=[];for(var i=0;i<pts.length-1;i++){var a=pts[i-1]||pts[i],b=pts[i],c=pts[i+1],d=pts[i+2]||c;
