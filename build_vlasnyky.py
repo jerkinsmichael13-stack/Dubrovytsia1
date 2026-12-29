@@ -117,4 +117,9 @@ if __name__ == '__main__':
     import vlasnyky_rozdil; vlasnyky_rozdil.vse(sys.modules[__name__])   # головна, каталог, хроніки, князь Юрій, печатки
     for k in range(len(DOCS)): doc(k)
     import khronika_tekst; khronika_tekst.stari(GTAG)
+    import slovnyk, piiary_storinka
+    n = slovnyk.storinka(piiary_storinka)
+    for f in sorted(glob.glob('piiary*.html')): slovnyk.pidkazky(f, bez=('Піари',) if f != 'piiary.html' else ())
+    for f in sorted(glob.glob('vlasnyky-*.html')) + ['knyaz-yurii.html']: slovnyk.pidkazky(f)
+    print('слів у словнику', n)
     print('документів', len(DOCS))

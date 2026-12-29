@@ -4,6 +4,7 @@
 або одне слово, яке в списках цього документа має тільки одна особа й ніде в тексті не стоїть із чужим іменем.
 """
 import re, html as H, collections
+import slovnyk
 
 plain = lambda s: re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', '', s or ''))).strip()
 WD = re.compile(r"[А-ЯҐЄІЇа-яґєії]+(?:[’'ʼ-][А-ЯҐЄІЇа-яґєії]+)*")
@@ -170,6 +171,12 @@ def zhadky(d, B):
     # терміни: усі слова підряд
     for k, e in enumerate(T):
         i = len(P) + len(M) + k
+        g = slovnyk.rx(e['n'])
+        if g is not None:          # слово є в словнику сайту: шукаємо його виразом
+            for b, t in enumerate(B):
+                for a, z in slovnyk.znaity(g, t):
+                    if free(b, a, z): hit[b].append((a, z, i))
+            continue
         s = re.sub(r'\(.*?\)|«|»|\[.*?\]', ' ', e['n'])
         for part in re.split(r',|/| або ', s):
             ws = WD.findall(part)

@@ -81,7 +81,7 @@ def pidpys(f):
 
 # ---------- каркас сторінки ----------
 NAV = [('vlasnyky.html', 'Шкала часу'), ('vlasnyky-do-1558.html', 'До 1558'), ('vlasnyky-1558-1780.html', '1558–1674'), ('vlasnyky-1674-1780.html', '1674–1780'), ('vlasnyky-1780-1939.html', '1780–1939'),
-       ('knyaz-yurii.html', 'Князь Юрій'), ('vlasnyky-pechatky.html', 'Печатки й підписи'), ('vlasnyky-dokumenty.html', 'Усі документи')]
+       ('knyaz-yurii.html', 'Князь Юрій'), ('vlasnyky-pechatky.html', 'Печатки й підписи'), ('vlasnyky-dokumenty.html', 'Усі документи'), ('slovnyk.html', 'Словник')]
 
 
 def secnav(cur):

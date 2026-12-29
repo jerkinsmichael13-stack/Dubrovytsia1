@@ -7,6 +7,7 @@
 import re, os, json, html as H, collections, math
 from PIL import Image
 import meta_tags
+import slovnyk
 import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl, khronika_tekst as kh
 from piiary_storinka import PI
 
@@ -233,6 +234,7 @@ def doc(d, k, C):
     kr = i == kh.ID            # хроніка: власний набір рядків із розділами й поясненнями
     R = par.rows(d) if not kr else dict(k='x', r=[], pg={}); T = par.blocks(d['translation']); O, first = [], []
     for s in d['screens']: first.append(len(O)); O += par.blocks(s['html'])
+    if not kr: d = slovnyk.dopovnyty(d, [t['t'] for t in T])      # у хроніки свій набір термінів
     E, hit = sl.zhadky(d, [t['t'] for t in T])
     used = {g for v in hit.values() for _, _, g in v}
     smap, caps = sk.skany(d)
@@ -313,7 +315,7 @@ def doc(d, k, C):
     # ── довідка ──
     meta = d['meta']
     sec = lambda id_, h, x: '<section id="%s"><h2>%s</h2>%s</section>' % (id_, h, x) if x else ''
-    ref = '<div class="ak-ref">%s%s%s%s</div>' % (sec('liudy', 'Люди', L['o'][0]), sec('mistsia', 'Місця', L['m'][0]), sec('terminy', 'Терміни', L['t'][0]), sec('pro-dokument', 'Про документ', meta))
+    ref = '<div class="ak-ref">%s%s%s%s</div>' % (sec('liudy', 'Люди', L['o'][0]), sec('mistsia', 'Місця', L['m'][0]), sec('terminy', 'Терміни', L['t'][0] + '<p class="ak-usi"><a href="slovnyk.html">Увесь словник давніх слів</a></p>' if L['t'][0] else ''), sec('pro-dokument', 'Про документ', meta))
     # ── далі ──
     y = rik(d); own = []
     for lane, w in (('top', ''), ('maria', 'половина Марії'), ('anna', 'половина Анни'), ('bottom', '')):
