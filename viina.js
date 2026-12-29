@@ -366,7 +366,7 @@ function initMap() {
   map.on('styleimagemissing', function (e) { addImg(e.id); });
   map.on('style.load', function () {
     ['tuft', 'tooth-g', 'tooth-s'].forEach(addImg);
-    mapOK = true; fit(false); renderAll();
+    mapOK = true; restyle(); fit(false); renderAll();
   });
   var baseSeen = false;
   map.on('data', function (e) { if (e.sourceId === 'omt' && e.tile) { baseSeen = true; noBase(false); } });
