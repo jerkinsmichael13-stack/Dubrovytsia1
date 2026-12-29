@@ -64,12 +64,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 @media(max-width:860px){
   html,body{height:auto}
   #ep{height:auto;display:flex;flex-direction:column}
-  #stage{height:62vh;height:62svh;position:sticky;top:0;z-index:5;order:1}
+  #stage{height:56vh;height:56svh;position:sticky;top:0;z-index:5;order:1}
   #clock{order:2;grid-template-columns:56px 1fr 62px;gap:4px;padding:6px 8px 12px}
-  #story{order:3;border:0;overflow:visible;padding:14px 18px 40px}
+  #story{order:3;border:0;overflow:visible;padding:8px 18px 40px}
   #clock button b{font-size:15px}#clock button span{display:none}
   #tools button{font-size:11px;padding:6px 8px}
-  h1{font-size:23px}h2{font-size:26px}
+  h1{order:-1;font-size:16px;margin:0 0 10px;padding-bottom:8px}h2{font-size:25px}
+  .home{order:9;margin-top:18px}
   #ov .vil{font-size:11px}#ov .town{font-size:15px}#ov .unit{font-size:11px}#ov .note{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.fire-g{animation:none}#stage::after{transition:none}}
@@ -271,11 +272,11 @@ var STEPS=[
  text:['I дивізіон о 13.35 узяв Острівці з півночі, III дивізіон о 14.00 — Мочулище із заходу. Це на п’ять годин пізніше, ніж стояло на карті плану.',
   'Танки не пройшли: міст за 4 км на захід від Мочулища був зруйнований, машини грузли в болоті.',
   'Партизани відійшли з Острівців у місто й зайняли оборону разом із червоноармійцями.']},
-{key:'att',when:'24 лютого, 15.11–18.00',title:'Наступ на місто',bounds:[[26.455,51.545],[26.615,51.605]],
+{key:'att',when:'24 лютого, 15.11–18.00',title:'Наступ на місто',bounds:[[26.458,51.545],[26.622,51.605]],
  def:DEF.concat(GER17,[{p:G.g_krupove,own:ll(26.46,51.58),side:'ger',faint:1}]),
  arrows:[{p:G.att1,c:'blue',w:15},{p:G.cover,c:'blue',w:9,d:.3},
    {p:[[26.536,51.590],[26.5635,51.5728]],c:'fire',dash:1,d:.5},{p:[[26.536,51.590],[26.590,51.5605]],c:'fire',dash:1,d:.55}],
- units:[u('I дивізіон',G.att1[2],'blue',0,-16),u('III дивізіон прикриває',G.cover[3],'blue',12,6,'start'),u('1107-й полк',[26.5535,51.5555],'red',16,8,'start'),
+ units:[u('I дивізіон',G.att1[3],'blue',0,-18),u('III дивізіон прикриває',G.cover[3],'blue',12,6,'start'),u('1107-й полк',[26.5535,51.5555],'red',16,8,'start'),
   u('гармати',[26.536,51.590],'blue',0,-14),u('німці о 14.00',G.g_krupove[2],'blue',-12,0,'end'),
   u('рубіж перед наступом',G.g_pos17a[0],'blue',6,-10,'start'),u('станція горить',G.station,'fire',14,18,'start'),u('місто горить',[26.566,51.571],'fire',20,4,'start')],
  dots:[{at:[26.536,51.590],k:'gun'},{at:[26.5655,51.5705],k:'fire',r:22},{at:[26.563,51.5755],k:'fire',r:13},{at:G.station,k:'fire',r:16}],
@@ -303,6 +304,7 @@ window.__m=map;
 map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
 map.on('styleimagemissing',function(e){if(e.id==='bog'&&!map.hasImage('bog'))map.addImage('bog',bog(),{pixelRatio:2})});
 map.touchZoomRotate.disableRotation();
+map.once('load',function(){var a=$('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}});
 
 var ov=$('#ov'), cur=0, t0=0, grow=1;
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||ov).appendChild(e);return e}
