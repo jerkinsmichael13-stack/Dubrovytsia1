@@ -56,7 +56,7 @@ def lita():
     for y, n, i in S.UCHNI:
         st += '<%s class="s%s" style="left:%.2f%%;--n:%.3f"><b>%s</b></%s>' % ('a href="%s"' % S.B.url(i) if i else 'span', ' k' if y == '1809' else '', X(int(y)), n / 250, '106–121' if y == '1786' else '' if y in ('1784', '1787', '1788', '1789', '1824') else n, 'a' if i else 'span')
     rk = ''.join('<span style="left:%.2f%%">%d</span>' % (X(y), y) for y in range(1690, 1831, 10))
-    return '''<section class="p-li" id="roky" aria-labelledby="h-li"><div class="p-w"><h2 id="h-li">Півтораста років</h2></div><div class="p-li-s" tabindex="0" data-hscroll aria-label="Шкала років від 1681 до 1832"><div class="p-li-t"><div class="e">%s</div><div class="u">%s</div><div class="r">%s</div></div></div><p class="p-w p-li-n">Стовпчики показують, скільки було учнів. Число 250 за 1809 рік подає польська «Виховна енциклопедія», решта зі звітів школи.</p></section>''' % (ev, st, rk)
+    return '''<section class="p-li" id="roky" aria-labelledby="h-li"><div class="p-w"><h2 id="h-li">Від 1681 до 1832 року</h2></div><div class="p-li-s" tabindex="0" data-hscroll aria-label="Шкала років від 1681 до 1832"><div class="p-li-t"><div class="e">%s</div><div class="u">%s</div><div class="r">%s</div></div></div><p class="p-w p-li-n">Стовпчики показують, скільки було учнів. Число 250 за 1809 рік подає польська «Виховна енциклопедія», решта зі звітів школи.</p></section>''' % (ev, st, rk)
 
 
 def varto():
@@ -116,7 +116,7 @@ def stor(f, h1, lede, body, title, desc, img=''):
 
 
 def shkola():
-    stor('piiary-shkola.html', 'Школа', 'Півтораста років хлопців учили тут латини, рахунків і красномовства. Є їхні оцінки, скарги, вірші й адреси.', tilo(OP.SHKOLA, OP.SHKOLA_VSTUP, 'shkola'), 'Школа дубровицьких піарів, 1684–1831',
+    stor('piiary-shkola.html', 'Школа', 'З 1680-х до 1832 року хлопців учили тут латини, рахунків і красномовства. Є їхні оцінки, скарги, вірші й адреси.', tilo(OP.SHKOLA, OP.SHKOLA_VSTUP, 'shkola'), 'Школа дубровицьких піарів, 1684–1831',
          'Чого вчили в піарській школі в Дубровиці, як жили учні, хто тут викладав, медалі Едукаційної комісії, бібліотека, відомі вихованці.')
 
 

@@ -215,6 +215,9 @@ json.dump(OUT, open(os.path.join(ROOT, 'places-index.json'), 'w', encoding='utf-
 
 # ── пошук на весь сайт ──
 S = []
+# тимчасово приховані розділи (див. кінець app.css): пошук на них не веде
+PRYH = set(json.load(open(os.path.join(ROOT, 'pryhovani.json'), encoding='utf-8')))
+def vydno(u): return re.split(r'\.html', str(u).lstrip('/'))[0] not in PRYH
 def add(t, n, s, u, k=''): S.append({'t': t, 'n': n, 's': s, 'u': u, 'k': norm(k)[:400]})
 KIND = {'town': 'Місто', 'village': 'Село'}
 for k, p in PLACES.items():
@@ -344,6 +347,7 @@ for sec in SITE:
     add('page', sec.get('section', ''), sec.get('summary', '')[:90], sec.get('url', ''))
     for tp in sec.get('topics', []) or []:
         add('page', tp.get('title', ''), sec.get('section', ''), sec.get('url', '') + (('#' + tp['anchor']) if tp.get('anchor') else ''))
+S[:] = [x for x in S if vydno(x['u'])]
 json.dump(S, open(os.path.join(ROOT, 'search-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 from collections import Counter
 print('places:', len(OUT), '| search items:', len(S), dict(Counter(x['t'] for x in S)))
@@ -764,6 +768,7 @@ for k, nm, a, w, v, pr, mt, ak, a20, w18, rd in SUM:
     if pr: parts.append('преса: %d' % pr)
     if a + w + v + pr + mt + ak + a20 + w18 + rd < 1: continue
     S.append({'t': 'surname', 'n': nm, 's': ' · '.join(parts), 'u': 'prizvyshcha.html?s=' + k, 'k': norm(' '.join(SR[k]['variants']))[:200], 'sk': k})
+S[:] = [x for x in S if vydno(x['u'])]
 json.dump(S, open(os.path.join(ROOT, 'search-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('akt persons:', AKT_N, '| w18 registry:', W18_N, '| metric records:', MET_N, '| rady 1938: %d persons, %d surname entries' % (RAD_P, RAD_N), '| merged variants:', len(ALIAS), '| surnames:', len(SUM), '| multi-source:', sum(1 for x in SUM if sum(1 for y in x[2:] if y) >= 2), '| search items:', len(S))
 
@@ -857,6 +862,7 @@ for di, es in sorted(_RAPD.items()):
     ft('%s%s%s' % (_DT.get(d.get('ty'), 'Документ'), (' № ' + d['no']) if re.search(r'\d', d.get('no') or '') else '', (', ' + '.'.join(reversed(dd.split('-')))) if dd else ''),
        'ситуаційні рапорти · ' + _ARCH.get(d['s'], d['s']), 'raporty.html#' + es[0]['i'], 'doc',
        ' '.join(e['t'] + ' ' + e['x'] + ' ' + ' '.join(p[0] + ' ' + p[1] for p in e['pp']) + ' ' + ' '.join(RAP['places'][k]['uk'] for k in e['p'] if k in RAP['places']) for e in es))
+FT[:] = [x for x in FT if vydno(x[2])]
 json.dump(FT, open(os.path.join(ROOT, 'search-text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('full-text docs:', len(FT), '| bytes:', os.path.getsize(os.path.join(ROOT, 'search-text.json')))
 # архівні справи — окремими пунктами в пошуку (скарги, реляції, маніфестації, присяги)
@@ -872,4 +878,5 @@ for n, s2, u, k in [('Реляція возного 1650 року', '5–13 кв
                     ('Атестація 1650 року: перепис димів', '14 квітня 1650 · присяга війтів', 'zhaloba-1650.html', 'атестація перепис дими присяга війти касюшич кононович лукянович'),
                     ('Справа про напад на маєток Плятерів у Воробині', '1918 · слідство 1919–1922, суд 1923', 'worobin-1918.html', 'воробин плятери напад розгром маєтку повстання 1918 ревком ревтрибунал книга хворих лікарня поранені слідство жандармерія польовий суд родзевич суд вирок апеляція пирішко нашора шеремета дем\'янець харківець курач заєць лясковець будкевич конончук садовський кальтенберг мозоль петрушко мороз бердников полторацький вахштейнський мітлюх пальонка кузин боковець рабешко бовгиря модек')]:
     S.append({'t': 'doc', 'n': n, 's': s2, 'u': u, 'k': k})
+S[:] = [x for x in S if vydno(x['u'])]
 json.dump(S, open(os.path.join(ROOT, 'search-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

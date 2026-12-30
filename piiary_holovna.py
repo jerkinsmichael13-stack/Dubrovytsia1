@@ -7,7 +7,7 @@ esc = lambda s: S.esc(s)
 
 
 def hero(lede, nav):
-    return '''<header class="p-h h-h" id="hH"><div class="p-h-i"><img src="https://i.imgur.com/dHKnHPp.jpeg" width="2547" height="1536" alt="Костел усередині: білі стіни з ліпниною, золочені вівтарі, над бічним вівтарем золотий знак ордену" fetchpriority="high" decoding="async"></div><canvas class="h-d" id="hD" aria-hidden="true"></canvas><canvas class="h-c" id="hC" aria-hidden="true"></canvas><div class="p-h-i h-zn"><a class="p-zn" href="#znak"><span>Знак піарів над вівтарем</span></a></div>
+    return '''<header class="p-h h-h" id="hH"><div class="p-h-i"><img src="https://i.imgur.com/dHKnHPp.jpeg" width="2547" height="1536" alt="Костел усередині: білі стіни з ліпниною, золочені вівтарі, над бічним вівтарем золотий знак ордену" fetchpriority="high" decoding="async"></div><canvas class="h-d" id="hD" aria-hidden="true"></canvas><canvas class="h-c" id="hC" aria-hidden="true"></canvas>
 <div class="p-h-t"><nav class="p-cr" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><span aria-current="page">Піари</span></nav><h1>Піари <br>в&nbsp;Дубровиці</h1><div class="h-n"><div class="h-l"><p>%s</p><a class="h-is" href="piiary-istoriia.html">Прочитати всю історію</a></div><a class="h-z" id="hZ" href="piiary-den.html"><b>5:00</b><span>О п’ятій ранку 1805 року в костелі дзвонили на молитву.</span></a></div></div></header>%s''' % (esc(lede), nav)
 
 
