@@ -594,6 +594,14 @@ opacity: 0;
     .ww1-main { padding: 1.2rem; }
     .ww1-toolbar-inner { padding: 0 1rem; }
     .ww1-hero-content { padding: 2rem 1.2rem 2.5rem; }
+    /* закріплений блок пошуку не має займати третину екрана */
+    .ww1-toolbar { padding: .55rem 0; }
+    .ww1-toolbar-inner { gap: .45rem; }
+    .ww1-search-wrap { order: 1; flex: 1 1 0; min-width: 0; }
+    .ww1-count-badge { order: 2; }
+    .ww1-selects { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .ww1-select { flex: 0 0 auto; max-width: 160px; }
+    .ww1-zoom-hint { display: none !important; }
 }
 </style>
 <link rel="stylesheet" href="ds.css?v=3">
@@ -1112,7 +1120,7 @@ opacity: 0;
     </div>
 </footer>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script>
 (function(){
 'use strict';

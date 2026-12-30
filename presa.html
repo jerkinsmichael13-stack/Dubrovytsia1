@@ -327,6 +327,7 @@ mark.ps-hl{background:rgba(212,178,90,.42);color:inherit;border-radius:2px;paddi
 .ps-snip{margin-top:.15rem;font-size:.82rem;-webkit-line-clamp:3}
 @media(max-width:600px){
   .ps-grid{grid-template-columns:minmax(0,1fr);gap:.75rem}
+.ps-card{content-visibility:auto;contain-intrinsic-size:auto 150px}
   .ps-card{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:stretch;border-radius:10px}
   .ps-card:hover{transform:none}
   .ps-thumb{aspect-ratio:auto;min-height:124px;margin:.45rem 0 .45rem .45rem;border-radius:6px}
@@ -633,7 +634,7 @@ mark.ps-hl{background:rgba(212,178,90,.42);color:inherit;border-radius:2px;paddi
     </div>
 </footer>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script>
 (function(){
 'use strict';
@@ -737,11 +738,13 @@ function snippet(d, qs){
   if (qs.length) { var i = norm(t).indexOf(qs[0]); if (i > 60) t = '…' + t.slice(i - 50); }
   return t.slice(0, 220);
 }
+function mini(u){ return u.replace(/^presa-img\/([^\/]+)\.(webp|jpe?g|png)$/i, 'presa-img/mini/$1.webp'); }
+function miniImg(u, load){ return '<img src="' + esc(mini(u)) + '" data-full="' + esc(u) + '" alt="" loading="' + load + '" decoding="async" onerror="if(this.dataset.full){this.src=this.dataset.full;delete this.dataset.full}"'; }
 function card(d, qs){
   var im = imgs(d)[0], n = imgs(d).length, dm = fdm(d), ln = LANGIN[d.language];
   var meta = [dm, ln].filter(Boolean).join(', ');
   return '<button type="button" class="ps-card" data-id="' + esc(d.id) + '">' +
-    '<span class="ps-thumb">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'ok\')">' : '') + (n > 1 ? '<span class="ps-pg">' + n + ' стор.</span>' : '') + '</span>' +
+    '<span class="ps-thumb">' + (im ? miniImg(im, 'lazy') + ' onload="this.classList.add(\'ok\')">' : '') + (n > 1 ? '<span class="ps-pg">' + n + ' стор.</span>' : '') + '</span>' +
     '<span class="ps-cb"><span class="ps-mast"><span class="ps-paper">' + esc(d.source) + '</span><span class="ps-yr">' + (d.year || 'б. д.') + '</span></span>' +
     (meta ? '<span class="ps-date">' + meta + '</span>' : '') +
     '<h3 class="ps-ttl">' + hl(d.headline, qs) + '</h3><p class="ps-snip">' + hl(snippet(d, qs), qs) + '</p></span></button>';
@@ -825,7 +828,7 @@ document.addEventListener('click', function(e){
   $('pxStack').innerHTML = pick.map(function(id, i){
     var d = ALL.filter(function(x){ return x.id === id; })[0], im = imgs(d)[0], p = POS[i];
     return '<button type="button" class="px-clip' + (RM ? '' : ' fall') + '" data-open="' + esc(d.id) + '" style="--x:' + p[0] + ';--y:' + p[1] + ';--r:' + p[2] + ';--d:' + (0.25 + i * 0.32) + 's;z-index:' + (i + 1) + '">' +
-      '<span class="px-clip-y">' + d.year + '</span>' + (im ? '<span class="px-clip-img"><img src="' + esc(im) + '" alt="" loading="eager" decoding="async"></span>' : '') +
+      '<span class="px-clip-y">' + d.year + '</span>' + (im ? '<span class="px-clip-img">' + miniImg(im, 'eager') + '></span>' : '') +
       '<span class="px-clip-b"><span class="px-clip-s">' + esc(d.source) + '</span><span class="px-clip-t">' + esc(d.headline) + '</span></span></button>';
   }).join('');
   if (!RM) $('pxStack').querySelectorAll('.px-clip').forEach(function(c){
@@ -978,7 +981,7 @@ var er0 = new URLSearchParams(location.search).get('era'); if (er0 && ERAS.some(
 var id0 = new URLSearchParams(location.search).get('id'); if (id0) openId(id0);
 })();
 </script>
-<script src="presa-desk.js?v=2"></script>
+<script src="presa-desk.js?v=3"></script>
 
 </body>
 </html>

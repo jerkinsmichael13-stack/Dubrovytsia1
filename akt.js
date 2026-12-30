@@ -24,6 +24,7 @@
   var pops = [];
   function pop(btn, box, open) {
     if (!btn || !box) return;
+    box.setAttribute('data-pop', '');
     var set = function (v) { box.hidden = !v; btn.setAttribute('aria-expanded', String(v)); if (v && open) open(); };
     pops.push({ b: btn, x: box, set: set });
     btn.addEventListener('click', function () { var v = box.hidden; closePops(); set(v); });

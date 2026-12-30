@@ -141,7 +141,7 @@ html { scroll-behavior: smooth; }
 .sc-card:hover img { transform: scale(1.06); }
 .sc-card.big { grid-column: span 4; grid-row: span 2; aspect-ratio: auto; min-height: 320px; }
 .sc-card:not(.big) { grid-column: span 2; }
-@media (max-width: 900px) { .sc-card.big { grid-column: span 6; aspect-ratio: 4 / 3; } .sc-card:not(.big) { grid-column: span 3; } }
+@media (max-width: 900px) { .sc-card.big { grid-column: span 6; aspect-ratio: 4 / 3; min-height: 0; } .sc-card:not(.big) { grid-column: span 3; } }
 @media (max-width: 520px) { .sc-card:not(.big) { grid-column: span 6; } }
 .sc-cap { position: absolute; inset: auto 0 0 0; display: flex; gap: .7rem; align-items: baseline; padding: 2.2rem 1rem .85rem; background: linear-gradient(transparent, rgba(20,15,8,.86)); color: #f4e9c8; font-family: var(--font-body); font-size: .76rem; line-height: 1.4; }
 .sc-cap i { font-family: var(--font-display); font-style: italic; font-size: 1.4rem; line-height: 1; color: var(--gold-hi); }
@@ -637,7 +637,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
     </div>
 </footer>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script src="reader.js?v=4" defer></script>
 <script src="inventar-plater-data.js"></script>
 <script src="sela_data_embed.js"></script>

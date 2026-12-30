@@ -81,7 +81,7 @@ def main():
 %s
 %s
 %s
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>
 ''' % (B.GTAG, desc, CSS, B.HEADER.replace(' is-current" aria-current="page"', '"'), '\n'.join(body), B.FOOTER)

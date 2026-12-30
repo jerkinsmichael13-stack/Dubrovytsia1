@@ -315,7 +315,7 @@
     </div>
 </footer>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script src="sela_data_embed.js"></script>
 <script src="inventar-plater-data.js"></script>
 <script>
@@ -338,7 +338,7 @@ function lens(slug, size){
   var a = AT[slug]; if (!a) return null;
   var sh = a.sh, x = a.at[1], y = sh.h - a.at[0], zoom = size / 520;       /* вікно ~520 px аркуша */
   var bw = sh.w * zoom, bh = sh.h * zoom;
-  return { css: 'background-image:url(' + sh.img + ');background-size:' + bw + 'px ' + bh + 'px;background-position:' + (size / 2 - x * zoom) + 'px ' + (size / 2 - y * zoom) + 'px', sheet: sh };
+  return { css: 'background-image:url(' + (size < 200 ? sh.img.replace('.jpg', '-m.jpg') : sh.img) + ');background-size:' + bw + 'px ' + bh + 'px;background-position:' + (size / 2 - x * zoom) + 'px ' + (size / 2 - y * zoom) + 'px', sheet: sh };
 }
 function invStats(k){
   var d = INV[k]; if (!d) return null; var hh = 0, pp = 0, sur = {};

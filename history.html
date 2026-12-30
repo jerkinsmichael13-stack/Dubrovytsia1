@@ -662,6 +662,14 @@ body.story-active .hist-epoch-nav {
     transition: opacity 1.2s ease 0.8s;
 }
 .epoch-interstitial.ei-visible .ei-year-bg { opacity: 1; }
+@media(max-width: 600px) {
+    .ei-content { padding: 0 1.2rem; gap: 1rem; }
+    .ei-chapter-num { font-size: 3.2rem; min-width: 2.6rem; text-align: center; }
+    .ei-text-block { min-width: 0; }
+    .ei-label { letter-spacing: .18em; }
+    .ei-title-main { font-size: 1.6rem; line-height: 1.1; }
+    .ei-year-bg { right: .9rem; bottom: .4rem; font-size: 2.8rem; }
+}
 </style>
 
 <style>
@@ -1402,7 +1410,7 @@ a, button, [role="button"], input, select, textarea,
             </div>
         </div>
     </footer>
-    <script src="app.js?v=22"></script>
+    <script src="app.js?v=23"></script>
     <script>
     /* ═══════════════════════════════════════════════════════
        HISTORY PAGE — FULL SCROLLYTELLING DOCUMENTARY ENGINE

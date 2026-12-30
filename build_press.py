@@ -21,3 +21,9 @@ index = [{'id': d['id'], 'date': d['date'], 'year': d['year'], 'headline': d['he
           'language': d.get('language'), 'tags': [THEMES[t] for t in d.get('themes', []) if t in THEMES]} for d in data]
 json.dump(index, open(os.path.join(ROOT, 'press-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('ok:', len(data), 'статей')
+
+try:
+    import presa_mini
+    presa_mini.main()
+except ImportError:
+    print('мініатюри не створені: немає Pillow')

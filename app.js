@@ -33,9 +33,10 @@
     function init(){
         var c = get();
         if (c !== 'yes' && c !== 'no') setTimeout(show, 1200);
-        var ft = document.querySelector('.ft-copy, .footer');
+        var ft = document.querySelector('.ft-copy') || document.querySelector('.footer');
         if (ft && !document.querySelector('.dxc-link')) {
             var b = document.createElement('button'); b.type = 'button'; b.className = 'dxc-link'; b.textContent = 'Налаштування cookies';
+            b.style.cssText = 'background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer';
             b.onclick = show; var w = document.createElement('span'); w.appendChild(document.createTextNode(' · ')); w.appendChild(b); ft.appendChild(w);
         }
     }
@@ -1005,12 +1006,15 @@ function initBackToTop() {
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>';
     document.body.appendChild(btn);
 
-    let ticking = false;
+    let ticking = false, lastY = window.pageYOffset, up = false;
+    const phone = matchMedia('(max-width: 768px)');
     window.addEventListener('scroll', () => {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
-            btn.classList.toggle('visible', window.pageYOffset > 450);
+            const y = window.pageYOffset, d = y - lastY;
+            if (Math.abs(d) > 6) { up = d < 0; lastY = y; }
+            btn.classList.toggle('visible', y > 450 && (up || !phone.matches));
             ticking = false;
         });
     }, { passive: true });
@@ -1782,4 +1786,62 @@ window.addEventListener('error', e => console.error('❌', e.message));
         }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+// ================================================
+// «Назад» на телефоні спершу закриває відкрите вікно: меню, пошук, світлину, скан, картку
+// ================================================
+(function () {
+    'use strict';
+    if (!window.history || !history.pushState || !matchMedia('(max-width: 1024px), (pointer: coarse)').matches) return;
+    var BTN = '#ULB-CLOSE,#SFS-CLOSE,[data-lb-close],.smr-lb-close,#ZHLB-CLOSE,#akLbClose,#RJLB-CLOSE,#lbClose,#pmClose,#dClose,#ww1MapLbClose,.ww1-prof-close,.w18-dv-x,#MFS-CLOSE,#TPFSC,#prX,.dxr-close';
+    var armed = false, touched = false, wait = null;
+    function seen(e) {
+        var r = e.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
+        for (; e && e.nodeType === 1; e = e.parentElement) {
+            var s = getComputedStyle(e);
+            if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) return false;
+        }
+        return true;
+    }
+    // повертає дію, що закриває верхнє відкрите вікно, або null
+    function top() {
+        var d = document.querySelector('dialog[open]'); if (d) return function () { d.close(); };
+        var s = document.querySelector('.dxk.on'); if (s) return function () { s.click(); };
+        var t = document.getElementById('mobileToggle');
+        if (t && document.body.classList.contains('menu-open')) return function () { t.click(); };
+        var b = [].filter.call(document.querySelectorAll(BTN), seen).pop(); if (b) return function () { b.click(); };
+        if (document.querySelector('[data-pop]:not([hidden])')) return function () { document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); };
+        var f = document.getElementById('ak-fs');
+        if (f && document.documentElement.classList.contains('ak-lock')) return function () { f.click(); };
+        return null;
+    }
+    function check() {
+        wait = null;
+        if (armed || !touched || !top()) return;
+        try {
+            history.scrollRestoration = 'manual';
+            history.replaceState({ dxBase: 1 }, '');
+            history.pushState({ dxOv: 1 }, '');
+            armed = true;
+        } catch (e) {}
+    }
+    function later() { if (!wait) wait = setTimeout(check, 420); }
+    addEventListener('pointerdown', function () { touched = true; }, true);
+    addEventListener('click', later, true);
+    addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; });
+    addEventListener('popstate', function (e) {
+        var st = e.state || {};
+        if (!armed) { if (st.dxOv) armed = true; return; }
+        armed = false;
+        if (!st.dxBase) return; // перехід за якорем на тій самій сторінці
+        history.scrollRestoration = 'auto';
+        var close = top();
+        if (close) { close(); later(); } else history.back();
+    });
+    function watch() {
+        new MutationObserver(later).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+    }
+    if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
 })();

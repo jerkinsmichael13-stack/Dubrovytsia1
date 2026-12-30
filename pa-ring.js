@@ -135,7 +135,7 @@
   function init() {
     T = window.THREE;
     renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(small.matches ? 1.5 : 2, window.devicePixelRatio || 1));
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.shadowMap.enabled = !small.matches; renderer.shadowMap.type = T.PCFSoftShadowMap;
     host.appendChild(renderer.domElement);
@@ -331,6 +331,7 @@
 
   function tick(t) {
     requestAnimationFrame(tick);
+    if (small.matches && lastT && t - lastT < 30) return;   /* на телефоні досить 30 кадрів */
     var dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
     if (!built || !visible || document.hidden) return;
     var step = Math.PI * 2 / N;
@@ -442,9 +443,14 @@
     target = theta + d; vel = 0; idleUntil = performance.now() + 7000;
   }
 
+  function later(fn) {
+    if (!small.matches) return fn();
+    var go = function () { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 600); };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  }
   window.paRingBuild = function (all) { if (T) build(all); };
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '200px' });
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); later(start); } }, { rootMargin: '200px' });
     io.observe(host);
   } else start();
 })();

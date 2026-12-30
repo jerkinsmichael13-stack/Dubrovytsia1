@@ -105,7 +105,7 @@
   function init() {
     T = window.THREE;
     renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(small.matches ? 1.5 : 2, window.devicePixelRatio || 1));
     renderer.setClearColor(0x120c07, 1);
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
@@ -189,6 +189,7 @@
 
   function tick(t) {
     requestAnimationFrame(tick);
+    if (small.matches && lastT && t - lastT < 30) return;   /* на телефоні досить 30 кадрів */
     var dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
     if (!visible || document.hidden) return;
     var s = t / 1000;
@@ -252,7 +253,12 @@
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 100); });
   }
 
+  function later(fn) {
+    if (!small.matches) return fn();
+    var go = function () { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 600); };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  }
   window.psDesk = function (list) { LIST = list; if (T) build(); };
-  if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '200px' }); io.observe(host); }
+  if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); later(start); } }, { rootMargin: '200px' }); io.observe(host); }
   else start();
 })();

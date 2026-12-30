@@ -11,7 +11,7 @@ import slovnyk
 import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl, khronika_tekst as kh
 from piiary_storinka import PI
 
-VER = '7'
+VER = '8'
 T0 = 0      # номер першого терміна в довідці документа: перед ним люди й місця
 esc = lambda s: H.escape(str(s), quote=True)
 plain = par.plain
@@ -382,7 +382,7 @@ def doc(d, k, C):
 <script type="application/json" id="ak-d">%s</script>
 </main>
 %s
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script src="akt.js?v=%s"></script>
 </body>
 </html>
