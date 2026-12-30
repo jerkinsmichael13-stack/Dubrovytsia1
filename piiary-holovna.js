@@ -7,7 +7,7 @@
   function rozmir() {
     W = h.clientWidth; H = h.clientHeight; var ri = i.getBoundingClientRect(), rh = h.getBoundingClientRect(); sx = ri.left - rh.left + ri.width * (W < 760 ? .56 : .5); sy = ri.height * .3;          // спокійне місце: головний вівтар
     if (!ruh) { x = tx = sx; y = ty = sy } 
-    w = d.width = Math.ceil(W / 5); v = d.height = Math.ceil(H / 5); q = d.getContext && d.getContext('2d'); if (q) { d.style.background = 'none'; svitlo(tykho ? 1 : t0 ? 2 : .03) }
+    w = d.width = Math.ceil(W / 5); v = d.height = Math.ceil(H / 5); q = d.getContext && d.getContext('2d'); if (q) { d.style.background = 'none'; svitlo(tykho || t0 ? 1 : .4) }
     if (tykho || !c.getContext) return;
     var k = Math.min(devicePixelRatio || 1, 1.5); c.width = W * k; c.height = H * k; g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
     P = []; for (var n = Math.min(90, W / 14 | 0); n--;) P.push([Math.random() * W, Math.random() * H, .5 + Math.random() * 1.6, (Math.random() - .5) * .16, -.05 - Math.random() * .16, Math.random() * 6.3]);
@@ -21,7 +21,7 @@
   function kadr(t) {
     if (!vydno) return;
     if (!ruh) { tx = sx + Math.sin(t / 5200) * W * .06; ty = sy + Math.cos(t / 6700) * H * .06 }
-    x += (tx - x) * .06; y += (ty - y) * .06; t0 = t0 || t; var z0 = Math.min(1, (t - t0) / 2400); svitlo(.03 + .97 * (1 - Math.pow(1 - z0, 3)));
+    x += (tx - x) * .06; y += (ty - y) * .06; t0 = t0 || t; var z0 = Math.min(1, (t - t0) / 2400); svitlo(.4 + .6 * (1 - Math.pow(1 - z0, 3)));
     if (g) {
       g.clearRect(0, 0, W, H); var R = Math.max(W, H) * .36;
       for (var n = 0; n < P.length; n++) {
