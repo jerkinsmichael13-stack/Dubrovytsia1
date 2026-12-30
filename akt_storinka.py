@@ -11,7 +11,7 @@ import slovnyk
 import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl, khronika_tekst as kh
 from piiary_storinka import PI
 
-VER = '5'
+VER = '6'
 T0 = 0      # номер першого терміна в довідці документа: перед ним люди й місця
 esc = lambda s: H.escape(str(s), quote=True)
 plain = par.plain
@@ -299,8 +299,9 @@ def doc(d, k, C):
     jump.append(('#pro-dokument', 'Про документ'))
     pi = i in PI
     head = '''<header class="ak-head"><nav class="ak-cr" aria-label="Навігаційний ланцюжок">''' + ('<a href="piiary.html">Піари в Дубровиці</a><span>/</span><a href="piiary-dokumenty.html">Документи</a>' if pi else '<a href="vlasnyky.html">Князі й власники</a><span>/</span><a href="vlasnyky-dokumenty.html">Документи</a>') + '''</nav>
-<div class="ak-y" aria-hidden="true">%s</div><div class="ak-hh"><h1>%s</h1><p class="ak-k">%s. %s</p><p class="ak-sum">%s</p><p class="ak-shf">%s</p><p class="ak-jump">%s</p><p class="ak-pid">Виділені слова можна натиснути: поруч з’явиться пояснення.</p></div></header>''' % (
-        esc(big), esc(d['title']), esc(date(d)), esc(kick), summ, shf, ''.join('<a href="%s">%s</a>' % x for x in jump))
+<div class="ak-y" aria-hidden="true">%s</div><div class="ak-hh"><h1>%s</h1><p class="ak-k">%s. %s</p><p class="ak-sum">%s</p><p class="ak-shf">%s</p><p class="ak-jump">%s</p>%s<p class="ak-pid">Виділені слова можна натиснути: поруч з’явиться пояснення.</p></div></header>''' % (
+        esc(big), esc(d['title']), esc(date(d)), esc(kick), summ, shf, ''.join('<a href="%s">%s</a>' % x for x in jump),
+        '<nav class="ak-hot" aria-label="Найцікавіше"><h2>Найцікавіше</h2>%s</nav>' % ''.join('<a href="#%s"><b>%s</b><span>%s</span></a>' % (a, b, esc(c)) for a, b, c in d['hot']) if d.get('hot') else '')
     # ── панель ──
     modes = ([('scan', 'Скан<i> і текст</i>')] if S else []) + [('uk', 'Переклад'), ('or', 'Оригінал'), ('par', 'Паралельно')]
     bar = '''<div class="ak-bar" id="ak-bar"><div class="ak-modes" role="group" aria-label="Що показувати">%s</div><p class="ak-bt" aria-hidden="true">%s</p><div class="ak-bb">%s<button type="button" id="ak-fb" aria-label="Шукати в документі" title="Шукати в документі" aria-expanded="false">%s</button><button type="button" id="ak-ab" aria-label="Вигляд тексту" title="Вигляд тексту" aria-expanded="false">Аа</button><button type="button" id="ak-eb" aria-label="Поділитися, цитата, друк" title="Поділитися, друк" aria-expanded="false">%s</button></div>

@@ -208,7 +208,8 @@
     sp.addEventListener('dblclick', function () { setL(50, true); });
     sp.addEventListener('keydown', function (e) { var d = { ArrowLeft: -2, ArrowRight: 2 }[e.key]; if (d) setL(L + d, true); else if (e.key === 'Home') setL(28, true); else if (e.key === 'End') setL(72, true); else return; e.preventDefault(); });
     /* мініатюра поточного скана, поки читають текст на телефоні */
-    var chip = el('button', 'ak-chip'); chip.type = 'button'; chip.setAttribute('aria-label', 'Відкрити скан'); M.appendChild(chip);
+    var chip = el('button', 'ak-chip'); chip.type = 'button'; chip.setAttribute('aria-label', 'Відкрити скан');
+    var bb = $('bar').querySelector('.ak-bb'); bb.insertBefore(chip, bb.firstChild);
     function chipUp() { if (!chip) return; chip.textContent = ''; if (S[cur].t) { var i = el('img'); i.alt = ''; i.src = S[cur].t; chip.appendChild(i); } else chip.textContent = 'Скан'; }
     chip.onclick = function () { full(true); };
     var marks = $$('button.ak-pg');
