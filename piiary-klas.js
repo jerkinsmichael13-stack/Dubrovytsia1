@@ -53,13 +53,13 @@
     }
 
     /* класна кімната */
-    var TK = ['#6b5a48', '#4e5b57', '#7a6a4c', '#5a4a4d', '#6a6f5a', '#4a5468', '#7b5a43'], VO = ['#3a2a1e', '#5b3f27', '#8a6a3f', '#2a211b', '#6e4c2c', '#a8875a'];
+    var TK = ['#8a5a3a', '#4f6d66', '#8d7440', '#7a4a52', '#5f7050', '#49608a', '#96613f'];
     function postat(a, n, ty) {
         var b = el('button', 'u-po' + (ty ? ' ty' : '')); b.type = 'button';
         b.style.setProperty('--m', (.66 + (Math.min(a.v, 23) - 6) / 17 * .4).toFixed(3));
         b.setAttribute('aria-label', a.i + ', ' + lit(a.v)); b.title = a.i + ', ' + lit(a.v);
-        var c = ty ? 'var(--u-ty)' : TK[(n * 5 + a.v) % TK.length], v = VO[(n * 3 + a.v * 2) % VO.length];
-        b.innerHTML = '<svg viewBox="0 0 40 58" aria-hidden="true"><path d="M3 58V42q0-10 11-12h12q11 2 11 12v16z" fill="' + c + '"/><path d="M14 30q6 5 12 0l1-4H13z" fill="var(--u-sh)"/><circle cx="20" cy="17" r="10.5" fill="var(--u-sh)"/><path d="M8.6 19Q7 5 20 5t11.4 14q-1 9-5 10H13.6q-4-1-5-10z" fill="' + v + '"/></svg>';
+        b.style.setProperty('--po', ty ? 'var(--u-ty)' : TK[(n * 5 + a.v) % TK.length]);
+        b.innerHTML = '<svg viewBox="0 0 40 58" aria-hidden="true"><use href="#kh' + (n * 5 + a.v * 3 + (n >> 2)) % 8 + '"/></svg>';
         b.onclick = function () { vybraty(ty ? 'ty' : a); };
         b._a = ty ? 'ty' : a; return b;
     }
@@ -67,7 +67,7 @@
         var K = $('uK'), kl = J.k[st.r][st.gl], T = U().filter(function (a) { return a.k === st.gl; }), L = [], n = 0;
         T.forEach(function (a) { L.push([a, 0]); if (a === st.sus && st.gl === st.k) L.push([{ i: im(), v: st.v }, 1]); });
         K.className = 'u-ki'; K.replaceChildren();
-        var kf = el('div', 'u-kf'); kf.innerHTML = '<svg viewBox="0 0 120 92" aria-hidden="true"><path d="M44 92V52q0-12 16-14 16 2 16 14v40z" fill="#1d1a18"/><path d="M56 38h8v7h-8z" fill="#f2ece0"/><circle cx="60" cy="25" r="11.5" fill="var(--u-sh)"/><path d="M48.500 24q-1-13 11.5-13t11.5 13q-3-7-11.5-7t-11.5 7z" fill="#57493c"/><path d="M26 60h68l-6 32H32z" fill="var(--u-de)"/><path d="M22 55h76v7H22z" fill="var(--u-de2)"/><path d="M50 55l4-6h12l4 6z" fill="#f2ece0"/></svg>';
+        var kf = el('div', 'u-kf'); kf.innerHTML = '<svg viewBox="0 0 120 112" aria-hidden="true"><use href="#kuch"/></svg>';
         kf.appendChild(el('span', '', kl.d)); K.appendChild(kf);
         var R = [[], [], [], [], [], []]; L.forEach(function (q, x) { R[Math.floor(x * 6 / L.length)].push(q); });
         var g = el('div', 'u-la');
@@ -127,16 +127,29 @@
             J.h.filter(function (h) { return h.v === v; }).forEach(function (h) {
                 var n = T.filter(function (a) { return a.h === h.k; }).length + (moia && h.k === st.hata ? 1 : 0), b = el('button', 'u-ht' + (h.k === st.hata && moia ? ' moia' : '') + (v === 'm' ? ' mur' : '')); b.type = 'button'; b.dataset.k = h.k;
                 b.setAttribute('aria-label', h.t + ', хлопців: ' + n); b.setAttribute('aria-pressed', false);
-                b.innerHTML = budynok(n, v === 'm'); b.appendChild(el('span', '', h.t)); b.onclick = function () { khata(h.k); }; r.appendChild(b);
+                b.innerHTML = budynok(n, v === 'm', 7 + h.t.length * 131 + n * 17); b.appendChild(el('span', '', h.t)); b.onclick = function () { khata(h.k); }; r.appendChild(b);
             });
             H.appendChild(g);
         });
         khata(st.hata);
     }
-    function budynok(n, mur) {
-        var rd = mur && n > 6 ? 2 : 1, c = Math.ceil(n / rd), w = Math.max(76, c * 17 + 22), h = rd * 26 + 20, dh = mur ? 24 : 38, o = '', x0 = (w - c * 17) / 2;
-        for (var i = 0; i < n; i++) o += '<rect class="vk" x="' + (x0 + i % c * 17 + 4) + '" y="' + (dh + 12 + Math.floor(i / c) * 26) + '" width="9" height="13"/>';
-        return '<svg viewBox="0 0 ' + w + ' ' + (dh + h) + '" style="width:' + w * 1.15 + 'px" aria-hidden="true"><path class="st" d="M7 ' + dh + 'H' + (w - 7) + 'V' + (dh + h) + 'H7z"/>' + (mur ? '' : '<path class="br" d="M7 ' + (dh + 9) + 'H' + (w - 7) + 'M7 ' + (dh + 29) + 'H' + (w - 7) + 'M7 ' + (dh + 37) + 'H' + (w - 7) + '"/>') + '<path class="da" d="M0 ' + (dh + 2) + 'L' + (mur ? 12 : 20) + ' 4H' + (w - (mur ? 12 : 20)) + 'L' + w + ' ' + (dh + 2) + 'z"/>' + o + '</svg>';
+    /* хата штрихом: зерно випадку стале, щоб рисунок не мінявся */
+    function budynok(n, mur, zr) {
+        var rd = mur && n > 6 ? 2 : 1, c = Math.ceil(n / rd), w = Math.max(84, c * 17 + 30), h = rd * 26 + 20, dh = mur ? 30 : 44, x0 = (w - c * 17) / 2, H = dh + h, o = '', f = '', z = zr || 7, k = mur ? 11 : 15;
+        function R(a, b) { z = (z * 16807) % 2147483647; return a + (b - a) * z / 2147483647; }
+        function t(v) { return v.toFixed(1); }
+        function L(a, b, q, d, s) { var m = (a + q) / 2, u = (b + d) / 2, l = Math.hypot(q - a, d - b) || 1, nx = -(d - b) / l, ny = (q - a) / l, v = R(-.5, .5); o += 'M' + t(a) + ' ' + t(b) + 'Q' + t(m + nx * (v + s)) + ' ' + t(u + ny * (v + s)) + ' ' + t(q) + ' ' + t(d) + 'Q' + t(m + nx * (v - s)) + ' ' + t(u + ny * (v - s)) + ' ' + t(a) + ' ' + t(b) + 'Z'; }
+        var i, y, x, e, dk = function (p) { return k * (1 - p); };
+        f += '<path class="st" d="M7 ' + dh + 'H' + (w - 7) + 'V' + H + 'H7z"/>';
+        if (mur) { for (i = 0; i < w / 5; i++) { x = R(9, w - 24); y = R(dh + 6, H - 3); L(x, y, x + R(5, 16), y, .5); } L(5, dh + 2.5, w - 5, dh + 2.5, .8); L(5, dh + 5, w - 5, dh + 5, .5); if (rd > 1) L(7, dh + 33, w - 7, dh + 33, .7); }
+        else for (y = dh + 5; y < H; y += 6) { x = 5; while (x < w - 6) { e = Math.min(w - 5, x + R(22, 60)); L(x, y + R(-.3, .3), e, y + R(-.3, .3), .8); x = e + R(0, 3); } for (i = 0; i < 2; i++) f += '<circle class="ko" cx="' + (i ? w - 5.5 : 5.5) + '" cy="' + (y - 3) + '" r="2.7"/>'; }
+        L(7, dh, 7, H, .9); L(w - 7, dh, w - 7, H, 1.3); L(3, H, w - 2, H, 1.3); for (i = 0; i < 6; i++) { x = R(0, w - 20); L(x, H + R(1.5, 4), x + R(10, 26), H + R(1.5, 4), .5); }
+        f += '<path class="da" d="M0 ' + (dh + 3) + 'L' + k + ' 6H' + (w - k) + 'L' + w + ' ' + (dh + 3) + 'z"/>';
+        if (mur) for (y = 10; y < dh + 2; y += 4) { e = dk((y - 6) / (dh - 3)); L(e, y, w - e, y, .55); for (x = e + R(2, 7); x < w - e - 2; x += R(5, 10)) L(x, y - 4, x, y, .45); }
+        else { for (i = 0; i < w * 2.6; i++) { var p = R(-.06, .84), q = Math.min(1.04, p + R(.14, .26)); p = Math.max(0, p); var s = R(-1, 1); L(w / 2 + s * (w / 2 - dk(p)), 6 + p * (dh - 3), w / 2 + s * (w / 2 - dk(q)), 6 + q * (dh - 3), .3 + .4 * (s > 0) + .3 * p); } for (x = 1; x < w; x += 2.6) L(x, dh + 1, x + R(-.6, .6), dh + R(4, 7), .6); for (x = k + 5; x < w - k - 3; x += 9) { L(x - 3, 8.500, x + 3, 1.500, .7); L(x + 3, 8.500, x - 3, 1.500, .7); } }
+        L(0, dh + 3, k, 6, .9); L(w, dh + 3, w - k, 6, 1.2); L(k - 1, 6, w - k + 1, 6, 1.2); L(0, dh + 3, w, dh + 3, 1.1);
+        for (i = 0; i < n; i++) { x = x0 + i % c * 17 + 3.5; y = dh + 12 + Math.floor(i / c) * 26; f += '<rect class="vk" x="' + x + '" y="' + y + '" width="10" height="13"/>'; L(x - 1, y, x + 11, y, .7); L(x - 1.5, y + 13.500, x + 11.5, y + 13.500, .9); L(x, y, x, y + 13, .6); L(x + 10, y, x + 10, y + 13, .7); L(x + 5, y, x + 5, y + 13, .45); L(x, y + 5.500, x + 10, y + 5.500, .4); }
+        return '<svg viewBox="0 0 ' + w + ' ' + (H + 5) + '" style="width:' + w * 1.15 + 'px" aria-hidden="true">' + f + '<path class="gi" d="' + o + '"/></svg>';
     }
     function khata(k) {
         var h = hata(k), D = $('uHd'), T = J.u['1798'].filter(function (a) { return a.h === k; }), o = el('ol');
@@ -149,14 +162,15 @@
     /* день */
     var hra = 0;
     function hhmm(h) { var m = Math.round(h * 60); return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
-    var CHOV = ''; for (var c = 0; c < 26; c++) CHOV += '<g transform="translate(' + (10 + (c * 137.5 + c * c * 11) % 382).toFixed(0) + ' ' + (177 + c * 1.72).toFixed(0) + ') scale(' + (.45 + c / 34).toFixed(2) + ')"><path d="M-9 0h18l-4 4H-5z" fill="#0c1216"/><circle cx="7" cy="-3" r="7" fill="#ffb84a" opacity=".22"/><circle cx="7" cy="-3" r="2" fill="#ffd98a"/></g>';
-    $('uW').innerHTML = '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect id="wN" width="400" height="172"/><circle id="wS" r="15" fill="#fff0b8"/><path d="M0 172v-13q40-9 85-5t95-3 96 4 124-6v23z" id="wB"/><rect id="wR" y="171" width="400" height="80"/><g id="wC">' + CHOV + '</g><path d="M0 231q90-9 190-2t210-5v76H0z" id="wL"/><g fill="none" id="wO" stroke-width="2"><path d="M22 246l3-34M30 246l0-40M38 246l-5-30M352 244l2-36M361 244l-2-30M369 244l5-38"/></g></svg><i class="ra"></i><i class="sv"></i>';
+    var CHOV = ''; for (var c = 0; c < 26; c++) CHOV += '<g transform="translate(' + (10 + (c * 137.5 + c * c * 11) % 382).toFixed(0) + ' ' + (177 + c * 1.72).toFixed(0) + ') scale(' + (.45 + c / 34).toFixed(2) + ')"><path d="M-11 -1.500Q-6 1 0 1T12 -2.500Q9 4 5 5H-5Q-9 4-11-1.500Z" fill="#0c1216"/><path d="M-3 1V-5q0-2.500 1.500-2.500T0-5V1Z" fill="#0c1216"/><circle cx="7" cy="-3" r="7" fill="#ffb84a" opacity=".22"/><circle cx="7" cy="-3" r="2" fill="#ffd98a"/></g>';
+    var PRO = ''; for (var c = 0; c < 24; c++) { var a0 = c * Math.PI / 12, r0 = c % 2 ? 24 : 31, C0 = Math.cos(a0), S0 = Math.sin(a0); PRO += 'M' + (17 * C0 - .8 * S0).toFixed(1) + ' ' + (17 * S0 + .8 * C0).toFixed(1) + 'L' + (r0 * C0).toFixed(1) + ' ' + (r0 * S0).toFixed(1) + 'L' + (17 * C0 + .8 * S0).toFixed(1) + ' ' + (17 * S0 - .8 * C0).toFixed(1) + 'Z'; }
+    $('uW').innerHTML = '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect id="wN" width="400" height="172"/><g id="wS"><path d="' + PRO + '" fill="#2a2018" opacity=".75"/><circle r="14" fill="#f7e2a0" stroke="#2a2018" stroke-width="1.3"/></g><path d="M0 172v-13q40-9 85-5t95-3 96 4 124-6v23z" id="wB"/><rect id="wR" y="171" width="400" height="80"/><g id="wC">' + CHOV + '</g><path d="M0 231q90-9 190-2t210-5v76H0z" id="wL"/><image href="vlasnyky-scans/hr-vikno.webp" width="400" height="300"/></svg><i class="ra"></i><i class="sv"></i>';
     function mix(a, b, t) { return 'rgb(' + a.map(function (q, i) { return Math.round(q + (b[i] - q) * t); }).join(',') + ')'; }
     function nebo(h) {
         var s = Math.max(0, Math.min(1, h < 12 ? (h - 5.8) / 1.7 : (19.6 - h) / 1.9)), z = Math.max(0, 1 - Math.abs(s - .5) * 2);
-        $('wN').style.fill = mix([20, 29, 44], z > 0 && s < .5 ? [170, 120, 100] : [178, 205, 210], s < .5 ? s * 1.6 : s);
-        $('wB').style.fill = mix([15, 21, 25], [98, 118, 88], s); $('wR').style.fill = mix([27, 38, 54], [140, 172, 178], s); $('wL').style.fill = mix([10, 15, 14], [86, 104, 66], s); $('wO').style.stroke = mix([8, 12, 11], [70, 86, 52], s);
-        var t = (h - 6) / 13; $('wS').setAttribute('cx', 30 + 340 * t); $('wS').setAttribute('cy', 172 - Math.sin(Math.PI * Math.max(0, Math.min(1, t))) * 130 + (t < 0 || t > 1 ? 40 : 0)); $('wS').style.opacity = t < 0 || t > 1 ? 0 : 1;
+        $('wN').style.fill = mix([20, 29, 44], z > 0 && s < .5 ? [170, 120, 100] : [205, 214, 200], s < .5 ? s * 1.6 : s);
+        $('wB').style.fill = mix([15, 21, 25], [172, 180, 144], s); $('wR').style.fill = mix([27, 38, 54], [168, 194, 190], s); $('wL').style.fill = mix([10, 15, 14], [190, 188, 142], s);
+        var t = (h - 6) / 13; $('wS').setAttribute('transform', 'translate(' + (30 + 340 * t).toFixed(1) + ' ' + (172 - Math.sin(Math.PI * Math.max(0, Math.min(1, t))) * 130 + (t < 0 || t > 1 ? 40 : 0)).toFixed(1) + ')'); $('wS').style.opacity = t < 0 || t > 1 ? 0 : 1;
         $('wC').style.opacity = h > 18.5 ? Math.min(1, (h - 18.5) / 1.5) : 0; $('uW').classList.toggle('nich', s < .45);
     }
     function den(h) {
@@ -207,8 +221,8 @@
         }
         st.oc.y = I.b >= 4 ? 'добре' : I.b === 3 ? 'посередньо' : 'слабо'; arkush();
         var z = I.b === 5 ? 1 : I.b >= 3 ? 0 : 2, N = J.na[z], s = el('div', 'nag');
-        if (z === 1) s.innerHTML = '<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M58 34 30 78l14 3 6 13 20-44zM62 34l28 44-14 3-6 13-20-44z" fill="#6f9fbe"/><path d="M60 34Q30 4 14 22t46 14Q90 4 106 22T60 36z" fill="#8bb8d3"/><circle cx="60" cy="36" r="8" fill="#5b8bab"/><circle cx="60" cy="96" r="27" fill="#c9ccc8"/><circle cx="60" cy="96" r="22" fill="none" stroke="#8f9592" stroke-width="2"/></svg>';
-        if (z === 0) s.innerHTML = '<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M60 40q3-20 15-27" fill="none" stroke="#5a4326" stroke-width="5" stroke-linecap="round"/><path d="M66 27q17-15 34-5-15 15-34 5z" fill="#6f8a45"/><path d="M60 36c15 0 16 14 20 27 4 12 16 18 16 34 0 17-16 27-36 27s-36-10-36-27c0-16 12-22 16-34 4-13 5-27 20-27z" fill="#d6b344"/><path d="M80 63c4 12 16 18 16 34 0 17-16 27-36 27 26-10 24-34 20-61z" fill="#b98a35"/></svg>';
+        if (z === 1) s.innerHTML = '<svg viewBox="0 0 120 130" aria-hidden="true"><use href="#kmed"/></svg>';
+        if (z === 0) s.innerHTML = '<svg viewBox="0 0 120 130" aria-hidden="true"><use href="#khru"/></svg>';
         var q2 = el('blockquote', '', N[0]), a = el('a', '', 'Лукаш Голембйовський'), b2 = el('button', 'go', 'Скласти ще раз'); a.href = N[1]; b2.type = 'button'; b2.onclick = function () { st.is = { n: 0, b: 0 }; ispyt(); };
         D.append(el('h3', '', ['Груша від візитатора', 'Медаль на блакитній стрічці', 'Навколішки'][z]), s, el('p', '', 'Правильних відповідей: ' + I.b + '. У списку тепер стоїть «' + st.oc.y + '».'), q2, a, b2);
     }

@@ -1,6 +1,7 @@
 """Сторінка «Якби ти тут учився» (piiary-klas.html): відвідувач записується до школи 1798 або 1807 року.
 Імена, вік, класи, оцінки й помешкання беруться з двох списків, голоси — зі спогадів."""
 import json, re
+import hraviury_klas as HK
 import piiary_storinka as S
 
 S98, S07, HOL, ROZ, V98, SHCH, LEZH, MED, LU2, POKH = ('1798-reiestr-uchniv', '1807-shkola-74-uchni', '1783-holembiovskyi-u-shkoli-piiariv', '1800-rozklad-konviktu', '1798-vizytatsiia-shkoly',
@@ -106,6 +107,11 @@ DALI = [
 ]
 
 
+def symvoly():
+    y = lambda i, vb, b: '<symbol id="%s" viewBox="%s">%s</symbol>' % (i, vb, b)
+    return '<svg width="0" height="0" style="position:absolute" aria-hidden="true">%s</svg>' % (''.join(y('kh%d' % v, '0 0 40 58', HK.khlopets(v)) for v in range(8)) + y('kuch', '0 0 120 112', HK.uchytel()) + y('kmed', '0 0 120 130', HK.medal()) + y('khru', '0 0 120 130', HK.hrusha()))
+
+
 def dani():
     """Обидва списки для скрипта: стислі записи."""
     B = S.B; par = S.par; o = {'1798': [], '1807': []}
@@ -205,5 +211,5 @@ def klas():
     S.RZ.stor('piiary-klas.html', 'Якби ти тут&nbsp;учився', 'Запишися до дубровицької школи 1798 або 1807 року. Однокласники, оцінки й хати, де наймали кімнати, справжні. Вигаданий тільки ти.', body,
               'Якби ти тут учився: школа піарів у Дубровиці', 'Обери вік і рік, сядь за парту дубровицької школи піарів: справжні однокласники зі списків 1798 і 1807 років, їхні оцінки й хати, розклад дня та спогади учнів.')
     t = open('piiary-klas.html', encoding='utf-8').read()
-    t = t.replace('</head>', '    <link rel="stylesheet" href="piiary-klas.css?v=1">\n</head>', 1).replace('</body>', '<script src="piiary-klas.js?v=1"></script>\n</body>')
+    t = t.replace('</head>', '    <link rel="stylesheet" href="piiary-klas.css?v=2">\n</head>', 1).replace('<main ', symvoly() + '\n<main ', 1).replace('</body>', '<script src="piiary-klas.js?v=2"></script>\n</body>')
     open('piiary-klas.html', 'w', encoding='utf-8').write(t)

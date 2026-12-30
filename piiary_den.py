@@ -1,5 +1,6 @@
 """Сторінка «Один день у монастирі» (piiary-den.html). Години з опису візитації 1805 року, решта з указаних документів."""
 import math, re
+import hraviury_klas as HK
 import piiary_storinka as S
 
 BR, KM, LU, RE, FIL, HOL, MUZ, BIB, MES, V98, R98, D07, DOP, KOS, ROZ, GOS = (
@@ -12,12 +13,10 @@ PO, KI = 5, 21      # перша й остання година на аркуш�
 def dzy(h=None, m=0, cls=''):
     """Циферблат. Без години стрілок немає: у паперах час не записано."""
     R = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
-    t = ''.join('<text x="%.1f" y="%.1f">%s</text>' % (100 + 74 * math.sin(math.radians(i * 30)), 100 - 74 * math.cos(math.radians(i * 30)), r) for i, r in enumerate(R))
-    r = ''.join('<path d="M100 8v%d" transform="rotate(%d 100 100)"/>' % (8 if i % 5 == 0 else 4, i * 6) for i in range(60))
+    t = ''.join('<text x="%.1f" y="%.1f">%s</text>' % (100 + 72.5 * math.sin(math.radians(i * 30)), 100 - 72.5 * math.cos(math.radians(i * 30)), r) for i, r in enumerate(R))
     s = ''
-    if h is not None:
-        s = '<path class="hh" d="M100 112V64" transform="rotate(%.1f 100 100)"/><path class="mm" d="M100 116V44" transform="rotate(%d 100 100)"/><circle cx="100" cy="100" r="5"/>' % ((h % 12) * 30 + m / 2, m * 6)
-    return '<svg class="d-dz %s" viewBox="0 0 200 200" aria-hidden="true"><circle class="o" cx="100" cy="100" r="96"/><g class="r">%s</g><g class="t">%s</g>%s</svg>' % (cls, r, t, s)
+    if h is not None: s = '<path class="hh" d="%s" transform="rotate(%.1f 100 100)"/><path class="mm" d="%s" transform="rotate(%d 100 100)"/><circle class="os" cx="100" cy="100" r="3"/>' % (HK.STR[0], (h % 12) * 30 + m / 2, HK.STR[1], m * 6)
+    return '<svg class="d-dz %s" viewBox="0 0 200 200" aria-hidden="true"><use href="#dz"/><g class="t">%s</g>%s</svg>' % (cls, t, s)
 
 
 def cyt(i, q, h):
@@ -143,5 +142,5 @@ def den():
     body = arkush() + ''.join(sek) + nd + hroshi() + liudy_dnia() + src + '<nav class="p-dal p-w" aria-label="Далі"><a href="piiary-liudy.html"><span>Далі</span><b>Люди</b></a></nav>'
     S.R.page('piiary-den.html', 'Один день у дубровицькому монастирі піарів, 1805 рік', 'Розпорядок дня дубровицьких піарів 1805 року година за годиною: молитва, меса, уроки, обід, вечеря, слуги, платня й спогади учня.', body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     S.dooform('piiary-den.html')
-    t = open('piiary-den.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-den.css?v=1">\n</head>', 1)
+    t = open('piiary-den.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-den.css?v=2">\n</head>', 1).replace('<main ', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dz" viewBox="0 0 200 200">' + HK.dzygar() + '</symbol></svg>\n<main ', 1)
     open('piiary-den.html', 'w', encoding='utf-8').write(t)

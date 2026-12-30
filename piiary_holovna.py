@@ -26,7 +26,7 @@ def stina(nu_txt):
     kam = re.search(r'<svg.*?</svg>', S.kameni(), re.S).group(0); kam = re.sub(r'<g class="t">.*?</g>', '', kam, flags=re.S).replace(' role="img"', ' aria-hidden="true"')
     kam = re.sub(r' aria-label="[^"]*"', '', kam)
     return '''<section class="h-st" aria-labelledby="h-stina"><h2 class="h-vh" id="h-stina">Розділи</h2><ul>%s</ul></section>''' % ''.join([
-        k('monastyr', 'piiary-monastyr.html', 'Монастир і&nbsp;костел', 'Дерев’яний монастир згорів 1706 року разом із книгами. Мурований костел 1740 року стоїть і досі.', im('kostel-3d-poster.webp', 'k')),
+        k('monastyr', 'piiary-monastyr.html', 'Монастир і&nbsp;костел', 'Дерев’яний монастир згорів 1706 року разом із книгами. Мурований костел 1740 року стоїть і досі.', im('kostel-3d-poster.webp', 'k').replace('.webp', '.webp?v=2')),
         k('shkola', 'piiary-shkola.html', 'Школа', 'Латина, Горацій, алгебра, фізика. Наймолодшому учневі було шість років, найстаршому двадцять три.', im('vlasnyky-scans/pokhvala-1830-1.webp', 'k')),
         k('biblioteka', 'piiary-biblioteka.html', 'Бібліотека', '740 назв. Серед них «Енциклопедія», яку заборонив Рим.', im('piiary-stina-polytsi.webp', 'k')),
         k('kabinet', 'piiary-kabinet.html', 'Фізичний кабінет', 'Півкулі, яких не розірвуть коні, і ще дев’ять дослідів. Усі можна повторити на екрані.', '<div class="k" aria-hidden="true">%s%s</div>' % (im('vlasnyky-scans/fk-pivkuli-l.webp'), im('vlasnyky-scans/fk-pivkuli-p.webp'))),
@@ -34,7 +34,7 @@ def stina(nu_txt):
         k('klas', 'piiary-klas.html', 'Якби ти тут&nbsp;учився', 'Обери свій вік і подивися, хто сидів би поруч, які мав оцінки й де жив.', im('piiary-stina-klas.webp', 'k')),
         k('uchni', 'piiary-uchni.html', 'Учні', '%s за абеткою, від 1699 до 1830 року. Може, тут є й твоє прізвище.' % nu_txt, '<form class="p-os" action="piiary-uchni.html"><label for="pOq">Знайти прізвище</label><div><input id="pOq" name="q" type="search" autocomplete="off" placeholder="Мошинський або Moszyński"><button>Знайти</button></div></form><div class="k">%s</div>' % imena()),
         k('liudy', 'piiary-liudy.html', 'Люди', 'Ректори, ченці, кухарі, садівники, праля й цирульник. Поіменно, з віком і платнею.', '<img class="k" src="https://i.imgur.com/DRaB4CW.jpeg" width="636" height="997" alt="Мацей Купсць, ректор школи: портрет із дубровицького костелу" loading="lazy" decoding="async">'),
-        k('sad', 'piiary-sad.html', 'Сад', 'Три тераси над Горинню й триста фруктових дерев, а згодом і оранжерея з агавами та лимонами.', im('piiary-stina-sad.webp', 'k')),
+        k('sad', 'piiary-sad.html', 'Сад', 'Три тераси над Горинню й триста фруктових дерев, а згодом і оранжерея з агавами та лимонами.', im('vlasnyky-scans/hr-sad.webp', 'k')),
         k('zemli', 'piiary-zemli.html', 'Землі й&nbsp;села', 'Сім каменів позначали землю монастиря в місті. За містом були чотири села.', '<div class="k p-ka-s">%s</div>' % kam),
         k('kinets', 'piiary-kinets.html', 'Закриття', '1831 року в монастирі знайшли рушниці й піки. Далі були суд, вигнання, а для одного ченця Нью-Йорк.', im('vlasnyky-scans/sud1832-1.webp', 'k')),
     ])

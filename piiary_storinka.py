@@ -197,7 +197,7 @@ def rik1690():
 
 
 def tryd():
-    return '<a class="p-td" href="kostel-3d.html">%s<span><b>Обійти костел у&nbsp;3D</b>Модель за давніми фотографіями та обмірним кресленням. Її можна обертати й наближати.<em>Відкрити модель</em></span></a>' % R.img('kostel-3d-poster.webp', 'Тривимірна модель костелу: жовто-білий фасад із двома вежами')
+    return '<a class="p-td" href="kostel-3d.html">%s<span><b>Обійти костел у&nbsp;3D</b>Модель за давніми фотографіями та обмірним кресленням. Її можна обертати й наближати.<em>Відкрити модель</em></span></a>' % R.img('kostel-3d-poster.webp', 'Тривимірна модель костелу: білий фасад із двома вежами').replace('.webp', '.webp?v=2')
 
 
 def shyrma():
@@ -255,10 +255,9 @@ def liudy():
 
 
 def kameni():
-    pt = 'M' + 'L'.join('%d %d' % (x, y) for _, x, y, _ in KAMENI) + 'Z'
-    svg = '''<svg viewBox="0 0 620 400" role="img" aria-label="Схема: сім каменів довкола монастиря, від ринку до старої Горині"><path class="r" d="M322 400C330 350 316 320 318 270S300 150 304 92 380 58 452 40"/><path class="r" d="M580 400C560 350 536 330 540 290S566 170 520 110 480 60 452 40 440 10 446 -10"/><path class="v" d="M10 70L78 78 180 78 300 74"/><path class="d" d="M0 352L78 348 196 356 322 330"/><path class="m" d="%s"/><g class="t"><text x="18" y="226">Ринок</text><text x="138" y="60">Вал передмістя</text><text x="150" y="200">Костел,</text><text x="150" y="222">монастир, сад</text><text x="352" y="206">Зарості</text><text x="286" y="394" text-anchor="end">Прерва</text><text x="574" y="224" text-anchor="start" transform="rotate(90 574 224)">Стара Горинь</text></g>%s</svg>''' % (
-        pt, ''.join('<g class="k" data-k="%s"><circle cx="%d" cy="%d" r="17"/><text x="%d" y="%d">%s</text></g>' % (k, x, y, x, y + 7, k) for k, x, y, _ in KAMENI))
-    return '<div class="p-ka" id="pKa"><figure>%s<figcaption>Схема за описом землеміра, без масштабу</figcaption></figure><div><ol>%s</ol><p class="p-kn">У книзі єврейської громади згадано камінь із вирізаними словами й цифрами «17…» у провулку біля лазні. Чи був це один із семи, <a href="inventar-1780.html#kameni">невідомо</a>. Якщо ви бачили в місті такий камінь, <a href="contacts.html">напишіть нам</a>.</p></div></div>' % (
+    svg = '<svg viewBox="0 0 620 400" role="img" aria-label="Схема: сім каменів довкола монастиря, від ринку до старої Горині"><image class="hr" href="vlasnyky-scans/hr-kameni.webp" width="620" height="400"/><g class="t"><text x="12" y="226">Ринок</text><text x="112" y="50">Вал передмістя</text><text x="92" y="200">Монастир</text><text x="98" y="304">Костел</text><text x="232" y="234">Сад</text><text x="362" y="212">Зарості</text><text x="288" y="394" text-anchor="end">Прерва</text><text x="574" y="224" text-anchor="start" transform="rotate(90 574 224)">Стара Горинь</text></g>%s</svg>' % (
+        ''.join('<g class="k" data-k="%s"><circle cx="%d" cy="%d" r="17"/><text x="%d" y="%d">%s</text></g>' % (k, x, y, x, y + 7, k) for k, x, y, _ in KAMENI))
+    return '<div class="p-ka" id="pKa"><figure>%s<figcaption>Сучасна схема за описом землеміра 1790 року, без масштабу. Монастир, костел і сад поставлено так, як на плані 1855 року</figcaption></figure><div><ol>%s</ol><p class="p-kn">У книзі єврейської громади згадано камінь із вирізаними словами й цифрами «17…» у провулку біля лазні. Чи був це один із семи, <a href="inventar-1780.html#kameni">невідомо</a>. Якщо ви бачили в місті такий камінь, <a href="contacts.html">напишіть нам</a>.</p></div></div>' % (
         svg, ''.join('<li data-k="%s"><b>%s</b><span>%s</span></li>' % (k, k, esc(t)) for k, _, _, t in KAMENI))
 
 
@@ -330,7 +329,7 @@ def den(i):
 
 def dooform(f):
     t = open(f, encoding='utf-8').read()
-    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=15">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=6"></script>\n</body>')
+    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=16">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=6"></script>\n</body>')
     open(f, 'w', encoding='utf-8').write(t)
 
 
@@ -354,5 +353,5 @@ def storinka(r, b):
         H.stina(RZ.imen(nu)), teksty(pro[:-1]), RZ.lita(), khronika(), RZ.varto(), DK.korotko(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     dooform('piiary.html')
-    t = open('piiary.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-holovna.css?v=4">\n</head>', 1).replace('</body>', '<script src="piiary-holovna.js?v=4"></script>\n</body>')
+    t = open('piiary.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-holovna.css?v=5">\n</head>', 1).replace('</body>', '<script src="piiary-holovna.js?v=4"></script>\n</body>')
     open('piiary.html', 'w', encoding='utf-8').write(t)

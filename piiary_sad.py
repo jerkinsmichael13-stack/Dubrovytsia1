@@ -50,20 +50,10 @@ DALI = [
 ]
 
 
-def derevo(x, y, r=1.0):
-    return '<g transform="translate(%.0f %.0f) scale(%.2f)"><path class="st" d="M0 0V-26"/><path class="kr" d="M0-68c14 0 24 9 24 22S14-22 0-22-24-33-24-46-14-68 0-68Z"/></g>' % (x, y, r)
-
-
 def rozriz():
-    """Умовний розріз саду від двору до Горині за описом 1802 року."""
-    T = [(330, 150), (560, 215), (790, 280)]
-    d = ''.join(derevo(x, y, r) for x, y, r in [(362, 150, .95), (418, 150, 1.05), (474, 150, .95), (590, 215, 1), (646, 215, .92), (702, 215, 1.05), (812, 280, .9), (1018, 280, .9)])
-    return '''<svg viewBox="0 0 1240 410" role="img" aria-label="Умовний розріз саду: монастирський двір, штахети з брамою, три тераси з деревами, ставки й річка Горинь"><path class="ze" d="M0 150H330 540V215H770V280H848Q858 300 878 300T908 280H936Q946 300 966 300T996 280H1040L1130 366H1240V410H0Z"/>
-<path class="vo" d="M850 285H906Q898 300 878 300T850 285ZM938 285H994Q986 300 966 300T938 285Z"/><path class="vo" d="M1094 332H1240V366H1130Q1108 350 1094 332Z"/>
-<g class="mu"><path d="M40 150V48L110 14 180 48V150Z"/><path class="vi" d="M66 68h16v24h-16zM102 68h16v24h-16zM138 68h16v24h-16zM66 112h16v24h-16zM102 112h16v38h-16zM138 112h16v24h-16z"/></g>
-<g class="mu"><path d="M262 150V96h12v54zM318 150V96h12v54z"/><path class="sh" d="M206 150v-38M216 150v-38M226 150v-38M236 150v-38M246 150v-38M256 150v-38M200 122h62M280 150v-40M289 150v-40M298 150v-40M307 150v-40M274 120h44"/></g>
-%s<path class="pi" d="M540 150v65M770 215v65"/>
-<g class="na"><text x="110" y="182">Монастир</text><text x="296" y="182">Брама</text><text x="418" y="182">Перша тераса</text><text x="646" y="247">Друга</text><text x="830" y="334">Третя, зі ставками</text><text x="1172" y="389">Горинь</text></g></svg>''' % d
+    """Вид саду: hraviura_sad.py друкує vlasnyky-scans/hr-sad.webp."""
+    na = ((112, 112, 'middle', 'Костел', ''), (428, 254, 'start', 'Монастир', 'M423 248L392 262'), (12, 474, 'start', 'Перша тераса', 'M132 458L172 418'), (232, 566, 'end', 'Друга тераса', 'M240 558L322 506'), (470, 690, 'end', 'Третя тераса зі ставками', 'M478 682L640 622'), (930, 814, 'middle', 'Горинь', ''))
+    return '<svg viewBox="0 60 1240 770" role="img" aria-label="Вид монастирського саду з-за Горині: костел із двома вежами, до нього впритул монастир, далі сад на три тераси з двома ставками"><image class="hr" href="vlasnyky-scans/hr-sad.webp" x="0" y="60" width="1240" height="770"/><g class="na">%s</g></svg>' % ''.join(('<path d="%s"/>' % l if l else '') + '<text x="%d" y="%d" text-anchor="%s">%s</text>' % (x, y, a, t) for x, y, a, t, l in na)
 
 
 def kr(n): return '<span class="s-n" aria-hidden="true">%s</span>' % ('<i></i>' * n)
@@ -86,7 +76,7 @@ def sad():
     ro = ''.join('<div>%s</div>' % x for x in st[:3] + [st[3] + st[4]])
     da = ''.join('<li><h3>%s</h3><p>%s</p></li>' % (e(a), e(t)) for a, t in DALI)
     f = lambda n, a, cap, u: S.fig('vlasnyky-scans/' + n, a, cap, u)
-    body = '''<section class="s-r" aria-label="Який був сад"><div class="p-w"><figure>%s<figcaption>Умовний розріз за описом 1802 року, без масштабу. Дерев на ньому вісім, а було двісті. Де саме стояли ставки, альтанка й житло садівника, опис не каже.</figcaption></figure>
+    body = '''<section class="s-r" aria-label="Який був сад"><div class="p-w"><figure>%s<figcaption>Сучасний рисунок. Монастир, костел, межі саду й річку взято з плану 1855 року, тераси, ставки, огорожі та двісті дерев з опису 1802 року. Де саме були ставки й сходи, опис не каже; альтанки й житла садівника тут немає з тієї самої причини.</figcaption></figure>
 <div class="s-o"><div class="p-tx">%s</div>%s</div></div></section>
 <section class="s-ro p-w" id="roky" aria-labelledby="h-roky"><h2 id="h-roky">Рік за&nbsp;роком</h2><ol>%s</ol></section>
 <section class="s-li" id="sadivnyky" aria-labelledby="h-sadivnyky"><div class="p-w"><h2 id="h-sadivnyky">Хто доглядав сад</h2><div class="s-lg"><div class="p-tx">%s</div><ul>%s</ul></div></div></section>

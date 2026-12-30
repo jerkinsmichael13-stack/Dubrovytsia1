@@ -92,7 +92,7 @@ def bibl():
 <p class="b-st" id="bS" role="status"></p></div><div class="b-ki" id="bK"></div><div class="p-w"><p class="b-pr">%s</p></div></section>
 <section class="b-ob" id="dobirky" aria-labelledby="h-dob"><div class="p-w"><h2 id="h-dob">Зняти з полиці</h2><p class="b-l">%s</p></div>%s</section>
 <section class="b-ma" id="mapa" aria-labelledby="h-mapa"><div class="p-w"><h2 id="h-mapa">Звідки приїхали книжки</h2><p class="b-l">Найбільше їх із Варшави й Вільна. Коло тим більше, чим більше назв надруковано в цьому місті. Натисни на місто, і на полицях лишаться тільки його книжки.</p>
-<div class="b-mk"><svg viewBox="140 24 720 640" role="group" aria-label="Мапа міст, де друкували книжки"><path class="su" d="%s"/><g id="bM"></g></svg><ol id="bL"></ol></div></div></section>
+<div class="b-mk"><svg viewBox="140 24 720 640" role="group" aria-label="Мапа міст, де друкували книжки"><defs><path id="bSu" d="%s"/></defs><use href="#bSu" class="h1"/><use href="#bSu" class="h2"/><use href="#bSu" class="h3"/><use href="#bSu" class="h4"/><use href="#bSu" class="h5"/><use href="#bSu" class="h6"/><use href="#bSu" class="su"/><g id="bM"></g></svg><ol id="bL"></ol></div></div></section>
 <section class="b-dl p-w" id="dali" aria-labelledby="h-dali"><h2 id="h-dali">Куди вони поділися</h2><div class="b-dg"><ol>%s</ol>%s</div></section>
 <section class="b-ka p-w" id="kataloh" aria-labelledby="h-kat"><h2 id="h-kat">Каталог</h2><p class="b-l">%s</p><div>%s</div></section>
 <section class="p-w p-dz" aria-labelledby="h-bdz"><h2 id="h-bdz">Джерела</h2><ul>%s</ul></section>
@@ -125,5 +125,5 @@ def bibl():
     S.RZ.stor('piiary-biblioteka.html', 'Бібліотека', 'Сімсот сорок назв за склом п’яти ясенових шаф. Відчини, зніми з полиці й подивися, що читали в Дубровиці 1805 року.', body,
               'Бібліотека дубровицьких піарів: 740 назв на полицях', 'Каталог бібліотеки піарів у Дубровиці 1805 року на полицях: 1316 томів, справжні титульні сторінки, мапа друкарень, «Енциклопедія», Монтеск’є, Мольєр, книжки з Почаєва, Луцька й Чернігова.')
     t = open('piiary-biblioteka.html', encoding='utf-8').read()
-    t = t.replace('</head>', '    <link rel="stylesheet" href="piiary-biblioteka.css?v=1">\n</head>', 1).replace('</body>', '<script src="piiary-biblioteka-dani.js?v=1"></script><script src="piiary-biblioteka.js?v=1"></script>\n</body>')
+    t = t.replace('</head>', '    <link rel="stylesheet" href="piiary-biblioteka.css?v=2">\n</head>', 1).replace('</body>', '<script src="piiary-biblioteka-dani.js?v=1"></script><script src="piiary-biblioteka.js?v=1"></script>\n</body>')
     open('piiary-biblioteka.html', 'w', encoding='utf-8').write(t)

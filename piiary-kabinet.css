@@ -38,25 +38,21 @@
 .f-2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.6rem;align-items:center}
 .f-mi canvas{display:block;width:100%;height:auto}
 .vr .f-op{margin-top:1.7rem;min-height:11em}.vr .f-op p{font:italic 500 1.3rem/1.42 var(--font-display)}.f-op a{display:inline-block;margin-top:.6rem;font-size:.92rem}
-/* схеми */
-.f-sc path,.f-sc circle,.f-sc rect{vector-effect:none}
-.f-sc .kn{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.f-sc .tr{fill:none;stroke:currentColor;stroke-width:9;opacity:.9}.f-sc .tr.si{stroke-width:7}
-.f-sc .vd,.ri2{fill:var(--f-w)}.f-sc .st{fill:none;stroke:var(--f-w);stroke-width:4;stroke-linecap:round;stroke-dasharray:15 5}
-.f-sc .vy{fill:var(--f-v)}[data-d=kelykh] .st{stroke:var(--f-v)}.f-sc .ri{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:4 4}
-.f-sc .nt{fill:none;stroke:currentColor;stroke-width:2}.f-sc .du{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:3 6;opacity:.6}
-.f-sc .ku{fill:#f4ecd3;stroke:currentColor;stroke-width:3}[data-theme="dark"] .f-sc .ku{fill:#8f866a}.hl .ku{fill:#a9714d!important}
-.f-sc .sv{fill:#59666a;stroke:currentColor;stroke-width:2.5}.f-sc .do{fill:#b98f58;stroke:currentColor;stroke-width:2.5}
-.f-sc .na text{font:600 17px var(--font-body);fill:currentColor}.f-sc .na--t text{font-size:15px}
-/* машина */
-.f-sc .sk{fill:rgba(255,255,255,.5);stroke:currentColor;stroke-width:4}[data-theme="dark"] .f-sc .sk{fill:rgba(255,255,255,.12)}.f-sc .po{fill:#7c4a2c;stroke:currentColor;stroke-width:2.5}.f-sc .la{fill:var(--f-m);stroke:currentColor;stroke-width:3}
-.f-sc .is{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:bevel;filter:drop-shadow(0 0 5px #8fd3ff) drop-shadow(0 0 14px #58b6ff)}
-[data-d=elektryka] .f-sc{border-radius:6px;transition:background .5s,color .5s;padding:1rem}
-[data-d=elektryka].no .f-sc,[data-d=elektryka] .f-sc{background:#0f1c1a;color:#d7e4dc}[data-d=elektryka] .sk{fill:rgba(215,228,220,.13)}[data-d=elektryka] .ku{fill:#8f866a}[data-d=elektryka].bl .f-sc{background:#24403f}
+/* гравюри */
+.f-kab{--g-p:var(--f-b);--g-i:var(--f-i)}.f-sc .gp{fill:var(--g-p)}.f-sc .gi{fill:var(--g-i)}
+.f-sc .hv{fill:color-mix(in srgb,var(--f-w) 46%,var(--f-b))}.f-sc .hvl{fill:none;stroke:var(--f-i);stroke-width:1}.f-sc .hw{fill:color-mix(in srgb,var(--f-v) 72%,var(--f-b))}.f-sc .hwl{fill:none;stroke:var(--f-i);stroke-width:.8}
+.f-sc .vd{fill:url(#hrV)}.f-sc .vy{fill:url(#hrW)}.f-sc .pov{fill:color-mix(in srgb,var(--f-l) 60%,var(--f-b))}.f-sc .gv{fill:color-mix(in srgb,var(--f-w) 26%,var(--f-b))}
+.f-sc .st{fill:none;stroke:var(--f-w);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:15 5}[data-d=kelykh] .st{stroke:var(--f-v)}
+.ku-g,.hl .ku-k{display:none}.hl .ku-g{display:inline}
+.f-sc .na text{font:italic 600 21px var(--font-display);fill:currentColor}.f-sc .na--t text{font-size:22px;text-anchor:middle;paint-order:stroke;stroke:var(--f-b);stroke-width:5px;stroke-linejoin:round}
+/* машина стоїть у затемненій залі: світлі лінії на темному */
+.f-sc .sklo{fill:rgba(215,228,220,.1)}.f-sc .is{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:bevel;filter:drop-shadow(0 0 5px #8fd3ff) drop-shadow(0 0 14px #58b6ff)}
+[data-d=elektryka] .f-sc{border-radius:6px;padding:1rem;--g-p:#0f1c1a;--g-i:#d7e4dc;background:#0f1c1a}[data-d=elektryka] .f-sc .gp{transition:fill .1s}[data-d=elektryka].bl .f-sc{--g-p:#24403f;background:#24403f}
 /* чорнило */
-.f-pa svg{touch-action:none;cursor:crosshair}.f-pa .pa{fill:#f6efdb;stroke:var(--f-i);stroke-width:1.5}.f-pa .cho{font:italic 500 118px var(--font-display);fill:#2b1a10}
+.f-pa svg{touch-action:none;cursor:crosshair}.f-pa .pa{fill:#f6efdb}.f-pa .na-p .gi{fill:#1d1712}.f-pa [data-n=pl]{pointer-events:none}.f-pa .cho{font:italic 500 118px var(--font-display);fill:#2b1a10}
 .f-pa .dy{animation:fkdy 1.4s ease-out both}@keyframes fkdy{from{opacity:0}to{opacity:1}}
 /* столик */
-.f-sc .ri2{opacity:.6}.f-sc .dr{fill:#3f6b45;stroke:currentColor;stroke-width:2}.f-sc .ln{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:8 5}.tr .ln{stroke:#b3261e;stroke-width:3;stroke-dasharray:none}[data-theme="dark"] .tr .ln{stroke:#ff8d7e}.f-sc .ba{fill:none;stroke:currentColor;stroke-width:2.5}[data-d=stolyk] .na text{text-anchor:middle}
+.f-sc .ln{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:8 5}.tr .ln{stroke:#b3261e;stroke-width:3;stroke-dasharray:none}[data-theme="dark"] .tr .ln{stroke:#ff8d7e}.f-sc .ba{fill:none;stroke:currentColor;stroke-width:1.8}
 /* ще чотири */
 .f-ha{padding:clamp(3.4rem,6.5vw,6rem) 0;border-top:1.5px solid color-mix(in srgb,var(--f-i) 28%,transparent)}
 .f-ha .p-w>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem 2.4rem;margin-top:2.4rem}

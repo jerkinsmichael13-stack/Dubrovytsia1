@@ -103,7 +103,7 @@
     var al = 10 * DU, f = 0, w = 0, ru = false, r = 52, d = 29, dov = 600, s0 = 250;
     function mal() {
       var x0 = 30, y0 = 330, ca = Math.cos(al), sa = Math.sin(al); o.n('do').setAttribute('transform', 'translate(' + x0 + ' ' + (y0 - 14) + ') rotate(' + (-al / DU) + ')');
-      var s = s0 + r * f, x = x0 + s * ca - r * sa, y = y0 - 14 - s * sa - r * ca; o.n('cy').setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (f / DU + 55).toFixed(1) + ')');
+      var s = s0 + r * f, x = x0 + s * ca - r * sa, y = y0 - 14 - s * sa - r * ca; o.n('cy').setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (f / DU + 55).toFixed(1) + ')'); o.n('ct').setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
     }
     var go = hod(function (dt) {
       if (!ru) return false;
@@ -151,16 +151,21 @@
       if (zr === 'sino') for (i = 0; i < 46; i++) Z.push({ x: z(40, 520), y: z(40, 520), r: z(7, 17), a: z(0, 6.28), t: i % 4, v: z(24, 90), f: z(0, 6) });
       if (zr === 'otset') for (i = 0; i < 15; i++) Z.push({ x: z(60, 500), y: z(60, 500), r: z(55, 105), a: z(0, 6.28), v: z(14, 34), f: z(0, 6) });
     }
+    // тінь по краях скельця: короткі штрихи, густіші знизу праворуч
+    var TL = []; for (var q0 = 0; q0 < 420; q0++) { var a0 = q0 / 420 * 6.283, t0 = .35 + .65 * Math.max(0, Math.cos(a0 - .8)); TL.push([a0, 268 - (14 + 46 * t0) * (.55 + .45 * Math.random()), t0]) }
+    function tlo() { TL.forEach(function (q) { x.lineWidth = .7 + 1.1 * q[2]; x.beginPath(); x.moveTo(R + 274 * Math.cos(q[0]), R + 274 * Math.sin(q[0])); x.lineTo(R + q[1] * Math.cos(q[0] + .05), R + q[1] * Math.sin(q[0] + .05)); x.stroke() }) }
+    // штрихування многокутника під кутом k з кроком s
+    function shtr(P, k, s, w) { x.save(); x.beginPath(); P.forEach(function (e, n) { x[n ? 'lineTo' : 'moveTo'](e[0], e[1]) }); x.closePath(); x.clip(); x.rotate(k); x.lineWidth = w; x.beginPath(); for (var v = -110; v < 110; v += s) { x.moveTo(-110, v); x.lineTo(110, v + .8) } x.stroke(); x.restore() }
     function mal(dt) {
       var i = '#1b2a26'; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 560, 560); x.save(); x.beginPath(); x.arc(R, R, 272, 0, 7); x.clip();
-      var g = x.createRadialGradient(R, R, 60, R, R, 280); g.addColorStop(0, '#fbf6e6'); g.addColorStop(.75, '#ece2c4'); g.addColorStop(1, '#8f8566'); x.fillStyle = g; x.fillRect(0, 0, 560, 560); x.strokeStyle = i; x.lineJoin = x.lineCap = 'round';
+      x.fillStyle = '#f3ead2'; x.fillRect(0, 0, 560, 560); x.strokeStyle = i; x.lineJoin = x.lineCap = 'round'; tlo();
       Z.forEach(function (q) {
         x.save(); x.translate(q.x, q.y); x.rotate(q.a);
-        if (zr === 'pisok') { x.lineWidth = 2.4; x.beginPath(); q.p.forEach(function (e, n) { x[n ? 'lineTo' : 'moveTo'](Math.cos(e[0]) * e[1] * q.r, Math.sin(e[0]) * e[1] * q.r) }); x.closePath(); x.fillStyle = 'rgba(205,190,140,.45)'; x.fill(); x.stroke(); x.lineWidth = 1.2; q.p.forEach(function (e) { x.beginPath(); x.moveTo(Math.cos(e[0]) * e[1] * q.r, Math.sin(e[0]) * e[1] * q.r); x.lineTo(q.r * .12, -q.r * .16); x.stroke() }) }
-        if (zr === 'sil') { x.fillStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2.2; x.fillRect(-q.r, -q.r, 2 * q.r, 2 * q.r); x.strokeRect(-q.r, -q.r, 2 * q.r, 2 * q.r); x.lineWidth = 1.2; x.strokeRect(-q.r * .58, -q.r * .58, q.r * 1.16, q.r * 1.16); x.strokeRect(-q.r * .22, -q.r * .22, q.r * .44, q.r * .44) }
+        if (zr === 'pisok') { x.lineWidth = 2.4; x.beginPath(); q.p.forEach(function (e, n) { x[n ? 'lineTo' : 'moveTo'](Math.cos(e[0]) * e[1] * q.r, Math.sin(e[0]) * e[1] * q.r) }); x.closePath(); x.fillStyle = '#f3ead2'; x.fill(); x.stroke(); q.p.forEach(function (e, n) { var f = q.p[(n + 1) % q.p.length], m = (e[0] + f[0] + (n + 1 === q.p.length ? 6.283 : 0)) / 2 + q.a, t = .5 + .5 * Math.cos(m - .85), T0 = function (z) { return [Math.cos(z[0]) * z[1] * q.r, Math.sin(z[0]) * z[1] * q.r] }; if (t > .3) shtr([T0(e), T0(f), [q.r * .12, -q.r * .16]], e[0] + 1.2, 6.2 - 3 * t, .5 + 1.1 * t) }); x.lineWidth = 1.3; q.p.forEach(function (e) { x.beginPath(); x.moveTo(Math.cos(e[0]) * e[1] * q.r, Math.sin(e[0]) * e[1] * q.r); x.lineTo(q.r * .12, -q.r * .16); x.stroke() }) }
+        if (zr === 'sil') { x.fillStyle = '#f3ead2'; x.lineWidth = 2.2; x.fillRect(-q.r, -q.r, 2 * q.r, 2 * q.r); x.strokeRect(-q.r, -q.r, 2 * q.r, 2 * q.r); x.lineWidth = 1.2; x.strokeRect(-q.r * .58, -q.r * .58, q.r * 1.16, q.r * 1.16); x.strokeRect(-q.r * .22, -q.r * .22, q.r * .44, q.r * .44); var r = q.r, c = r * .58; shtr([[r, -r], [r, r], [c, c], [c, -c]], 0, 3.4, 1); shtr([[r, r], [-r, r], [-c, c], [c, c]], 1.571, 3, 1.3) }
         if (zr === 'nash') { for (var k = 0; k < 6; k++) { x.save(); x.rotate(k * 1.047); x.lineWidth = 2.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(q.r, 0); x.stroke(); x.lineWidth = 1.2; for (var m = .16; m < .96; m += .1) { var l = q.r * .34 * (1 - m); x.beginPath(); x.moveTo(q.r * m + l * .55, -l); x.lineTo(q.r * m, 0); x.lineTo(q.r * m + l * .55, l); x.stroke() } x.restore() } }
         if (zr === 'sino') {
-          x.lineWidth = 1.8; x.fillStyle = 'rgba(120,140,90,.32)'; var w = Math.sin(T * 13 + q.f) * 5; x.beginPath(); x.ellipse(0, 0, q.t === 2 ? q.r : q.r * 1.7, q.t === 2 ? q.r : q.r * .72, 0, 0, 7); x.fill(); x.stroke(); x.beginPath();
+          x.lineWidth = 1.8; x.fillStyle = '#e4d9ba'; var w = Math.sin(T * 13 + q.f) * 5; x.beginPath(); x.ellipse(0, 0, q.t === 2 ? q.r : q.r * 1.7, q.t === 2 ? q.r : q.r * .72, 0, 0, 7); x.fill(); x.stroke(); x.beginPath();
           if (q.t === 0) { x.moveTo(q.r * 1.5, -4); x.quadraticCurveTo(q.r * 2, -9 + w * .5, q.r * 2.5, -9 + w); x.moveTo(q.r * 1.5, 4); x.quadraticCurveTo(q.r * 2, 9 + w * .5, q.r * 2.5, 9 + w) }
           if (q.t === 1) { x.moveTo(-q.r * 1.7, 0); x.lineTo(-q.r * 2.2, 0); x.lineTo(-q.r * 3, -6 + w); x.moveTo(-q.r * 2.2, 0); x.lineTo(-q.r * 3, 6 + w) }
           if (q.t === 3) { x.moveTo(-q.r * 1.7, 0); x.quadraticCurveTo(-q.r * 2.4, w * 1.6, -q.r * 3.2, -w) } x.stroke(); x.beginPath(); x.arc(q.r * .5, 0, 2, 0, 7); x.stroke();
@@ -186,8 +191,9 @@
     var s = o.r.querySelector('svg'), M = o.n('ma'), N = o.n('na'), i = o.k('slo')[0], n = 0, l = null, NS = 'http://www.w3.org/2000/svg';
     function zn() { M.innerHTML = ''; n = 0; l = null; o.kaz('Аркуш чистий. Проведіть по ньому пляшкою.') }
     function pl(x, y) { if (l && Math.hypot(x - l[0], y - l[1]) < 16 || n > 260) return; l = [x, y]; var c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 62); c.setAttribute('fill', 'url(#fkR)'); c.setAttribute('class', 'dy'); M.appendChild(c); if (++n === 14) o.kaz('Від запаху сірчаної печінки літери чорніють.') }
-    s.addEventListener('pointermove', function (e) { var b = s.getBoundingClientRect(); pl((e.clientX - b.left) / b.width * 640, (e.clientY - b.top) / b.height * 360) });
-    s.addEventListener('pointerdown', function (e) { var b = s.getBoundingClientRect(); l = null; pl((e.clientX - b.left) / b.width * 640, (e.clientY - b.top) / b.height * 360) });
+    function ruk(e) { var b = s.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 660, y = (e.clientY - b.top) / b.height * 380; o.n('pl').setAttribute('transform', 'translate(' + x.toFixed(0) + ' ' + (y + 74).toFixed(0) + ')'); pl(x, y) }
+    s.addEventListener('pointermove', ruk);
+    s.addEventListener('pointerdown', function (e) { l = null; ruk(e) });
     function sl() { var t = i.value || ' '; N.textContent = t; N.style.fontSize = Math.min(118, 1150 / Math.max(5, t.length)) + 'px'; zn() }
     i.addEventListener('input', sl); o.k('zno')[0].addEventListener('click', zn); sl();
   })();
@@ -198,10 +204,11 @@
     var x1 = 150, x2 = 300, y = 330, dx = 430, dy = 150, sh = 40, k = 0, V = [[150, 300, 40], [120, 250, 30], [200, 330, 40], [110, 330, 60]], pi = o.k('kut')[0];
     // дерево намальовано на x=430, y=150; основу міряли шнуром
     function mal(a) {
-      var T = 480 / Math.max(.0001, Math.cos(a * DU)); o.n('s1').setAttribute('transform', 'translate(' + x1 + ' ' + y + ')'); o.n('s2').setAttribute('transform', 'translate(' + x2 + ' ' + y + ') rotate(' + (90 - a) + ')');
+      var T = 480 / Math.max(.0001, Math.cos(a * DU)); o.n('s1').setAttribute('transform', 'translate(' + x1 + ' ' + y + ')'); o.n('s2').setAttribute('transform', 'translate(' + x2 + ' ' + y + ')'); o.n('r2').setAttribute('transform', 'rotate(' + -a + ')'); o.n('r1').setAttribute('transform', 'rotate(' + -(Math.atan2(y - dy, dx - x1) / DU).toFixed(1) + ')'); o.n('dr').setAttribute('transform', 'translate(' + dx + ' ' + dy + ')');
+      o.n('p1').setAttribute('transform', 'translate(' + x1 + ' ' + (y + 58) + ')'); o.n('p2').setAttribute('transform', 'translate(' + x2 + ' ' + (y + 58) + ')');
       o.n('l1').setAttribute('d', 'M' + x1 + ' ' + y + 'L' + dx + ' ' + dy); var L = 330 / Math.max(.25, Math.sin(a * DU)); L = Math.min(L, 420);
-      o.n('l2').setAttribute('d', 'M' + x2 + ' ' + y + 'L' + (x2 + Math.cos(a * DU) * L).toFixed(1) + ' ' + (y - Math.sin(a * DU) * L).toFixed(1)); o.n('ba').setAttribute('d', 'M' + x1 + ' ' + (y + 34) + 'H' + x2 + 'M' + x1 + ' ' + (y + 27) + 'v14M' + x2 + ' ' + (y + 27) + 'v14');
-      var tb = o.n('tb'); tb.setAttribute('x', (x1 + x2) / 2); tb.setAttribute('y', y + 58); tb.textContent = sh + ' м шнуром';
+      o.n('l2').setAttribute('d', 'M' + x2 + ' ' + y + 'L' + (x2 + Math.cos(a * DU) * L).toFixed(1) + ' ' + (y - Math.sin(a * DU) * L).toFixed(1)); o.n('ba').setAttribute('d', 'M' + x1 + ' ' + (y + 52) + 'Q' + (x1 + x2) / 2 + ' ' + (y + 57) + ' ' + x2 + ' ' + (y + 52));
+      var tb = o.n('tb'); tb.setAttribute('x', (x1 + x2) / 2); tb.setAttribute('y', y + 77); tb.textContent = sh + ' м шнуром';
       var t = Math.atan2(y - dy, dx - x2) / DU, r = Math.abs(a - t) < .8; o.r.classList.toggle('tr', r);
       o.kaz(r ? 'Лінії зійшлися на дереві. За масштабом до нього від нашої лінії ' + ch((y - dy) * sh / (x2 - x1)) + ' м.' : a > t ? 'Лінія проходить ліворуч від дерева.' : 'Лінія проходить праворуч від дерева.');
     }
