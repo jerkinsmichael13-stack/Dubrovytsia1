@@ -249,6 +249,11 @@ for key, g in PPL.items():
     add('person', g['name'], 'У пресі · %d %s · %s' % (g['n'], 'згадка' if g['n'] == 1 else 'згадки' if g['n'] < 5 else 'згадок', yr), 'presa.html?q=' + g['name'], ' '.join(g['forms']))
 for p in PERS:
     add('person', p.get('name', ''), ' · '.join(x for x in [p.get('role', ''), p.get('years', '')] if x), p.get('sourceUrl') or 'doslidnyk.html?tab=people', p.get('description', '')[:200])
+# сторінка «Постаті»: кожна людина — окремий пункт
+import postati_dani
+for _g in postati_dani.GRUPY:
+    for _k, _imia, _roky, _khto, _img, _kadr, _text, _links, _kw in _g[3]:
+        add('person', _imia, '%s, %s' % (_khto, _roky), 'postati.html#' + _k, _imia + ' ' + _kw)
 # учасники Дубровицького повстання 1918: кожна біографія — окремий пункт; у ключі — інші імена, псевдоніми, поселення
 for p in W18P:
     life = w18_life(p)
@@ -318,6 +323,7 @@ for extra in [('Інвентар маєтку графа Плятера', 'Ск�
               ('Перша світова війна', 'Мешканці Дубровиччини в документах 1914–1918', 'persha-svitova.html'),
               ('Мешканці Дубровиці за інвентарем Плятера', 'Вулиці, двори й родини бл. 1780–1820', 'inventar-naselennia.html'),
               ('Печатки й підписи власників Дубровиці', 'Князь Семен 1556, Зофія Гольшанська 1591, Анна Дольська 1707', 'vlasnyky-pechatky.html'),
+              ('Постаті Дубровиці', 'Князі, власники маєтку, піари й учні школи', 'postati.html'),
               ('Дослідникам', 'Хронологія, іменний покажчик, інструменти', 'doslidnyk.html'),
               ('Про проєкт', 'Команда, методологія, подяки, зворотний зв\'язок', 'contacts.html'),
               ('Лікарі, аптеки й телефони Дубровиці, 1923–1939', 'Лікарня, лікарі, аптекарі, акушерки поіменно, телефони 1932/33 року · друковані довідники', 'medyky-1939.html'),
