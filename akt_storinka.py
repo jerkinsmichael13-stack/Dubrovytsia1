@@ -11,7 +11,7 @@ import slovnyk
 import akt_paralel as par, akt_skany as sk, akt_slovnyk as sl, khronika_tekst as kh
 from piiary_storinka import PI
 
-VER = '6'
+VER = '7'
 T0 = 0      # номер першого терміна в довідці документа: перед ним люди й місця
 esc = lambda s: H.escape(str(s), quote=True)
 plain = par.plain
@@ -372,7 +372,7 @@ def doc(d, k, C):
 <body>
 %s
 <main class="ak" id="ak" data-show="par" data-scan="%d">
-<script>!function(m){var s=+m.dataset.scan,v,l;try{v=localStorage.getItem(s?'ak-mode':'ak-mode0');l=localStorage.getItem('ak-lang')}catch(e){}if(!v)v=s?'scan':innerWidth>1000?'par':'uk';m.dataset.mode=v;m.dataset.scan=v==='scan'?1:0;m.dataset.show=v==='scan'?(l==='or'?'or':'uk'):v}(document.getElementById('ak'))</script>
+<script>!function(m){var s=+m.dataset.scan,v,l;try{v=localStorage.getItem(s?'ak-mode':'ak-mode0');l=localStorage.getItem('ak-lang')}catch(e){}if(!v)v=s&&innerWidth>900?'scan':innerWidth>1000?'par':'uk';m.dataset.mode=v;m.dataset.scan=v==='scan'?1:0;m.dataset.show=v==='scan'?(l==='or'?'or':'uk'):v}(document.getElementById('ak'))</script>
 <div class="ak-split">%s<div class="ak-paper">%s
 %s
 %s</div></div>
