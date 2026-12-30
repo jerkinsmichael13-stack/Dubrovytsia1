@@ -208,6 +208,7 @@ def zmist(T):
     ch = sum(len(t['t']) for t in T)
     for i, t in enumerate(T):
         if t['c'] == 'ak-ptitle' or t['c'] == 'ak-label' and len(t['t']) <= 90: it.append((i + 1, t['t'] if len(t['t']) <= 90 else t['t'][:84].rsplit(' ', 1)[0].rstrip(' ,.;:—') + '…'))
+    it = [x for x in it if re.search('[A-Za-zА-Яа-яІіЇїЄє]', x[1])]
     if len(it) >= 3: return it, False
     ps = [(i + 1, t['t']) for i, t in enumerate(T) if not t['c'] and len(t['t']) > 60]
     if ch < 3800 or len(ps) < 6: return [], False
