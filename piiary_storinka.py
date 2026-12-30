@@ -344,13 +344,14 @@ def storinka(r, b):
     if miss: raise SystemExit('немає документів: %s' % miss)
     nu, _ = RZ.uchni(); RZ.shkola(); RZ.monastyr(); RZ.liudy(); RZ.zemli(); RZ.kinets()
     import piiary_den, piiary_dok as DK, piiary_sad, piiary_kabinet; piiary_kabinet.kabinet(); import piiary_klas; piiary_klas.klas(); import piiary_bibl; piiary_bibl.bibl(); piiary_den.den(); piiary_sad.sad(); DK.dokumenty()
-    P = Z.PIIARY; pro = [p for p in chastyna('Хто такі піари') if isinstance(p, str)]
+    P = Z.PIIARY; sys.modules['piiary_storinka'].P_SRC = P['src']; sys.modules['piiary_storinka'].chastyna = chastyna
+    import piiary_dzherela as DZ; dzh = DZ.korotko(DZ.dzherela()); pro = [p for p in chastyna('Хто такі піари') if isinstance(p, str)]
     import piiary_holovna as H
     hero = H.hero(P['lede'], RZ.nav('piiary.html'))
     body = '''%s<section class="p-in p-w"><div class="p-tx">%s</div><figure class="p-pe" id="znak"><img src="https://i.imgur.com/lkab4i5.jpeg" width="2000" height="2000" alt="Металева печатка з ручкою і її відбиток у темному воску" loading="lazy" decoding="async"><figcaption>Печатка дубровицької колегії та її відбиток. Посередині знак ордену: літери імені Марія під короною і грецьке скорочення «Матір Божа». Повна назва ордену латиною: Ordo Clericorum Regularium Pauperum Matris Dei Scholarum Piarum.</figcaption></figure></section>
 %s%s%s%s
-<section class="p-w p-dz" aria-labelledby="h-dz"><h2 id="h-dz">Джерела</h2><ul>%s</ul></section>''' % (
-        H.stina(RZ.imen(nu)), teksty(pro[:-1]), RZ.lita(), khronika(), RZ.varto(), DK.korotko(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
+<section class="p-w p-dz h-dze" aria-labelledby="h-dz"><h2 id="h-dz">Джерела</h2>%s</section>''' % (
+        H.stina(RZ.imen(nu)), teksty(pro[:-1]), RZ.lita(), khronika(), RZ.varto(), DK.korotko(), dzh)
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     dooform('piiary.html')
     t = open('piiary.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-holovna.css?v=5">\n</head>', 1).replace('</body>', '<script src="piiary-holovna.js?v=4"></script>\n</body>')

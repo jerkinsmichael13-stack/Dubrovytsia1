@@ -10,7 +10,7 @@ STOR = [('piiary.html', 'Огляд'),
         ('piiary-monastyr.html', 'Монастир і костел'), ('piiary-liudy.html', 'Люди'), ('piiary-den.html', 'Один день'), ('piiary-sad.html', 'Сад'), ('piiary-zemli.html', 'Землі й села'),
         ('piiary-shkola.html', 'Школа'), ('piiary-uchni.html', 'Учні'), ('piiary-klas.html', 'Твій клас'), ('piiary-kabinet.html', 'Фізичний кабінет'), ('piiary-biblioteka.html', 'Бібліотека'),
         ('piiary-kinets.html', 'Закриття'),
-        ('piiary-dokumenty.html', 'Документи'), ('slovnyk.html', 'Словник')]
+        ('piiary-dokumenty.html', 'Документи'), ('piiary-dzherela.html', 'Джерела'), ('slovnyk.html', 'Словник')]
 NOVA_HRUPA = {'piiary-monastyr.html', 'piiary-shkola.html', 'piiary-kinets.html', 'piiary-dokumenty.html'}     # перед ними в меню риска
 
 LITA = [(1681, 'Дольський засновує колегію', 'piiary-monastyr.html'), (1685, 'Перший твір колегії', '1685-plach-za-fundatorkoiu'), (1690, 'Візитатор обходить монастир', 'piiary-monastyr.html#rik-1690'), (1699, 'Зошит учня риторики', '1699-yabluko-krasnomovstva'), (1706, 'Пожежа', 'akt-1700-khronika-dubrovytskykh-piiariv.html#pozhezha'), (1711, 'Приїзд Петра I', 'akt-1700-khronika-dubrovytskykh-piiariv.html#petro'),

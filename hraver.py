@@ -208,6 +208,21 @@ class H:
             if contains_xy(g, x, y):
                 for d in (-.5, 0, .45): s.lin(np.array([(x + d * 3, y), (x + d * 5, y - h * .6), (x + d * 8, y - h * (1 - abs(d) * .4))]), w, .1, (1, .2), dov=5)
 
+    def obrizaty(s, n0, K):
+        """Обтинає все, намальоване після шару n0, по контуру K."""
+        g = Polygon(K).buffer(0); x0, y0, x1, y1 = g.bounds; nov = []
+        for c, D in s.o[n0:]:
+            o = []
+            for d in ''.join(D).split('M')[1:]:
+                a, b = d.split('l'); q = np.array([int(v) for v in a.split()], float); w = np.array([int(v) for v in b.rstrip('z').replace('-', ' -').split()], float).reshape(-1, 2); P = np.vstack([q, q + np.cumsum(w, axis=0)]) / 10
+                if P[:, 0].min() >= x0 and P[:, 0].max() <= x1 and P[:, 1].min() >= y0 and P[:, 1].max() <= y1: o.append('M' + d); continue
+                z = Polygon(P).buffer(0).intersection(g)
+                for t in getattr(z, 'geoms', [z]):
+                    if t.geom_type == 'Polygon' and t.area > .02:
+                        o.append(s._d(np.array(t.exterior.coords)[:-1], .05))
+            if o: nov.append((c, o))
+        s.o[n0:] = nov
+
     # --- вивід
     def svg(s, extra=''):
         return '<g transform="scale(.1)">%s</g>' % ''.join('<path class="%s" d="%s"/>' % (c, ''.join(d)) for c, d in s.o) + extra
