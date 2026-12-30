@@ -334,7 +334,7 @@ def den(i):
 
 def dooform(f):
     t = open(f, encoding='utf-8').read()
-    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=17">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=6"></script>\n</body>')
+    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=18">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=6"></script>\n</body>')
     open(f, 'w', encoding='utf-8').write(t)
 
 

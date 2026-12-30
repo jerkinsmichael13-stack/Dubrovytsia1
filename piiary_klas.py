@@ -211,5 +211,5 @@ def klas():
     S.RZ.stor('piiary-klas.html', 'Якби ти тут&nbsp;учився', 'Запишися до дубровицької школи 1798 або 1807 року. Однокласники, оцінки й хати, де наймали кімнати, справжні. Вигаданий тільки ти.', body,
               'Якби ти тут учився: школа піарів у Дубровиці', 'Обери вік і рік, сядь за парту дубровицької школи піарів: справжні однокласники зі списків 1798 і 1807 років, їхні оцінки й хати, розклад дня та спогади учнів.')
     t = open('piiary-klas.html', encoding='utf-8').read()
-    t = t.replace('</head>', '    <link rel="stylesheet" href="piiary-klas.css?v=2">\n</head>', 1).replace('<main ', symvoly() + '\n<main ', 1).replace('</body>', '<script src="piiary-klas.js?v=2"></script>\n</body>')
+    t = t.replace('</head>', '    <link rel="stylesheet" href="piiary-klas.css?v=3">\n</head>', 1).replace('<main ', symvoly() + '\n<main ', 1).replace('</body>', '<script src="piiary-klas.js?v=2"></script>\n</body>')
     open('piiary-klas.html', 'w', encoding='utf-8').write(t)

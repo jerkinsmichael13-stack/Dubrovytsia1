@@ -259,13 +259,13 @@ def sad(napys=True):
         for r in range(n):
             d = d0 - 7.5 - r * (44 / (n - 1) if i < 2 else 14.5); u = mezha(d, 0) + 7 + 5 * (r % 2)
             while u < mezha(d, 1) - 5:
-                if abs(u - 96) > 6 and not (i == 2 and r > 0 and (abs(u - 50) < 31 or abs(u - 118) < 31)) and not (i == 0 and r == 0 and u < 58): T.append((u + h.r.uniform(-.8, .8), d + h.r.uniform(-.8, .8), z, h.r.uniform(6.2, 7.6)))
+                if abs(u - 96) > 6 and not (i == 2 and r > 0 and (abs(u - 46) < 26 or abs(u - 100) < 26)) and not (i == 0 and r == 0 and u < 58): T.append((u + h.r.uniform(-.8, .8), d + h.r.uniform(-.8, .8), z, h.r.uniform(6.2, 7.6)))
                 u += KR
         if i == 2:
-            for c in (50, 118):
-                t = np.linspace(0, 2 * np.pi, 90); K = pr(np.c_[c + 25 * np.cos(t), -149 + 11.5 * np.sin(t), np.full(90, z)]); h.pap(K); h.voda(K, 5, 1.25, lambda x, y: .7, (20, 90)); m = K[:, 1].min()
+            for c in (46, 100):
+                t = np.linspace(0, 2 * np.pi, 90); K = pr(np.c_[c + 20 * np.cos(t), -149 + 10.5 * np.sin(t), np.full(90, z)]); h.pap(K); h.voda(K, 5, 1.25, lambda x, y: .7, (20, 90)); m = K[:, 1].min()
                 h.shtr(K, h.par(K, 86, 3.3), lambda x, y: np.where(Polygon(K).buffer(-9).is_empty, 0, .85) * (1 - contains_xy(Polygon(K + [2, 7]), x, y)), 1.2); h.kont(K, 2.2)
-                for q in np.linspace(.2, 3.0, 24): u, d = c + 25.6 * math.cos(q), -149 + 12 * math.sin(q); x, y = pr([(u, d, z)])[0]; [h.lin(np.array([(x + e * 4, y), (x + e * 7, y - 8), (x + e * 13, y - 14)]), 1.1, .1, (1, .2), dov=5) for e in (-.5, 0, .5)]
+                for q in np.linspace(.2, 3.0, 24): u, d = c + 20.6 * math.cos(q), -149 + 11 * math.sin(q); x, y = pr([(u, d, z)])[0]; [h.lin(np.array([(x + e * 4, y), (x + e * 7, y - 8), (x + e * 13, y - 14)]), 1.1, .1, (1, .2), dov=5) for e in (-.5, 0, .5)]
         zv = [76, 84, 40][i]; T = [T[k] for k in sorted(h.r.choice(len(T), min(zv, len(T)), replace=False))]; dereva(T); R.append(len(T))
         if i < 2:      # укіс зі сходами
             a, b = mezha(d1, 0), mezha(d1, 1); z2 = Z[i + 1][2]; h.gran([(a, d1 - 2.2, z2), (b, d1 - 2.2, z2), (b, d1, z), (a, d1, z)], None, kw=1.8)
@@ -294,7 +294,7 @@ def choven(h, cx, cy, m):
     h.pap(K); h.shtr(K, h.par(K, 4, 3), lambda x, y: .55 + .3 * (y - cy) / 14, 1.3); h.kont(K, 2.3)
     K = np.array(f([(14, -46), (31, -46), (36, -8), (10, -8)])); h.pap(K); h.shtr(K, h.par(K, 84, 2.6), lambda x, y: .3 + (x - cx - 10 * m) / 30, 1.2); h.kont(krkut(np.vstack([K, K[:1]]), 4), 1.8)
     q = el(*f([(22, -53)])[0], 5.4 * m, 6.6 * m); h.pap(q); h.shtr(q, h.par(q, 80, 1.7), lambda x, y: .8, 1.3, .1, 3); h.kont(q, 1.5); h.zal(el(*f([(22, -57.5)])[0], 10.5 * m, 2.6 * m)); h.zal(f([(16, -58), (17, -66), (27, -66), (28, -58)]))
-    h.lin(f([(30, -42), (40, -32), (33, -24)]), 3, .1); h.lin(f([(46, -84), (34, -30), (16, 40)]), 2.4, .2)
+    h.lin(f([(30, -42), (47, -33)]), 3.4, .1); h.lin(f([(59, -88), (41, -5)]), 2.4, .1)        # жердина за бортом, не крізь постать
 
 
 if __name__ == '__main__':
