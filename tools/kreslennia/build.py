@@ -221,7 +221,7 @@ def page():
 
 {footer}
 
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script>{js}</script>
 <script src="reader.js?v=4" defer></script>
 </body>

@@ -327,7 +327,7 @@ def page(key):
 
 {footer}
 
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script src="slovnyk-dani.js?v=1" defer></script>
 <script src="slovnyk.js?v=2" defer></script>
 <script>{js}</script>

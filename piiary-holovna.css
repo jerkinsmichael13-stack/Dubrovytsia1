@@ -1,0 +1,83 @@
+/* Головна «Піари в Дубровиці»: світло в костелі й стіна розділів. Префікс h-. */
+@property --h-r{syntax:'<percentage>';inherits:false;initial-value:34%}
+.vr .h-h h1{font-size:clamp(3.7rem,8.6vw,9.4rem);line-height:.86}
+.h-h.p-h{min-height:min(calc(90svh - var(--hdr-h) - 49px),880px)}
+.h-h .p-h-i{width:max(105%,calc(min(90svh - var(--hdr-h) - 49px,880px)*1.7))}
+.h-d{position:absolute;left:-120vmax;top:-120vmax;width:240vmax;height:240vmax;pointer-events:none;transform:translate(57vw,38vh);background:radial-gradient(circle closest-side,rgba(255,196,104,.2) 0,rgba(255,186,92,.08) calc(var(--h-r)*.3),rgba(12,7,2,.3) calc(var(--h-r)*.62),rgba(12,7,2,.72) var(--h-r),rgba(12,7,2,.8) 100%);will-change:transform}
+.h-c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.h-h .h-zn{pointer-events:none;z-index:3}.h-h .h-zn a{pointer-events:auto}
+.h-h.p-h:after{background:linear-gradient(0deg,rgba(17,11,5,.9) 0,rgba(17,11,5,.5) 26%,rgba(17,11,5,0) 60%),radial-gradient(ellipse 60% 70% at 14% 84%,rgba(17,11,5,.66),rgba(17,11,5,0))}
+.h-n{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem clamp(2rem,6vw,6rem);margin-top:2.2rem}
+.h-n p{margin:0;max-width:33em;font:400 1.16rem/1.55 var(--font-body)}
+.vr-body .h-z{display:grid;grid-template-columns:auto minmax(0,17.5rem);gap:1.1rem;align-items:center;color:#fff6e2;text-decoration:none}
+.h-z b{font:500 clamp(2.8rem,4vw,4rem)/1 var(--font-display);letter-spacing:-.03em;color:#ffd98a;font-variant-numeric:lining-nums tabular-nums}.h-z span{font:400 1rem/1.45 var(--font-body)}
+.h-z:hover span{text-decoration:underline;text-underline-offset:.2em}.h-z:focus-visible{outline:3px solid #ffd98a;outline-offset:6px}
+@media(prefers-reduced-motion:no-preference){
+  .vr-js .h-h .h-d{animation:h-lampa 2.6s .15s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes h-lampa{from{--h-r:3%}to{--h-r:34%}}
+}
+
+/* стіна розділів */
+.h-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.vr .h-st>ul{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.h-st li{position:relative;overflow:hidden;min-height:clamp(430px,35vw,580px);isolation:isolate}
+.h-st .t{position:relative;z-index:2;max-width:25rem;padding:clamp(1.4rem,2.6vw,2.6rem)}
+.vr.p .h-st h3{font:500 clamp(2.3rem,3.7vw,4rem)/.94 var(--font-display);letter-spacing:-.03em}
+.h-st h3 a{color:inherit;text-decoration:none}.h-st h3 a:after{content:"";position:absolute;inset:0;z-index:3}
+.h-st li>.t{position:static}.h-st li>.t>*{position:relative;z-index:2}.h-st li>.t>h3{position:static}
+.h-st .s{margin-top:.85rem;font:400 1.05rem/1.5 var(--font-body);text-wrap:pretty}
+.h-st li:hover h3 a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
+.h-st h3 a:focus-visible{outline:none}.h-st h3 a:focus-visible:after{outline:4px solid #e0a52a;outline-offset:-4px}
+.vr .h-st .k{position:absolute;z-index:0;max-width:none}
+
+.h-monastyr{grid-column:span 7;min-height:clamp(440px,42vw,680px)!important;background:radial-gradient(ellipse 60% 62% at 68% 60%,#5a4522,#1b150d 80%);color:#fff6e2}
+.vr .h-monastyr .k{right:-2%;bottom:-9%;width:min(76%,720px);height:auto;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.h-shkola{grid-column:span 5;background:#cfdedb;color:#15302c}
+.vr .h-shkola .k{right:-3%;top:43%;width:74%;height:auto;rotate:-5deg;box-shadow:0 18px 50px rgba(10,30,27,.35);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.h-biblioteka{grid-column:1/-1;min-height:0!important;aspect-ratio:2200/440;background:#241a12;color:#2b2115}
+.vr .h-biblioteka .k{inset:0;width:100%;height:100%;object-fit:cover}
+.h-biblioteka>.t{position:absolute!important;left:clamp(1.2rem,4vw,4.4rem);top:50%;translate:0 -50%;max-width:23rem!important;background:#f1e6cb;box-shadow:0 3px 14px rgba(0,0,0,.45)}
+.h-biblioteka h3 a:after{inset:-60vw -100vw!important}
+.h-kabinet{grid-column:span 5;background:#e2d9cb;color:#2b2115}
+.vr .h-kabinet .k{left:4%;right:4%;bottom:4%;aspect-ratio:1084/426}
+.vr .h-kabinet .k img{position:absolute;inset:0;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.4,.4,1)}
+.h-den{grid-column:span 3;background:var(--h-n1,#16203a);background:linear-gradient(180deg,var(--h-n1,#16203a),var(--h-n2,#3b3a55));color:var(--h-nt,#f3ecd9)}
+.vr .h-den .k{left:0;right:0;bottom:0;width:100%;height:62%}
+.h-klas{grid-column:span 4;background:#dad8cd;color:#2b2115}
+.vr .h-klas .k{left:5%;bottom:4%;width:118%;height:auto}
+.h-uchni{grid-column:span 8;background:var(--color-bg);color:var(--color-text)}
+.h-uchni .t{max-width:none}.h-uchni>.t>.s{max-width:30rem}
+.h-uchni .p-os{position:relative;z-index:4;margin:0 clamp(1.4rem,2.6vw,2.6rem);max-width:30rem}
+.vr .h-uchni .k{inset:0;z-index:0;padding:1rem;font:500 1.32rem/1.62 var(--font-display);text-align:justify;color:var(--color-text);opacity:.36;mask-image:linear-gradient(100deg,transparent 34%,#000 66%)}
+.vr .h-uchni .k a{color:inherit;text-decoration:none;margin-right:.7em}
+.h-liudy{grid-column:span 4;background:#17110b;color:#fff6e2;display:flex;align-items:flex-end}
+.vr .h-liudy .k{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%}
+.h-liudy:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(17,11,5,.94) 8%,rgba(17,11,5,.55) 38%,rgba(17,11,5,0) 64%)}
+.h-sad{grid-column:span 5;background:#faf7f2;color:#2b2115}
+.vr .h-sad .k{left:0;bottom:0;width:100%;height:auto}
+.h-zemli{grid-column:span 3;background:#cdb98f;color:#2b2115;--p-li:#2b2115;--p-l:#f1e6cb}
+.vr .h-zemli .k{left:-6%;right:-6%;bottom:-3%}.h-zemli svg{display:block;width:100%;height:auto;overflow:visible}
+.p-ka-s .r{fill:none;stroke:#5f8a82;stroke-width:15;stroke-linecap:round}.p-ka-s .v{fill:none;stroke:#2b2115;stroke-width:5;stroke-dasharray:2 7;opacity:.55}.p-ka-s .d{fill:none;stroke:#2b2115;stroke-width:1.5;opacity:.5}.p-ka-s .m{fill:rgba(255,246,226,.4);stroke:#6d3a14;stroke-width:3;stroke-dasharray:9 6}.p-ka-s .k circle{fill:#2b2115}.p-ka-s .k text{font:600 20px var(--font-body);fill:#f1e6cb;text-anchor:middle}
+.vr .p-ka-s g.k{position:static}
+.h-kinets{grid-column:span 4;background:#4a1c17;color:#ffeedd}
+.vr .h-kinets .k{right:-8%;top:50%;width:74%;height:auto;rotate:6deg;filter:sepia(.35) brightness(.86);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .vr .h-monastyr:hover .k{transform:scale(1.04)}.vr .h-shkola:hover .k{transform:translateY(-5%)}
+  .vr .h-kabinet:hover .k img:first-child{transform:translateX(-7%)}.vr .h-kabinet:hover .k img:last-child{transform:translateX(7%)}
+}
+.h-st+.p-in{padding-top:clamp(4.4rem,8vw,7.5rem)}
+@media(max-width:1000px){
+  .h-n{flex-direction:column;align-items:flex-start}
+  .vr .h-st>ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .h-monastyr,.h-biblioteka,.h-uchni{grid-column:1/-1}.h-shkola,.h-kabinet,.h-den,.h-klas,.h-liudy,.h-sad,.h-zemli,.h-kinets{grid-column:span 1}
+  .h-kabinet{order:0}.h-shkola,.h-kabinet{order:-1}.h-monastyr{order:-2}
+}
+@media(max-width:640px){
+  .vr .h-h h1{font-size:clamp(3.4rem,17.5vw,5.4rem)}
+  .vr .h-st>ul{grid-template-columns:minmax(0,1fr)}.vr .h-st li{grid-column:1/-1;min-height:380px}
+  .h-monastyr{min-height:480px!important}.vr .h-monastyr .k{width:104%;right:-6%}
+  .h-biblioteka{aspect-ratio:auto;min-height:300px!important}.vr .h-biblioteka .k{object-position:30% 50%}
+  .vr .h-klas .k{width:150%}.h-uchni{padding-bottom:2rem}.vr .h-uchni .k{mask-image:linear-gradient(180deg,transparent 45%,#000 80%)}
+  .vr .h-liudy{min-height:480px}.vr .h-zemli{min-height:500px}.h-h .p-zn span{top:auto;bottom:calc(100% + .5rem);left:auto;right:0;translate:none}
+  .vr-body .h-z{grid-template-columns:auto minmax(0,1fr)}
+}

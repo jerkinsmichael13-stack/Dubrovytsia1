@@ -18,19 +18,13 @@ LITA = [(1681, 'Дольський засновує колегію', 'piiary-mon
         (1798, 'Перший реєстр учнів', '1798-reiestr-uchniv'), (1807, 'Оцінки 74 учнів', '1807-shkola-74-uchni'), (1818, 'У бібліотеці 2087 книжок', 'piiary-shkola.html#knyhy'), (1821, 'Чотири дні іспитів', U.KUR), (1832, 'Монастир закрито', 'piiary-kinets.html')]
 VARTO = [
     ('1685', 'Плач за фундаторкою', 'Найдавніший відомий твір дубровицьких піарів: вісім «сліз» за Єлизаветою Дольською та її дітьми.', '1685-plach-za-fundatorkoiu', ''),
-    ('1690', 'План і опис монастиря', 'Візитатор пройшов усі кімнати й перелічив коней, портрети та бочки з пивом.', '', 'piiary-monastyr.html#rik-1690'),
     ('1699', 'Зошит учня риторики', 'Юрій Ростовський дарує вірші товаришеві, який учився в «Дубровицьких Афінах».', '1699-yabluko-krasnomovstva', ''),
     ('1764–1766', 'Філософ проти відьом', 'Казимир Нарбутт казав учням, що відьом вигадав страх, а всі люди від природи рівні.', '1764-kurs-narbutta', ''),
     ('1786', 'Медалі під гук мортир', 'Найстаранніших учнів нагородили під портретом короля, а Плятери дали обід у Воробині.', '1786-medali-u-dubrovytskii-shkoli', ''),
     ('1800', 'Ченці розповідають про себе', 'Візитатор розпитав кожного: звідки родом, де вчився, чому пішов в орден і хто кому докучає.', '1800-dopyty-chentsiv', ''),
-    ('1805', 'Один день у монастирі', 'Година за годиною від п’ятої ранку: молитва, уроки, обід під читання, вечеря, платня слуг.', '', 'piiary-den.html'),
-    ('1805', 'Коні проти повітря', 'Магдебурзькі півкулі, фонтан Герона, невидиме чорнило: десять дослідів, які можна повторити на екрані.', '', 'piiary-kabinet.html'),
-    ('1798 і 1807', 'Якби ти тут учився', 'Обери свій вік і подивися, хто був би твоїм однокласником, які мав оцінки і де наймав кімнату.', '', 'piiary-klas.html'),
-    ('1805', 'Книжки на полицях', 'Усі 740 назв за каталогом 1805 року. Можна зняти будь-яку: «Енциклопедія», Мольєр, порадник про коней, комета 1770 року.', '', 'piiary-biblioteka.html'),
-    ('до 1832', 'Рослини з Мадагаскару', 'В оранжереї монастиря росли лимони, агави, лаври й кактус, який цвіте одну ніч.', '', 'piiary-sad.html#oranzhereia'),
-    ('1834–1861', 'Дубровицький піар у Нью-Йорку', 'Віцеректор Людвік Єжикович став скарбником вигнанців і служив при костелі Святого Андрія.', '', 'piiary-kinets.html'),
+    ('1832', 'Мундири для повстанців', 'Обшук, рушниці, куплене сукно й вирок трьом дубровицьким ченцям.', '1832-sud-nad-piiaramy', ''),
 ]
-ZOBR = {'piiary-biblioteka.html': 'vlasnyky-scans/kn-frn.webp', 'piiary-klas.html': 'vlasnyky-scans/shk1807-3.webp', 'piiary-kabinet.html': 'vlasnyky-scans/fk-retorta.webp', 'piiary-monastyr.html#rik-1690': 'vlasnyky-scans/piiary-plan-monastyria.webp', 'piiary-sad.html#oranzhereia': '', 'piiary-kinets.html': '', 'piiary-den.html': 'vlasnyky-scans/viz1805-111.webp'}
+ZOBR = {}
 
 def imen(n):
     return '%d %s' % (n, 'ім’я' if n % 10 == 1 and n % 100 != 11 else 'імені' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'імен')
@@ -70,28 +64,7 @@ def varto():
     for y, h, t, i, u in VARTO:
         im = S.R.arkush(i) if i else '<span class="vr-a">%s</span>' % S.R.img(ZOBR[u], '') if ZOBR.get(u) else ''
         li += '<li><a href="%s"%s>%s<span><time>%s</time><b>%s</b><em>%s</em></span></a></li>' % (adr(i or u), '' if im else ' class="b"', im, esc(y), esc(h), esc(t))
-    return '<section class="p-va p-w" aria-labelledby="h-va"><h2 id="h-va">Що тут варто прочитати</h2><ul>%s</ul></section>' % li
-
-
-def ohliad(nu):
-    """Короткі розділи головної, кожен веде на свою сторінку."""
-    f = S.fig
-    def r(i, h, t, u, l, im, mir=False, cls=''):
-        return '<section class="p-og%s" id="%s" aria-labelledby="h-%s"><div class="p-w"><div class="p-og-t"><h2 id="h-%s">%s</h2><p class="p-tx">%s</p>%s</div><div class="p-og-f">%s</div></div></section>' % (' p-og--m' if mir else '', i, i, i, esc(h), S.B.links(t), l, im)
-    k = lambda u, t: '<a class="p-kn2" href="%s">%s</a>' % (u, esc(t))
-    posh = '<form class="p-os" action="piiary-uchni.html"><label for="pOq">Знайти учня за прізвищем</label><div><input id="pOq" name="q" type="search" autocomplete="off" placeholder="Мошинський або Moszyński"><button>Знайти</button></div></form>'
-    return ''.join([
-        r('istoriia', 'Монастир і костел', 'Монастир спершу був дерев’яний, з двома садами й новим ставком. Він згорів 1706 року, і піари кілька років жили в хатах. Мурований костел звели 1740-го, він стоїть і досі. 1802 і 1805 років візитатори обійшли монастир і описали кожну кімнату. Згодом в оранжереї росли рослини з Америки й Мадагаскару.', '', k('piiary-monastyr.html', 'Читати про монастир') + k('piiary-den.html', 'Один день у монастирі, 1805 рік') + k('kostel-3d.html', 'Обійти костел у 3D'),
-          f('vlasnyky-scans/piiary-plan-monastyria.webp', 'Старовинний план монастиря чорнилом', 'План монастиря з римського архіву піарів', 'piiary-monastyr.html#plan')),
-        r('liudy', 'Люди', 'Відомо двадцять сім настоятелів і ректорів, від Юзефа Варжехи 1682 року до Йосафата Войшвилла 1832-го. Серед ченців були математик, якого прозвали воскреслим Коперником, поет, що писав про Віденську битву, і маляр, якого послали до Відня. За 1796–1807 роки поіменно відомі 53 ченці, а ще органіст, кухарі, садівники й решта слуг.', '', k('piiary-liudy.html', 'Ректори, ченці й слуги поіменно'),
-          f('https://i.imgur.com/DRaB4CW.jpeg', 'Портрет священника з книжкою', 'Мацей Купсць, ректор школи. Портрет із дубровицького костелу', 'piiary-liudy.html'), True),
-        r('zemli', 'Землі й села', 'Піарам належала земля між ринком і Горинню, межу якої позначали сім каменів. Поза містом вони мали Стрільськ, Глушицю, Клесів і Карпилівку, разом понад тисячу кріпаків чоловічої статі. На купівлю сіл позичили 128 тисяч злотих і всього боргу не повернули.', '', k('piiary-zemli.html', 'Читати про землі'),
-          f('vlasnyky-scans/mezhi-1.webp', 'Аркуш опису меж із червоним заголовком', 'Опис монастирських меж', S.B.url('1790-mezhi-zemel-piiariv'))),
-        r('shkola', 'Школа', 'Друга на Волині після межиріцької. Сюди везли синів із кількох повітів, а вчили латини, геометрії, фізики, французької й малювання. Тут училися поети Алоїзій Фелінський і Кипріан Годебський та філософ Казимир Нарбутт. З усіх паперів ми виписали %s.' % imen(nu), '', posh + k('piiary-shkola.html', 'Читати про школу') + k('piiary-uchni.html', 'Усі учні за абеткою') + k('piiary-kabinet.html', 'Досліди з фізичного кабінету') + k('piiary-biblioteka.html', 'Книжки на полицях'),
-          f('vlasnyky-scans/pokhvala-1830-1.webp', 'Похвальний лист із печаткою школи', 'Похвальний лист учневі Михайлові Тараєвичу, 1830 рік', S.B.url('1830-pokhvala-uchnevi')), True),
-        r('kinets', 'Закриття', 'Навесні 1831 року в монастирі знайшли рушниці й піки. Ректора забрали до Житомира, а 2 січня 1832 року все майно забрала держава. Одного ченця згодом знайшли мертвим над Стоходом, іншого вислали до Астрахані, а віцеректор опинився в Америці.', '', k('piiary-kinets.html', 'Що сталося з ченцями'),
-          f('vlasnyky-scans/sud1832-1.webp', 'Рукописний вирок церковного суду', 'Вирок трьом піарам, 1832 рік', S.B.url('1832-sud-nad-piiaramy'))),
-    ])
+    return '<section class="p-va p-w" aria-labelledby="h-va"><h2 id="h-va">З яких документів почати</h2><ul>%s</ul></section>' % li
 
 
 BLOKY = {'RIK1690': 'rik1690', 'PLAN': 'plan', '3D': 'tryd', 'SHYRMA': 'shyrma', 'KAMENI': 'kameni', 'DYMY': 'dymy', 'DIMY': 'dimy', 'VCHYTELI': 'vchyteli', 'DOLIA': 'dolia'}
@@ -130,8 +103,13 @@ def tilo(L, vstup, polytsia):
     return '<div class="p-w o-w">%s%s%s</div>' % (v, opovid(L), S.filtr(polytsia))
 
 
+def susidni(f):
+    i = [u for u, _ in STOR]; n = i.index(f); D = dict(STOR); sv = lambda d: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' % d
+    return '<nav class="p-pn" aria-label="Сусідні розділи"><a href="%s" rel="prev">%s<span>%s</span></a>%s</nav>' % (i[n - 1], sv('M15 5l-7 7 7 7'), D[i[n - 1]], '<a href="%s" rel="next"><span>%s</span>%s</a>' % (i[n + 1], D[i[n + 1]], sv('M9 5l7 7-7 7')) if n + 1 < len(i) else '')
+
+
 def stor(f, h1, lede, body, title, desc, img=''):
-    hero = '<header class="p-s"><div class="p-w"><div><nav class="p-cr" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><a href="piiary.html">Піари</a><span>/</span><span aria-current="page">%s</span></nav><h1>%s</h1><p>%s</p></div>%s</div></header>%s' % (dict(STOR)[f], h1, S.B.links(lede), img, nav(f))
+    hero = '<header class="p-s"><div class="p-w"><div><nav class="p-cr" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><a href="piiary.html">Піари</a><span>/</span><span aria-current="page">%s</span></nav><h1>%s</h1><p>%s</p></div>%s%s</div></header>%s' % (dict(STOR)[f], h1, S.B.links(lede), img, susidni(f), nav(f))
     i = [u for u, _ in STOR if u.startswith('piiary') and '#' not in u]; n = i.index(f); dl = i[n + 1] if n + 1 < len(i) else i[0]
     body += '<nav class="p-dal p-w" aria-label="Далі"><a href="%s"><span>Далі</span><b>%s</b></a></nav>' % (dl, dict(STOR)[dl] if dl != 'piiary.html' else 'Піари в Дубровиці')
     S.R.page(f, title, desc, body, hero, og='https://i.imgur.com/dHKnHPp.jpeg'); S.dooform(f)

@@ -330,7 +330,7 @@ def den(i):
 
 def dooform(f):
     t = open(f, encoding='utf-8').read()
-    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=14">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=6"></script>\n</body>')
+    t = t.replace('<main class="vr">', '<main class="vr p" id="zmist">').replace('</head>', '    <link rel="stylesheet" href="piiary.css?v=15">\n</head>', 1).replace('<body class="vr-body">', '<body class="vr-body p-body"><a class="p-skip" href="#zmist">До змісту сторінки</a>').replace('</body>', '<script src="piiary.js?v=6"></script>\n</body>')
     open(f, 'w', encoding='utf-8').write(t)
 
 
@@ -346,11 +346,13 @@ def storinka(r, b):
     nu, _ = RZ.uchni(); RZ.shkola(); RZ.monastyr(); RZ.liudy(); RZ.zemli(); RZ.kinets()
     import piiary_den, piiary_dok as DK, piiary_sad, piiary_kabinet; piiary_kabinet.kabinet(); import piiary_klas; piiary_klas.klas(); import piiary_bibl; piiary_bibl.bibl(); piiary_den.den(); piiary_sad.sad(); DK.dokumenty()
     P = Z.PIIARY; pro = [p for p in chastyna('Хто такі піари') if isinstance(p, str)]
-    hero = '''<header class="p-h"><div class="p-h-i"><img src="https://i.imgur.com/dHKnHPp.jpeg" width="2547" height="1536" alt="Костел усередині: білі стіни з ліпниною, золочені вівтарі, над бічним вівтарем золотий знак ордену" fetchpriority="high" decoding="async"><a class="p-zn" href="#znak"><span>Знак піарів над вівтарем</span></a></div>
-<div class="p-h-t"><nav class="p-cr" aria-label="Навігаційний ланцюжок"><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><span aria-current="page">Піари</span></nav><h1>Піари <br>в&nbsp;Дубровиці</h1><p>%s</p></div></header>%s''' % (esc(P['lede']), RZ.nav('piiary.html'))
-    body = '''<section class="p-in p-w"><div class="p-tx">%s</div><figure class="p-pe" id="znak"><img src="https://i.imgur.com/lkab4i5.jpeg" width="2000" height="2000" alt="Металева печатка з ручкою і її відбиток у темному воску" loading="lazy" decoding="async"><figcaption>Печатка дубровицької колегії та її відбиток. Посередині знак ордену: літери імені Марія під короною і грецьке скорочення «Матір Божа». Повна назва ордену латиною: Ordo Clericorum Regularium Pauperum Matris Dei Scholarum Piarum.</figcaption></figure></section>
-%s%s%s%s%s
+    import piiary_holovna as H
+    hero = H.hero(P['lede'], RZ.nav('piiary.html'))
+    body = '''%s<section class="p-in p-w"><div class="p-tx">%s</div><figure class="p-pe" id="znak"><img src="https://i.imgur.com/lkab4i5.jpeg" width="2000" height="2000" alt="Металева печатка з ручкою і її відбиток у темному воску" loading="lazy" decoding="async"><figcaption>Печатка дубровицької колегії та її відбиток. Посередині знак ордену: літери імені Марія під короною і грецьке скорочення «Матір Божа». Повна назва ордену латиною: Ordo Clericorum Regularium Pauperum Matris Dei Scholarum Piarum.</figcaption></figure></section>
+%s%s%s%s
 <section class="p-w p-dz" aria-labelledby="h-dz"><h2 id="h-dz">Джерела</h2><ul>%s</ul></section>''' % (
-        teksty(pro[:-1]), RZ.lita(), RZ.varto(), khronika(), RZ.ohliad(nu), DK.korotko(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
+        H.stina(RZ.imen(nu)), teksty(pro[:-1]), RZ.lita(), khronika(), RZ.varto(), DK.korotko(), ''.join('<li>%s</li>' % B.links(s) for s in P['src']))
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     dooform('piiary.html')
+    t = open('piiary.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-holovna.css?v=1">\n</head>', 1).replace('</body>', '<script src="piiary-holovna.js?v=1"></script>\n</body>')
+    open('piiary.html', 'w', encoding='utf-8').write(t)

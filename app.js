@@ -1705,7 +1705,7 @@ window.addEventListener('error', e => console.error('❌', e.message));
 
 // ================================================
 // Горизонтальні смуги (вкладки, фільтри, зміст) гортаються й мишкою:
-// коліщатко гортає смугу вбік, поки є куди, а смугу можна перетягнути.
+// по краях стоять стрілки, коліщатко гортає смугу вбік, поки є куди, а смугу можна перетягнути.
 // На сенсорних екранах нічого не змінюється.
 // ================================================
 (function () {
@@ -1745,9 +1745,35 @@ window.addEventListener('error', e => console.error('❌', e.message));
         cur.classList.remove('hs-drag'); cur = null;
         setTimeout(function () { moved = false; }, 0);
     });
-    function scan(root) { (root || document).querySelectorAll(SEL).forEach(bind); }
+    // стрілки по краях смуги, коли вона не вміщається
+    function strilky(el) {
+        if (el.__st || el.matches('.lb-strip')) return; var host = el.offsetParent; if (!host) return;
+        if (/sticky|fixed|absolute/.test(getComputedStyle(el).position)) return;
+        el.__st = 1;
+        var B = [-1, 1].map(function (k) {
+            var b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.className = 'hs-b hs-' + (k < 0 ? 'l' : 'r'); b.title = k < 0 ? 'Гортати ліворуч' : 'Гортати праворуч'; b.setAttribute('aria-hidden', 'true');
+            b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="' + (k < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); el.scrollBy({ left: k * Math.max(160, el.clientWidth * .7), behavior: 'smooth' }); });
+            b.hidden = true; host.appendChild(b); return b;
+        });
+        function onov() {
+            var m = el.scrollWidth - el.clientWidth, on = over(el) && el.offsetHeight > 0, h = el.offsetHeight, vys = h > 90, f = el, c = '';
+            while (f && f.nodeType === 1) { c = getComputedStyle(f).backgroundColor; if (c && !/, 0\)|transparent/.test(c)) break; f = f.parentNode; }
+            B.forEach(function (b, n) {
+                b.hidden = !on || (n ? el.scrollLeft >= m - 2 : el.scrollLeft <= 2); if (b.hidden) return;
+                b.classList.toggle('hs-v', vys); b.style.setProperty('--hs', c || '#fff'); b.style.color = getComputedStyle(el).color;
+                b.style.top = el.offsetTop + (vys ? h / 2 - 24 : 0) + 'px'; b.style.height = vys ? '48px' : h + 'px';
+                b.style.left = el.offsetLeft + (n ? el.offsetWidth - 48 : 0) + 'px';
+            });
+        }
+        el.addEventListener('scroll', onov, { passive: true }); addEventListener('resize', onov); addEventListener('load', onov);
+        if ('ResizeObserver' in window) new ResizeObserver(onov).observe(el);
+        new MutationObserver(onov).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        onov();
+    }
+    function scan(root) { (root || document).querySelectorAll(SEL).forEach(function (el) { bind(el); strilky(el); }); }
     var st = document.createElement('style');
-    st.textContent = '.hs-on{cursor:grab}.hs-drag{cursor:grabbing!important;user-select:none;scroll-behavior:auto!important;scroll-snap-type:none!important}.hs-drag *{pointer-events:none}';
+    st.textContent = '.hs-b{position:absolute;z-index:6;display:grid;place-items:center;width:48px;margin:0;padding:0;border:0;border-radius:0;background:var(--hs);cursor:pointer}.hs-b[hidden]{display:none}.hs-b:before{content:"";position:absolute;top:0;bottom:0;width:28px;pointer-events:none}.hs-l:before{left:100%;background:linear-gradient(90deg,var(--hs),transparent)}.hs-r:before{right:100%;background:linear-gradient(270deg,var(--hs),transparent)}.hs-v{border-radius:50%;box-shadow:0 2px 12px rgba(0,0,0,.28)}.hs-v:before{display:none}.hs-b:hover svg{transform:scale(1.25)}.hs-on{cursor:grab}.hs-drag{cursor:grabbing!important;user-select:none;scroll-behavior:auto!important;scroll-snap-type:none!important}.hs-drag *{pointer-events:none}';
     function start() {
         document.head.appendChild(st); scan();
         if ('MutationObserver' in window) {

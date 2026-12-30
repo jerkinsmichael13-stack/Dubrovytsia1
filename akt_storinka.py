@@ -380,7 +380,7 @@ def doc(d, k, C):
 <script type="application/json" id="ak-d">%s</script>
 </main>
 %s
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script src="akt.js?v=%s"></script>
 </body>
 </html>
