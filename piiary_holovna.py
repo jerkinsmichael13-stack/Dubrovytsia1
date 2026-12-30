@@ -20,6 +20,30 @@ def imena():
     return out
 
 
+def polytsi():
+    """Дві полиці з посудом із монастирського реєстру, для картки «Побут»."""
+    import piiary_pobut as P
+    tak, out = set(), ''
+
+    def riad(baza, L, x=932):
+        o = ''
+        for k, h, gap in reversed(L):
+            tak.add(k)
+            vb = [float(v) for v in P.SYM[k][0].split()]
+            w = h * vb[2] / vb[3]
+            x -= w
+            o += '<use href="#pbh-%s" x="%.0f" y="%.0f" width="%.0f" height="%.0f"/>' % (k, x, baza - h, w, h)
+            x -= gap
+        return o
+    out += riad(196, [('tg', 104, 0), ('tm', 104, 10), ('tg', 104, 10), ('cn', 82, 24), ('tu', 122, 20), ('ml', 86, 18), ('fi', 46, 14), ('fi', 46, 8)])
+    out += riad(396, [('kh', 104, 0), ('kh', 104, 12), ('ku', 72, 20), ('ku', 72, 8), ('ch', 76, 18), ('ch', 76, 6), ('ro', 62, 16), ('bo', 112, 18), ('bo', 112, 6)])
+    tak.add('kz')
+    out += '<use href="#pbh-kz" x="2" y="206" width="163" height="189"/>'
+    defs = ''.join('<symbol id="pbh-%s" viewBox="%s">%s</symbol>' % ((k,) + P.SYM[k]) for k in P.SYM if k in tak)
+    plashky = ''.join('<rect x="0" y="%d" width="940" height="14" fill="#7a5433"/><rect x="0" y="%d" width="940" height="5" fill="#1a100a" opacity=".45"/>' % (y, y + 14) for y in (196, 396))
+    return '<svg class="k" viewBox="0 0 940 440" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs>%s</defs>%s%s</svg>' % (defs, plashky, out)
+
+
 def stina(nu_txt):
     k = lambda i, u, h, t, vn, cls='': '<li class="h-%s%s" id="%s"><div class="t"><h3><a href="%s">%s</a></h3><div class="s">%s</div></div>%s</li>' % (i, cls, i, u, h, t, vn)
     im = lambda src, cls='', alt='': S.R.img(src, alt).replace('<img ', '<img class="%s" ' % cls, 1)
@@ -32,6 +56,7 @@ def stina(nu_txt):
         k('kabinet', 'piiary-kabinet.html', 'Фізичний кабінет', 'Півкулі, яких не розірвуть коні, і ще дев’ять дослідів. Усі можна повторити на екрані.', '<div class="k" aria-hidden="true">%s%s</div>' % (im('vlasnyky-scans/fk-pivkuli-l.webp'), im('vlasnyky-scans/fk-pivkuli-p.webp'))),
         k('den', 'piiary-den.html', 'Один день', 'Від п’ятої ранку до восьмої вечора: молитва, уроки, обід під читання, кузня й пекарня.', '<svg class="k" id="hA" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M20 200A180 180 0 0 1 380 200" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round" opacity=".6"/><circle r="17" cx="200" cy="20" fill="#ffd66b"/></svg>'),
         k('klas', 'piiary-klas.html', 'Якби ти тут&nbsp;учився', 'Обери свій вік і подивися, хто сидів би поруч, які мав оцінки й де жив.', im('piiary-stina-klas.webp', 'k')),
+        k('pobut', 'piiary-pobut.html', 'Побут', 'Що стояло на кухні, чим топили келії, за що сідали в карцер і скільки коштував батькові син у рясі.', polytsi()),
         k('uchni', 'piiary-uchni.html', 'Учні', '%s за абеткою, від 1699 до 1830 року. Може, тут є й твоє прізвище.' % nu_txt, '<form class="p-os" action="piiary-uchni.html"><label for="pOq">Знайти прізвище</label><div><input id="pOq" name="q" type="search" autocomplete="off" placeholder="Мошинський або Moszyński"><button>Знайти</button></div></form><div class="k">%s</div>' % imena()),
         k('liudy', 'piiary-liudy.html', 'Люди', 'Ректори, ченці, кухарі, садівники, праля й цирульник. Поіменно, з віком і платнею.', '<img class="k" src="https://i.imgur.com/DRaB4CW.jpeg" width="636" height="997" alt="Мацей Купсць, ректор школи: портрет із дубровицького костелу" loading="lazy" decoding="async">'),
         k('sad', 'piiary-sad.html', 'Сад', 'Три тераси над Горинню й триста фруктових дерев, а згодом і оранжерея з агавами та лимонами.', im('vlasnyky-scans/hr-sad.webp', 'k')),

@@ -7,7 +7,7 @@ import piiary_storinka as S
 
 esc = S.esc
 STOR = [('piiary.html', 'Огляд'),
-        ('piiary-monastyr.html', 'Монастир і костел'), ('piiary-liudy.html', 'Люди'), ('piiary-den.html', 'Один день'), ('piiary-sad.html', 'Сад'), ('piiary-zemli.html', 'Землі й села'),
+        ('piiary-monastyr.html', 'Монастир і костел'), ('piiary-liudy.html', 'Люди'), ('piiary-den.html', 'Один день'), ('piiary-pobut.html', 'Побут'), ('piiary-sad.html', 'Сад'), ('piiary-zemli.html', 'Землі й села'),
         ('piiary-shkola.html', 'Школа'), ('piiary-uchni.html', 'Учні'), ('piiary-klas.html', 'Твій клас'), ('piiary-kabinet.html', 'Фізичний кабінет'), ('piiary-biblioteka.html', 'Бібліотека'),
         ('piiary-kinets.html', 'Закриття'),
         ('piiary-dokumenty.html', 'Документи'), ('piiary-dzherela.html', 'Джерела'), ('slovnyk.html', 'Словник')]
