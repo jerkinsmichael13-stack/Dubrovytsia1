@@ -10,12 +10,20 @@ BR, KM, LU, RE, FIL, HOL, MUZ, BIB, MES, V98, R98, D07, DOP, KOS, ROZ, GOS = (
 PO, KI = 5, 21      # перша й остання година на аркуші
 
 
+# стрілки, як на старих дзиґарах: годинна з фігурним наконечником і кільцем, хвилинна тонка з півмісяцем
+ST_G = ('<path d="M100 42C101.400 48.500 109.500 51.500 109.500 59C109.500 64.500 105 67 102.300 65.200C101.600 64.700 101.200 64.200 101.100 63.500L101.100 67L98.900 67L98.900 63.500C98.800 64.200 98.400 64.700 97.700 65.200C95 67 90.500 64.500 90.500 59C90.500 51.500 98.600 48.500 100 42ZM100 54.200a3.400 3.400 0 1 0 .01 0Z" fill-rule="evenodd"/>'
+        '<path d="M96.200 66.400h7.600v2.800h-7.600zM98.900 69h2.200l.700 40h-3.600z"/>'
+        '<path d="M100 108a5.800 5.800 0 1 1-.01 0ZM100 111a2.800 2.800 0 1 0 .01 0Z" fill-rule="evenodd"/>')
+ST_KH = ('<path d="M100 11.500L101 24L101.700 100L101.100 116L98.900 116L98.300 100L99 24Z"/>'
+         '<path d="M91.500 123.500C91.500 111 108.500 111 108.500 123.500C105 117.500 95 117.500 91.500 123.500Z"/>')
+
+
 def dzy(h=None, m=0, cls=''):
     """Циферблат. Без години стрілок немає: у паперах час не записано."""
     R = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
     t = ''.join('<text x="%.1f" y="%.1f">%s</text>' % (100 + 72.5 * math.sin(math.radians(i * 30)), 100 - 72.5 * math.cos(math.radians(i * 30)), r) for i, r in enumerate(R))
     s = ''
-    if h is not None: s = '<path class="hh" d="%s" transform="rotate(%.1f 100 100)"/><path class="mm" d="%s" transform="rotate(%d 100 100)"/><circle class="os" cx="100" cy="100" r="3"/>' % (HK.STR[0], (h % 12) * 30 + m / 2, HK.STR[1], m * 6)
+    if h is not None: s = '<g class="hh" transform="rotate(%.1f 100 100)">%s</g><g class="mm" transform="rotate(%d 100 100)">%s</g><circle class="os" cx="100" cy="100" r="4.600"/><circle class="oc" cx="100" cy="100" r="1.500"/>' % ((h % 12) * 30 + m / 2, ST_G, m * 6, ST_KH)
     return '<svg class="d-dz %s" viewBox="0 0 200 200" aria-hidden="true"><use href="#dz"/><g class="t">%s</g>%s</svg>' % (cls, t, s)
 
 
@@ -142,5 +150,5 @@ def den():
     body = arkush() + ''.join(sek) + nd + hroshi() + liudy_dnia() + src + '<nav class="p-dal p-w" aria-label="Далі"><a href="piiary-liudy.html"><span>Далі</span><b>Люди</b></a></nav>'
     S.R.page('piiary-den.html', 'Один день у дубровицькому монастирі піарів, 1805 рік', 'Розпорядок дня дубровицьких піарів 1805 року година за годиною: молитва, меса, уроки, обід, вечеря, слуги, платня й спогади учня.', body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     S.dooform('piiary-den.html')
-    t = open('piiary-den.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-den.css?v=2">\n</head>', 1).replace('<main ', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dz" viewBox="0 0 200 200">' + HK.dzygar() + '</symbol></svg>\n<main ', 1)
+    t = open('piiary-den.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-den.css?v=3">\n</head>', 1).replace('<main ', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dz" viewBox="0 0 200 200">' + HK.dzygar() + '</symbol></svg>\n<main ', 1)
     open('piiary-den.html', 'w', encoding='utf-8').write(t)
