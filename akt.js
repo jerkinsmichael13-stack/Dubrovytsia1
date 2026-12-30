@@ -244,7 +244,7 @@
   }
   var hov = matchMedia('(hover: hover)'), inT;
   M.addEventListener('mouseover', function (e) { var g = e.target.closest('.g'); if (!g || !hov.matches || !M.classList.contains('gl')) return; clearTimeout(inT); inT = setTimeout(function () { showTip(g); }, 160); });
-  M.addEventListener('mouseout', function (e) { if (e.target.closest('.g')) { clearTimeout(inT); clearTimeout(hideT); hideT = setTimeout(hideTip, 260); } });
+  M.addEventListener('mouseout', function (e) { if (hov.matches && e.target.closest('.g')) { clearTimeout(inT); clearTimeout(hideT); hideT = setTimeout(hideTip, 260); } });
   tip.addEventListener('mouseenter', function () { clearTimeout(hideT); }); tip.addEventListener('mouseleave', function () { hideT = setTimeout(hideTip, 260); });
   M.addEventListener('click', function (e) { var g = e.target.closest('.g'); if (g && M.classList.contains('gl') && String(getSelection()) === '') { tipFor = null; showTip(g); } });
   M.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.g'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tipFor = null; showTip(g); } });
