@@ -359,5 +359,5 @@ def storinka(r, b):
         H.stina(RZ.imen(nu)), teksty(pro[:-1]), RZ.lita(), khronika(), RZ.varto(), DK.korotko(), dzh)
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     dooform('piiary.html')
-    t = open('piiary.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-holovna.css?v=8">\n</head>', 1).replace('</body>', '<script src="piiary-holovna.js?v=4"></script>\n</body>')
+    t = open('piiary.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-holovna.css?v=8">\n</head>', 1).replace('</body>', '<script src="piiary-holovna.js?v=5"></script>\n</body>')
     open('piiary.html', 'w', encoding='utf-8').write(t)
