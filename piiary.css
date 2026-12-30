@@ -412,3 +412,18 @@
 /* сусідні розділи в шапці сторінки */
 .p-s>.p-w{position:relative}.vr-body .p-pn{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.8rem}.vr-body .p-pn a{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1.1rem;border:1px solid rgba(244,233,200,.4);border-radius:8px;color:#fff6e2;font:500 1rem/1 var(--font-body);text-decoration:none}.p-pn a:hover{background:#fff6e2;color:#1b150d!important}.p-pn a:focus-visible{outline:3px solid #e0bd5a;outline-offset:2px}.p-pn svg{flex:none}
 @media(min-width:900px){.vr-body .p-pn{position:absolute;right:2rem;bottom:0;margin:0}}
+/* аркуші з речами */
+.rk{padding:clamp(3.2rem,6vw,5.5rem) 0;background:var(--color-bg);scroll-margin-top:calc(var(--hdr-h) + 52px)}
+.rk h2{margin:0;line-height:1.12}
+.rk-v{margin:1.3rem 0 0;max-width:40em;font:400 1.02rem/1.55 var(--font-body)}
+.vr .rk-f{margin:clamp(1.4rem,3vw,2.4rem) 0 0;max-width:none}
+.rk-r{overflow-x:auto;border-block:2.5px solid var(--color-text);padding:.6rem 0}
+.vr .rk-r img{display:block;width:100%;min-width:920px;height:auto}
+[data-theme="dark"] .vr .rk-r img{filter:invert(1)}
+.rk-f figcaption{margin-top:.9rem;max-width:52em;font:400 .98rem/1.5 var(--font-body)}
+.vr .rk-l{list-style:none;margin:1.8rem 0 0;padding:0;columns:3 18rem;column-gap:2.4rem}
+.vr .rk-l li{display:grid;grid-template-columns:1.9rem minmax(0,1fr) auto;gap:.6rem;align-items:baseline;break-inside:avoid;margin:0;padding:.45rem 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 18%,transparent);font:400 1rem/1.4 var(--font-body)}
+.vr .rk-l p{margin:0;max-width:none;font:inherit}
+.rk-l i{display:grid;place-items:center;align-self:start;width:1.7rem;height:1.7rem;border:1.5px solid var(--color-text);border-radius:50%;font:700 .82rem/1 var(--font-body);font-style:normal}
+.rk-l b{font:600 1.1rem/1.3 var(--font-display);white-space:nowrap}
+.o-b .rk{padding:1.5rem 0 0}.o-b .rk>.p-w{width:100%;max-width:none;padding:0}.o-b .rk h2{font-size:1.9rem}

@@ -141,7 +141,8 @@ def zapysy(dani):
         k = '%s %s' % (z[0].replace(' [?]', ''), z[1]); k = TOTOZHNI.get(k, k)
         if not z[1]: k += ' #%d%s' % (z[4], z[6])                 # без імені не зводимо
         if k == 'Мошинський Антоній' and z[5] == 'p': k += ' #1800'  # перекладач хроніки народився 1800 року, учень 1807-го мав п’ятнадцять
-        rn = re.match(r'(\d+) (?:рік|роки|років)', z[6]) if z[5] in ('98', '07') else None      # рік народження за записом
+        if k == 'Домбровський Ян' and z[5] == 'c': k += ' #1776'   # клірик народився 1776 року, а учень 1798-го мав тринадцять
+        rn = re.match(r'(\d+) (?:рік|роки|років)', z[6]) if z[5] in ('98', '07', 'c') else None      # рік народження за записом
         nar = z[4] - int(rn.group(1)) if rn else None
         while k in L and nar and any(n and abs(n - nar) > 3 for n in ROD.get(k, [])): k += '*'     # той самий напис імені, але інший вік: різні люди
         ROD.setdefault(k, []).append(nar); L.setdefault(k, []).append(z)

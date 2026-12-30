@@ -7,13 +7,13 @@ import piiary_storinka as S
 
 esc = S.esc
 STOR = [('piiary.html', 'Огляд'),
-        ('piiary-monastyr.html', 'Монастир і костел'), ('piiary-liudy.html', 'Люди'), ('piiary-den.html', 'Один день'), ('piiary-pobut.html', 'Побут'), ('piiary-sad.html', 'Сад'), ('piiary-zemli.html', 'Землі й села'),
+        ('piiary-monastyr.html', 'Монастир і костел'), ('piiary-liudy.html', 'Люди'), ('piiary-den.html', 'День і рік'), ('piiary-pobut.html', 'Побут'), ('piiary-sad.html', 'Сад'), ('piiary-zemli.html', 'Землі й села'),
         ('piiary-shkola.html', 'Школа'), ('piiary-uchni.html', 'Учні'), ('piiary-klas.html', 'Твій клас'), ('piiary-kabinet.html', 'Фізичний кабінет'), ('piiary-biblioteka.html', 'Бібліотека'),
         ('piiary-kinets.html', 'Закриття'),
         ('piiary-dokumenty.html', 'Документи'), ('piiary-dzherela.html', 'Джерела'), ('slovnyk.html', 'Словник')]
 NOVA_HRUPA = {'piiary-monastyr.html', 'piiary-shkola.html', 'piiary-kinets.html', 'piiary-dokumenty.html'}     # перед ними в меню риска
 
-LITA = [(1681, 'Дольський засновує колегію', 'piiary-monastyr.html'), (1685, 'Перший твір колегії', '1685-plach-za-fundatorkoiu'), (1690, 'Візитатор обходить монастир', 'piiary-monastyr.html#rik-1690'), (1699, 'Зошит учня риторики', '1699-yabluko-krasnomovstva'), (1706, 'Пожежа', 'akt-1700-khronika-dubrovytskykh-piiariv.html#pozhezha'), (1711, 'Приїзд Петра I', 'akt-1700-khronika-dubrovytskykh-piiariv.html#petro'),
+LITA = [(1681, 'Дольський засновує колегію', 'piiary-monastyr.html'), (1685, 'Найдавніший відомий твір колегії', '1685-plach-za-fundatorkoiu'), (1690, 'Візитатор обходить монастир', 'piiary-monastyr.html#rik-1690'), (1699, 'Зошит учня риторики', '1699-yabluko-krasnomovstva'), (1706, 'Пожежа', 'akt-1700-khronika-dubrovytskykh-piiariv.html#pozhezha'), (1711, 'Приїзд Петра I', 'akt-1700-khronika-dubrovytskykh-piiariv.html#petro'),
         (1726, 'Помирає ректор-поет Калінський', '1726-lysty-rektora-kalinskoho'), (1742, 'Освячено мурований костел', 'architecture.html'), (1755, 'Губель пише образи', 'piiary-monastyr.html#kostel'), (1764, 'Нарбутт викладає філософію', '1764-kurs-narbutta'), (1779, 'Куплено Стрільськ', 'piiary-zemli.html'), (1786, 'Медалі під гук мортир', '1786-medali-u-dubrovytskii-shkoli'),
         (1798, 'Перший реєстр учнів', '1798-reiestr-uchniv'), (1807, 'Оцінки 74 учнів', '1807-shkola-74-uchni'), (1818, 'У бібліотеці 2087 книжок', 'piiary-shkola.html#knyhy'), (1821, 'Чотири дні іспитів', U.KUR), (1832, 'Монастир закрито', 'piiary-kinets.html')]
 VARTO = [
@@ -67,7 +67,7 @@ def varto():
     return '<section class="p-va p-w" aria-labelledby="h-va"><h2 id="h-va">З яких документів почати</h2><ul>%s</ul></section>' % li
 
 
-BLOKY = {'RIK1690': 'rik1690', 'PLAN': 'plan', '3D': 'tryd', 'SHYRMA': 'shyrma', 'KAMENI': 'kameni', 'DYMY': 'dymy', 'DIMY': 'dimy', 'VCHYTELI': 'vchyteli', 'DOLIA': 'dolia'}
+BLOKY = {'RIK1690': 'rik1690', 'PLAN': 'plan', '3D': 'tryd', 'SHYRMA': 'shyrma', 'KAMENI': 'kameni', 'DYMY': 'dymy', 'DIMY': 'dimy', 'VCHYTELI': 'vchyteli', 'DOLIA': 'dolia', 'ZBROIA': 'zbroia'}
 
 
 def pole(x):
