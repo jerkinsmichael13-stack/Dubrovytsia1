@@ -5,7 +5,7 @@
   var tykho = matchMedia('(prefers-reduced-motion: reduce)').matches, mysha = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var W = 0, H = 0, sx = 0, sy = 0, x = 0, y = 0, tx = 0, ty = 0, g = null, P = [], vydno = true, ruh = 0, q = null, w = 0, v = 0, t0 = 0;
   function rozmir() {
-    W = h.clientWidth; H = h.clientHeight; sx = i.offsetWidth * .5; sy = i.offsetHeight * .3;          // спокійне місце: головний вівтар
+    W = h.clientWidth; H = h.clientHeight; var ri = i.getBoundingClientRect(), rh = h.getBoundingClientRect(); sx = ri.left - rh.left + ri.width * (W < 760 ? .56 : .5); sy = ri.height * .3;          // спокійне місце: головний вівтар
     if (!ruh) { x = tx = sx; y = ty = sy } 
     w = d.width = Math.ceil(W / 5); v = d.height = Math.ceil(H / 5); q = d.getContext && d.getContext('2d'); if (q) { d.style.background = 'none'; svitlo(tykho ? 1 : t0 ? 2 : .03) }
     if (tykho || !c.getContext) return;
