@@ -6,7 +6,7 @@ import piiary_uchni as U
 import piiary_storinka as S
 
 esc = S.esc
-STOR = [('piiary.html', 'Огляд'),
+STOR = [('piiary.html', 'Огляд'), ('piiary-istoriia.html', 'Уся історія'),
         ('piiary-monastyr.html', 'Монастир і костел'), ('piiary-liudy.html', 'Люди'), ('piiary-den.html', 'День і рік'), ('piiary-pobut.html', 'Побут'), ('piiary-sad.html', 'Сад'), ('piiary-zemli.html', 'Землі й села'),
         ('piiary-shkola.html', 'Школа'), ('piiary-uchni.html', 'Учні'), ('piiary-klas.html', 'Твій клас'), ('piiary-kabinet.html', 'Фізичний кабінет'), ('piiary-biblioteka.html', 'Бібліотека'),
         ('piiary-kinets.html', 'Закриття'),

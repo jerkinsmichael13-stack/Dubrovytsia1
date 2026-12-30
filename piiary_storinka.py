@@ -348,7 +348,7 @@ def storinka(r, b):
     miss = PI - set(B.BY)
     if miss: raise SystemExit('немає документів: %s' % miss)
     nu, _ = RZ.uchni(); RZ.shkola(); RZ.monastyr(); RZ.liudy(); RZ.zemli(); RZ.kinets()
-    import piiary_den, piiary_dok as DK, piiary_sad, piiary_kabinet; piiary_kabinet.kabinet(); import piiary_klas; piiary_klas.klas(); import piiary_bibl; piiary_bibl.bibl(); piiary_den.den(); import piiary_pobut; piiary_pobut.pobut(); piiary_sad.sad(); DK.dokumenty()
+    import piiary_den, piiary_dok as DK, piiary_sad, piiary_kabinet; piiary_kabinet.kabinet(); import piiary_klas; piiary_klas.klas(); import piiary_bibl; piiary_bibl.bibl(); piiary_den.den(); import piiary_pobut; piiary_pobut.pobut(); piiary_sad.sad(); __import__('piiary_istoriia').istoriia(); DK.dokumenty()
     P = Z.PIIARY; sys.modules['piiary_storinka'].P_SRC = P['src']; sys.modules['piiary_storinka'].chastyna = chastyna
     import piiary_dzherela as DZ; dzh = DZ.korotko(DZ.dzherela()); pro = [p for p in chastyna('Хто такі піари') if isinstance(p, str)]
     import piiary_holovna as H
@@ -359,5 +359,5 @@ def storinka(r, b):
         H.stina(RZ.imen(nu)), teksty(pro[:-1]), RZ.lita(), khronika(), RZ.varto(), DK.korotko(), dzh)
     R.page('piiary.html', P['title'], P['desc'], body, hero, og='https://i.imgur.com/dHKnHPp.jpeg')
     dooform('piiary.html')
-    t = open('piiary.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-holovna.css?v=7">\n</head>', 1).replace('</body>', '<script src="piiary-holovna.js?v=4"></script>\n</body>')
+    t = open('piiary.html', encoding='utf-8').read().replace('</head>', '    <link rel="stylesheet" href="piiary-holovna.css?v=8">\n</head>', 1).replace('</body>', '<script src="piiary-holovna.js?v=4"></script>\n</body>')
     open('piiary.html', 'w', encoding='utf-8').write(t)
