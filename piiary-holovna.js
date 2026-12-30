@@ -3,18 +3,25 @@
   var h = document.getElementById('hH'), d = document.getElementById('hD'), c = document.getElementById('hC'), i = h && h.querySelector('.p-h-i');
   if (!h || !d) return;
   var tykho = matchMedia('(prefers-reduced-motion: reduce)').matches, mysha = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var W = 0, H = 0, sx = 0, sy = 0, x = 0, y = 0, tx = 0, ty = 0, g = null, P = [], vydno = true, ruh = 0;
+  var W = 0, H = 0, sx = 0, sy = 0, x = 0, y = 0, tx = 0, ty = 0, g = null, P = [], vydno = true, ruh = 0, q = null, w = 0, v = 0, t0 = 0;
   function rozmir() {
     W = h.clientWidth; H = h.clientHeight; sx = i.offsetWidth * .5; sy = i.offsetHeight * .3;          // спокійне місце: головний вівтар
-    if (!ruh) { x = tx = sx; y = ty = sy } d.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    if (!ruh) { x = tx = sx; y = ty = sy } 
+    w = d.width = Math.ceil(W / 5); v = d.height = Math.ceil(H / 5); q = d.getContext && d.getContext('2d'); if (q) { d.style.background = 'none'; svitlo(tykho ? 1 : t0 ? 2 : .03) }
     if (tykho || !c.getContext) return;
     var k = Math.min(devicePixelRatio || 1, 1.5); c.width = W * k; c.height = H * k; g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
     P = []; for (var n = Math.min(90, W / 14 | 0); n--;) P.push([Math.random() * W, Math.random() * H, .5 + Math.random() * 1.6, (Math.random() - .5) * .16, -.05 - Math.random() * .16, Math.random() * 6.3]);
   }
+  // темрява з колом світла: полотно вп’ятеро дрібніше за екран, браузер його розтягує
+  function svitlo(k) {
+    if (!q) return; var r = Math.max(w, v) * .82, a = q.createRadialGradient(x / 5, y / 5, 0, x / 5, y / 5, r), e = Math.min(1, k);
+    a.addColorStop(0, 'rgba(255,196,104,.17)'); a.addColorStop(.12 * e, 'rgba(255,186,92,.07)'); a.addColorStop(.26 * e, 'rgba(12,7,2,.26)'); a.addColorStop(.62 * e, 'rgba(12,7,2,.7)'); a.addColorStop(1, 'rgba(12,7,2,.8)');
+    q.clearRect(0, 0, w, v); q.fillStyle = a; q.fillRect(0, 0, w, v);
+  }
   function kadr(t) {
     if (!vydno) return;
     if (!ruh) { tx = sx + Math.sin(t / 5200) * W * .06; ty = sy + Math.cos(t / 6700) * H * .06 }
-    x += (tx - x) * .06; y += (ty - y) * .06; d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    x += (tx - x) * .06; y += (ty - y) * .06; t0 = t0 || t; var z0 = Math.min(1, (t - t0) / 2400); svitlo(.03 + .97 * (1 - Math.pow(1 - z0, 3)));
     if (g) {
       g.clearRect(0, 0, W, H); var R = Math.max(W, H) * .36;
       for (var n = 0; n < P.length; n++) {

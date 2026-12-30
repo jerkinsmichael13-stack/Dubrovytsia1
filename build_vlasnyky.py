@@ -92,7 +92,7 @@ def page(fn, title, desc, body, cover, extra=''):
 </main>
 %s
 %s
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script src="vlasnyky.js?v=%s"></script>
 </body>
 </html>

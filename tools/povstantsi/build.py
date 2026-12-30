@@ -264,7 +264,7 @@ page = f'''{head_start}<meta name="description" content="{e(desc)}">
 
 {footer}
 
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script>
 {JS}
 </script>

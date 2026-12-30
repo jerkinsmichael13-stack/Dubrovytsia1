@@ -131,7 +131,7 @@ def page(fn, title, desc, body, hero, og=None):
 %s
 </main>
 %s
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script src="vlasnyky-rozdil.js?v=%s"></script>
 </body>
 </html>
