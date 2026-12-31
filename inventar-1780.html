@@ -304,19 +304,51 @@ a.hb:hover .hb-go svg { transform: translateX(3px); }
 .hb-atlas { margin-top: .6rem; font-family: var(--font-body); font-size: .74rem; color: var(--color-text-light); }
 .hb-atlas a { color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 2px; }
 
-.rg-wrap { margin-top: 3.4rem; }
-.rg-wrap h3 { margin: 0 0 .4rem; font-family: var(--font-display); font-weight: 500; font-size: 1.6rem; color: var(--color-text); }
-.rg-note { max-width: 66ch; margin: 0 0 1.4rem; font-family: var(--font-body); font-size: .88rem; line-height: 1.7; color: var(--color-text-secondary); }
-.rg-note strong { color: var(--color-text); }
-.rg { border-top: 2px solid var(--ink); }
-.rg-r { display: grid; grid-template-columns: 3rem minmax(0, 15rem) minmax(0, 1fr) 4.5rem; gap: 1rem; align-items: baseline; padding: .8rem .2rem; border-bottom: 1px dotted var(--rule); }
-.rg-r.h { font-family: var(--font-body); font-size: .72rem; color: var(--color-text-light); border-bottom: 1px solid var(--color-border); padding: .6rem .2rem; }
-.rg-r .n { font-family: var(--font-display); font-style: italic; font-size: 1rem; color: var(--ink-3); text-align: right; font-variant-numeric: oldstyle-nums; }
-.rg-r .nm { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; color: var(--color-text); }
-.rg-r .ds { font-family: var(--font-body); font-size: .84rem; line-height: 1.55; color: var(--color-text-secondary); }
-.rg-r .pr { text-align: right; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); font-variant-numeric: lining-nums; }
-.rg-r.h .pr { font-family: var(--font-body); font-size: .72rem; color: var(--color-text-light); }
-@media (max-width: 640px) { .rg-r { grid-template-columns: 2rem minmax(0, 1fr) 3.4rem; } .rg-r.h .ds { display: none; } .rg-r .ds { grid-column: 2 / 4; grid-row: 2; } }
+/* реєстр дворів */
+.dv-wrap { margin-top: 3.4rem; scroll-margin-top: calc(var(--hdr) + 62px); }
+.dv-note { max-width: 66ch; margin: 0 0 1.2rem; font-family: var(--font-body); font-size: .88rem; line-height: 1.7; color: var(--color-text-secondary); }
+.dv-wrap h3 { margin: 0 0 .4rem; font-family: var(--font-display); font-weight: 500; font-size: 1.6rem; color: var(--color-text); }
+.dv-bar { position: sticky; top: calc(var(--hdr) + 51px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .65rem 0; background: var(--color-bg); border-bottom: 1px solid var(--rule); }
+.dv-bar button.dv-go, .dv-end button { width: 2.5rem; height: 2.5rem; flex: none; border: 1px solid var(--color-border); border-radius: 9px; background: none; color: var(--color-text); font-size: 1.1rem; cursor: pointer; }
+.dv-bar button.dv-go:disabled, .dv-end button:disabled { opacity: .3; cursor: default; }
+.dv-bar select { flex: 1 1 200px; min-width: 0; height: 2.5rem; padding: 0 .7rem; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-size: .84rem; }
+.dv-bar .dv-mode { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--color-border); border-radius: 10px; }
+.dv-mode button { font-family: var(--font-body); font-size: .78rem; padding: .4rem .7rem; border: 0; border-radius: 7px; background: none; color: var(--color-text-secondary); cursor: pointer; }
+.dv-mode button[aria-pressed="true"] { background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.dv-wrap .tx-scan { margin: 1rem 0 .4rem; }
+.dv-r { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 1.1rem; padding: .6rem .2rem; border-bottom: 1px solid var(--color-border-light); font-family: var(--font-display); font-size: 1.08rem; line-height: 1.5; }
+.dv-o { font-style: italic; color: var(--ink-3); overflow-wrap: anywhere; }
+.dv-u { color: var(--color-text); }
+.dv-n { justify-self: start; align-self: start; min-width: 2.1rem; font-family: var(--font-body); font-size: .74rem; line-height: 1.55rem; text-align: center; border-radius: 6px; }
+.dv-n.J, .dv-n.G, .dv-n.P { border: 1px solid; color: var(--color-text); }
+.dv-n.J { border-color: #b98a2e; background: rgba(185,138,46,.14); }
+.dv-n.G { border-color: #5d8a4c; background: rgba(93,138,76,.14); }
+.dv-n.P { border-color: #4a7299; background: rgba(74,114,153,.14); }
+.dv-h { margin-top: 1.1rem; font-weight: 600; border-bottom-color: var(--rule); }
+.dv-h.h1 { border-bottom: 2px solid var(--ink); font-size: 1.22rem; }
+.dv-f { background: var(--paper-2); }
+.dv-see { display: block; font-family: var(--font-body); font-size: .72rem; color: var(--color-text-light); }
+.dv-chs { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .35rem; font-style: normal; font-weight: 400; }
+.dv-ch { padding: .08rem .45rem; border: 1px solid var(--rule); border-radius: 6px; font-family: var(--font-body); font-size: .72rem; line-height: 1.5; color: var(--color-text-secondary); }
+.dv-ch b { font-weight: 600; color: var(--color-text); font-variant-numeric: lining-nums; }
+.dv-ch.t { border-color: var(--gold); }
+.dv-list.only-o .dv-u, .dv-list.only-u .dv-o { display: none; }
+.dv-list.only-o .dv-r, .dv-list.only-u .dv-r { grid-template-columns: 2.6rem minmax(0, 1fr); }
+.dv-r.hit { background: rgba(185,138,46,.18); box-shadow: inset 3px 0 0 var(--gold); }
+.dv-end { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-top: 1rem; font-family: var(--font-body); font-size: .8rem; color: var(--color-text-light); }
+.dv-leg { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0 0 1rem; font-family: var(--font-body); font-size: .8rem; color: var(--color-text-secondary); }
+.dv-leg span { display: inline-flex; align-items: center; gap: .45rem; }
+.dv-leg .dv-n { min-width: 1.3rem; line-height: 1.1rem; height: 1.1rem; }
+@media (max-width: 700px) {
+  .dv-r { grid-template-columns: 2.3rem minmax(0, 1fr) !important; gap: 0 .6rem; }
+  .dv-n { grid-row: span 2; }
+  .dv-o { grid-column: 2; }
+  .dv-u { grid-column: 2; }
+  .dv-bar { position: static; }
+  .dv-bar select { flex-basis: 100px; }
+  .dv-bar .dv-mode { flex: 1 1 100%; justify-content: center; }
+}
+
 
 /* ══ ГЛОСАРІЙ ══ */
 .gl-search { position: relative; max-width: 460px; margin: 1.4rem 0 0; }
@@ -526,10 +558,17 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
 <div class="cx-cards one rv"><article><h3>Невідомий камінь із книги єврейської громади</h3><p>Книга пам'яті єврейської громади Дубровиці зберегла таке свідчення: <strong>на північ від міста, в провулку біля лазні</strong>, стирчала скеля заввишки близько півтора метра з вирізьбленими написами та цифрами, що починались з «17…». Пояснення, що це за камінь, у книзі немає. <br><br> Чи це один із межових каменів 1776 року? <strong>Можливо, але не напевно.</strong> На користь цього — цифри «17…», що узгоджуються з датою межування, і написи, які людям без знання контексту могли здаватися загадковими: імена й титул Бжостовських та ім'я MARYA. Сходиться й місце: другий камінь, B, стояв на північному краї міста, на розі валу біля Воробинського передмістя. Проти — вигляд. Інвентар описує <em>великі пласкі</em> камені, трохи вкопані в землю, і розміру не подає, а свідок пам'ятав «скелю» заввишки близько півтора метра. <br><br> Тож це може бути й інший камінь того самого століття. Якщо ж це таки один із каменів 1776 року, він зберігся щонайменше до середини XX ст. — і може існувати досі, просто не впізнаний.</p></article></div></div></div></section>
 
 <section class="iv-sec" id="meshkantsi"><div class="iv-wrap iv-cols"><div class="iv-mark"><b>§ 6</b><span>Мешканці</span></div><div><h2 class="iv-h2">Хто жив у місті й селах</h2>
-<p class="iv-p">Інвентар записує двори поіменно: господаря, синів, дочок, братів і сестер. Маєток він описує за фільварками: до кожного панського двору належали свої села. Усі списки перенесено зі збереженням порядку вулиць, рядів і дворів.</p>
+<p class="iv-p">Інвентар записує двори поіменно: господаря, синів, дочок, братів і сестер. Маєток він описує за фільварками: до кожного панського двору належали свої села. Усі списки перенесено зі збереженням порядку вулиць, рядів і дворів. <a href="#dvory">Увесь реєстр дворів міста, 38 сторінок зі сканами</a>.</p>
 <div class="hb-grid" id="hbGrid"></div>
-<div class="rg-wrap"><h3>Реєстр ринкових ділянок</h3><p class="rg-note">Документ 00009318-9 є частиною загального реєстру ринкових ділянок. Він містить таблицю з іменами власників крамниць, шпихлірів та вільних ділянок. <strong>Переважна більшість прізвищ — єврейські</strong>: як і в більшості тогочасних містечок краю, ринкова торгівля була переважно в руках євреїв. Це попереднє прочитання окремого аркуша, тож деякі імена тут можуть відрізнятися від повного реєстру мешканців, де ті самі двори прочитано уважніше.</p>
-<div class="rg"><div class="rg-r h"><span class="n">#</span><span class="nm">Ім&#x27;я та прізвище</span><span class="ds">Опис ділянки</span><span class="pr">Прути</span></div><div class="rg-r"><span class="n">1</span><span class="nm">Ізраїль Хаїмович</span><span class="ds">Кутова ділянка (rogowy); муровані крамниці та вільні крамниці; шпихлір</span><span class="pr">21</span></div><div class="rg-r"><span class="n">2</span><span class="nm">Зельман Аронович</span><span class="ds">Ділянка на ринку</span><span class="pr">17</span></div><div class="rg-r"><span class="n">3</span><span class="nm">Хаїм Йонашович</span><span class="ds">Ділянка на ринку</span><span class="pr">26</span></div><div class="rg-r"><span class="n">6</span><span class="nm">Tenże (він же)</span><span class="ds">Місце під шпихлір біля Люботина; 2-й ряд забудови, за вулицею Замковою</span><span class="pr">22</span></div><div class="rg-r"><span class="n">9–10</span><span class="nm">Гірш Давидович · Гірш Гімпелович</span><span class="ds">Кутова ділянка; 3-й ряд забудови</span><span class="pr">17</span></div><div class="rg-r"><span class="n">12</span><span class="nm">Міхель Абрамович</span><span class="ds">Ділянка на Завалі (na Zawale), під крамницею</span><span class="pr">10</span></div><div class="rg-r"><span class="n">13</span><span class="nm">Tenże (він же)</span><span class="ds">Ділянка під крамницею</span><span class="pr">10</span></div><div class="rg-r"><span class="n">14–15</span><span class="nm">Лейба Шейнович</span><span class="ds">Дві ділянки; Янович Шейнер</span><span class="pr">2</span></div><div class="rg-r"><span class="n">18–20</span><span class="nm">Мошка Ошермович</span><span class="ds">Під крамницями; Юдка Абрамович; місце на Шкільній вулиці; під брамою; шпихлір</span><span class="pr">16 / 20 / 7</span></div><div class="rg-r"><span class="n">21–22</span><span class="nm">Янкель Гіршович · Шибер Висоцький</span><span class="ds">Ділянки на Вуличному провулку</span><span class="pr">20 / 29</span></div><div class="rg-r"><span class="n">25–26</span><span class="nm">Мендель Аронович</span><span class="ds">Навпроти Воробинської вулиці; під крамницею; Мордух Аронович (кутовий); Ленус Фацир</span><span class="pr">51 / 60</span></div><div class="rg-r"><span class="n">27–30</span><span class="nm">Арон Бейсахович · Фреймалкіс</span><span class="ds">Подальший перелік (Dalsza osiadłość); Ітела Юдкова, вдова; місце під крамницями</span><span class="pr">—</span></div><div class="rg-r"><span class="n">—</span><span class="nm">Абрам Буська, кравець</span><span class="ds">Вул. Воробинська, 1-й ряд; орна земля в трьох полях сівозміни на Підгайці</span><span class="pr">—</span></div><div class="rg-r"><span class="n">—</span><span class="nm">Антип Мартинюк · Копель Гіршович</span><span class="ds">Друга сторона Ринкового провулку; Моньківський провулок від ринкових площ</span><span class="pr">—</span></div><div class="rg-r"><span class="n">50</span><span class="nm">Давид Давидович</span><span class="ds">Моньківський провулок; місце під міськими ятками (jatki)</span><span class="pr">—</span></div></div></div></div></div></section>
+<div class="dv-wrap" id="dvory"><h3>Реєстр дворів міста: усі 38 сторінок</h3>
+<p class="dv-note">Двори Домбровиці записані поіменно, вулиця за вулицею, від ринку. До кожного вказано господаря, рідних і землю: садибу, гуменище, город, поле й сіножаті. Ліворуч польський текст рукопису, праворуч переклад. Площі наведено в прутах (пр.) і моргах (м.), у морзі 300 прутів. Біля кожної сторінки є її скан.</p>
+<div class="dv-leg"><span><i class="dv-n J"></i>єврейські двори</span><span><i class="dv-n G"></i>ґрунтові, з орною землею</span><span><i class="dv-n P"></i>пляцові, з садибою</span></div>
+<div class="dv-bar"><button type="button" class="dv-go" data-d="-1" aria-label="Попередня сторінка">‹</button><select id="dvSel" aria-label="Сторінка реєстру"></select><button type="button" class="dv-go" data-d="1" aria-label="Наступна сторінка">›</button>
+<div class="dv-mode" role="group" aria-label="Режим показу реєстру"><button type="button" data-m="" aria-pressed="true">Поруч</button><button type="button" data-m="only-o" aria-pressed="false">Оригінал</button><button type="button" data-m="only-u" aria-pressed="false">Переклад</button></div></div>
+<button type="button" class="tx-scan" id="dvScan" data-lb="12"><img id="dvThumb" src="inventar-scans/dvory/th/p09.webp" alt="" loading="lazy"><span id="dvScanT">Відкрити скан сторінки</span></button>
+<div class="dv-list" id="dvList"></div>
+<div class="dv-end"><button type="button" data-d="-1" aria-label="Попередня сторінка">‹</button><span id="dvCnt"></span><button type="button" data-d="1" aria-label="Наступна сторінка">›</button></div></div>
+</div></div></section>
 
 <section class="iv-sec" id="analityka"><div class="iv-wrap iv-cols"><div class="iv-mark"><b>§ 7</b><span>Аналітика</span></div><div id="anRoot">
 <h2 class="iv-h2">Маєток у цифрах</h2>
@@ -659,14 +698,53 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 </footer>
 
 <script src="app.js?v=23"></script>
-<script src="reader.js?v=5" defer></script>
+<script src="reader.js?v=6" defer></script>
 <script src="inventar-plater-data.js"></script>
 <script src="sela_data_embed.js"></script>
+<script src="inventar-dvory.js?v=1"></script>
 <script>
 (function(){
 'use strict';
 var SCANS = [{"src": "https://i.imgur.com/nkoLQ6R.jpeg", "n": "★", "l": "План міста Домбровиця з околицями · кін. XVIII–XIX ст."}, {"src": "inventar-scans/mapa.webp", "n": "I", "l": "План фільварку Воробин з містом, з інвентаря"}, {"src": "https://i.imgur.com/r6LODUt.jpeg", "n": "II", "l": "Титульна сторінка"}, {"src": "inventar-scans/arkush-22.webp", "n": "III", "l": "Аркуш 22 · місто, ринок і вулиці"}, {"src": "inventar-scans/arkush-22v.webp", "n": "IV", "l": "Аркуш 22 зв. · піари та сім каменів"}, {"src": "inventar-scans/arkush-23.webp", "n": "V", "l": "Аркуш 23 · замок, передмістя, сади"}, {"src": "inventar-scans/arkush-23v.webp", "n": "VI", "l": "Аркуш 23 зв. · вигони, застінки, поле"}, {"src": "inventar-scans/arkush-24.webp", "n": "VII", "l": "Аркуш 24 · поля й сіножаті"}, {"src": "inventar-scans/arkush-24v.webp", "n": "VIII", "l": "Аркуш 24 зв. · церковні й піарські землі"}, {"src": "inventar-scans/arkush-25.webp", "n": "IX", "l": "Аркуш 25 · пуща й підсумок"}, {"src": "inventar-scans/dvory.webp", "n": "X", "l": "Перший аркуш реєстру дворів · ринок"}, {"src": "https://i.imgur.com/uIUoLrQ.jpeg", "n": "XI", "l": "Реєстр ринку"}];
 window.IV_SCANS = SCANS;
+
+/* ── реєстр дворів ── */
+(function(){
+    var D = window.INVENTAR_DVORY, list = document.getElementById('dvList'); if (!D || !list) return;
+    D.forEach(function(p, i){ SCANS.push({ src: Dvory.src(p.n), th: Dvory.thumb(p.n), n: String(p.n), l: 'Реєстр дворів · сторінка ' + p.n + ' з ' + D.length }); });
+    var base = SCANS.length - D.length, cur = 0, sel = document.getElementById('dvSel'), wrap = document.getElementById('dvory');
+    sel.innerHTML = D.map(function(p, i){ return '<option value="' + i + '">' + p.n + '. ' + p.t + '</option>'; }).join('');
+    function show(i, scroll){
+        cur = Math.max(0, Math.min(D.length - 1, i)); var p = D[cur];
+        list.innerHTML = Dvory.page(cur, 'b'); sel.value = cur;
+        document.getElementById('dvThumb').src = Dvory.thumb(p.n);
+        document.getElementById('dvScan').setAttribute('data-lb', base + cur);
+        document.getElementById('dvScanT').textContent = 'Відкрити скан сторінки ' + p.n;
+        document.getElementById('dvCnt').textContent = 'сторінка ' + p.n + ' з ' + D.length;
+        wrap.querySelectorAll('[data-d]').forEach(function(b){ b.disabled = +b.getAttribute('data-d') < 0 ? cur === 0 : cur === D.length - 1; });
+        if (scroll) wrap.scrollIntoView({ block: 'start' });
+    }
+    sel.addEventListener('change', function(){ show(+sel.value); });
+    wrap.querySelectorAll('.dv-bar [data-d]').forEach(function(b){ b.addEventListener('click', function(){ show(cur + +b.getAttribute('data-d')); }); });
+    wrap.querySelectorAll('.dv-end [data-d]').forEach(function(b){ b.addEventListener('click', function(){ show(cur + +b.getAttribute('data-d'), true); }); });
+    function mode(m){
+        list.className = 'dv-list' + (m ? ' ' + m : '');
+        wrap.querySelectorAll('.dv-mode button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === m)); });
+    }
+    wrap.querySelectorAll('.dv-mode button').forEach(function(b){ b.addEventListener('click', function(){ mode(b.getAttribute('data-m')); }); });
+    if (matchMedia('(max-width: 900px)').matches) mode('only-u');
+    /* посилання виду #dvory-12 або #dvory-12-G45 */
+    function fromHash(){
+        var m = /^#dvory-(\d+)(?:-([JGP]\d+))?$/.exec(location.hash); if (!m) return;
+        show(+m[1] - 1);
+        var go = function(){
+            var el = m[2] && list.querySelector('[data-k="' + m[2] + '"]');
+            if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'center' }); } else wrap.scrollIntoView({ block: 'start' });
+        };
+        go(); addEventListener('load', function(){ setTimeout(go, 60); });
+    }
+    show(0); fromHash(); addEventListener('hashchange', fromHash);
+})();
 var STONES = [{"l": "A", "n": "Камінь Перший", "d": "На розі ринкових площ та Замкової вулички. З одного боку — напис «Michał i Kaźmira Brzostowscy podskarbiowie w. w. x. l.», тобто імена тогочасних власників, підскарбія Міхала Бжостовського та його дружини Казимири, з іншого — ім'я <em>MARYA</em> та рік 1776. З нього починалася межа."}, {"l": "B", "n": "Камінь Другий", "d": "Встановлений на розі самого валу, на відстані 4 шнурів, 3 прутів і 8 прутиків на північ від першого каменя. Мав такі самі написи. Позначав поворот межі від лінії Передкостельного провулку до сходу, в бік річки."}, {"l": "C", "n": "Камінь Третій", "d": "Розміщений над самою <strong>протокою Горині</strong>, на відстані 8 шнурів і 7 прутів на схід. Позначав межу монастирських угідь безпосередньо на березі річки. Звідси межа пролягала вздовж протоки до місця злиття з руслом."}, {"l": "D", "n": "Камінь Четвертий", "d": "Встановлений у місці, де стара Горинь зливалась із протокою (Прервою). Це вузлова точка: далі межа повертала на південь уздовж старого русла річки."}, {"l": "E", "n": "Камінь П'ятий", "d": "Закопаний і вставлений уздовж берега <strong>старої Горині</strong>, вгору за течією, на південь від четвертого. Відділяв міські луки від монастирських заростей на острові між рукавами річки."}, {"l": "F", "n": "Камінь Шостий", "d": "Розміщений у низинах, серед заростей, над протокою. Ліворуч від нього — міські, праворуч — монастирські зарості. Від цього каменя межа знову переходила через протоку."}, {"l": "G", "n": "Камінь Сьомий", "d": "Вкопаний на повороті Замкової вулички, дороги від ринку до річки. Від нього межа йшла вуличкою повз площі монастирської юридики, сад, школи, костел і монастир назад до першого каменя, замикаючи кільце."}];
 var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function $(id){ return document.getElementById(id); }

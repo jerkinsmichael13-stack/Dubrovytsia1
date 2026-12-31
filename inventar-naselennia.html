@@ -282,6 +282,14 @@ span.iv-place:not(.on) { opacity: .55; border-style: dashed; }
 .iv-fam i { font-family: var(--font-body); font-style: normal; font-size: .72rem; color: var(--color-text-light); margin-right: .3rem; }
 .iv-fam .nn { color: var(--color-text-light); font-style: italic; }
 .iv-note { grid-column: 2; margin: .3rem 0 0; font-family: var(--font-body); font-size: .77rem; line-height: 1.5; color: var(--color-text-light); max-width: 70ch; }
+.iv-rec { grid-column: 2; margin: .35rem 0 0; font-family: var(--font-body); font-size: .77rem; color: var(--color-text-light); }
+.iv-rec summary { cursor: pointer; width: fit-content; color: var(--gold); font-weight: 600; }
+.iv-rec p { margin: .45rem 0 0; font-family: var(--font-display); font-size: 1.02rem; line-height: 1.45; color: var(--color-text-secondary); }
+.iv-rec a { display: inline-block; margin-top: .45rem; color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 2px; }
+.iv-rec .dv-see { display: none; }
+.dv-chs { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+.dv-ch { padding: .06rem .45rem; border: 1px solid var(--rule); border-radius: 6px; font-family: var(--font-body); font-size: .72rem; line-height: 1.5; }
+.dv-ch b { font-weight: 600; color: var(--color-text); font-variant-numeric: lining-nums; }
 .iv-l { display: grid; grid-template-columns: 4.4rem minmax(0,1fr); gap: 0 .4rem; padding: .8rem 0; border-bottom: 1px dotted var(--rule); }
 .iv-l > svg { justify-self: end; margin-right: .5rem; width: 22px; height: 22px; color: var(--gold); }
 .iv-l p { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.1rem; line-height: 1.5; color: var(--ink-2); max-width: 66ch; }
@@ -557,7 +565,7 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
                 <div class="iv-tools">
                     <div class="iv-search" id="ivSearchBox">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                        <input type="search" id="ivQ" placeholder="Ім'я, прізвище, ремесло — наприклад, Лясковець або коваль" autocomplete="off" aria-label="Пошук у реєстрі">
+                        <input type="search" id="ivQ" placeholder="Ім'я, прізвище, ремесло — наприклад, Лесковець або коваль" autocomplete="off" aria-label="Пошук у реєстрі">
                         <button type="button" id="ivClear" aria-label="Очистити пошук"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                     </div>
                     <div class="iv-filt" role="toolbar" aria-label="Фільтри">
@@ -699,6 +707,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 
 <script src="app.js?v=23"></script>
 <script src="inventar-plater-data.js"></script>
+<script src="inventar-dvory.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -931,6 +940,9 @@ function hhHtml(h, qs){
         '<span class="iv-dots" aria-hidden="true"></span><span class="iv-tags">' + tags + '</span></div>';
     if (h.m) html += '<ul class="iv-fam">' + h.m.map(function(m){ return memberHtml(m, qs); }).join('') + '</ul>';
     if (h.t) html += '<p class="iv-note">' + esc(h.t) + '</p>';
+    var rec = SLUG === 'dombrovytsia' && window.Dvory && h.c && h.no && Dvory.house(h.c.toUpperCase() + h.no);
+    if (rec) html += '<details class="iv-rec"><summary>Що записано за двором</summary>' + rec.html +
+        '<a href="inventar-1780.html#dvory-' + rec.p + '-' + h.c.toUpperCase() + h.no + '">Оригінал і скан, сторінка ' + rec.p + ' реєстру</a></details>';
     return html + '</li>';
 }
 function passes(h, qs){
