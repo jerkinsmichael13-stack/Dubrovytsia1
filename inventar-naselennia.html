@@ -929,7 +929,7 @@ function hl(text, qs){
 }
 function memberHtml(m, qs){
     if (m.u) return '<li><i>' + esc(m.r) + (m.of ? ' ' + esc(m.of) : '') + '</i><span class="nn">ім\u2019я не вписане</span></li>';
-    return '<li><i>' + esc(m.r || 'спорідненість не вказана') + '</i>' + hl(m.n, qs) + '</li>';
+    return '<li><i>' + esc(m.r || 'спорідненість не вказана') + '</i>' + hl(m.n, qs) + (m.a ? ' <span class="nn">' + m.a + ' ' + plural(m.a, 'рік', 'роки', 'років') + '</span>' : '') + '</li>';
 }
 function hhHtml(h, qs){
     var tags = '';
@@ -1107,7 +1107,7 @@ document.addEventListener('click', function(e){
 /* ── Групи інвентаря: підсумок, фільтри, легенда ─── */
 (function(){
     var cnt = {}, none = 0;
-    HH.forEach(function(h){ if (h.c) cnt[h.c] = (cnt[h.c] || 0) + 1; else none++; });
+    HH.forEach(function(h){ if (h.c) cnt[h.c] = (cnt[h.c] || 0) + 1; else if (!h.no) none++; });
     var rows = (D.summary && D.summary.rows) || [];
     $('ivCatChips').innerHTML = PRESENT.length ? '<span class="iv-sep" aria-hidden="true"></span>' + PRESENT.map(function(k){
         return '<button type="button" class="iv-chip" data-cat="' + k + '" aria-pressed="false">' + esc(CATS[k][1].replace('Християни ', '').replace(/^./, function(c){ return c.toUpperCase(); })) + '</button>';
