@@ -900,6 +900,7 @@ var CATS = { j: ['Є', 'Євреї', 'єврейський двір', /євр/i]
              b: ['Б', 'Бояри', 'боярський двір', /бояр/i] };
 var PRESENT = ['j', 'g', 'p', 't', 'b'].filter(function(k){ return HH.some(function(h){ return h.c === k; }); });
 function noHtml(h){
+    if (!h.c && h.no) return '<span class="iv-no c-o" title="№ ' + h.no + ' в інвентарі">' + h.no + '</span>';
     if (!h.c && D.plain) return '<span class="iv-no c-o" title="' + (D.nonums ? 'Порядок запису в інвентарі' : 'Двори в інвентарі не пронумеровано — це порядок запису') + '">' + h.id + '</span>';
     if (!h.c) return '<span class="iv-no c-n" title="Окремого номера в інвентарі немає">б/н</span>';
     if (!h.no) return '<span class="iv-no c-' + h.c + '" title="' + esc(CATS[h.c][2]) + (D.nonums ? '' : ', без номера в інвентарі') + '"><i>' + CATS[h.c][0] + '</i></span>';
@@ -1131,12 +1132,13 @@ document.addEventListener('click', function(e){
         }).join('');
     }
     $('ivCatsNote').textContent = (D.summary && D.summary.note ? D.summary.note + ' ' : '') + (none && !D.plain ? 'У списку таких записів ' + none + '.' : '');
-    if (VILLAGE && !PRESENT.length) $('ivCatsNote').textContent += ' Групу господарств (тяглі, піші чи боярські) для цього села в транскрипції не вказано — даних немає. Найімовірніше, це звичайні двори підданих, тяглі або піші; бояр тут, судячи з усього, не було: там, де вони були (Лютинськ, Орв’яниця), інвентар записує їх окремим розділом.';
+    var allNo = HH.every(function(h){ return h.no; });
+    if (VILLAGE && !PRESENT.length && !allNo) $('ivCatsNote').textContent += ' Групу господарств (тяглі, піші чи боярські) для цього села в транскрипції не вказано — даних немає. Найімовірніше, це звичайні двори підданих, тяглі або піші; бояр тут, судячи з усього, не було: там, де вони були (Лютинськ, Орв’яниця), інвентар записує їх окремим розділом.';
     if (!PRESENT.length && D.summary && D.summary.note) $('ivCatsNote').style.marginTop = '1.4rem';
     var leg = PRESENT.map(function(k){
         return '<span><span class="iv-no c-' + k + '"><i>' + CATS[k][0] + '</i>' + (D.nonums ? '' : '№') + '</span> ' + esc(CATS[k][1].toLowerCase()) + '</span>';
     });
-    if (D.plain) leg = ['<span><span class="iv-no c-o">1</span> ' + (D.nonums ? 'порядок запису в інвентарі' : 'порядок запису — у документі двори не пронумеровано') + '</span>'];
+    if (D.plain) leg = ['<span><span class="iv-no c-o">1</span> ' + (allNo ? 'номер двору в інвентарі' : D.nonums ? 'порядок запису в інвентарі' : 'порядок запису — у документі двори не пронумеровано') + '</span>'];
     else if (none) leg.push('<span><span class="iv-no c-n">б/н</span> без номера</span>');
     $('ivLegend').innerHTML = (PRESENT.length ? (D.nonums ? 'Група в документі: ' : 'Номер із документа: ') : '') + leg.join('');
     if (!CRAFT.length) { var cp = document.querySelector('.iv-chip[data-f="p"]'); if (cp) cp.hidden = true; }
