@@ -125,12 +125,12 @@
         },
         'inventar-1780': function () {
             var SC = window.IV_SCANS; if (!SC || !document.querySelector('.tx-spread')) return null;
-            var sp = function (k, c) { var e = document.querySelector('.tx-spread[data-spread="' + k + '"] .' + c); if (!e) return ''; e = e.cloneNode(true); var l = e.querySelector('.tx-lang'); if (l) l.remove(); var t = e.querySelector('.tx-t'); if (t) t.remove(); return e.innerHTML; };
-            var none = '<p><i>Цей аркуш ще не транскрибовано. Прочитано й перекладено аркуші 47, 48 і 49 — гортайте далі.</i></p>';
-            var map = { 2: 0, 3: 1, 4: 2 };
+            var sp = function (k, c) { var e = document.querySelector('.tx-spread[data-spread="' + k + '"] .' + c); if (!e) return ''; e = e.cloneNode(true); var l = e.querySelector('.tx-lang'); if (l) l.remove(); var t = e.querySelector('.tx-t, .tx-scan'); if (t) t.remove(); return e.innerHTML; };
+            var none = '<p><i>Цей аркуш ще не транскрибовано. Повністю прочитано й перекладено опис міста, аркуші 22–25.</i></p>';
+            var map = { 3: 0, 4: 1, 5: 2, 6: 3, 7: 4, 8: 5, 9: 6 };
             return { title: 'Інвентар маєтку Дубровиця', scans: SC.map(function (s) { return { src: s.src, cap: s.l }; }), segs: SC.map(function (s, i) {
                 var k = map[i];
-                if (i === 0) return { label: s.l, pages: [0], tr: '<p><i>Це картографічний план міста й околиць: тексту для перекладу на ньому немає. Наближайте колесом миші або щипком, щоб роздивитися вулиці.</i></p>', or: '<p><i>—</i></p>' };
+                if (i < 2) return { label: s.l, pages: [i], tr: '<p><i>Це картографічний план: тексту для перекладу на ньому немає. Наближайте колесом миші або щипком, щоб роздивитися деталі.</i></p>', or: '<p><i>—</i></p>' };
                 return { label: s.l, pages: [i], tr: k == null ? none : sp(k, 'tx-u'), or: k == null ? none : sp(k, 'tx-o') }; }),
                 btnHost: '.iv-btns', btnClass: 'iv-btn line' };
         },
