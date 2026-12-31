@@ -723,7 +723,7 @@ if (!D) return;
 /* Села маєтку за титулом інвентаря — списки з'являтимуться тут у міру перекладу */
 var ESTATE = [
     ['dombrovytsia', 'Дубровиця'], ['berestia', 'Берестя з Плоскою'], ['orvianytsia', 'Орв\u2019яниця'], ['yutovshchyzna', 'Ютовщизна'],
-    ['', 'Лютинськ'], ['', 'Ясинець'], ['', 'Жидче']
+    ['liutynsk', 'Лютинськ'], ['yasynets', 'Ясинець'], ['', 'Жидче']
 ];
 var VILLAGE = D.kind === 'village';
 
@@ -827,7 +827,7 @@ if (VILLAGE) (function(){
     box.hidden = false;
     box.innerHTML = '<h2 class="iv-h2">' + esc(D.title.replace(/'/g, '\u2019')) + '</h2>' +
         String(st.desc || '').split(/\s*¶\s*/).map(function(t){ return '<p class="iv-p">' + esc(t) + '</p>'; }).join('') +
-        '<p class="iv-p">Село входило до маєтку Воробин з містом Дубровицею. Його мешканців укладач інвентаря записав так само, як і міщан, — двір за двором, з родинами, що жили під одним дахом. Документ складено за графа Юзефа Антонія Плятера; рік на аркушах не збережено, тому його датують широко: 1780–1820.</p>';
+        '<p class="iv-p">Село входило до маєтку Воробин з містом Дубровицею. ' + (D.nocatnote ? '' : 'Його мешканців укладач інвентаря записав так само, як і міщан, — двір за двором, з родинами, що жили під одним дахом. ') + 'Документ складено за графа Юзефа Антонія Плятера; рік на аркушах не збережено, тому його датують широко: 1780–1820.</p>';
 })();
 if (!VILLAGE) (function(){
     var ryn = STREETS.filter(function(s){ return s.id === 'rynok'; })[0];
@@ -857,7 +857,7 @@ if (!VILLAGE) (function(){
             t += (bigs.length > 1 ? 'Найбільші двори — ' : 'Найбільший двір — ') + bigs.slice(0, 3).map(function(h){ return h.n; }).join(', ') + (bigs.length > 3 ? ' та ін.' : '') + ': по ' + (big.m.length + 1) + ' ' + plural(big.m.length + 1, 'особа', 'особи', 'осіб') + ' під одним дахом.';
             if (bigs.length === 1) t = t.replace(': по ', ': ');
         }
-        $('ivObs').textContent = t;
+        $('ivObs').textContent = D.nocatnote ? '' : t;
     }
 
     var seen = {};
@@ -1133,7 +1133,7 @@ document.addEventListener('click', function(e){
     }
     $('ivCatsNote').textContent = (D.summary && D.summary.note ? D.summary.note + ' ' : '') + (none && !D.plain ? 'У списку таких записів ' + none + '.' : '');
     var allNo = HH.every(function(h){ return h.no; });
-    if (VILLAGE && !PRESENT.length && !allNo) $('ivCatsNote').textContent += ' Групу господарств (тяглі, піші чи боярські) для цього села в транскрипції не вказано — даних немає. Найімовірніше, це звичайні двори підданих, тяглі або піші; бояр тут, судячи з усього, не було: там, де вони були (Лютинськ, Орв’яниця), інвентар записує їх окремим розділом.';
+    if (VILLAGE && !PRESENT.length && !allNo && !D.nocatnote) $('ivCatsNote').textContent += ' Групу господарств (тяглі, піші чи боярські) для цього села в транскрипції не вказано — даних немає. Найімовірніше, це звичайні двори підданих, тяглі або піші; бояр тут, судячи з усього, не було: там, де вони були (Лютинськ, Орв’яниця), інвентар записує їх окремим розділом.';
     if (!PRESENT.length && D.summary && D.summary.note) $('ivCatsNote').style.marginTop = '1.4rem';
     var leg = PRESENT.map(function(k){
         return '<span><span class="iv-no c-' + k + '"><i>' + CATS[k][0] + '</i>' + (D.nonums ? '' : '№') + '</span> ' + esc(CATS[k][1].toLowerCase()) + '</span>';
