@@ -485,3 +485,27 @@ html:has(.s-vk[open]){overflow:hidden}
 .rk-l i{display:grid;place-items:center;align-self:start;width:1.7rem;height:1.7rem;border:1.5px solid var(--color-text);border-radius:50%;font:700 .82rem/1 var(--font-body);font-style:normal}
 .rk-l b{font:600 1.1rem/1.3 var(--font-display);white-space:nowrap}
 .o-b .rk{padding:1.5rem 0 0}.o-b .rk>.p-w{width:100%;max-width:none;padding:0}.o-b .rk h2{font-size:1.9rem}
+
+/* календар садівника за Клюком */
+.s-cal{padding:var(--p-gap) 0;background:var(--p-d);color:var(--p-c);scroll-margin-top:4rem}
+.vr .s-cal h2,.vr .s-cal h3,.vr .s-cal p,.vr .s-cal a,.p .s-cal figcaption{color:inherit}
+.s-calh{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,260px);gap:2.4rem clamp(3rem,7vw,7rem);margin-top:2rem;align-items:start}
+.s-calh .p-tx>p{margin-top:1rem}.s-calh .p-tx>p:first-child{margin-top:0}
+.s-cal blockquote{margin:2rem 0 0;padding:0 0 0 1.4rem;border-left:3px solid var(--color-accent)}
+.s-cal blockquote p{font:400 1.3rem/1.5 var(--font-display);font-style:italic}.s-cal blockquote footer{margin-top:.6rem;font-size:.92rem;opacity:.75}
+.s-cal summary{display:inline-flex;align-items:center;min-height:40px;margin-top:.8rem;cursor:pointer;font-size:.95rem;text-decoration:underline;text-underline-offset:.25em;opacity:.8}
+.s-cal details [lang="pl"],.s-cal details p[lang="pl"]{margin-top:.6rem;font-size:.95rem;line-height:1.6;opacity:.85}.s-cal details div p{margin-top:.6rem}
+.p .s-cal figure.s-calp{margin:0}.p .s-cal .s-calp a{display:block;border-radius:4px;overflow:hidden;background:#e9e2cf}
+.p .s-cal .s-calp img{display:block;width:100%;height:auto;max-height:none;max-width:none}
+.s-calp figcaption{margin-top:.6rem;font-size:.9rem;line-height:1.4}.s-calp figcaption b{display:block;font-weight:600}.s-calp figcaption small{font-size:inherit;opacity:.72}
+.s-calb{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:3rem;padding-bottom:1.2rem;border-bottom:1px solid color-mix(in srgb,currentColor 26%,transparent)}
+.s-calb button{min-height:42px;padding:.4rem 1rem;border:1px solid color-mix(in srgb,currentColor 32%,transparent);border-radius:999px;background:none;color:inherit;font:inherit;font-size:.96rem;cursor:pointer}
+.s-calb button[aria-pressed="true"]{background:var(--p-c);border-color:var(--p-c);color:var(--p-d)}
+.s-calm{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,260px);gap:2rem clamp(3rem,7vw,7rem);margin-top:2.4rem;align-items:start;scroll-margin-top:5rem}
+.s-calm[hidden]{display:none}
+.s-calm h3{font:600 2.1rem/1.15 var(--font-display)}.s-calm h3 i{margin-left:.5rem;font-size:1.15rem;font-weight:400;opacity:.65}
+.s-calt>p{margin-top:.9rem;max-width:40rem;line-height:1.68;font-size:1.07rem}.s-calt details{max-width:40rem}
+.s-cals{display:grid;gap:1.6rem}
+.s-cald{margin-top:2.6rem;max-width:40rem;font-size:.92rem;line-height:1.55;opacity:.72}
+@media(max-width:760px){.s-calh,.s-calm{grid-template-columns:minmax(0,1fr)}.s-calh>.s-calp{max-width:220px}.s-cals{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}
+  .s-calb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.s-calb button{padding:.4rem .2rem}.s-calb button[data-m="all"]{grid-column:1/-1}}

@@ -228,4 +228,15 @@
     });
     vybir('0');
   })();
+
+  // сад: календар садівника, відкривається на нинішньому місяці
+  (function () {
+    var kn = A('.s-calb button'), pn = A('.s-calm'); if (!kn.length) return;
+    function vybir(m) {
+      kn.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === m) });
+      pn.forEach(function (p) { p.hidden = m !== 'all' && p.dataset.m !== m });
+    }
+    kn.forEach(function (b) { b.addEventListener('click', function () { vybir(b.dataset.m) }) });
+    vybir(String(new Date().getMonth()));
+  })();
 })();
