@@ -940,7 +940,7 @@ function hhHtml(h, qs){
         (h.o ? '<span class="iv-orig">' + esc(h.o) + '</span>' : '') +
         '<span class="iv-dots" aria-hidden="true"></span><span class="iv-tags">' + tags + '</span></div>';
     if (h.m) html += '<ul class="iv-fam">' + h.m.map(function(m){ return memberHtml(m, qs); }).join('') + '</ul>';
-    if (h.t) html += '<p class="iv-note">' + esc(h.t) + '</p>';
+    if (h.t) html += String(h.t).split(/\s*¶\s*/).filter(Boolean).map(function(t){ return '<p class="iv-note">' + esc(t) + '</p>'; }).join('');
     var rec = SLUG === 'dombrovytsia' && window.Dvory && h.c && h.no && Dvory.house(h.c.toUpperCase() + h.no);
     if (rec) html += '<details class="iv-rec"><summary>Що записано за двором</summary>' + rec.html +
         '<a href="inventar-1780.html#dvory-' + rec.p + '-' + h.c.toUpperCase() + h.no + '">Оригінал і скан, сторінка ' + rec.p + ' реєстру</a></details>';
