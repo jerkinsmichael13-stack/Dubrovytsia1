@@ -98,6 +98,9 @@ def chain(A, B):
 RUCHNI = {
     '1507-vyrok-yurii-z-oleksandrom': [(2, 'Pater meus Dux Joannes una'), (3, 'et post hoc Patruus meus'), (4, 'At vero Mortua ea'), (5, 'At Dux Alexander et Ducissa'), (6, 'et Dux Georgius dixit'),
                                        (7, 'Pater v[er]o N[oste]r Rex Serenissimus'), (8, 'Nos vero hoc idem'), (9, 'Q[uod] autem attinet'), (10, 'et circa hoc fuer[un]t'), (11, 'et in robur, et Confirmationem')],
+    # руський текст цього декрету подано лише для ключових місць
+    '1626-dekret-pro-kurash': [(2, 'Року тисеча'), (3, 'На вряде'), (29, '[…] абы тые'), (30, '[…] на то чсъ'), (32, '[…] на инъвестицию'), (33, '[…] Писанъ'), (34, 'У того декрету'),
+                               (37, 'Облята листъ'), (38, 'Stephan Kazimierz'), (39, 'Oznaymuię'), (40, 'Gdzie lubo'), (41, 'WM Mych Mościwych Panow y Braci')],
     '1701-lyst-z-pechatkoiu': [(1, 'De congruo et de condigno'), (2, 'Quod interest mei officii'), (3, 'Serenitatis Vestrae ad obsequia'), (4, 'Michael Korybuth Princeps'), (5, 'Rozanae d. 2'), (6, 'Напис на конверті')],
 }
 
