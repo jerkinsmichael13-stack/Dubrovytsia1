@@ -826,7 +826,7 @@ if (VILLAGE) (function(){
     var box = $('ivVillageIntro');
     box.hidden = false;
     box.innerHTML = '<h2 class="iv-h2">' + esc(D.title.replace(/'/g, '\u2019')) + '</h2>' +
-        '<p class="iv-p">' + esc(st.desc) + '</p>' +
+        String(st.desc || '').split(/\s*¶\s*/).map(function(t){ return '<p class="iv-p">' + esc(t) + '</p>'; }).join('') +
         '<p class="iv-p">Село входило до маєтку Воробин з містом Дубровицею. Його мешканців укладач інвентаря записав так само, як і міщан, — двір за двором, з родинами, що жили під одним дахом. Документ складено за графа Юзефа Антонія Плятера; рік на аркушах не збережено, тому його датують широко: 1780–1820.</p>';
 })();
 if (!VILLAGE) (function(){
