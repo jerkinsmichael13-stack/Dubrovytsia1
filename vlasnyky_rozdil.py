@@ -2,6 +2,7 @@
 Викликає build_vlasnyky.py; B — його модуль (дати, адреси, посилання). Тексти: vlasnyky_zmist.py і vlasnyky_holovne.json.
 Стилі vlasnyky-rozdil.css, скрипт vlasnyky-rozdil.js, мініатюри vlasnyky_mini.py."""
 import json, os, re, sys
+import vlasnyky_zhyttia
 from PIL import Image
 import meta_tags
 import piiary_storinka
@@ -80,7 +81,7 @@ def pidpys(f):
 
 
 # ---------- каркас сторінки ----------
-NAV = [('vlasnyky.html', 'Шкала часу'), ('vlasnyky-do-1558.html', 'До 1558'), ('vlasnyky-1558-1780.html', '1558–1674'), ('vlasnyky-1674-1780.html', '1674–1780'), ('vlasnyky-1780-1939.html', '1780–1939'),
+NAV = [('vlasnyky.html', 'Шкала часу'), ('vlasnyky-do-1558.html', 'До 1558'), ('vlasnyky-1558-1780.html', '1558–1674'), ('vlasnyky-1674-1780.html', '1674–1780'), ('vlasnyky-1780-1939.html', '1780–1939'), ('vlasnyky-zhyttia.html', 'Як жили'),
        ('knyaz-yurii.html', 'Князь Юрій'), ('vlasnyky-pechatky.html', 'Печатки й підписи'), ('vlasnyky-dokumenty.html', 'Усі документи'), ('slovnyk.html', 'Словник')]
 
 
@@ -245,7 +246,10 @@ OBKL = {'vlasnyky-do-1558.html': [('bytva', 'Малюнок із літопис�
                                     ('dolskyi', 'Рукописний лист, папір у темних плямах', 'akt-1693-lyst-z-dubrovytsi.html', '1693', 'Лист Дольського з Дубровиці', 1.2, '50% 20%')],
         'vlasnyky-1780-1939.html': [('platery', 'Конверт, адресований графові Плятеру в місто Дубровицю', 'akt-1780-istoriia-odnoho-dvoryka.html', '1780–1808', 'Папери одного дворика', 1.8, '40% 50%'),
                                     ('muzyka', 'Рукописний список музичних інструментів', 'akt-1866-instrumenty-vorobynskoi-muzyky.html', '1866', 'Інструменти воробинської музики', 1, '30% 0%'),
-                                    ('heometr', 'Таблиця з назвами урочищ і площами', 'akt-1862-heometrychnyi-inventar.html', '1862', 'Землі фільварку Воробин', 1.2, '20% 0%')]}
+                                    ('heometr', 'Таблиця з назвами урочищ і площами', 'akt-1862-heometrychnyi-inventar.html', '1862', 'Землі фільварку Воробин', 1.2, '20% 0%')],
+        'vlasnyky-zhyttia.html': [('inventar1644', 'Аркуш інвентаря 1644 року', 'akt-1644-inventar-polovyny-mista.html', '1644', 'Двір і міщани на плацах', 1.4, '50% 20%'),
+                                  ('mytnytsia1561', 'Аркуш договору про оренду дубровицької митниці', 'akt-1561-orenda-dubrovytskoi-mytnytsi.html', '1561', 'Оренда митниці', 1.1, '50% 20%'),
+                                  ('bobry1644', 'Аркуш скарги про побитих бобрів', 'akt-1644-pobyti-bobry-na-horyni.html', '1644', 'Сім побитих бобрів', 1.1, '50% 20%')]}
 
 
 def abzatsy(p, n=640):
@@ -314,10 +318,11 @@ def chronicle(C):
         if 0 <= j < len(CHRONICLES):
             c = CHRONICLES[j]; f, alt, _, _, _, _, pos = OBKL[c['file']][0]
             nx += '<a class="vr-nx vr-nx--%s" href="%s">%s<span>%s<b>%s</b><i>%s</i></span></a>' % ('n' if j > k else 'p', c['file'], img(M.vyriz(f), '', pos=pos), lab, c['h1'], esc(c['lede']))
-    body = '<div class="vr-w vr-art" id="vrArt"><nav class="vr-toc" aria-label="Зміст"><button type="button" class="vr-toc-b" aria-expanded="false" aria-controls="vrToc"><span>Зміст</span><b></b></button><div id="vrToc"><ol>%s</ol></div></nav><article class="vr-txt">%s</article></div><nav class="vr-w vr-nxs" aria-label="Інші частини хроніки">%s</nav>' % (toc, txt, nx)
+    nxs = '<nav class="vr-w vr-nxs" aria-label="Інші частини хроніки">%s</nav>' % nx if nx else ''
+    body = '<div class="vr-w vr-art" id="vrArt"><nav class="vr-toc" aria-label="Зміст"><button type="button" class="vr-toc-b" aria-expanded="false" aria-controls="vrToc"><span>Зміст</span><b></b></button><div id="vrToc"><ol>%s</ol></div></nav><article class="vr-txt">%s</article></div>%s' % (toc, txt, nxs)
     if C['file'] == 'vlasnyky-1558-1780.html':       # частини 6–9 переїхали на сторінку 1674–1780
         body = "<script>(function(){var m=/^#r([6-9])$/.exec(location.hash);if(m)location.replace('vlasnyky-1674-1780.html#r'+(m[1]-5))})()</script>" + body
-    page(C['file'], C['title'], C['desc'], body, hero(C['h1'], C['lede'], (B.CR2 if k >= 0 else B.CR) + '<span aria-current="page">%s</span>' % C['crumb'], OBKL.get(C['file']) , cls=' vr-hero--s'), og=C['img'])
+    page(C['file'], C['title'], C['desc'], body, hero(C['h1'], C['lede'], (B.CR2 if k >= 0 or C.get('cr2') else B.CR) + '<span aria-current="page">%s</span>' % C['crumb'], OBKL.get(C['file']) , cls=' vr-hero--s'), og=C['img'])
 
 
 # ---------- людина ----------
@@ -363,5 +368,6 @@ def vse(b):
     M.usi(B.DOCS)
     import vlasnyky_golovna; vlasnyky_golovna.hub(); catalog(); seals()
     for C in CHRONICLES: chronicle(C)
+    chronicle(vlasnyky_zhyttia.ZHYTTIA)
     piiary_storinka.storinka(sys.modules[__name__], B)
     for P in PERSONS: person(P)
