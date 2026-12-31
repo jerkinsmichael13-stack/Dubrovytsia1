@@ -239,4 +239,58 @@
     kn.forEach(function (b) { b.addEventListener('click', function () { vybir(b.dataset.m) }) });
     vybir(String(new Date().getMonth()));
   })();
+
+  // зміст сторінки: розділи угорі там, де списку ще не було, і кнопка «Зміст», поки гортаєш
+  (function () {
+    var tabs = document.querySelector('.p-n'); if (!tabs || !document.getElementById('zmist') || !window.HTMLDialogElement) return;
+    function rozdily() {
+      return A('main h2').filter(function (h) { return !h.closest('dialog, nav, footer') && h.getClientRects().length });
+    }
+    var hs = rozdily(); if (hs.length < 3) return;
+    hs.forEach(function (h, i) { if (!h.id) h.id = 'r-' + (i + 1); h.classList.add('p-zh') });
+    function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e }
+    function nazva(h) { return h.textContent.replace(/\s+/g, ' ').trim() }
+
+    var d = el('dialog', 'p-zd'), dh = el('div', 'p-zd-h'), x = el('button', '', '×'), ol = el('ol');
+    d.setAttribute('aria-label', 'Зміст сторінки'); x.type = 'button'; x.setAttribute('aria-label', 'Закрити');
+    dh.appendChild(el('b', '', 'Зміст сторінки')); dh.appendChild(x); d.appendChild(dh); d.appendChild(ol); document.body.appendChild(d);
+    function vidkryty() {
+      var poriv = innerHeight * .4, tut = null;
+      ol.textContent = '';
+      rozdily().forEach(function (h) {
+        var li = el('li'), a = el('a', '', nazva(h)); a.href = '#' + h.id; li.appendChild(a); ol.appendChild(li);
+        if (h.getBoundingClientRect().top < poriv) tut = a;
+      });
+      if (tut) tut.setAttribute('aria-current', 'true');
+      d.showModal();
+      (tut || ol.querySelector('a')).focus();
+    }
+    x.addEventListener('click', function () { d.close() });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close() });
+    // перехід одразу на місце; підправляємо, бо довгі списки й картинки вище можуть змінити висоту
+    function pereity(e) {
+      var a = e.target.closest('a'), h = a && document.getElementById(a.hash.slice(1)); if (!h) return;
+      e.preventDefault(); if (d.open) d.close();
+      var tsil = function () { h.scrollIntoView({ behavior: 'instant', block: 'start' }) };
+      h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); history.replaceState(null, '', '#' + h.id);
+      tsil();
+      var chasy = [60, 250, 600].map(function (t) { return setTimeout(tsil, t) });
+      // щойно людина гортає сама, більше не підправляємо
+      ;['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (n) {
+        addEventListener(n, function () { chasy.forEach(clearTimeout) }, { once: true, passive: true });
+      });
+    }
+    ol.addEventListener('click', pereity);
+
+    var kn = el('button', 'p-zb', 'Зміст'); kn.type = 'button'; kn.hidden = true; kn.setAttribute('aria-haspopup', 'dialog');
+    kn.addEventListener('click', vidkryty); document.body.appendChild(kn);
+    function pokazaty() { kn.hidden = scrollY < innerHeight * .9 }
+    addEventListener('scroll', pokazaty, { passive: true }); pokazaty();
+
+    if (document.querySelector('.p-zm, .i-zm, .f-n, .j-n, .k-zm, .h-st, .pb-zm')) return;
+    var v = el('nav', 'p-zv p-w'), ul = el('ul'), v1 = el('button', '', 'Зміст сторінки'); v.setAttribute('aria-label', 'Розділи сторінки');
+    hs.forEach(function (h) { var li = el('li'), a = el('a', '', nazva(h)); a.href = '#' + h.id; li.appendChild(a); ul.appendChild(li) });
+    v1.type = 'button'; v1.setAttribute('aria-haspopup', 'dialog'); v1.addEventListener('click', vidkryty); ul.addEventListener('click', pereity);
+    v.appendChild(ul); v.appendChild(v1); tabs.parentNode.insertBefore(v, tabs.nextSibling);
+  })();
 })();
