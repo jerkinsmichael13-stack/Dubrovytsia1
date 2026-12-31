@@ -209,4 +209,23 @@
     ul.addEventListener('click', function (e) { var b = e.target.closest('.s-pl-g'), a = b && A('.s-gv a[data-hr]')[+b.dataset.g]; if (a) a.click() });
     run();
   })();
+
+  // сад: позначки на рисунку й картки місць
+  (function () {
+    var kn = A('.s-mz button'), pt = A('.s-r .pt'), kr = A('.s-mc>div'); if (!kn.length) return;
+    function vybir(p, z) {
+      kn.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === p) });
+      kr.forEach(function (d) { d.hidden = d.dataset.p !== p });
+      pt.forEach(function (g) {
+        var on = g.dataset.p === p; g.classList.toggle('on', on);
+        if (on && z) { var f = g.closest('figure'), w = g.ownerSVGElement.getBoundingClientRect().width; if (f.scrollWidth > f.clientWidth) f.scrollTo({ left: +g.dataset.x / 1240 * w - f.clientWidth / 2, behavior: 'smooth' }) }
+      });
+    }
+    kn.forEach(function (b) { b.addEventListener('click', function () { vybir(b.dataset.p, true) }) });
+    pt.forEach(function (g) {
+      g.addEventListener('click', function () { vybir(g.dataset.p) });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vybir(g.dataset.p) } });
+    });
+    vybir('0');
+  })();
 })();
