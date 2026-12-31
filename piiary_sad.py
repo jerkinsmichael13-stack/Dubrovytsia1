@@ -49,6 +49,44 @@ def rozriz():
     return '<svg viewBox="0 60 1240 770" role="img" aria-label="Вид монастирського саду з-за Горині: костел із двома вежами, до нього впритул монастир, далі сад на три тераси з двома ставками"><image class="hr" href="vlasnyky-scans/hr-sad.webp" x="0" y="60" width="1240" height="770"/><g class="na">%s</g></svg>' % ''.join(('<path d="%s"/>' % l if l else '') + '<text x="%d" y="%d" text-anchor="%s">%s</text>' % (x, y, a, t) for x, y, a, t, l in na)
 
 
+# аркуші паризького альбому садівничих гравюр 1802 року (Вікісховище, суспільне надбання)
+_R = 'Recueil_des_planches_du_dictionnaire_encyclop%C3%A9dique_de_l%27art_aratoire_et_du_jardinage_%28IA_A038a020%29.pdf'
+_RV = {51: 1747 / 1280, 53: 1771 / 1280, 57: 1747 / 1280}   # сторінка файла: висота до ширини
+_RA = {51: 23, 53: 24, 57: 26}                                # номер аркуша в альбомі
+def _r(p, w): return '%s8/85/%s/page%d-%dpx-%s.jpg' % (_T, _R, p, w, _R)
+# оригінал у реєстрі: (сторінка, x0, x1, y0, y1 у частках сторінки, номер фігури, підпис)
+RIZ = {
+    'Rydlow w drzewo oprawnych': (51, .333, .535, .350, .392, '4', 'Заступ'),
+    'Grac w drzewo oprawnych': (51, .49, .905, .430, .537, '11 і 12', 'Сапи'),
+    'Konewek do polewania': (53, .42, .76, .380, .515, '23', 'Лійки'),
+    'Nosz wyplatanych': (53, .47, .835, .100, .182, '19', 'Ноші'),
+    'Koszykow większych i mnieyszych': (53, .270, .462, .520, .624, '30', 'Кошик'),
+    'Nożyce do ostrzygania Szpalerow': (53, .158, .362, .105, .172, '17', 'Ножиці для шпалер'),
+    'Nożow krzywych w kość oprawnych': (53, .62, .81, .765, .855, '37–39', 'Криві садові ножі'),
+    'Kos do wykoszenia Ogrodu': (53, .118, .385, .381, .425, '26', 'Коса'),
+    'Kapakow do nakrywania Flansow': (57, .426, .548, .795, .873, '3', 'Скляний ковпак'),
+    'Kapakow ze słomy na Flanse': (57, .556, .690, .795, .878, '2', 'Солом’яний ковпак'),
+    'Matt ze Trzciny': (53, .458, .842, .535, .778, '31', 'Очеретяна мата на підпорах'),
+}
+
+
+def vyriz(p, x0, x1, y0, y1, alt, pidpys, shyr, box=None):
+    """Шматок аркуша, натиск відкриває весь аркуш; box=(ширина, висота) вписує в рамку."""
+    h = _RV[p]; ar = (x1 - x0) / ((y1 - y0) * h)
+    st = 'aspect-ratio:%.4f' % ar + (';width:%dpx' % min(box[0], round(box[1] * ar)) if box else '')
+    kad = 'width:%.2f%%;margin:%.2f%% 0 0 %.2f%%' % (100 / (x1 - x0), -y0 * h / (x1 - x0) * 100, -x0 / (x1 - x0) * 100)
+    return ('<figure class="%s"><a href="%s" data-hr="%s%s?page=%d" style="%s"><img src="%s" alt="%s" style="%s" loading="lazy" decoding="async"></a>'
+            '<figcaption%s><b>%s</b><small>%s</small></figcaption></figure>') % (
+        shyr, _r(p, 1280), _F, _R, p, st, _r(p, 960), alt, kad, ' hidden' if box else '', pidpys[0], pidpys[1])
+
+
+def mal(orig):
+    v = RIZ.get(orig)
+    if not v: return ''
+    p, x0, x1, y0, y1, fig, nazva = v
+    return vyriz(p, x0, x1, y0, y1, nazva + ', гравюра 1802 року', (nazva, 'Паризький альбом садівничих гравюр, 1802, аркуш %d, фігура %s' % (_RA[p], fig)), 's-gr', (132, 84))
+
+
 def kr(n): return '<span class="s-n" aria-hidden="true">%s</span>' % ('<i></i>' * n)
 
 
@@ -144,14 +182,16 @@ def sad():
         for t, p, n in L:
             if not re.search(re.escape(p) + r'[^\d]{0,16} %d ' % n, o): raise SystemExit('піари, сад: перевірте «%s» %d' % (p, n))
     li = ''.join('<li><time>%s</time><p>%s</p></li>' % (y, B.links(t)) for y, t in ROKY)
-    re_ = ''.join('<div><h3>%s</h3><p>%s</p><ul>%s</ul></div>' % (e(h), e(t), ''.join('<li><b>%d</b><span>%s <i lang="pl">%s</i></span>%s</li>' % (n, e(a), e(p), kr(n)) for a, p, n in L)) for h, t, L in RECHI)
+    for k in RIZ:
+        if k not in [p for _, _, L in RECHI for _, p, _ in L]: raise SystemExit('піари, сад: малюнок без речі «%s»' % k)
+    re_ = ''.join('<div><h3>%s</h3><p>%s</p><ul>%s</ul></div>' % (e(h), e(t), ''.join('<li%s><b>%d</b><span>%s <i lang="pl">%s</i></span>%s%s</li>' % (' class="z"' if p in RIZ else '', n, e(a), e(p), kr(n), mal(p)) for a, p, n in L)) for h, t, L in RECHI)
     da = ''.join('<li><h3>%s</h3><p>%s</p></li>' % (e(a), e(t)) for a, t in DALI)
     f = lambda n, a, cap, u: S.fig('vlasnyky-scans/' + n, a, cap, u)
     body = '''<section class="s-r" aria-label="Який був сад"><div class="p-w"><figure>%s<figcaption>Сучасний рисунок. Монастир, костел, межі саду й річку взято з плану 1855 року, тераси, ставки, огорожі та двісті дерев з опису 1802 року. Де саме були ставки й сходи, опис не каже; альтанки й житла садівника тут немає з тієї самої причини.</figcaption></figure>
 <div class="s-o"><div class="p-tx">%s</div>%s</div></div></section>
 <section class="s-ro p-w" id="roky" aria-labelledby="h-roky"><h2 id="h-roky">Рік за&nbsp;роком</h2><ol>%s</ol></section>
 <section class="s-li" id="sadivnyky" aria-labelledby="h-sadivnyky"><div class="p-w"><h2 id="h-sadivnyky">Хто доглядав сад</h2><div class="s-lg"><div class="p-tx">%s</div><ul>%s</ul></div></div></section>
-<section class="s-re" id="znariaddia" aria-labelledby="h-znariaddia"><div class="p-w"><h2 id="h-znariaddia">Що було в&nbsp;садівника</h2><div class="s-rh"><p class="p-tx">%s</p>%s</div><div class="s-rg">%s</div></div></section>
+<section class="s-re" id="znariaddia" aria-labelledby="h-znariaddia"><div class="p-w"><h2 id="h-znariaddia">Що було в&nbsp;садівника</h2><div class="s-rh"><p class="p-tx">%s</p>%s</div><div class="s-rg">%s</div>%s</div></section>
 <section class="s-or" id="oranzhereia" aria-labelledby="h-oranzhereia"><div class="p-w"><h2 id="h-oranzhereia">Оранжерея</h2><div class="p-tx">%s</div><h3 id="h-hraviury">Які вони на&nbsp;вигляд</h3><p class="s-gp">Рослини зі списку на гравюрах із ботанічних книжок і журналів. Це не малюнки з Дубровиці, а європейські видання свого часу й трохи пізніші. Натисніть на гравюру, щоб роздивитися її зблизька.</p><div class="s-gv">%s</div>%s</div></section>
 <section class="s-da p-w" id="kudy" aria-labelledby="h-kudy"><h2 id="h-kudy">Куди поділися рослини</h2><p class="p-tx">%s</p><ol>%s</ol></section>
 <section class="s-kn" id="knyzhky" aria-labelledby="h-knyzhky"><div class="p-w"><h2 id="h-knyzhky">Книжки про&nbsp;рослини</h2><div class="s-kg"><div class="p-tx">%s<figure class="s-zi"><a href="%s" data-hr="%s"><img src="%s" width="500" height="811" alt="Титульний аркуш «Зільника» Шимона Сиренія 1613 року" loading="lazy" decoding="async"></a><figcaption>Титульний аркуш «Зільника» Сиренія, 1613. Знімок з іншого примірника того самого видання.</figcaption></figure></div><ul>%s</ul></div></div></section>
@@ -167,8 +207,9 @@ def sad():
         ''.join('<li><b>%s</b><span>%s</span></li>' % (a, t) for a, t in [
             ('Семен Кузьмів', 'кріпак. 1802 року йому 37, у саду 15 років. 1805-го дістає 20 злотих, збіжжя й одяг, живе на монастирській землі в місті'), ('Лаврін Лукшанів', 'кріпак. 1802 року йому 21, у саду працює від шістнадцяти'),
             ('Бенедикт Потентовський', '1805 року йому 30, служить рік. 200 злотих, стіл і помешкання в монастирі'), ('Єжи Біодунський', 'чернець без священства, брат від святого Алоїзія. Дбав про трапезну, льохи й город, а 1807 року про сад')]),
-        B.links('1805 року візитатори записали [[%s|все садове знаряддя]], навіть кошики. З переліку видно, що ранню городину тут вирощували під склом.' % RE05),
+        B.links('1805 року візитатори записали [[%s|все садове знаряддя]], навіть кошики. З переліку видно, що ранню городину тут вирощували під склом.' % RE05) + ' Біля частини речей стоять малюнки з паризького альбому садівничих гравюр 1802 року: такими ці речі тоді були у Франції. Натисніть на малюнок, щоб побачити весь аркуш.',
         f('viz1805-262.webp', 'Рукописний перелік садового знаряддя на блакитному папері', '«Naczynia Ogrodowe», садове знаряддя: ліва сторінка, 1805 рік', B.url(RE05)), re_,
+        vyriz(57, .086, .850, .092, .399, 'Город із грядками під ковпаками, гравюра 1802 року', ('Город із грядками під ковпаками', 'Так його зобразив паризький альбом 1802 року, аркуш 26. Це не Дубровиця'), 's-ho'),
         S.teksty(['В описах 1802 і 1805 років оранжереї ще немає, є лише парники. Коли монастир закривали, рослин було вже стільки, що про них завели окрему справу.',
                   '2013 року ботаніки Віктор Мельник і Людмила Буюн [[%s|надрукували список із неї]] з сучасними назвами: 172 види з 59 родин. 119 видів стояли в оранжереї, решта в теплицях.' % STAT,
                   'Біля назв записано, скільки було таких рослин, разом понад 350. Найбільше було лимонів, 33, кипарисів, 22 (два великі й двадцять малих), гортензій, 20, і гвоздик, 15. За батьківщиною перша Південна Африка: звідти кожен четвертий вид. Найбільшою родиною були геранієві, 16 видів.']),
@@ -185,6 +226,7 @@ def sad():
             '[[%s|Хроніка колегії]], [[%s|некрологи]], [[%s|спогади Голембйовського]], [[%s|обхід меж 1790 року]], [[%s|допити 1800 року]], [[%s|візитація 1807 року]], [[%s|таблиця 1823 року]].' % (HR, NEK, HOL, MEZ, DOP, D07, T23),
             'В. І. Мельник, Л. І. Буюн, [[%s|«Колекція тропічних та субтропічних рослин Дубровицького монастиря піарів XIX ст.»]], «Інтродукція рослин», 2013, № 3. Справа 1833 року лежить у Києві: ЦДІАК, ф. 442, оп. 65, спр. 165.' % STAT,
             'Список рослин, їхні латинські назви, кількість і батьківщини взято з цієї статті (ліцензія CC BY 4.0). Українські назви й поділ за краями зроблено для цієї сторінки. Обриси суші: Natural Earth.',
+            'Малюнки садового знаряддя й города: «Recueil des planches du dictionnaire encyclopédique de l’art aratoire et du jardinage», Париж, 1802, аркуші 23, 24, 26.',
             'Гравюри взято з Вікісховища, вони в суспільному надбанні. У перегляді кожної є посилання на файл.']))
     S.RZ.stor('piiary-sad.html', 'Монастирський сад', 'Три тераси над Горинню, фруктові дерева, парники, а потім і оранжерея з агавами та лимонами. Що про них записано від 1684 до 1833 року.', body,
               'Сад дубровицьких піарів', 'Монастирський сад над Горинню: три тераси, 300 фруктових дерев, садівники, знаряддя 1805 року, оранжерея зі 172 видами рослин і куди їх хотіли вивезти 1833 року.')
