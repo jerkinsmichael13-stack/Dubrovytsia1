@@ -6,7 +6,7 @@ K02, K05, RE05, L02, L05, YAK, HR, NEK, HOL, MEZ, DOP, D07, T23, BIB = (
     '1802-kostel-i-monastyr', '1805-kostel-i-monastyr', '1805-rechi-monastyria', '1802-liudy-monastyria', '1805-liudy-monastyria', '1805-yak-piiary-nabuly-strilsk',
     '1700-khronika-dubrovytskykh-piiariv', '1768-nekrolohy-dubrovytskykh-piiariv', '1783-holembiovskyi-u-shkoli-piiariv', '1790-mezhi-zemel-piiariv', '1800-dopyty-chentsiv',
     '1807-vizytatsiia-dekana', '1823-tablytsia-monastyria', '1805-kataloh-biblioteky')
-STAT = 'https://www.researchgate.net/publication/269871637_KOLEKCIA_TROPICNIH_TA_SUBTROPICNIH_ROSLIN_DUBROVICKOGO_MONASTIRA_PIARIV_XIX_st'
+STAT = 'https://zenodo.org/records/1584690'
 
 # (рік, що записано)
 ROKY = [
@@ -35,13 +35,6 @@ RECHI = [
         ('бочки квасити городину', 'Beczek do kwaszenia Warzywa', 22), ('шатківниці на чотири ножі', 'Szatkownic z czterma nożami', 2), ('сікачі на капусту', 'Sieczek do rąbania Kapusty', 2), ('корита рубати капусту', 'Koryt do rąbania Kapusty', 2)]),
 ]
 # рослини зі списку 1833 року: (назва, як записано латиною)
-ROSLYNY = [
-    ('Америка', [('агава американська', 'Agave americana'), ('юка', 'Yucca gloriosa'), ('пасифлора', 'Passiflora caerulea'), ('лантана', 'Lantana camara'), ('лобелія', 'Lobelia cardinalis'), ('деревна датура', 'Datura arborea'), ('кактус «цариця ночі»', 'Cactus grandiflorus'), ('повзучий кактус', 'Cactus flagelliformis'), ('морський виноград', 'Coccoloba uvifera'), ('західна туя', 'Thuja occidentalis')]),
-    ('Середземномор’я', [('лавр', 'Laurus nobilis'), ('мирт', 'Myrtus communis'), ('олеандр', 'Nerium oleander'), ('маслина', 'Olea europaea'), ('розмарин', 'Rosmarinus officinalis'), ('вітекс', 'Vitex agnus-castus'), ('плющ', 'Hedera helix'), ('садова гвоздика', 'Dianthus caryophyllus')]),
-    ('Африка й Мадагаскар', [('амариліс беладонна', 'Amaryllis belladonna'), ('алое', 'Aloe perfoliata'), ('рожевий барвінок', 'Vinca rosea'), ('фінікова пальма', 'Phoenix dactylifera')]),
-    ('Азія', [('лимон', 'Citrus limon'), ('апельсин', 'Citrus sinensis'), ('гранат', 'Punica granatum'), ('китайська троянда', 'Hibiscus rosa-sinensis'), ('аукуба', 'Aucuba japonica')]),
-    ('Австралія', [('мелалеука', 'Melaleuca hypericifolia')]),
-]
 DALI = [
     ('Продати на торгах', 'Міністерство фінансів пише, що оранжерея не дає скарбниці прибутку. Дерева й рослини хочуть пустити з торгів у Рівному.'),
     ('Віддати ліцеєві в Кременці', 'Ліцей тоді теж закривають, а його сад везуть до Києва водою. Дорогою човни мали пристати в Дубровиці й забрати рослини.'),
@@ -82,6 +75,50 @@ GRAVIURY = [
 ]
 
 
+# повний список: таблиця зі статті Мельника й Буюн (CC BY 4.0), рядки piiary-roslyny.txt:
+# українська назва|назва у справі|сучасна назва ('' така сама, '-' не визначено, '?' імовірна)|O оранжерея, T теплиця і кількість ('-' без позначки)|край
+# край: назва, точка на карті (координати для viewBox карти)
+KRAI = [('za', 'Південна Африка', 560.9, 411.3), ('se', 'Європа й Середземномор’я', 540, 196), ('ca', 'Мексика, Центральна Америка й Кариби', 246.7, 257.4),
+        ('pv', 'Південна Америка', 337.2, 379.1), ('in', 'Індія й Південно-Східна Азія', 751, 260.6), ('cn', 'Китай і Японія', 799.3, 202.6),
+        ('pn', 'Північна Америка', 265.3, 186.6), ('at', 'Східна Африка й Мадагаскар', 616.1, 327.8), ('mk', 'Мадейра й Канари', 441.9, 215.5),
+        ('az', 'Західна Азія', 640, 210), ('au', 'Австралія', 875.9, 411.3), ('xx', 'Без однієї батьківщини', None, None)]
+HRAVIURA = {'Cactus grandiflorus': 0, 'Agave americana': 1, 'Passiflora caerulea': 2, 'Hibiscus rosa-sinensis': 3, 'Datura arborea': 4, 'Yucca gloriosa': 5,
+            'Amaryllis belladonna': 6, 'Lobelia splendens': 7, 'Punica granatum': 8, 'Nerium oleander': 9, 'Phoenix dactylifera': 10, 'Citrus limon': 11}
+
+
+def roslyny():
+    L = [l.split('|') for l in open('piiary-roslyny.txt', encoding='utf-8').read().split('\n') if l]
+    if len(L) != 172 or any(len(x) != 5 or x[4] not in [k[0] for k in KRAI] for x in L): raise SystemExit('піари, сад: перевірте список рослин')
+    return L
+
+
+def karta(e):
+    L = roslyny(); n = {k[0]: sum(x[4] == k[0] for x in L) for k in KRAI}; nazva = {k[0]: k[1] for k in KRAI}
+    kola = ''; knopky = '<button type="button" data-k="" aria-pressed="true">Усі <i>%d</i></button>' % len(L)
+    for k, t, x, y in KRAI:
+        knopky += '<button type="button" data-k="%s" aria-pressed="false">%s <i>%d</i></button>' % (k, e(t), n[k])
+    for k, t, x, y in sorted(KRAI, key=lambda q: -n[q[0]]):
+        if x is None: continue
+        r = 4.2 * n[k] ** .5 + 3
+        kola += '<g data-k="%s" data-x="%s" data-y="%s"><title>%s: видів %d</title><circle cx="%s" cy="%s" r="%.1f"/><text x="%s" y="%s">%d</text></g>' % (k, x, y, e(t), n[k], x, y, max(r, 11), x, y, n[k])
+    li = ''
+    for ukr, sp, su, kod, k in sorted(L, key=lambda x: (-int(x[3][1:] or 0), x[0].lower())):
+        sch = '' if su == '' else ('<span class="t">сучасну назву не визначено</span>' if su == '-' else
+                                   '<span class="t">%s <i lang="la">%s</i></span>' % ('імовірно' if su[0] == '?' else 'тепер', e(su.lstrip('?'))))
+        kil = '' if kod == '-' else '<b>%s</b>' % kod[1:]
+        de = {'O': 'в оранжереї', 'T': 'в теплиці'}.get(kod[0], '')
+        hr = '<button type="button" class="s-pl-g" data-g="%d">Гравюра</button>' % HRAVIURA[sp] if sp in HRAVIURA else ''
+        li += ('<li data-k="%s" data-t="%s" data-q="%s"><div><h4>%s</h4><i lang="la">%s</i>%s<span class="z">%s%s</span>%s</div><p>%s<small>%s</small></p></li>') % (
+            k, kod[0], e(' '.join([ukr, sp, su.lstrip('?-'), nazva[k]]).lower()), e(ukr), e(sp), sch, e(nazva[k]), ', ' + de if de else '', hr, kil, 'росл.' if kil else 'без числа')
+    mapa = open('piiary-roslyny-mapa.txt', encoding='utf-8').read().strip()
+    return ('<div class="s-km"><h3 id="h-rodom">Звідки вони родом</h3><p class="s-gp">Коло стоїть на батьківщині рослин, число в ньому показує, скільки звідти видів. Це не місце, де їх купили: яким шляхом вони дісталися до Дубровиці, список не пояснює. Натисніть на коло або на назву краю.</p>'
+            '<svg viewBox="0 50 1000 455" role="group" aria-label="Карта світу: батьківщини рослин з дубровицької оранжереї"><path class="su" d="%s"/><path class="ly" d=""/>%s<g class="du"><circle cx="563.8" cy="150.2" r="5"/><text x="563.8" y="136">Дубровиця</text></g></svg>'
+            '<div class="s-kb" role="group" aria-label="Край">%s</div>'
+            '<div class="s-pf"><div><label for="plQ">Пошук рослини</label><input id="plQ" type="search" autocomplete="off" placeholder="лимон або Citrus"></div>'
+            '<div role="group" aria-label="Де стояли" class="s-pd"><button type="button" data-t="" aria-pressed="true">Усі</button><button type="button" data-t="O" aria-pressed="false">Оранжерея</button><button type="button" data-t="T" aria-pressed="false">Теплиці</button></div><output id="plN" aria-live="polite">Видів: %d</output></div>'
+            '<ul id="plL">%s</ul><p id="pl0" hidden>Такої рослини в списку немає.</p><button type="button" id="plVsi" hidden>Показати всі</button></div>') % (mapa, kola, knopky, len(L), li)
+
+
 def graviury(e):
     li = ''
     for name, lat, hud, pro, d, n, w, h, crop in GRAVIURY:
@@ -108,8 +145,6 @@ def sad():
             if not re.search(re.escape(p) + r'[^\d]{0,16} %d ' % n, o): raise SystemExit('піари, сад: перевірте «%s» %d' % (p, n))
     li = ''.join('<li><time>%s</time><p>%s</p></li>' % (y, B.links(t)) for y, t in ROKY)
     re_ = ''.join('<div><h3>%s</h3><p>%s</p><ul>%s</ul></div>' % (e(h), e(t), ''.join('<li><b>%d</b><span>%s <i lang="pl">%s</i></span>%s</li>' % (n, e(a), e(p), kr(n)) for a, p, n in L)) for h, t, L in RECHI)
-    st = ['<h3>%s</h3><ul>%s</ul>' % (e(h), ''.join('<li>%s <i lang="la">%s</i></li>' % (e(a), e(b)) for a, b in L)) for h, L in ROSLYNY]
-    ro = ''.join('<div>%s</div>' % x for x in st[:3] + [st[3] + st[4]])
     da = ''.join('<li><h3>%s</h3><p>%s</p></li>' % (e(a), e(t)) for a, t in DALI)
     f = lambda n, a, cap, u: S.fig('vlasnyky-scans/' + n, a, cap, u)
     body = '''<section class="s-r" aria-label="Який був сад"><div class="p-w"><figure>%s<figcaption>Сучасний рисунок. Монастир, костел, межі саду й річку взято з плану 1855 року, тераси, ставки, огорожі та двісті дерев з опису 1802 року. Де саме були ставки й сходи, опис не каже; альтанки й житла садівника тут немає з тієї самої причини.</figcaption></figure>
@@ -117,7 +152,7 @@ def sad():
 <section class="s-ro p-w" id="roky" aria-labelledby="h-roky"><h2 id="h-roky">Рік за&nbsp;роком</h2><ol>%s</ol></section>
 <section class="s-li" id="sadivnyky" aria-labelledby="h-sadivnyky"><div class="p-w"><h2 id="h-sadivnyky">Хто доглядав сад</h2><div class="s-lg"><div class="p-tx">%s</div><ul>%s</ul></div></div></section>
 <section class="s-re" id="znariaddia" aria-labelledby="h-znariaddia"><div class="p-w"><h2 id="h-znariaddia">Що було в&nbsp;садівника</h2><div class="s-rh"><p class="p-tx">%s</p>%s</div><div class="s-rg">%s</div></div></section>
-<section class="s-or" id="oranzhereia" aria-labelledby="h-oranzhereia"><div class="p-w"><h2 id="h-oranzhereia">Оранжерея</h2><div class="p-tx">%s</div><h3 id="h-hraviury">Які вони на&nbsp;вигляд</h3><p class="s-gp">Рослини зі списку на гравюрах із ботанічних книжок і журналів. Це не малюнки з Дубровиці, а європейські видання свого часу й трохи пізніші. Натисніть на гравюру, щоб роздивитися її зблизька.</p><div class="s-gv">%s</div><h3>Список</h3><div class="s-og">%s</div></div></section>
+<section class="s-or" id="oranzhereia" aria-labelledby="h-oranzhereia"><div class="p-w"><h2 id="h-oranzhereia">Оранжерея</h2><div class="p-tx">%s</div><h3 id="h-hraviury">Які вони на&nbsp;вигляд</h3><p class="s-gp">Рослини зі списку на гравюрах із ботанічних книжок і журналів. Це не малюнки з Дубровиці, а європейські видання свого часу й трохи пізніші. Натисніть на гравюру, щоб роздивитися її зблизька.</p><div class="s-gv">%s</div>%s</div></section>
 <section class="s-da p-w" id="kudy" aria-labelledby="h-kudy"><h2 id="h-kudy">Куди поділися рослини</h2><p class="p-tx">%s</p><ol>%s</ol></section>
 <section class="s-kn" id="knyzhky" aria-labelledby="h-knyzhky"><div class="p-w"><h2 id="h-knyzhky">Книжки про&nbsp;рослини</h2><div class="s-kg"><div class="p-tx">%s<figure class="s-zi"><a href="%s" data-hr="%s"><img src="%s" width="500" height="811" alt="Титульний аркуш «Зільника» Шимона Сиренія 1613 року" loading="lazy" decoding="async"></a><figcaption>Титульний аркуш «Зільника» Сиренія, 1613. Знімок з іншого примірника того самого видання.</figcaption></figure></div><ul>%s</ul></div></div></section>
 <section class="p-w p-dz" aria-labelledby="h-sdz"><h2 id="h-sdz">Джерела</h2><ul>%s</ul></section>''' % (
@@ -134,9 +169,10 @@ def sad():
             ('Бенедикт Потентовський', '1805 року йому 30, служить рік. 200 злотих, стіл і помешкання в монастирі'), ('Єжи Біодунський', 'чернець без священства, брат від святого Алоїзія. Дбав про трапезну, льохи й город, а 1807 року про сад')]),
         B.links('1805 року візитатори записали [[%s|все садове знаряддя]], навіть кошики. З переліку видно, що ранню городину тут вирощували під склом.' % RE05),
         f('viz1805-262.webp', 'Рукописний перелік садового знаряддя на блакитному папері', '«Naczynia Ogrodowe», садове знаряддя: ліва сторінка, 1805 рік', B.url(RE05)), re_,
-        S.teksty(['В описах 1802 і 1805 років оранжереї ще немає, є лише парники. Коли монастир закривали, рослин було вже стільки, що про них завели окрему справу. У ній записано 119 видів в оранжереї та 57 у теплицях.',
-                  '2013 року ботаніки Віктор Мельник і Людмила Буюн [[%s|надрукували цей список]] і нарахували в ньому 172 види. Найбільше було геранієвих, шістнадцять, і рослин із півдня Африки. Ось частина списку. Латинські назви подано так, як у справі.' % STAT]),
-        graviury(e), ro,
+        S.teksty(['В описах 1802 і 1805 років оранжереї ще немає, є лише парники. Коли монастир закривали, рослин було вже стільки, що про них завели окрему справу.',
+                  '2013 року ботаніки Віктор Мельник і Людмила Буюн [[%s|надрукували список із неї]] з сучасними назвами: 172 види з 59 родин. 119 видів стояли в оранжереї, решта в теплицях.' % STAT,
+                  'Біля назв записано, скільки було таких рослин, разом понад 350. Найбільше було лимонів, 33, кипарисів, 22 (два великі й двадцять малих), гортензій, 20, і гвоздик, 15. За батьківщиною перша Південна Африка: звідти кожен четвертий вид. Найбільшою родиною були геранієві, 16 видів.']),
+        graviury(e), karta(e),
         'Після повстання 1831 року монастир закрили, і теплиці лишилися без догляду. Далі їхню долю вирішували листами.', da,
         S.teksty(['У [[%s|каталозі бібліотеки 1805 року]] є окремі розділи про природу й господарство.' % BIB,
                   'Голембйовський згадував, що малим [[%s|читав Клюка при місячному світлі]], коли бракувало свічки. Кшиштоф Клюк писав саме про рослини, звірів і господарство.' % HOL]),
@@ -148,6 +184,7 @@ def sad():
             '[[%s|Опис костелу й монастиря]] 1802 року і [[%s|1805 року]], [[%s|реєстр речей]] 1805 року, списки людей [[%s|1802]] і [[%s|1805]] років.' % (K02, K05, RE05, L02, L05),
             '[[%s|Хроніка колегії]], [[%s|некрологи]], [[%s|спогади Голембйовського]], [[%s|обхід меж 1790 року]], [[%s|допити 1800 року]], [[%s|візитація 1807 року]], [[%s|таблиця 1823 року]].' % (HR, NEK, HOL, MEZ, DOP, D07, T23),
             'В. І. Мельник, Л. І. Буюн, [[%s|«Колекція тропічних та субтропічних рослин Дубровицького монастиря піарів XIX ст.»]], «Інтродукція рослин», 2013, № 3. Справа 1833 року лежить у Києві: ЦДІАК, ф. 442, оп. 65, спр. 165.' % STAT,
+            'Список рослин, їхні латинські назви, кількість і батьківщини взято з цієї статті (ліцензія CC BY 4.0). Українські назви й поділ за краями зроблено для цієї сторінки. Обриси суші: Natural Earth.',
             'Гравюри взято з Вікісховища, вони в суспільному надбанні. У перегляді кожної є посилання на файл.']))
     S.RZ.stor('piiary-sad.html', 'Монастирський сад', 'Три тераси над Горинню, фруктові дерева, парники, а потім і оранжерея з агавами та лимонами. Що про них записано від 1684 до 1833 року.', body,
               'Сад дубровицьких піарів', 'Монастирський сад над Горинню: три тераси, 300 фруктових дерев, садівники, знаряддя 1805 року, оранжерея зі 172 видами рослин і куди їх хотіли вивезти 1833 року.')

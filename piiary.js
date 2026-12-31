@@ -176,4 +176,37 @@
     d.addEventListener('click', function (e) { var t = e.target.closest('button'); if (t && t.hasAttribute('data-d')) show(n + +t.dataset.d); else if (t || e.target === d || e.target === im) d.close() });
     d.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') show(n - 1); if (e.key === 'ArrowRight') show(n + 1) });
   })();
+
+  // оранжерея: карта батьківщин і повний список рослин
+  (function () {
+    var ul = $('#plL'); if (!ul) return;
+    var li = A('#plL>li'), q = $('#plQ'), kb = A('.s-kb button'), tb = A('.s-pd button'), kl = A('.s-km g[data-k]'), vsi = $('#plVsi'), ly = $('.s-km .ly'), k = '', t = '', usi = false;
+    function run() {
+      var w = norm(q.value).split(/\s+/).filter(Boolean), n = 0, f = !!(k || t || w.length);
+      li.forEach(function (l) {
+        var ok = (!k || l.dataset.k === k) && (!t || l.dataset.t === t) && w.every(function (s) { return norm(l.dataset.q).indexOf(s) >= 0 });
+        if (ok) n++; l.hidden = !ok || (!f && !usi && n > 24);
+      });
+      $('#plN').textContent = 'Видів: ' + n; $('#pl0').hidden = n > 0;
+      vsi.hidden = f || usi; vsi.textContent = 'Показати всі ' + li.length;
+      kb.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === k) }); tb.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === t) });
+      var d = '';
+      kl.forEach(function (g) {
+        var on = g.dataset.k === k; g.classList.toggle('on', on); g.setAttribute('aria-pressed', on);
+        if (on) { var x = +g.dataset.x, y = +g.dataset.y; d = 'M' + x + ' ' + y + 'Q' + (x + 563.8) / 2 + ' ' + (Math.min(y, 150.2) - 70) + ' 563.8 150.2' }
+      });
+      ly.setAttribute('d', d);
+    }
+    function krai(v) { k = k === v ? '' : v; run() }
+    kb.forEach(function (b) { b.addEventListener('click', function () { k = b.dataset.k; run() }) });
+    tb.forEach(function (b) { b.addEventListener('click', function () { t = b.dataset.t; run() }) });
+    kl.forEach(function (g) {
+      g.setAttribute('tabindex', 0); g.setAttribute('role', 'button');
+      g.addEventListener('click', function () { krai(g.dataset.k) });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); krai(g.dataset.k) } });
+    });
+    q.addEventListener('input', run); vsi.addEventListener('click', function () { usi = true; run() });
+    ul.addEventListener('click', function (e) { var b = e.target.closest('.s-pl-g'), a = b && A('.s-gv a[data-hr]')[+b.dataset.g]; if (a) a.click() });
+    run();
+  })();
 })();
