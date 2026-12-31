@@ -769,7 +769,7 @@ var CRAFT = HH.filter(function(h){ return h.p; });
 /* ── Титул ────────────────────────────────── */
 function fmt(n){ return n.toLocaleString('uk-UA'); }
 $('fHH').textContent = fmt(HH.length);
-$('fPP').textContent = fmt(PEOPLE);
+$('fPP').textContent = fmt(PEOPLE - HH.reduce(function(s, h){ return s + (h.m || []).filter(function(m){ return m.u; }).length; }, 0));
 $('fST').textContent = STREETS.length;
 $('fCR').textContent = CRAFT.length;
 if (D.name) {
