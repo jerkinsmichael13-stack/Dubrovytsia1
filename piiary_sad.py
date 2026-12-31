@@ -59,6 +59,42 @@ def rozriz():
 def kr(n): return '<span class="s-n" aria-hidden="true">%s</span>' % ('<i></i>' * n)
 
 
+# гравюри з Вікісховища, усі в суспільному надбанні: (назва, латина зі списку, художник і видання, рядок про рослину,
+# мала, велика, сторінка файла, ширина, висота, обрізання темних країв скана x0 y0 x1 y1)
+_T = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/'
+_F = 'https://commons.wikimedia.org/wiki/File:'
+def _g(d, n, w):  # адреса зменшеної копії
+    if n.endswith('.tiff') or n.endswith('.tif'): return '%s%s/%s/lossy-page1-%dpx-%s.jpg' % (_T, d, n, w, n)
+    return '%s%s/%s/%dpx-%s' % (_T, d, n, w, n)
+GRAVIURY = [
+    ('Цариця ночі', 'Cactus grandiflorus', 'Філіп Рейнеґл, «Храм Флори» Торнтона, Лондон, 1799–1807', 'Квітка розкривається на одну ніч і до ранку в’яне.', 'e/e7', 'Night-blowing_cereus.jpg', 500, 633, None),
+    ('Агава американська', 'Agave americana', '«Revue horticole», Париж, 1862. Агава в саду Монпельє', 'Цвіте раз у житті, після чого розетка гине.', '2/2a', 'Agave_americana_-_Revue_horticole_-_1862_-_vol._34.jpg', 500, 787, None),
+    ('Пасифлора', 'Passiflora caerulea', '«Ботанічний журнал» Кертіса, Лондон, 1787', 'Назва означає «квітка страстей»: у її будові бачили знаряддя мук Христа.', '7/7c', 'The_Botanical_Magazine%2C_Plate_28_%28Volume_1%2C_1787%29.png', 500, 908, None),
+    ('Китайська троянда', 'Hibiscus rosa-sinensis', '«Ботанічний журнал» Кертіса, 1792', 'Кожна квітка тримається день-два.', '4/44', 'The_Botanical_Magazine%2C_Plate_158_%28Volume_5%2C_1792%29.png', 500, 890, None),
+    ('Деревна датура', 'Datura arborea', 'Панкрас Бесса, «Новий Дюамель», Париж, з 1801', 'Уся рослина отруйна.', 'e/ed', 'Datura_arborea_-_Stramoine_en_arbre._%28Tree_datura%29_%28NYPL_b14485031-1110797%29.tiff', 500, 824, (.01, .09, .92, .875)),
+    ('Юка', 'Yucca gloriosa', 'П’єр-Жозеф Редуте, «Лілійні», Париж, 1812', 'Білі дзвоники на високій стрілці.', 'b/b4', 'Yucca_gloriosa_-_Les_liliac%C3%A9es_-_vol._6_-_pl._326.jpg', 500, 818, None),
+    ('Амариліс беладонна', 'Amaryllis belladonna', 'Джейн Лаудон (1807–1858), літографія', 'Цвіте восени на голій стрілці, ще без листя.', 'a/ab', 'Jane_Loudon_-_Belladonna_Lily-_Amaryllis_belladonna_-_1955.148_-_Cleveland_Museum_of_Art.tif', 500, 646, None),
+    ('Лобелія', 'Lobelia cardinalis', '«Ботанічний журнал» Кертіса, 1795', 'Родом із Північної Америки.', 'd/df', 'The_Botanical_Magazine%2C_Plate_320_%28Volume_9%2C_1795%29.png', 500, 894, None),
+    ('Гранат', 'Punica granatum', 'Редуте, «Новий Дюамель»', 'Плід цілий і в розрізі.', '4/4e', 'Punica_granatum_-_Grenadier_%C3%A0_fruits_doux._%28Inside_part_of_ripe_pomegranate%29_%28NYPL_b14485031-1109258%29.tiff', 500, 813, (.045, .11, .90, .83)),
+    ('Олеандр', 'Nerium oleander', 'Редуте, «Новий Дюамель»', 'Гарний і отруйний.', '9/91', 'Nerium_oleander_-_Nerion_laurier-rose_%28NYPL_b14485031-1109335%29.tiff', 500, 793, (.025, .11, .875, .855)),
+    ('Фінікова пальма', 'Phoenix dactylifera', 'Редуте, «Новий Дюамель»', 'Чоловічі й жіночі квіти ростуть на різних деревах.', 'a/a1', 'Phoenix_Dactylifera_-_Palmier-Dattier._%28Date_palm%29_%28NYPL_b14485031-1109245%29.tiff', 500, 775, (.03, .09, .92, .86)),
+    ('Лимон', 'Citrus limon', 'П’єр-Антуан Пуато, книжка Ріссо й Пуато про цитрусові, Париж, 1872', 'Квітне й родить водночас.', '8/86', 'Limonier_Ponzin_Risso.jpg', 500, 612, None),
+]
+
+
+def graviury(e):
+    li = ''
+    for name, lat, hud, pro, d, n, w, h, crop in GRAVIURY:
+        x0, y0, x1, y1 = crop or (0, 0, 1, 1)
+        ar = (x1 - x0) * w / ((y1 - y0) * h)
+        kad = ('width:%.2f%%;margin:%.2f%% 0 0 %.2f%%' % (100 / (x1 - x0), -y0 * h / w / (x1 - x0) * 100, -x0 / (x1 - x0) * 100))
+        velyka = 'https://upload.wikimedia.org/wikipedia/commons/%s/%s' % (d, n) if n == 'Limonier_Ponzin_Risso.jpg' else _g(d, n, 1280)
+        li += ('<figure><a href="%s" data-hr="%s%s" style="width:%.1f%%;aspect-ratio:%.4f"><img src="%s" srcset="%s 500w, %s 960w" sizes="(max-width:560px) 45vw, (max-width:1000px) 30vw, 290px" alt="%s, старовинна ботанічна гравюра" style="%s" loading="lazy" decoding="async"></a>'
+               '<figcaption><b>%s</b><i lang="la">%s</i><span>%s</span><small>%s</small></figcaption></figure>') % (
+            velyka, _F, n, min(100, ar * 150), ar, _g(d, n, 500), _g(d, n, 500), _g(d, n, 960) if n != 'Limonier_Ponzin_Risso.jpg' else velyka, e(name), kad, e(name), e(lat), e(pro), e(hud))
+    return li
+
+
 def sad():
     B, R, e = S.B, S.R, S.esc
     # звірка: числа й імена мають бути в документах
@@ -81,9 +117,9 @@ def sad():
 <section class="s-ro p-w" id="roky" aria-labelledby="h-roky"><h2 id="h-roky">Рік за&nbsp;роком</h2><ol>%s</ol></section>
 <section class="s-li" id="sadivnyky" aria-labelledby="h-sadivnyky"><div class="p-w"><h2 id="h-sadivnyky">Хто доглядав сад</h2><div class="s-lg"><div class="p-tx">%s</div><ul>%s</ul></div></div></section>
 <section class="s-re" id="znariaddia" aria-labelledby="h-znariaddia"><div class="p-w"><h2 id="h-znariaddia">Що було в&nbsp;садівника</h2><div class="s-rh"><p class="p-tx">%s</p>%s</div><div class="s-rg">%s</div></div></section>
-<section class="s-or" id="oranzhereia" aria-labelledby="h-oranzhereia"><div class="p-w"><h2 id="h-oranzhereia">Оранжерея</h2><div class="p-tx">%s</div><div class="s-og">%s</div></div></section>
+<section class="s-or" id="oranzhereia" aria-labelledby="h-oranzhereia"><div class="p-w"><h2 id="h-oranzhereia">Оранжерея</h2><div class="p-tx">%s</div><h3 id="h-hraviury">Які вони на&nbsp;вигляд</h3><p class="s-gp">Рослини зі списку на гравюрах із ботанічних книжок і журналів. Це не малюнки з Дубровиці, а європейські видання свого часу й трохи пізніші. Натисніть на гравюру, щоб роздивитися її зблизька.</p><div class="s-gv">%s</div><h3>Список</h3><div class="s-og">%s</div></div></section>
 <section class="s-da p-w" id="kudy" aria-labelledby="h-kudy"><h2 id="h-kudy">Куди поділися рослини</h2><p class="p-tx">%s</p><ol>%s</ol></section>
-<section class="s-kn" id="knyzhky" aria-labelledby="h-knyzhky"><div class="p-w"><h2 id="h-knyzhky">Книжки про&nbsp;рослини</h2><div class="s-kg"><div class="p-tx">%s</div><ul>%s</ul></div></div></section>
+<section class="s-kn" id="knyzhky" aria-labelledby="h-knyzhky"><div class="p-w"><h2 id="h-knyzhky">Книжки про&nbsp;рослини</h2><div class="s-kg"><div class="p-tx">%s<figure class="s-zi"><a href="%s" data-hr="%s"><img src="%s" width="500" height="811" alt="Титульний аркуш «Зільника» Шимона Сиренія 1613 року" loading="lazy" decoding="async"></a><figcaption>Титульний аркуш «Зільника» Сиренія, 1613. Знімок з іншого примірника того самого видання.</figcaption></figure></div><ul>%s</ul></div></div></section>
 <section class="p-w p-dz" aria-labelledby="h-sdz"><h2 id="h-sdz">Джерела</h2><ul>%s</ul></section>''' % (
         rozriz(),
         S.teksty(['Сад лежав на схід від монастиря і трьома терасами спускався до Горині. У ньому було два ставки, альтанка й окреме житло для садівника.',
@@ -100,16 +136,18 @@ def sad():
         f('viz1805-262.webp', 'Рукописний перелік садового знаряддя на блакитному папері', '«Naczynia Ogrodowe», садове знаряддя: ліва сторінка, 1805 рік', B.url(RE05)), re_,
         S.teksty(['В описах 1802 і 1805 років оранжереї ще немає, є лише парники. Коли монастир закривали, рослин було вже стільки, що про них завели окрему справу. У ній записано 119 видів в оранжереї та 57 у теплицях.',
                   '2013 року ботаніки Віктор Мельник і Людмила Буюн [[%s|надрукували цей список]] і нарахували в ньому 172 види. Найбільше було геранієвих, шістнадцять, і рослин із півдня Африки. Ось частина списку. Латинські назви подано так, як у справі.' % STAT]),
-        ro,
+        graviury(e), ro,
         'Після повстання 1831 року монастир закрили, і теплиці лишилися без догляду. Далі їхню долю вирішували листами.', da,
         S.teksty(['У [[%s|каталозі бібліотеки 1805 року]] є окремі розділи про природу й господарство.' % BIB,
                   'Голембйовський згадував, що малим [[%s|читав Клюка при місячному світлі]], коли бракувало свічки. Кшиштоф Клюк писав саме про рослини, звірів і господарство.' % HOL]),
+        'https://upload.wikimedia.org/wikipedia/commons/1/13/Szymon_Syrenski-Zielnik_1613.gif', _F + 'Szymon_Syrenski-Zielnik_1613.gif', _g('1/13', 'Szymon_Syrenski-Zielnik_1613.gif', 500),
         ''.join('<li><b>%s</b><span>%s</span></li>' % (a, t) for a, t in [
             ('Зільник Шимона Сиренія', 'Краків, 1613. Найстаріша книжка про рослини в монастирі'), ('Клюк, «Про рослини та догляд за ними»', 'Варшава, 1777, три томи'), ('Дюамель, «Твір про рільництво»', 'Вільно, 1770, два томи'),
             ('Юндзілл, «Ботаніка»', 'Вільно, 1799, два томи. Автор теж був піаром'), ('«Англійський хлібороб»', 'Париж, 1801, вісімнадцять томів'), ('Бюффон, «Природнича історія»', 'Париж, 1802, вісімдесят томів')]),
         ''.join('<li>%s</li>' % B.links(x) for x in [
             '[[%s|Опис костелу й монастиря]] 1802 року і [[%s|1805 року]], [[%s|реєстр речей]] 1805 року, списки людей [[%s|1802]] і [[%s|1805]] років.' % (K02, K05, RE05, L02, L05),
             '[[%s|Хроніка колегії]], [[%s|некрологи]], [[%s|спогади Голембйовського]], [[%s|обхід меж 1790 року]], [[%s|допити 1800 року]], [[%s|візитація 1807 року]], [[%s|таблиця 1823 року]].' % (HR, NEK, HOL, MEZ, DOP, D07, T23),
-            'В. І. Мельник, Л. І. Буюн, [[%s|«Колекція тропічних та субтропічних рослин Дубровицького монастиря піарів XIX ст.»]], «Інтродукція рослин», 2013, № 3. Справа 1833 року лежить у Києві: ЦДІАК, ф. 442, оп. 65, спр. 165.' % STAT]))
+            'В. І. Мельник, Л. І. Буюн, [[%s|«Колекція тропічних та субтропічних рослин Дубровицького монастиря піарів XIX ст.»]], «Інтродукція рослин», 2013, № 3. Справа 1833 року лежить у Києві: ЦДІАК, ф. 442, оп. 65, спр. 165.' % STAT,
+            'Гравюри взято з Вікісховища, вони в суспільному надбанні. У перегляді кожної є посилання на файл.']))
     S.RZ.stor('piiary-sad.html', 'Монастирський сад', 'Три тераси над Горинню, фруктові дерева, парники, а потім і оранжерея з агавами та лимонами. Що про них записано від 1684 до 1833 року.', body,
               'Сад дубровицьких піарів', 'Монастирський сад над Горинню: три тераси, 300 фруктових дерев, садівники, знаряддя 1805 року, оранжерея зі 172 видами рослин і куди їх хотіли вивезти 1833 року.')

@@ -154,4 +154,26 @@
     var b = document.createElement('button'); b.type = 'button'; b.className = 'p-ma'; b.textContent = 'Читати далі'; x.classList.add('zh'); x.appendChild(b);
     b.addEventListener('click', function () { x.classList.remove('zh'); p[2].tabIndex = -1; p[2].focus({ preventScroll: true }); b.remove() });
   });
+
+  // гравюри саду: перегляд великим планом
+  (function () {
+    var z = A('a[data-hr]'); if (!z.length || !window.HTMLDialogElement) return;
+    var d = document.createElement('dialog'), n = 0;
+    d.className = 's-vk'; d.setAttribute('aria-label', 'Гравюра зблизька');
+    d.innerHTML = '<img alt=""><div></div><button type="button" data-x aria-label="Закрити">×</button><button type="button" data-d="-1" aria-label="Попередня">‹</button><button type="button" data-d="1" aria-label="Наступна">›</button>';
+    document.body.appendChild(d);
+    var im = d.querySelector('img'), pd = d.querySelector('div');
+    function show(i) {
+      n = (i + z.length) % z.length;
+      var a = z[n], f = a.parentNode.querySelector('figcaption'), b = f.querySelector('b');
+      im.removeAttribute('src'); im.src = a.href; im.alt = a.querySelector('img').alt;
+      pd.textContent = '';
+      if (b) { [b, f.querySelector('small')].forEach(function (x) { var e = document.createElement(x === b ? 'b' : 'span'); e.textContent = x.textContent + (x === b ? '' : '. '); pd.appendChild(e) }) }
+      else { var s = document.createElement('span'); s.textContent = f.textContent + ' '; pd.appendChild(s) }
+      var l = document.createElement('a'); l.href = a.dataset.hr; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Файл у Вікісховищі'; pd.appendChild(l);
+    }
+    z.forEach(function (a, i) { a.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); show(i); d.showModal() }) });
+    d.addEventListener('click', function (e) { var t = e.target.closest('button'); if (t && t.hasAttribute('data-d')) show(n + +t.dataset.d); else if (t || e.target === d || e.target === im) d.close() });
+    d.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') show(n - 1); if (e.key === 'ArrowRight') show(n + 1) });
+  })();
 })();
