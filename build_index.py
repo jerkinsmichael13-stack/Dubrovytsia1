@@ -35,7 +35,7 @@ for k, d in INV.items():
         inv_for[k] = k
     else:
         inv_for[a if isinstance(a, str) else k] = k
-PLACES['nyvetsk']['alt'] += ['Грицьки', 'Йовтахи']
+PLACES['nyvetsk']['alt'] += ['Грицьки', 'Йовтухи', 'Йовтахи']
 
 # ── Дубровицьке повстання 1918: реєстр учасників (tools/povstantsi/people.py) і документи справи (w18-docs.json) ──
 import sys as _sys
