@@ -1003,7 +1003,7 @@ function invStats(slug){
 function invPane(r){
     var iv = INV_FOR[r.slug], S = invStats(iv), D = S.D, town = D.kind === 'town';
     var url = 'inventar-naselennia.html?p=' + encodeURIComponent(iv);
-    var h = '<p class="di-cap">Інвентар маєтку графа Плятера' + (D.folwark && window.INVENTAR_FOLWARKS && INVENTAR_FOLWARKS[D.folwark] ? ', ' + esc(INVENTAR_FOLWARKS[D.folwark].name.replace(/^Ф/, 'ф')) : '') + (iv !== r.slug ? ': ' + esc((D.title || D.name).replace(/^./, function(c){ return c.toLowerCase(); })) : '') + '. Рік не встановлено, орієнтовно 1780–1820.</p>';
+    var h = '<p class="di-cap">Інвентар маєтку графа Плятера' + (D.folwark && window.INVENTAR_FOLWARKS && INVENTAR_FOLWARKS[D.folwark] ? ', ' + esc(INVENTAR_FOLWARKS[D.folwark].name.replace(/^Ф/, 'ф')) : '') + (iv !== r.slug ? ': ' + esc((D.title || D.name).replace(/^./, function(c){ return c.toLowerCase(); })) : '') + '. Рік не встановлено, орієнтовно 1780–1793.</p>';
     if (D.atlasNote) h += '<p class="di-note" style="margin:-.4rem 0 1rem">' + esc(D.atlasNote) + '</p>';
     var nst = S.streets.filter(function(x){ return x.n > 0; }).length;
     var figs = [[fmt(S.hh), plural(S.hh, 'двір', 'двори', 'дворів')], [fmt(S.pp), 'осіб названо']];

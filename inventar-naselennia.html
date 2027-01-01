@@ -16,7 +16,7 @@
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Мешканці Дубровиці близько 1780–1820 років поіменно — за інвентарем графа Плятера: вулиці, ряди, родини, ремесла, синагога, церкви й передмістя.">
+<meta name="description" content="Мешканці Дубровиці 1780–1793 років поіменно — за інвентарем графа Плятера: вулиці, ряди, родини, ремесла, синагога, церкви й передмістя.">
 <title>Мешканці Дубровиці за інвентарем графа Плятера — Цифровий архів</title>
     <meta property="og:title" content="Люди Дубровиці — інвентар графа Плятера">
     <meta property="og:description" content="Поіменний список мешканців Дубровиці за вулицями, кінець XVIII ст.">
@@ -343,6 +343,12 @@ mark { background: rgba(212,178,90,.42); color: inherit; border-radius: 2px; pad
 @media (max-width: 640px) { .iv-open li { grid-template-columns: 1fr; gap: .2rem; } }
 
 .iv-back { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2.4rem; }
+.iv-pg-h { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; margin: 2.2rem 0 .6rem; color: var(--color-text); }
+.iv-pg { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .7rem; margin-top: 1rem; }
+.iv-pg button { display: flex; flex-direction: column; gap: .35rem; padding: 0; border: 0; background: none; cursor: zoom-in; font-family: var(--font-body); font-size: .72rem; color: var(--color-text-light); }
+.iv-pg img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; box-shadow: 0 1px 3px rgba(20,15,8,.16); transition: box-shadow .3s, transform .3s; }
+.iv-pg button:hover img { box-shadow: 0 10px 24px rgba(20,15,8,.24); transform: translateY(-2px); }
+.iv-pg button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 </style>
 
 <style>
@@ -480,7 +486,7 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
         <div>
             <div class="iv-crumbs"><a href="index.html">Головна</a><span>/</span><a href="metrychni-knyhy.html">Архівні справи</a><span>/</span><a href="inventar-1780.html">Інвентар маєтку</a><span>/</span>Мешканці</div>
             <h1 id="ivTitle">Люди Дубровиці<small>поіменно, за інвентарем графа Плятера</small></h1>
-            <p class="iv-lede" id="ivLede">Опис міста близько 1780–1820 років, складений вулиця за вулицею: хто жив у якому ряду, з ким під одним дахом, яким ремеслом заробляв.</p>
+            <p class="iv-lede" id="ivLede">Опис міста 1780–1793 років, складений вулиця за вулицею: хто жив у якому ряду, з ким під одним дахом, яким ремеслом заробляв.</p>
             <dl class="iv-figs">
                 <div><dd id="fHH">—</dd><dt>дворів</dt></div>
                 <div><dd id="fPP">—</dd><dt>людей названо в записах</dt></div>
@@ -496,7 +502,7 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
         <a class="iv-atlas" id="ivAtlasFig" href="atlas-1798.html#dombrovytsia" aria-label="Відкрити Дубровицю на інтерактивній мапі атласу 1798 року">
             <img src="atlas-1798-dubrovytsia.jpg" alt="Фрагмент карти 1827 року: Дубровиця над Горинню, на півночі — фільварок Воробин" width="600" height="630" loading="eager" decoding="async">
             <span class="iv-atlas-pin" aria-hidden="true"></span>
-            <figcaption><b>Дубровиця на карті 1827 року</b>Майже та сама епоха, що й інвентар: витягнуте вздовж Горині місто з ринком посередині. Натисніть, щоб відкрити мапу атласу 1798 року.</figcaption>
+            <figcaption><b>Дубровиця на карті 1827 року</b>Пізніше за інвентар на кілька десятиліть: витягнуте вздовж Горині місто з ринком посередині. Натисніть, щоб відкрити мапу атласу 1798 року.</figcaption>
         </a>
     </div>
 </header>
@@ -509,7 +515,7 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
             <div id="ivVillageIntro" hidden></div>
             <div id="ivTownIntro">
             <h2 class="iv-h2">Місто за інвентарем</h2>
-            <p class="iv-p">Інвентар фільварку Воробин з містом Домбровицею складено вже за графа Юзефа Антонія Плятера, до якого Дубровиця перейшла між 1775 і 1780 роками. Титульна сторінка є, але дати на ній немає, тому документ датують широко: близько 1780–1820 років. Він і відкривається описом самого міста.</p>
+            <p class="iv-p">Інвентар фільварку Воробин з містом Домбровицею складено вже за графа Юзефа Антонія Плятера, до якого Дубровиця перейшла між 1775 і 1780 роками. На титульній сторінці пізнішою рукою дописано «R 1780», а складено інвентар між 1780 і 1793 роками. Він і відкривається описом самого міста.</p>
             <blockquote class="iv-quote">
                 <p>Місто лежить на підвищенні, на добрих ґрунтах, над Горинню. Мешканці торгують сіллю й іншим товаром і сплавляють його водою до різних литовських міст. Стоїть воно й на сухопутних трактах, що йдуть із Волині та України до Литви.</p>
                 <cite>Переказ вступу до інвентаря, аркуш 00009318-47</cite>
@@ -616,7 +622,7 @@ a, button, [role="button"], input, select, textarea, .nav-link, .logo,
 <section class="cite-sec" aria-label="Як цитувати цю сторінку">
 <div class="cite-box">
 <p class="cite-k">Як цитувати</p>
-<p class="cite-t">Мешканці Дубровиці за інвентарем графа Плятера (бл. 1780–1820). Цифровий архів Дубровиці : вебсайт. URL: https://dubrovytsia.site/inventar-naselennia.html (дата звернення: <span data-cite-date>17.11.2026</span>).</p>
+<p class="cite-t">Мешканці Дубровиці за інвентарем графа Плятера (1780–1793). Цифровий архів Дубровиці : вебсайт. URL: https://dubrovytsia.site/inventar-naselennia.html (дата звернення: <span data-cite-date>17.11.2026</span>).</p>
 <button type="button" class="cite-copy">Скопіювати</button>
 </div>
 </section>
@@ -708,6 +714,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 <script src="app.js?v=23"></script>
 <script src="inventar-plater-data.js"></script>
 <script src="inventar-dvory.js?v=1"></script>
+<script src="inventar-sela.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -827,7 +834,10 @@ if (VILLAGE) (function(){
     box.hidden = false;
     box.innerHTML = '<h2 class="iv-h2">' + esc(D.title.replace(/'/g, '\u2019')) + '</h2>' +
         String(st.desc || '').split(/\s*¶\s*/).map(function(t){ return '<p class="iv-p">' + esc(t) + '</p>'; }).join('') +
-        '<p class="iv-p">' + (D.folwark === 'mochulyshche' ? 'Село входило до фільварку Мочулище маєтку Плятера. ' : D.folwark === 'nyvetsk' ? 'Село входило до фільварку Нивецьк маєтку Плятера. ' : D.folwark === 'zolote' ? 'Село входило до фільварку Золоте маєтку Плятера. ' : D.folwark === 'veliun' ? 'Село входило до фільварку Велюнь маєтку Плятера. ' : 'Село входило до фільварку Воробин, до якого належало й місто Дубровиця. ') + (D.nocatnote ? '' : 'Його мешканців укладач інвентаря записав так само, як і міщан, — двір за двором, з родинами, що жили під одним дахом. ') + 'Документ складено за графа Юзефа Антонія Плятера; рік на аркушах не збережено, тому його датують широко: 1780–1820.</p>';
+        '<p class="iv-p">' + (D.folwark === 'mochulyshche' ? 'Село входило до фільварку Мочулище маєтку Плятера. ' : D.folwark === 'nyvetsk' ? 'Село входило до фільварку Нивецьк маєтку Плятера. ' : D.folwark === 'zolote' ? 'Село входило до фільварку Золоте маєтку Плятера. ' : D.folwark === 'veliun' ? 'Село входило до фільварку Велюнь маєтку Плятера. ' : 'Село входило до фільварку Воробин, до якого належало й місто Дубровиця. ') + (D.nocatnote ? '' : 'Його мешканців укладач інвентаря записав так само, як і міщан, — двір за двором, з родинами, що жили під одним дахом. ') + 'Документ складено за графа Юзефа Антонія Плятера між 1780 і 1793 роками.</p>';
+    var pg = (window.IV_SELA || {})[SLUG];
+    if (pg) box.innerHTML += '<h3 class="iv-pg-h">Сторінки інвентаря</h3><p class="iv-p">Реєстр і опис села так, як вони записані в книзі. Натисніть на сторінку, щоб відкрити її великою.</p><div class="iv-pg">' +
+        pg.map(function(e, i){ return '<button type="button" data-pg="' + i + '" aria-label="Аркуш ' + e.a + '"><img src="' + e.t + '" alt="" loading="lazy" decoding="async"><span>арк. ' + e.a + '</span></button>'; }).join('') + '</div>';
 })();
 if (!VILLAGE) (function(){
     var ryn = STREETS.filter(function(s){ return s.id === 'rynok'; })[0];
@@ -1303,5 +1313,6 @@ if (m) setTimeout(function(){ go(m[1]); }, 80);
 
 <script src="slovnyk-dani.js?v=1" defer></script>
 <script src="slovnyk.js?v=2" defer></script>
+<script src="reader.js?v=11" defer></script>
 </body>
 </html>

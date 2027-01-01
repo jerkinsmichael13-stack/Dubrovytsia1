@@ -412,7 +412,7 @@ function renderPlace(k, P){
     }
     if (I) {
       var top = Object.keys(I.sur).sort(function(a, b){ return I.sur[b] - I.sur[a] || a.localeCompare(b, 'uk'); }).slice(0, 18);
-      sec2 += '<div class="pv-card"><h3>Інвентар графа Плятера, бл. 1780–1820</h3>' +
+      sec2 += '<div class="pv-card"><h3>Інвентар графа Плятера, 1780–1793</h3>' +
         '<p class="pv-kv" style="margin-top:0">' + esc(I.d.title || I.d.name) + (fwName ? ' · ' + esc(fwName) : '') + '<br><b>' + I.hh + '</b> ' + plural(I.hh, 'двір', 'двори', 'дворів') + ', <b>' + fmt(I.pp) + '</b> ' + plural(I.pp, 'особа', 'особи', 'осіб') + ' поіменно.</p>' +
         (top.length ? '<p class="pv-kv">Найчастіші прізвища:</p><div class="pv-sn">' + top.map(function(s){ return '<a href="inventar-naselennia.html?p=' + ik + '&q=' + encodeURIComponent(s) + '">' + esc(s) + (I.sur[s] > 1 ? '<sup>' + I.sur[s] + '</sup>' : '') + '</a>'; }).join('') + '</div>' : '') +
         '<div class="pv-btns"><a class="pv-btn dark" href="inventar-naselennia.html?p=' + ik + '">Відкрити поіменний список</a></div></div>';

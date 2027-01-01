@@ -143,6 +143,16 @@
             bs.forEach(function (b) { var src = b.getAttribute('data-lb'); b.setAttribute('data-gi', seen[src] != null ? seen[src] : (seen[src] = scans.length, scans.push({ src: src, cap: b.getAttribute('data-cap') || '', th: (b.querySelector('img') || {}).src || src }), seen[src])); });
             return { title: 'Справа про розгром маєтку Воробин', gallery: true, scans: scans, segs: [{ label: '', pages: scans.map(function (x, i) { return i; }) }] };
         },
+        'inventar-naselennia': function () {
+            var slug = new URLSearchParams(location.search).get('p'), P = (window.IV_SELA || {})[slug], V = (window.INVENTAR_PLATER || {})[slug];
+            if (!P || !V) return null;
+            var ch = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+            var desc = String(V.streets[0].desc || '').split(/\s*¶\s*/).map(function (t) { return '<p>' + ch(t) + '</p>'; }).join('');
+            return { title: V.title.replace(/'/g, '\u2019') + ' · інвентар Плятера', scans: P.map(function (e) { return { src: e.s, cap: 'Аркуш ' + e.a, mini: e.t }; }), segs: P.map(function (e, i) {
+                return { label: 'Аркуш ' + e.a, pages: [i],
+                    tr: e.u || (e.d ? '<p><i>З цієї сторінки починається опис ґрунтів села. Переклад опису:</i></p>' + desc : '<p><i>Сторінка реєстру. Господарства поіменно, з перекладом, зібрані в списку на сторінці села.</i></p>'),
+                    or: e.o || '<p><i>Польський текст цієї сторінки ще не набраний.</i></p>' }; }) };
+        },
         'akty': function () {
             var arts = document.querySelectorAll('article.ak-doc'); if (!arts.length) return null;
             var scans = [], segs = [];
@@ -327,6 +337,10 @@
             var b = e.target.closest('[data-lb]'); if (!b) return;
             e.preventDefault(); e.stopImmediatePropagation(); open(+b.getAttribute('data-lb'));
         }, true);
+        if (key === 'inventar-naselennia') document.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-pg]'); if (!b) return;
+            e.preventDefault(); open(+b.getAttribute('data-pg'));
+        });
         if (key === 'akty') document.addEventListener('click', function (e) {
             var b = e.target.closest('.ak-scan'); if (!b) return;
             e.preventDefault(); e.stopImmediatePropagation();

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Пошук предків за прізвищем: інвентар графа Плятера бл. 1800 року, документи Першої світової війни, список виборців 1938 року, склад рад і управ гміни та міста Дубровиця 1938 року, преса.">
+<meta name="description" content="Пошук предків за прізвищем: інвентар графа Плятера 1780–1793 років, документи Першої світової війни, список виборців 1938 року, склад рад і управ гміни та міста Дубровиця 1938 року, преса.">
 <title>Прізвища Дубровиччини — пошук предків</title>
     <meta property="og:title" content="Прізвища Дубровиччини">
     <meta property="og:description" content="Знайдіть своє прізвище в документах трьох століть.">
@@ -270,7 +270,7 @@ else catalog();
 
 function page(b){
   b.met = b.met || []; b.akt = b.akt || []; b.w18 = b.w18 || []; b.rad = b.rad || []; var a17 = b.akt.filter(function(x){ return +x[2] < 1800; }), a20 = b.akt.filter(function(x){ return +x[2] >= 1800; });
-  var n = b.name, eras = [['XVII ст.', 'акти й реєстри', a17.length], ['бл. 1800', 'інвентар Плятера', b.inv.length]].concat(b.met.length ? [['XIX ст.', 'метричні книги', b.met.length]] : []).concat([['1914–1917', 'Перша світова', b.ww.length]].concat(b.w18.length ? [['1918', 'учасники повстання', b.w18.length]] : []).concat(a20.length ? [['1918–1925', 'справа про Воробин', a20.length]] : []).concat([['1938', 'список виборців', b.vot.length]]).concat(b.rad.length ? [['1938', 'ради й управи', b.rad.length]] : []).concat([['1823–1991', 'преса', b.press.length]]));
+  var n = b.name, eras = [['XVII ст.', 'акти й реєстри', a17.length], ['1780–1793', 'інвентар Плятера', b.inv.length]].concat(b.met.length ? [['XIX ст.', 'метричні книги', b.met.length]] : []).concat([['1914–1917', 'Перша світова', b.ww.length]].concat(b.w18.length ? [['1918', 'учасники повстання', b.w18.length]] : []).concat(a20.length ? [['1918–1925', 'справа про Воробин', a20.length]] : []).concat([['1938', 'список виборців', b.vot.length]]).concat(b.rad.length ? [['1938', 'ради й управи', b.rad.length]] : []).concat([['1823–1991', 'преса', b.press.length]]));
   var mx = Math.max.apply(null, eras.map(function(e){ return e[2]; }).concat([1]));
   var total = b.akt.length + b.inv.length + b.met.length + b.ww.length + b.vot.length + b.rad.length + b.press.length + b.w18.length;
   /* прізвище так, як воно стоїть у записі; якщо писар помилився (Краско замість Красько) — правильне написання, а запис — у примітці */
@@ -378,11 +378,11 @@ function catalog(){
     var tot = L.reduce(function(s, x){ return s + x[2] + x[3] + x[4] + (x[6] || 0) + (x[7] || 0) + (x[8] || 0) + (x[9] || 0) + (x[10] || 0); }, 0);
     var top = L.filter(function(x){ return [x[2], x[3], x[4]].filter(Boolean).length >= 2; }).sort(function(a, b){ return (b[2] + b[3] + b[4] + b[5]) - (a[2] + a[3] + a[4] + a[5]); }).slice(0, 12);
     var h = '<section class="ds-desk"><div class="ds-wrap"><p class="ds-crumbs"><a href="index.html">Головна</a> / Прізвища</p><p class="ds-kick">Пошук предків</p>' +
-      '<h1 class="ds-title">Прізвища Дубровиччини</h1><p class="ds-lede">Майже три століття джерел: акти пінських гродських книг і реєстр збитків 1645–1665 років, інвентар графа Плятера близько 1800 року, документи Першої світової війни, справа про напад на Воробин і реєстр учасників повстання 1918 року, список виборців 1938 року, склад рад і управ гміни та міста Дубровиця на 1 січня 1938 року та преса. Українське, російське й польське написання, а також помилки писарів зведено в одне прізвище.</p>' +
+      '<h1 class="ds-title">Прізвища Дубровиччини</h1><p class="ds-lede">Майже три століття джерел: акти пінських гродських книг і реєстр збитків 1645–1665 років, інвентар графа Плятера 1780–1793 років, документи Першої світової війни, справа про напад на Воробин і реєстр учасників повстання 1918 року, список виборців 1938 року, склад рад і управ гміни та міста Дубровиця на 1 січня 1938 року та преса. Українське, російське й польське написання, а також помилки писарів зведено в одне прізвище.</p>' +
       '<dl class="ds-facts"><div><dd>' + fmt(L.length) + '</dd><dt>прізвищ</dt></div><div><dd>' + fmt(tot) + '</dd><dt>іменних записів</dt></div><div><dd>XVII–XX</dd><dt>століття</dt></div></dl>' +
       '<div class="sc-tools"><input type="search" id="scQ" placeholder="Ваше прізвище — наприклад, Кулик або Kulik" autocomplete="off" aria-label="Знайти прізвище"></div></div></section>' +
       '<div class="ds-wrap"><section class="ds-sec" id="scTopSec"><div class="ds-sh"><b>§ 1</b><h2>Прізвища з кількох джерел</h2><span>є щонайменше у двох джерелах</span></div><div class="sc-top">' +
-      top.map(function(x){ var m = Math.max(x[2], x[3], x[4], 1); return '<a href="prizvyshcha.html?s=' + x[0] + '"><b>' + esc(x[1]) + '</b><span>' + [x[2] && 'бл. 1800: ' + x[2], x[3] && '1914–17: ' + x[3], x[4] && '1938: ' + x[4]].filter(Boolean).join(' · ') + '</span><span class="sc-src">' + [x[2], x[3], x[4]].map(function(v){ return '<i style="width:' + (v ? Math.max(8, v / m * 60) : 0) + 'px"></i>'; }).join('') + '</span></a>'; }).join('') + '</div></section>' +
+      top.map(function(x){ var m = Math.max(x[2], x[3], x[4], 1); return '<a href="prizvyshcha.html?s=' + x[0] + '"><b>' + esc(x[1]) + '</b><span>' + [x[2] && '1780–1793: ' + x[2], x[3] && '1914–17: ' + x[3], x[4] && '1938: ' + x[4]].filter(Boolean).join(' · ') + '</span><span class="sc-src">' + [x[2], x[3], x[4]].map(function(v){ return '<i style="width:' + (v ? Math.max(8, v / m * 60) : 0) + 'px"></i>'; }).join('') + '</span></a>'; }).join('') + '</div></section>' +
       '<section class="ds-sec"><div class="ds-sh"><b>§ 2</b><h2>Усі прізвища</h2><span id="scN"></span></div><div class="sc-abc" id="scAbc"></div><div class="sc-list" id="scList"></div></section><div style="height:5rem"></div></div>';
     $('pp').innerHTML = h;
     var ABC = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЮЯ'.split(''), pres = {};

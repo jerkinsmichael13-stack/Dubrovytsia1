@@ -1122,7 +1122,7 @@ function buildPeople(){
       '<h3 class="dx-sec-h">Особи в газетних статтях <span>'+PEOPLE.length+'</span></h3>'+
       '<div class="dx-tools"><input type="search" id="dxPq" class="dh-search" placeholder="Знайти прізвище…" autocomplete="off"><div class="dx-chips" id="dxPper">'+[['','Усі роки'],['xix','XIX ст.'],['pre','1900–1939'],['sov','1939–1991']].map(function(r){return '<button class="dx-chip" data-per="'+r[0]+'" aria-pressed="'+(r[0]==='')+'">'+r[1]+'</button>';}).join('')+'</div></div>'+
       '<div class="dh-alpha" id="dhAlpha"></div><div class="dx-people" id="dhPeople"></div>'+
-      '<h3 class="dx-sec-h">Прізвища з інвентаря Плятера <span id="dxInvN"></span></h3><p class="dx-note">Близько 1780–1820 рр.: прізвища господарів у Дубровиці та селах маєтку. Натисніть, щоб відкрити поіменний список.</p><div class="dx-inv" id="dxInv"></div>';
+      '<h3 class="dx-sec-h">Прізвища з інвентаря Плятера <span id="dxInvN"></span></h3><p class="dx-note">1780–1793 рр.: прізвища господарів у Дубровиці та селах маєтку. Натисніть, щоб відкрити поіменний список.</p><div class="dx-inv" id="dxInv"></div>';
     var alphabet='АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЮЯ'.split('');
     var present={}; PEOPLE.forEach(function(p){present[p.name[0].toUpperCase()]=1;});
     document.getElementById('dhAlpha').innerHTML='<button class="dh-alpha-btn on" data-l="all">Всі</button>'+alphabet.map(function(l){return '<button class="dh-alpha-btn" data-l="'+l+'" '+(present[l]?'':'disabled')+'>'+l+'</button>';}).join('');
