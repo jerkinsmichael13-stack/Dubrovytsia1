@@ -132,6 +132,7 @@
             return { title: 'Інвентар маєтку Дубровиця', scans: SC.map(function (s) { return { src: s.src, cap: s.l, mini: s.th }; }), segs: SC.map(function (s, i) {
                 var k = map[i], J = function (c) { return [].concat(k).map(function (x) { return sp(x, c); }).join(''); }, h = DV ? (i >= base ? i - base : /inventar-scans\/dvory\.webp$/.test(s.src) ? 0 : null) : null;
                 if (h != null) return { label: s.l, pages: [i], tr: Dvory.page(h, 'u'), or: Dvory.page(h, 'o') };
+                if (s.note) return { label: s.l, pages: [i], tr: '<p><i>' + s.note + '</i></p>', or: '<p><i>—</i></p>' };
                 if (i < 2) return { label: s.l, pages: [i], tr: '<p><i>Це картографічний план: тексту для перекладу на ньому немає. Наближайте колесом миші або щипком, щоб роздивитися деталі.</i></p>', or: '<p><i>—</i></p>' };
                 return { label: s.l, pages: [i], tr: k == null ? none : J('tx-u'), or: k == null ? none : J('tx-o') }; }),
                 btnHost: '.iv-btns', btnClass: 'iv-btn line' };
