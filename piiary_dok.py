@@ -49,7 +49,7 @@ POLYTSI = [
         ('1788-lysty-khlebovskoho', 'Наставника Лежанського вже знали зі Слуцька.'), ('1798-reiestr-uchniv', 'Сто п’ятнадцять хлопців від 6 до 20 років: клас, успіхи, у кого наймають житло.'),
         ('1816-posluzhnyi-dovhirda', 'Аніол Довгірд учився в Дубровиці, а став професором у Вільні.'), ('1822-vykhovanets-dubrovytskykh-shkil', ''), ('1830-pokhvala-uchnevi', '')]),
     ('tvory', 'Вірші, оди, промови', 'Друки й рукописи піарів Дубровиці та Любешева. Усі з перекладом.', [
-        (i, '') for i in ('1685-plach-za-fundatorkoiu', '1699-yabluko-krasnomovstva', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1736-triumf-vid-liubeshivskykh-piariv', '1736-na-smert-anny-ohinskoi', '1743-vesillia-ohinskoi-i-brzhostovskoho', '1764-oda-korolevi')] + [
+        (i, '') for i in ('1685-plach-za-fundatorkoiu', '1699-yabluko-krasnomovstva', '1724-dozvoly-na-kazannia-kalinskoho', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1736-triumf-vid-liubeshivskykh-piariv', '1736-na-smert-anny-ohinskoi', '1743-vesillia-ohinskoi-i-brzhostovskoho', '1764-oda-korolevi')] + [
         ('1764-oda-pidkantsleru', 'Ченці нагадують, що його дружина з роду фундаторів колегії.'), ('1771-oda-yepyskopovi-turskomu', '')]),
     ('sela', 'Села, межі, селяни', 'Стрільськ, Глушиця, Клесів, Карпилівка й земля в місті.', [
         ('1789-podatok-iz-maietkiv-piiariv', 'Скільки давали корчми, млини, валюші та інші прибутки.'), ('1790-mezhi-zemel-piiariv', 'Землемір Антоній Котл обходить межу й описує кожен камінь і копець.'),

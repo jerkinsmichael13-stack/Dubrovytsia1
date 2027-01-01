@@ -12,7 +12,7 @@ KH = kh.ID
 GRUPY = [
     ('khronika', 'Хроніка', ['1700-khronika-dubrovytskykh-piiariv', '1703-dubrovytski-piiary', '1684-liubeshivska-khronika', '1852-spohady-holembiovskoho']),
     ('monastyr', 'Монастир', ['1692-kapituly-pro-dubrovytsiu', '1693-dohovir-z-piiaramy', '1705-statut-piiariv', '1725-hetman-i-rektor', '1726-lysty-rektora-kalinskoho', '1730-lyst-rektora-piiariv', '1746-syn-piiar-u-dubrovytsi', '1758-rektor-piiariv-u-berdychevi', '1763-kniaz-poslushnyk-prodaie-maietky', '1768-nekrolohy-dubrovytskykh-piiariv', '1775-nekrolohy-liubeshivskykh-piiariv', '1812-zhyttiepysy-piiariv', '1799-poslannia-vizytatora', '1800-otsinky-rektora', '1800-dopyty-chentsiv', '1800-sprava-dominika-kmity', '1800-lysty-vizytatora', '1802-kostel-i-monastyr', '1802-liudy-monastyria', '1805-liudy-monastyria', '1805-kostel-i-monastyr', '1805-bratstva-shkola-tserkvy', '1805-sriblo-i-ryzy-kostelu', '1805-rechi-monastyria', '1805-mesy-za-dushi', '1809-dekret-vizytatora', '1807-meshkantsi-monastyria', '1807-vizytatsiia-dekana', '1809-metryka-ne-znaidena', '1823-tablytsia-monastyria', '1823-spysok-chentsiv', '1827-kolehiia-piiariv', '1829-raport-rektora-kulikovskoho']),
-    ('tvory', 'Твори піарів', ['1685-plach-za-fundatorkoiu', '1699-yabluko-krasnomovstva', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1736-na-smert-anny-ohinskoi', '1736-triumf-vid-liubeshivskykh-piariv', '1743-vesillia-ohinskoi-i-brzhostovskoho', '1764-oda-korolevi', '1764-oda-pidkantsleru', '1771-oda-yepyskopovi-turskomu']),
+    ('tvory', 'Твори піарів', ['1685-plach-za-fundatorkoiu', '1699-yabluko-krasnomovstva', '1724-dozvoly-na-kazannia-kalinskoho', '1725-poema-dubrovytskykh-piariv', '1725-orel-volodar', '1736-na-smert-anny-ohinskoi', '1736-triumf-vid-liubeshivskykh-piariv', '1743-vesillia-ohinskoi-i-brzhostovskoho', '1764-oda-korolevi', '1764-oda-pidkantsleru', '1771-oda-yepyskopovi-turskomu']),
     ('shkola', 'Школа', ['1739-papa-pro-shkoly-piiariv', '1764-kurs-narbutta', '1780-uchen-horodenskyi', '1783-holembiovskyi-u-shkoli-piiariv', '1784-lyst-bonarskoho', '1784-lysty-provintsialiv-piiariv', '1784-instruktsiia-vizytatoru', '1786-medali-u-dubrovytskii-shkoli', '1786-medali-v-liubeshevi', '1786-vizytator-i-dubrovytsia', '1787-lysty-vizytatora-erdmana', '1788-syn-kashteliana-shchytta', '1788-lysty-khlebovskoho', '1791-lyst-pashkevycha', '1798-vizytatsiia-shkoly', '1798-reiestr-uchniv', '1800-prybutky-i-shkoly', '1800-rozklad-konviktu', '1803-vizyta-liubeshivskykh-shkil', '1822-tvardovskyi-pro-liubeshiv', '1803-vidomist-pro-shkolu', '1805-kataloh-biblioteky', '1805-fizychnyi-muzei', '1807-shkola-74-uchni', '1816-posluzhnyi-dovhirda', '1819-shkola-i-boreiko', '1822-vykhovanets-dubrovytskykh-shkil', '1830-pokhvala-uchnevi', '1799-berezhnytskyi-kostel-opys', '1807-berezhnytskyi-kostel', '1824-berezhnytska-shkola', '1825-stepanska-shkola', '1825-kazymyrska-shkola', '1825-chomu-nema-shkoly-u-volodymyrtsi']),
     ('zemli', 'Землі й борги', ['1774-piiary-proty-brzhostovskykh', '1777-borh-piaskovskoho', '1780-prushynski-i-piiary', '1789-podatok-iz-maietkiv-piiariv', '1790-piiary-i-vtikachi', '1790-mezhi-zemel-piiariv', '1800-mezhi-strilska', '1802-maietky-piiariv', '1802-kapitaly-i-kahal', '1804-parafiia-ta-kostel-u-vysotsku', '1805-hospodari-piiarskykh-sil', '1805-yak-piiary-nabuly-strilsk', '1805-filvarky-strilsk-i-kniazhpil', '1805-inventar-strilska', '1819-piiary-i-kashovski', '1833-borh-za-strilsk', '1852-hroshi-piiariv-na-kahali']),
     ('kinets', 'Закриття і костел', ['1831-dopyt-piiara-tatura', '1832-sud-nad-piiaramy', '1838-prokhannia-plebana', '1844-zaslannia-ksondza-kobylinskoho', '1844-opys-rechei-ksondza', '1844-lyst-z-permi']),
@@ -52,11 +52,12 @@ R = B = None
 esc = lambda s: R.esc(s)
 
 
-ROZM = {'Ru7uTkK': (1536, 2286), 'DRaB4CW': (636, 997), 'xUe22Gn': (663, 997)}
+ROZM = {'Ru7uTkK': (1536, 2286), 'DRaB4CW': (636, 997), 'xUe22Gn': (663, 997),
+        'https://polona.pl/iiif/3/b957da8f-af98-4718-8109-be9cb14e77f1/full/1000,/0/default.jpg': (1000, 1412)}
 
 
 def fig(src, alt, cap, u='', cls='', lazy=True):
-    im = R.img(src, alt, lazy=lazy) if not src.startswith('http') else '<img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async">' % ((src,) + ROZM[src.split('/')[-1][:7]] + (esc(alt),))
+    im = R.img(src, alt, lazy=lazy) if not src.startswith('http') else '<img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async">' % ((src,) + (ROZM.get(src) or ROZM[src.split('/')[-1][:7]]) + (esc(alt),))
     return '<figure class="p-f%s">%s<figcaption>%s</figcaption></figure>' % (cls and ' ' + cls, '<a href="%s">%s</a>' % (u, im) if u else im, B.links(cap))
 
 
@@ -292,6 +293,7 @@ OPYSY = {
     '1819-shkola-i-boreiko': 'Ревізор пише, що школа занепала й бібліотеки немає, провінціал відповідає, що бібліотека є.',
     '1736-triumf-vid-liubeshivskykh-piariv': 'Любешівські піари дякують князеві за обидві колегії, свою й дубровицьку: «обидві цілком Твої».',
     '1736-na-smert-anny-ohinskoi': 'Донька фундатора щодня годувала трьох убогих і носила волосяницю під княжим одягом.',
+    '1724-dozvoly-na-kazannia-kalinskoho': 'Провінціал дозволяє друкувати проповіді й називає їхнього автора ректором у Дубровиці.',
     '1764-kurs-narbutta': 'Горинь, відьми, поєдинки, пани і слуги: про що Казимир Нарбутт говорив учням у 1764–1766 роках.',
     '1764-oda-korolevi': 'З-над Прип’яті, з Волині й Полісся їдуть обирати короля: ода, яку написав колишній дубровицький викладач.',
     '1743-vesillia-ohinskoi-i-brzhostovskoho': 'Юпітер, Марс і Юнона домовляються про шлюб онуки фундатора: весільна поема любешівської колегії.',

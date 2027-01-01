@@ -23,7 +23,8 @@ ARKH = [('Державний архів Житомирської', 'dazho', 'Д�
         ('Інвентар фільварку', 'inv', 'Інвентар фільварку Воробин', '', '')]
 DRUK = ('druk', 'Документи, які відомі нам за друкованими виданнями', '', '')
 
-SHYFR = {'1830-pokhvala-uchnevi': 'Збірка документів Віленської капітули, № 646', '1764-kurs-narbutta': 'Ф. I, № 4456', '1700-khronika-dubrovytskykh-piiariv': 'Rps BOZ 932, с. 1–40', '1703-dubrovytski-piiary': 'Rps BOZ 932, с. 267, 276, 567, 614–615, 620–621, 698: хроніка варшавської колегії піарів у тому самому томі',
+SHYFR = {'1724-dozvoly-na-kazannia-kalinskoho': '«Korona z prześwietnych dostoyności», 1726; «Dzielność Tryumfuiącego Znaku Pilawitow», 1727',
+         '1830-pokhvala-uchnevi': 'Збірка документів Віленської капітули, № 646', '1764-kurs-narbutta': 'Ф. I, № 4456', '1700-khronika-dubrovytskykh-piiariv': 'Rps BOZ 932, с. 1–40', '1703-dubrovytski-piiary': 'Rps BOZ 932, с. 267, 276, 567, 614–615, 620–621, 698: хроніка варшавської колегії піарів у тому самому томі',
          '1692-kapituly-pro-dubrovytsiu': 'Рукопис I 1468, 141 скан', '1705-statut-piiariv': 'Рукопис I 1468, с. 6–10', '1774-piiary-proty-brzhostovskykh': 'Ф. 21, кн. 131 (1773–1776)', '1730-lyst-rektora-piiariv': 'Варшавський архів Радзивілів, відділ V, спр. 11697, с. 1',
          '1726-lysty-rektora-kalinskoho': 'BK 423, арк. 166 зв. – 167; ще два листи в Бібліотеці Чарторийських, 562 IV, с. 17–18 і 419–420', '1725-poema-dubrovytskykh-piariv': '094/1615К, збірка Радзивіллів із Несвіжа', '1725-orel-volodar': '094/1615К, збірка Радзивіллів із Несвіжа',
          '1684-liubeshivska-khronika': 'BJ 4241 II, автограф Антонія Мошинського', '1775-nekrolohy-liubeshivskykh-piiariv': 'BK 126, «Suffragia pro nostris»', '1790-mezhi-zemel-piiariv': 'Арк. 22 зв., 24 зв., 46, 47–47 зв., 97 зв. Увесь інвентар теж [[inventar-1780.html|на сайті]]'}
