@@ -126,9 +126,9 @@
         'inventar-1780': function () {
             var SC = window.IV_SCANS; if (!SC || !document.querySelector('.tx-spread')) return null;
             var sp = function (k, c) { var e = document.querySelector('.tx-spread[data-spread="' + k + '"] .' + c); if (!e) return ''; e = e.cloneNode(true); var l = e.querySelector('.tx-lang'); if (l) l.remove(); var t = e.querySelector('.tx-t, .tx-scan'); if (t) t.remove(); return e.innerHTML; };
-            var none = '<p><i>Тексту цього аркуша в читальні немає. Повністю прочитано й перекладено опис міста (аркуші 22–25) і реєстр дворів (38 сторінок).</i></p>';
+            var none = '<p><i>Тексту цього аркуша в читальні немає. Повністю прочитано й перекладено опис міста (аркуші 22–25), обводи меж (аркуші 47–48 зв.) і реєстр дворів (38 сторінок).</i></p>';
             var DV = window.INVENTAR_DVORY, base = DV ? SC.length - DV.length : SC.length;
-            var map = { 3: 0, 4: 1, 5: 2, 6: 3, 7: 4, 8: 5, 9: 6 };
+            var map = { 3: 0, 4: 1, 5: 2, 6: 3, 7: 4, 8: 5, 9: 6, 12: 'm0', 13: 'm1', 14: 'm2', 15: 'm3' };
             return { title: 'Інвентар маєтку Дубровиця', scans: SC.map(function (s) { return { src: s.src, cap: s.l, mini: s.th }; }), segs: SC.map(function (s, i) {
                 var k = map[i], h = DV ? (i >= base ? i - base : /inventar-scans\/dvory\.webp$/.test(s.src) ? 0 : null) : null;
                 if (h != null) return { label: s.l, pages: [i], tr: Dvory.page(h, 'u'), or: Dvory.page(h, 'o') };
